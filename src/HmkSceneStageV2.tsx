@@ -31,6 +31,11 @@ const LIGHT_MAP: Record<
   ActorEmotion,
   { eventRgb: string; eventOpacity: number; ambientRgb: string }
 > = {
+  neutral: {
+    eventRgb: "148, 163, 184", // Minimal cool slate in pure black void
+    eventOpacity: 0.08,
+    ambientRgb: "2, 4, 8",
+  },
   depressed: {
     eventRgb: "37, 99, 235", // Deep emotional blue
     eventOpacity: 0.24,
@@ -42,9 +47,9 @@ const LIGHT_MAP: Record<
     ambientRgb: "6, 15, 32",
   },
   anxious: {
-    eventRgb: "239, 68, 68",
-    eventOpacity: 0.44,
-    ambientRgb: "35, 12, 18",
+    eventRgb: "245, 158, 11", // Anxiety = Yellow/Amber!
+    eventOpacity: 0.36,
+    ambientRgb: "26, 18, 6",
   },
   angry: {
     eventRgb: "220, 38, 38",
@@ -65,7 +70,7 @@ const LIGHT_MAP: Record<
 
 function getEmotion(frame: number, keyframes: ActorV2Keyframe[]): ActorEmotion {
   const sorted = [...keyframes].sort((a, b) => a.frame - b.frame);
-  let active: ActorEmotion = sorted[0]?.emotion ?? "depressed";
+  let active: ActorEmotion = sorted[0]?.emotion ?? "neutral";
   for (const kf of sorted) {
     if (frame >= kf.frame) active = kf.emotion;
   }

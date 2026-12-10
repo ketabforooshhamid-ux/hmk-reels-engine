@@ -49,7 +49,7 @@ const CAPTION_CUES: CaptionCue[] = [
 ];
 
 const CAMERA_CUTS: CameraCut[] = [
-  // 0 - 3.2s: Dark Blue ECU Heart + Brow + Gaze (head 100% inside frame!)
+  // 0 - 3.2s: Default Neutral in Empty Darkness (head 100% inside frame!)
   { startFrame: 0, endFrame: 96, zoomFrom: 1.22, zoomTo: 1.28, panYFrom: 90, panYTo: 80 },
   // 3.2 - 10.2s: Wide Blocking (first crumb chase + crimson snap)
   { startFrame: 96, endFrame: 306, zoomFrom: 0.96, zoomTo: 1.0, panXFrom: 0, panXTo: -18 },
@@ -68,14 +68,14 @@ const CAMERA_CUTS: CameraCut[] = [
 ];
 
 const ACTOR_KEYFRAMES: ActorV2Keyframe[] = [
-  // Stay in Dark Blue depressed state for entire 0-3.2s opening hook (like Ep1!)
-  { frame: 0, emotion: "depressed", stageX: 0, stageY: 0, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: 3 },
+  // Default state in empty black void for 0-3.2s opening hook
+  { frame: 0, emotion: "neutral", stageX: 0, stageY: 0, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: 1 },
   { frame: 96, emotion: "anxious", stageX: -55, stageY: 8, facingDeg: 10, handPose: "reach", gazeX: 6, gazeY: -4 },
   { frame: 145, emotion: "anxious", stageX: 35, stageY: -12, facingDeg: 14, handPose: "reach", gazeX: 8, gazeY: -6 },
   { frame: 201, emotion: "anxious", stageX: 15, stageY: 6, facingDeg: 6, handPose: "fist", gazeX: -4, gazeY: 2 },
   { frame: 327, emotion: "anxious", stageX: 95, stageY: -10, facingDeg: 18, handPose: "reach", gazeX: 10, gazeY: -5 },
   { frame: 476, emotion: "anxious", stageX: -75, stageY: 5, facingDeg: -16, handPose: "reach", gazeX: -9, gazeY: -5 },
-  { frame: 520, emotion: "anxious", stageX: 0, stageY: 8, facingDeg: 0, handPose: "fist", gazeX: 0, gazeY: 2 },
+  { frame: 520, emotion: "angry", stageX: 0, stageY: 8, facingDeg: 0, handPose: "fist", gazeX: 0, gazeY: 2 },
   { frame: 1068, emotion: "explaining", stageX: 18, stageY: 0, facingDeg: 8, handPose: "reach", gazeX: 4, gazeY: -3 },
   { frame: 1165, emotion: "explaining", stageX: 0, stageY: 4, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: 0 },
   { frame: 1234, emotion: "clarity", stageX: 0, stageY: 0, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: -1 },

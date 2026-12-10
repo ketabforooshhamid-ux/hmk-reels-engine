@@ -2,6 +2,7 @@ import React from "react";
 import { Easing, interpolate, useCurrentFrame } from "remotion";
 
 export type ActorEmotion =
+  | "neutral"
   | "depressed"
   | "numb"
   | "anxious"
@@ -43,6 +44,25 @@ interface PosePreset {
 }
 
 const PRESETS: Record<ActorEmotion, PosePreset> = {
+  neutral: {
+    spineBendDeg: 0,
+    kneeBendDeg: 2,
+    chestDropY: 0,
+    headPitchDeg: 0,
+    browTiltDeg: 0,
+    browLiftY: 0,
+    eyeAperture: 0.72,
+    leftArmDeg: 6,
+    leftForearmDeg: 8,
+    rightArmDeg: -6,
+    rightForearmDeg: -8,
+    heartColor: "#CBD5E1", // Subtle silver-white pulse in empty darkness
+    heartGlow: 0.14,
+    heartRadius: 11,
+    rimColor: "#64748B", // Minimal cool slate rim in black void
+    orbitSpread: 0.85,
+    tremorAmp: 0,
+  },
   depressed: {
     spineBendDeg: 24,
     kneeBendDeg: 14,
@@ -93,10 +113,10 @@ const PRESETS: Record<ActorEmotion, PosePreset> = {
     leftForearmDeg: 82,
     rightArmDeg: -44,
     rightForearmDeg: -84,
-    heartColor: "#EF4444",
-    heartGlow: 0.95,
+    heartColor: "#F59E0B", // Anxiety = Yellow/Amber!
+    heartGlow: 0.9,
     heartRadius: 19,
-    rimColor: "#F87171",
+    rimColor: "#FCD34D",
     orbitSpread: 0.68,
     tremorAmp: 2.4,
   },
@@ -189,7 +209,7 @@ function getTransition(
 } {
   const sorted = [...keyframes].sort((x, y) => x.frame - y.frame);
   if (sorted.length === 0) {
-    const def: ActorV2Keyframe = { frame: 0, emotion: "depressed" };
+    const def: ActorV2Keyframe = { frame: 0, emotion: "neutral" };
     return { a: def, b: def, t: 1 };
   }
   let idx = 0;
@@ -262,7 +282,7 @@ export interface HmkActorRigV2Props {
 export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
   keyframes,
   scale = 1,
-  showOrbitals? = true,
+  showOrbitals = true,
 }) => {
   const frame = useCurrentFrame();
 
@@ -491,7 +511,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
             cx="0"
             cy="0"
             r={heartRadius * 0.4}
-            fill={"#FFFFFF"}
+            fill="#FFFFFF"
             opacity={heartGlow * 0.9}
           />
         </g>
