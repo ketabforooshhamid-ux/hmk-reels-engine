@@ -1,7 +1,30 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "=== HMK Reels Engine Preflight Check ==="
+echo "=== HMK Reels Engine Preflight Check & Auto-Bootstrap ==="
+
+mkdir -p public/assets public/fonts
+
+# Auto-fetch public visual assets if missing in a fresh clone
+if [ ! -f "public/assets/compass_base.jpg" ]; then
+  echo "Downloading public/assets/compass_base.jpg from Drive..."
+  curl -sL -A "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)" \
+    "https://drive.google.com/uc?export=download&id=1SrR7putpShMgTcsuK8EXWE6rioGUp6ns" -o public/assets/compass_base.jpg
+fi
+
+if [ ! -f "public/compass_atmosphere_v23.jpg" ]; then
+  echo "Downloading public/compass_atmosphere_v23.jpg from Drive..."
+  curl -sL -A "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)" \
+    "https://drive.google.com/uc?export=download&id=1U9_Fz_rcF_K-nvnw6THZxvIxuG6wmeqN" -o public/compass_atmosphere_v23.jpg
+fi
+
+for weight in Regular Bold ExtraBold; do
+  if [ ! -f "public/fonts/Vazirmatn-${weight}.woff2" ]; then
+    echo "Downloading Vazirmatn-${weight}.woff2..."
+    curl -sL -A "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)" \
+      "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/Vazirmatn-${weight}.woff2" -o "public/fonts/Vazirmatn-${weight}.woff2"
+  fi
+done
 
 REQUIRED_FILES=(
   "BOOT_AND_HANDOFF.md"
