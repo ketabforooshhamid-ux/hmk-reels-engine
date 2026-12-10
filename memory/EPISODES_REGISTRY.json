@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "episodes": [
+    {
+      "id": "ep01",
+      "composition": "Reel-Rumination-60s",
+      "file": "src/ReelRumination60s.tsx",
+      "title": "نشخوار فکری",
+      "status": "published",
+      "views": 1438,
+      "notes": "Dark void + top-right volumetric spotlight + compass texture + strong heart anchor"
+    },
+    {
+      "id": "ep02",
+      "composition": "Reel-Sabotage-V2-60s",
+      "file": "src/ReelSabotageV2_60s.tsx",
+      "title": "خودتخریبی",
+      "status": "published_pre_v23",
+      "views": 464,
+      "notes": "Pre-V2.3 coat + missing subtitles + multi-prop clutter"
+    },
+    {
+      "id": "ep03",
+      "composition": "Reel-Breadcrumbing-V22-60s",
+      "file": "src/ReelBreadcrumbingV22_60s.tsx",
+      "title": "بردکرامبینگ در رابطه",
+      "status": "published",
+      "ig_permalink": "https://www.instagram.com/reel/DgxPxa-qMax/",
+      "drive_id": "1ORzUOvItjLS0IAH7468O4ledUe586w5z",
+      "audio_pipeline": "Charon + HMK_v2 (-15 LUFS)",
+      "qa_verified": true,
+      "notes": "V2.3 sleek actor, neutral black hook, yellow anxiety, red anger, literal slot machine"
+    },
+    {
+      "id": "ep04",
+      "composition": "ReelGhostingV23-60s",
+      "file": "src/ReelGhostingV23_60s.tsx",
+      "title": "گوستینگ و اثر زیگارنیک",
+      "status": "qa_failed_needs_rebuild",
+      "drive_id": "1dvIaWCZkjTgQOFX2_ZSYnTl0v4vjWe9W",
+      "audio_pipeline": "INVALID_NON_HMK_TTS",
+      "qa_verified": false,
+      "defects": [
+        "Wrong voiceover (non-HMK_v2 Indian-accent TTS)",
+        "White-mouth face bug instead of slim eyes",
+        "Red used for anxious instead of yellow; purple tint in hook",
+        "Vertical red dashed line + ring above head looks like noose",
+        "Missing compass/spotlight atmosphere",
+        "Cluttered overlapping layers in 0-3s hook"
+      ]
+    }
+  ]
+}

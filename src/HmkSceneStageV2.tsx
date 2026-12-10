@@ -2,7 +2,9 @@ import React from "react";
 import {
   AbsoluteFill,
   Easing,
+  Img,
   interpolate,
+  staticFile,
   useCurrentFrame,
 } from "remotion";
 import { ActorEmotion, ActorV2Keyframe } from "./HmkActorRigV2";
@@ -32,9 +34,9 @@ const LIGHT_MAP: Record<
   { eventRgb: string; eventOpacity: number; ambientRgb: string }
 > = {
   neutral: {
-    eventRgb: "148, 163, 184", // Minimal cool slate in pure black void
-    eventOpacity: 0.08,
-    ambientRgb: "2, 4, 8",
+    eventRgb: "148, 163, 184", // Minimal cool slate with deep cosmic spotlight
+    eventOpacity: 0.14,
+    ambientRgb: "10, 16, 28",
   },
   depressed: {
     eventRgb: "37, 99, 235", // Deep emotional blue
@@ -132,7 +134,21 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
           transformOrigin: "50% 42%",
         }}
       >
-        {/* Clean Procedural Compass Grid (Zero ghost human silhouettes!) */}
+        {/* Restored Cosmic Compass & Top-Right Volumetric Spotlight Atmosphere (Zero human silhouettes!) */}
+        <Img
+          src={staticFile("compass_atmosphere_v23.jpg")}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            opacity: 0.52,
+            mixBlendMode: "screen",
+            pointerEvents: "none",
+          }}
+        />
+        {/* Clean Procedural Compass Grid */}
         <svg
           width={1080}
           height={1920}

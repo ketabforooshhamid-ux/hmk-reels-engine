@@ -14,26 +14,25 @@
 - **Mistake:** Omitted Persian subtitles in Episode 2 after passing the Zero-Word Mute Test.
 - **Rule:** Mute Test is a *design gate* only. Every final Instagram render MUST mount `<HmkCaptionTrack />` from frame 1 synced to `silencedetect`.
 
-### [L-004] Ep1 (1,401 views) vs. Ep2 (387 views) — Clutter & 10s Window
-- **Diagnosis:** Ep2 crowded multiple bright props (steps, door, glass ceiling, ripples) simultaneously, scattering foveal attention away from the actor's heart circle, and lacked subtitles for muted scrollers.
-- **Fix (V2.2):** Keep 60%+ dark negative space (`#04060A` / `#070B14`), keep the heart circle as the brightest anchor, lock `0-3s` on Heart+Brow ECU + subtitle, and reveal props sequentially.
+### [L-004] Ep1 (1,438 views) vs. Ep2 (464 views) — Clutter & 10s Window
+- **Diagnosis:** Ep2 crowded multiple bright props simultaneously, scattering foveal attention away from the heart circle, and lacked subtitles for muted scrollers.
+- **Fix (V2.2):** Keep 60%+ dark negative space, keep the heart circle as the brightest anchor, lock `0-3s` on Heart+Brow ECU + subtitle, and reveal props sequentially.
 
 ### [L-005] Screenshot Audit (`1796905531902.jpeg`) — Subtitle Size & Heart Alignment
-- **Diagnosis:** `fontSize: 34` and `bottom: 250px` were too small and collided with Instagram's `hamidhmk.ir` profile row; props at `y=900` landed at the actor's feet instead of the chest (`y=465`). Also triangular coat flaps looked stiff.
-- **Fix:** Updated `HmkCaptionTrack.tsx` to `fontSize: 48`, `bottomOffsetPx: 410`; aligned `ReelBreadcrumbingV22_60s.tsx` props/sun/tether to `y=465` and `transformOrigin: "540px 575px"`.
+- **Diagnosis:** `fontSize: 34` and `bottom: 250px` were too small and collided with Instagram's `hamidhmk.ir` profile row; props at `y=900` landed at the actor's feet instead of the chest (`y=465`).
+- **Fix:** Updated `HmkCaptionTrack.tsx` to `fontSize: 48`, `bottomOffsetPx: 410`; aligned props/sun/tether to `y=465` and `transformOrigin: "540px 575px"`.
 
 ### [L-006] V2.3 Direction — Remove Coat, Blue Depression Palette, Literal Props & Two-Stage 5-5-5
-- **Diagnosis (User Feedback):**
-  1. The tailored coat / triangular lower silhouette adds subconscious visual heaviness ("چاق شدن و مثلثی بودن"). Keep the **luminous brow + eye-slit head details**, but **remove the coat/clothing** in favor of a sleek, clean minimalist human silhouette.
-  2. Expand emotional state design beyond Yellow/Red—specifically design a dedicated **Blue (`آبی`)** visual language for **Depression/Dejection**.
-  3. Keep environment/stage styling consistent; fix **Persian RTL `<text>` layout/clipping** inside SVG Editorial Cutaways (`DopamineSlotCutaway` text overflow/overlap).
-  4. **Literal Mute-Test Props:** When narration references a concrete mechanism (e.g., "slot machine / قمار"), render the actual **spinning slot machine reels/lever**, not just a static line chart—so the story is 100% clear with zero audio/text.
-  5. **Two-Stage 5-5-5 + 3-Camp Execution (No Rushing):** Never skip deep reasoning under heavy production load. Run `5-5-5 + 3-Camp` to generate 3 options, then run `5-5-5 + 3-Camp` *again* to evaluate those 3 options and pick the best before coding/rendering.
+- **Diagnosis:** Coat added subconscious heaviness; needed sleek silhouette with luminous brow + slim eyes, Blue depression state, RTL HTML/Flex Cutaways, literal animated props, and Two-Stage `5-5-5 + 3-Camp`.
 
-### [L-007] Strict Emotional Color Rules & IG Direct Publishing (V2.3 Final)
-- **Strict State-Color Rule (User Correction):**
-  - **Default (`neutral`):** Actor starts in **empty black void (`#04060A`)** with minimal cool slate rim—NOT yellow and NOT blue.
-  - **Yellow (`anxious`):** `#F59E0B` / `#FCD34D` ONLY during **anxiety** (`اضطراب`). (Previously `anxious` was mistakenly set to red `#EF4444`—fixed in `HmkActorRigV2.tsx` and `HmkSceneStageV2.tsx`.)
-  - **Red (`angry`):** `#DC2626` / `#FCA5A5` ONLY during **anger** (`خشم`).
-  - **Blue (`depressed`):** `#2563EB` / `#60A5FA` ONLY when depicting **depression and deep sadness** (`افسردگی و غم عمیق`).
-- **Instagram Publishing Pipeline:** WordPress direct upload from sandbox may hit proxy timeouts on >5 MB files; uploading the `< 7 MB` IG MP4 (`libx264 -crf 24`) to Google Drive (`anyoneWithLink` reader) and passing `https://drive.google.com/uc?export=download&id=<FILE_ID>` to `INSTAGRAM_POST_IG_USER_MEDIA` + `INSTAGRAM_POST_IG_USER_MEDIA_PUBLISH` succeeds reliably.
+### [L-007] Strict Emotional Color Rules & IG Direct Publishing
+- **Rule:** `neutral` = Empty black void (`#04060A`), `anxious` = Yellow (`#F59E0B`), `angry` = Red (`#DC2626`), `depressed` = Blue (`#2563EB`, ONLY depression/deep sadness).
+
+### [L-008] Cross-Agent Audit (`ep04` Failure) — Enforce Executable Pipeline & Restore Compass Atmosphere
+- **Symptom (Audit of `reel_ghosting_v23_60s_ig.mp4` built by another session):**
+  1. **Audio Failure:** External agent bypassed `Charon + RVC HMK_v2`, producing an Indian-accent non-HMK TTS voiceover.
+  2. **Visual & Rig Failure:** Old/broken face rendered as a wide white mouth box; `anxious` rendered red instead of yellow; `depressed` rendered purple; vertical dashed red line + circle above head looked like a noose; 0-3s hook was cluttered.
+  3. **Atmosphere Regression:** Removing `compass_base.jpg` completely flattened Ep3 & Ep4 into dead black without Ep1's cosmic compass + top-right volumetric spotlight.
+- **Permanent Fix:**
+  1. Created `public/compass_atmosphere_v23.jpg` (zero human silhouettes) and mounted it in `HmkSceneStageV2.tsx` to restore Ep1's atmospheric depth.
+  2. Locked the **One Executable Pipeline** in repo (`scripts/voiceover_pipeline.py`, `scripts/render_and_qa.sh`, `memory/EPISODES_REGISTRY.json`) so every agent runs the exact same RVC `HMK_v2` + `-15 LUFS` + 5-frame Visual QA Gate before upload.
