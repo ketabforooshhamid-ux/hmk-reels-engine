@@ -16,7 +16,7 @@ interface HmkCaptionTrackProps {
 
 export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
   cues,
-  fontFamily = 'Vazirmatn, Tahoma, sans-serif',
+  fontFamily = "'VazirmatnLocal', 'Vazirmatn', sans-serif",
   bottomOffsetPx = 410,
 }) => {
   const frame = useCurrentFrame();
@@ -27,7 +27,6 @@ export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
     (c) => currentSec >= c.startSec && currentSec <= c.endSec
   );
 
-  const returnNull = !activeCue;
   if (!activeCue) {
     return null;
   }
@@ -73,14 +72,17 @@ export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
           lineHeight: 1.45,
           textAlign: 'center',
           color: activeCue.emphasis ? '#FBBF24' : '#F8FAFC',
-          background: 'rgba(7, 11, 20, 0.78)',
+          background: 'rgba(9, 13, 22, 0.78)',
           backdropFilter: 'blur(12px)',
           border: activeCue.emphasis
-            ? '1.5px solid rgba(251, 191, 36, 0.55)'
-            : '1px solid rgba(148, 163, 184, 0.28)',
+            ? '1px solid rgba(251, 191, 36, 0.45)'
+            : '1px solid rgba(148, 163, 184, 0.22)',
+          borderRight: activeCue.emphasis
+            ? '5px solid #FBBF24'
+            : '4px solid rgba(251, 191, 36, 0.6)',
           borderRadius: 20,
-          padding: '14px 30px',
-          boxShadow: '0 12px 34px rgba(0, 0, 0, 0.5)',
+          padding: '14px 28px',
+          boxShadow: '0 16px 38px rgba(0, 0, 0, 0.65)',
           opacity,
           transform: `translateY(${translateY}px)`,
           maxWidth: '96%',

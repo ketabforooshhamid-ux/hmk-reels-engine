@@ -26,6 +26,7 @@ export interface HmkSceneStageV2Props {
   cameraCuts: CameraCut[];
   actorKeyframes: ActorV2Keyframe[];
   backgroundLayer?: React.ReactNode; // For Depth-Layered Text behind actor
+  showCompassBackdrop?: boolean;
   children?: React.ReactNode;
 }
 
@@ -39,28 +40,28 @@ const LIGHT_MAP: Record<
     ambientRgb: "10, 16, 28",
   },
   depressed: {
-    eventRgb: "37, 99, 235", // Deep emotional blue
-    eventOpacity: 0.24,
-    ambientRgb: "8, 18, 44", // Dark cold abyss
+    eventRgb: "37, 99, 235", // Deep emotional blue ONLY for depression/deep sadness
+    eventOpacity: 0.26,
+    ambientRgb: "8, 18, 44",
   },
   numb: {
     eventRgb: "14, 165, 233", // Frost cyan-blue
-    eventOpacity: 0.16,
+    eventOpacity: 0.18,
     ambientRgb: "6, 15, 32",
   },
   anxious: {
-    eventRgb: "245, 158, 11", // Anxiety = Yellow/Amber!
-    eventOpacity: 0.36,
-    ambientRgb: "26, 18, 6",
+    eventRgb: "245, 158, 11", // Anxiety = Yellow/Amber
+    eventOpacity: 0.38,
+    ambientRgb: "28, 19, 6",
   },
   angry: {
-    eventRgb: "220, 38, 38",
+    eventRgb: "220, 38, 38", // Anger = Red
     eventOpacity: 0.5,
     ambientRgb: "42, 10, 14",
   },
   explaining: {
     eventRgb: "245, 158, 11",
-    eventOpacity: 0.32,
+    eventOpacity: 0.34,
     ambientRgb: "20, 27, 45",
   },
   clarity: {
@@ -83,7 +84,7 @@ const PARTICLES = Array.from({ length: 18 }, (_, i) => ({
   id: i,
   x: ((i * 193) % 980) + 50,
   y: ((i * 317) % 1700) + 110,
-  size: 2.2 + (i % 4) * 1.2,
+  size: 2.4 + (i % 4) * 1.3,
   speedY: 0.35 + (i % 5) * 0.2,
   phase: i * 0.85,
 }));
@@ -92,6 +93,7 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
   cameraCuts,
   actorKeyframes,
   backgroundLayer,
+  showCompassBackdrop = true,
   children,
 }) => {
   const frame = useCurrentFrame();
@@ -124,17 +126,40 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
   const pulse =
     emotion === "anxious" || emotion === "angry"
       ? 0.08 * Math.sin(frame * 0.55)
-      : 0;
+      : 0.02 * Math.sin(frame * 0.12);
+
+  const compassRot = frame * 0.06;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#04060A", overflow: "hidden" }}>
+    <AbsoluteFill style={{ backgroundColor: "#05070B", overflow: "hidden" }}>
       <AbsoluteFill
         style={{
           transform: `translate(${panX}px, ${panY}px) scale(${zoom}) rotate(${tilt}deg)`,
           transformOrigin: "50% 42%",
         }}
       >
-        {/* Restored Cosmic Compass & Top-Right Volumetric Spotlight Atmosphere (Zero human silhouettes!) */}
+        {/* V1 3D Orbital Compass Backdrop (Depth Layer) */}
+        {showCompassBackdrop && (
+          <AbsoluteFill
+            style={{
+              opacity: 0.24,
+              transform: `scale(1.18) rotate(${compassRot}deg)`,
+              filter: "contrast(1.15) saturate(0.85)",
+              pointerEvents: "none",
+            }}
+          >
+            <Img
+              src={staticFile("assets/compass_base.jpg")}
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+              }}
+            />
+          </AbsoluteFill>
+        )}
+
+        {/* V2.3 Top-Right Cosmic Spotlight Layer */}
         <Img
           src={staticFile("compass_atmosphere_v23.jpg")}
           style={{
@@ -143,11 +168,12 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
             width: "100%",
             height: "100%",
             objectFit: "cover",
-            opacity: 0.52,
+            opacity: 0.24,
             mixBlendMode: "screen",
             pointerEvents: "none",
           }}
         />
+
         {/* Clean Procedural Compass Grid */}
         <svg
           width={1080}
@@ -155,7 +181,7 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
           viewBox="0 0 1080 1920"
           style={{ position: "absolute", inset: 0, opacity: 0.14, pointerEvents: "none" }}
         >
-          <g transform={`translate(540, 465) rotate(${frame * 0.06})`}>
+          <g transform={`translate(540, 465) rotate(${compassRot})`}>
             <circle cx="0" cy="0" r="360" fill="none" stroke={`rgb(${light.eventRgb})`} strokeWidth="1" strokeDasharray="4 14" />
             <circle cx="0" cy="0" r="490" fill="none" stroke="#94A3B8" strokeWidth="0.8" strokeDasharray="12 24" />
             <line x1="-540" y1="0" x2="540" y2="0" stroke="#475569" strokeWidth="0.6" opacity="0.4" />
@@ -163,20 +189,31 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
           </g>
         </svg>
 
-        {/* Ambient Wash */}
+        {/* Ambient Environmental Wash */}
         <AbsoluteFill
           style={{
-            background: `radial-gradient(ellipse at 50% 24%, rgba(${light.ambientRgb}, 0.72) 0%, rgba(4, 6, 10, 0.95) 72%, #04060A 100%)`,
+            background: `radial-gradient(ellipse at 50% 25%, rgba(${light.ambientRgb}, 0.72) 0%, rgba(5, 7, 11, 0.92) 72%, #05070B 100%)`,
           }}
         />
 
-        {/* Event Bloom centered on Heart (y=465 -> ~24.2% or ~45% depending on framing) */}
+        {/* V1 Overhead Volumetric Cone (Ambient Key Light) */}
         <AbsoluteFill
           style={{
-            background: `radial-gradient(circle at 50% 28%, rgba(${light.eventRgb}, ${
-              light.eventOpacity + pulse
-            }) 0%, rgba(${light.eventRgb}, ${(light.eventOpacity + pulse) * 0.28}) 28%, transparent 62%)`,
+            background:
+              "conic-gradient(from 168deg at 50% -8%, rgba(226, 232, 240, 0.11) 0deg, rgba(226, 232, 240, 0.02) 26deg, transparent 48deg, transparent 312deg, rgba(226, 232, 240, 0.02) 334deg, rgba(226, 232, 240, 0.11) 360deg)",
             mixBlendMode: "screen",
+            pointerEvents: "none",
+          }}
+        />
+
+        {/* Event Lighting (Emotional Heart/Scene Bloom) */}
+        <AbsoluteFill
+          style={{
+            background: `radial-gradient(circle at 50% 32%, rgba(${light.eventRgb}, ${
+              light.eventOpacity + pulse
+            }) 0%, rgba(${light.eventRgb}, ${(light.eventOpacity + pulse) * 0.32}) 30%, transparent 64%)`,
+            mixBlendMode: "screen",
+            pointerEvents: "none",
           }}
         />
 
@@ -194,20 +231,24 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
             transform: "translateX(-50%)",
             borderRadius: "50%",
             border:
-              emotion === "anxious" || emotion === "angry"
-                ? `2px solid rgba(239, 68, 68, ${0.42 + pulse * 2})`
+              emotion === "angry"
+                ? `2px solid rgba(220, 38, 38, ${0.46 + pulse * 2})`
+                : emotion === "anxious"
+                ? `2px solid rgba(245, 158, 11, ${0.44 + pulse * 2})`
                 : emotion === "depressed" || emotion === "numb"
-                ? `1.5px solid rgba(${light.eventRgb}, 0.35)`
+                ? `1.5px solid rgba(${light.eventRgb}, 0.38)`
                 : emotion === "clarity"
-                ? "2px solid rgba(251, 191, 36, 0.5)"
-                : "1px solid rgba(148, 163, 184, 0.2)",
+                ? "2px solid rgba(251, 191, 36, 0.52)"
+                : "1px solid rgba(148, 163, 184, 0.22)",
             boxShadow:
-              emotion === "anxious" || emotion === "angry"
-                ? "0 0 36px rgba(239, 68, 68, 0.3)"
+              emotion === "angry"
+                ? "0 0 36px rgba(220, 38, 38, 0.35)"
+                : emotion === "anxious"
+                ? "0 0 36px rgba(245, 158, 11, 0.32)"
                 : emotion === "depressed"
-                ? "0 0 40px rgba(37, 99, 235, 0.25)"
+                ? "0 0 40px rgba(37, 99, 235, 0.28)"
                 : emotion === "clarity"
-                ? "0 0 60px rgba(251, 191, 36, 0.3)"
+                ? "0 0 60px rgba(251, 191, 36, 0.32)"
                 : "none",
           }}
         />
@@ -251,12 +292,13 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
         {/* Foreground Actor & Visual Props */}
         <AbsoluteFill>{children}</AbsoluteFill>
 
-        {/* Depth Dust Particles */}
+        {/* V1 Luminous Depth Dust Particles */}
         <AbsoluteFill style={{ pointerEvents: "none" }}>
           {PARTICLES.map((p) => {
             const dir = emotion === "depressed" || emotion === "numb" ? 1 : -1;
             const py = (p.y + dir * frame * p.speedY + 1920) % 1920;
             const px = p.x + Math.sin(frame * 0.045 + p.phase) * 16;
+            const op = 0.22 + 0.22 * Math.sin(frame * 0.07 + p.phase);
             return (
               <div
                 key={p.id}
@@ -268,14 +310,17 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
                   height: p.size,
                   borderRadius: "50%",
                   backgroundColor:
-                    emotion === "anxious" || emotion === "angry"
+                    emotion === "angry"
                       ? "#FCA5A5"
+                      : emotion === "anxious"
+                      ? "#FCD34D"
                       : emotion === "depressed" || emotion === "numb"
                       ? "#93C5FD"
                       : emotion === "clarity"
                       ? "#FDE68A"
                       : "#CBD5E1",
-                  opacity: 0.25,
+                  opacity: Math.max(0.08, op),
+                  boxShadow: "0 0 8px rgba(255,255,255,0.45)",
                 }}
               />
             );

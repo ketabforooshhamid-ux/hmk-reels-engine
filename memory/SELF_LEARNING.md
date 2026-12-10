@@ -36,3 +36,11 @@
 - **Permanent Fix:**
   1. Created `public/compass_atmosphere_v23.jpg` (zero human silhouettes) and mounted it in `HmkSceneStageV2.tsx` to restore Ep1's atmospheric depth.
   2. Locked the **One Executable Pipeline** in repo (`scripts/voiceover_pipeline.py`, `scripts/render_and_qa.sh`, `memory/EPISODES_REGISTRY.json`) so every agent runs the exact same RVC `HMK_v2` + `-15 LUFS` + 5-frame Visual QA Gate before upload.
+
+## [L-009] 2026-12-10 — V1 + V2.3 Visual Fusion & Pipeline Asset Lock
+- **Context:** Hamid compared V2.3 against V1 (`MvpStageTest12s.tsx` / `HmkSceneStage.tsx` / `HmkKineticType.tsx`) and requested keeping V1's 3D orbital compass depth (`assets/compass_base.jpg`), overhead `conic-gradient` volumetric light cone, glowing dust particles, and signature `HmkKineticCallout` glassmorphic right-accent box (`rgba(9,13,22,0.64)`, `borderRight: 5px solid`, `54px` title + `30px` subtitle) alongside V2.3's coatless actor, strict state colors (`anxious`=Yellow, `angry`=Red, `depressed`=Blue, `neutral`=dark), and `HmkCaptionTrack` (`48px`, `bottom: 410px`).
+- **Fixes Applied:**
+  1. Fused V1 `compass_base.jpg` + `conic-gradient` cone + dust glow into `src/HmkSceneStageV2.tsx` and fixed `anxious` floor ripple & particles to Yellow (`#F59E0B` / `#FCD34D`) instead of Red.
+  2. Ported `HmkKineticCallout` and `HmkHookBanner` into `src/HmkKineticTypeV2.tsx`.
+  3. Fixed `HmkCaptionTrack.tsx` default `fontFamily` to `'VazirmatnLocal'` (preventing Tahoma fallback) and aligned its glassmorphic right-accent style.
+  4. Added `scripts/preflight_check.sh` and committed `public/assets/compass_base.jpg` + `public/compass_atmosphere_v23.jpg` directly to GitHub `main`.
