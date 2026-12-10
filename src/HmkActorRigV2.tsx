@@ -1,7 +1,14 @@
 import React from "react";
 import { Easing, interpolate, useCurrentFrame } from "remotion";
 
-export type ActorEmotion = "depressed" | "anxious" | "explaining" | "clarity";
+export type ActorEmotion =
+  | "depressed"
+  | "numb"
+  | "anxious"
+  | "angry"
+  | "explaining"
+  | "clarity";
+
 export type HandPose = "open" | "fist" | "temple" | "reach";
 
 export interface ActorV2Keyframe {
@@ -27,7 +34,6 @@ interface PosePreset {
   leftForearmDeg: number;
   rightArmDeg: number;
   rightForearmDeg: number;
-  coatFlare: number;
   heartColor: string;
   heartGlow: number;
   heartRadius: number;
@@ -38,23 +44,41 @@ interface PosePreset {
 
 const PRESETS: Record<ActorEmotion, PosePreset> = {
   depressed: {
-    spineBendDeg: 28,
-    kneeBendDeg: 18,
-    chestDropY: 32,
-    headPitchDeg: 30,
+    spineBendDeg: 24,
+    kneeBendDeg: 14,
+    chestDropY: 28,
+    headPitchDeg: 26,
     browTiltDeg: 16, // inner-up grief
     browLiftY: 3,
-    eyeAperture: 0.45,
-    leftArmDeg: 14,
-    leftForearmDeg: 16,
-    rightArmDeg: -14,
-    rightForearmDeg: -12,
-    coatFlare: 0.92,
-    heartColor: "#334155",
-    heartGlow: 0.16,
-    heartRadius: 11,
-    rimColor: "#64748B",
-    orbitSpread: 0.84,
+    eyeAperture: 0.42,
+    leftArmDeg: 10,
+    leftForearmDeg: 12,
+    rightArmDeg: -10,
+    rightForearmDeg: -10,
+    heartColor: "#2563EB", // Deep emotional blue
+    heartGlow: 0.36,
+    heartRadius: 13,
+    rimColor: "#60A5FA", // Cold icy blue rimlight
+    orbitSpread: 0.82,
+    tremorAmp: 0,
+  },
+  numb: {
+    spineBendDeg: 6,
+    kneeBendDeg: 4,
+    chestDropY: 12,
+    headPitchDeg: 10,
+    browTiltDeg: 4,
+    browLiftY: 1,
+    eyeAperture: 0.35, // heavy detached gaze
+    leftArmDeg: 5,
+    leftForearmDeg: 6,
+    rightArmDeg: -5,
+    rightForearmDeg: -6,
+    heartColor: "#0EA5E9", // Pale frost cyan-blue
+    heartGlow: 0.18,
+    heartRadius: 10,
+    rimColor: "#93C5FD",
+    orbitSpread: 0.72,
     tremorAmp: 0,
   },
   anxious: {
@@ -65,17 +89,35 @@ const PRESETS: Record<ActorEmotion, PosePreset> = {
     browTiltDeg: -20, // sharp V-brow tension
     browLiftY: -2,
     eyeAperture: 1.0,
-    leftArmDeg: 48,
-    leftForearmDeg: 84,
-    rightArmDeg: -46,
-    rightForearmDeg: -86,
-    coatFlare: 0.96,
+    leftArmDeg: 46,
+    leftForearmDeg: 82,
+    rightArmDeg: -44,
+    rightForearmDeg: -84,
     heartColor: "#EF4444",
     heartGlow: 0.95,
     heartRadius: 19,
     rimColor: "#F87171",
     orbitSpread: 0.68,
-    tremorAmp: 2.6,
+    tremorAmp: 2.4,
+  },
+  angry: {
+    spineBendDeg: -4,
+    kneeBendDeg: 8,
+    chestDropY: 4,
+    headPitchDeg: -4,
+    browTiltDeg: -26, // fierce downward V-brow
+    browLiftY: -4,
+    eyeAperture: 0.92,
+    leftArmDeg: 34,
+    leftForearmDeg: 68,
+    rightArmDeg: -34,
+    rightForearmDeg: -68,
+    heartColor: "#DC2626",
+    heartGlow: 1.0,
+    heartRadius: 21,
+    rimColor: "#FCA5A5",
+    orbitSpread: 0.76,
+    tremorAmp: 1.6,
   },
   explaining: {
     spineBendDeg: 2,
@@ -85,11 +127,10 @@ const PRESETS: Record<ActorEmotion, PosePreset> = {
     browTiltDeg: 3,
     browLiftY: -1,
     eyeAperture: 0.85,
-    leftArmDeg: 18,
-    leftForearmDeg: 26,
-    rightArmDeg: -74,
-    rightForearmDeg: -36,
-    coatFlare: 1.04,
+    leftArmDeg: 16,
+    leftForearmDeg: 24,
+    rightArmDeg: -72,
+    rightForearmDeg: -34,
     heartColor: "#F59E0B",
     heartGlow: 0.74,
     heartRadius: 16,
@@ -105,16 +146,15 @@ const PRESETS: Record<ActorEmotion, PosePreset> = {
     browTiltDeg: 0,
     browLiftY: -4,
     eyeAperture: 0.9,
-    leftArmDeg: 32,
-    leftForearmDeg: 18,
-    rightArmDeg: -34,
-    rightForearmDeg: -20,
-    coatFlare: 1.12,
+    leftArmDeg: 30,
+    leftForearmDeg: 16,
+    rightArmDeg: -30,
+    rightForearmDeg: -16,
     heartColor: "#FBBF24",
     heartGlow: 1.0,
     heartRadius: 24,
     rimColor: "#FDE68A",
-    orbitSpread: 1.36,
+    orbitSpread: 1.32,
     tremorAmp: 0,
   },
 };
@@ -149,7 +189,7 @@ function getTransition(
 } {
   const sorted = [...keyframes].sort((x, y) => x.frame - y.frame);
   if (sorted.length === 0) {
-    const def: ActorV2Keyframe = { frame: 0, emotion: "explaining" };
+    const def: ActorV2Keyframe = { frame: 0, emotion: "depressed" };
     return { a: def, b: def, t: 1 };
   }
   let idx = 0;
@@ -168,6 +208,7 @@ function getTransition(
   return { a, b, t: raw };
 }
 
+/** Sleek minimalist hand silhouette (no stiff stick-fork fingers) */
 const HandSilhouette: React.FC<{
   pose: HandPose;
   side: "left" | "right";
@@ -178,34 +219,34 @@ const HandSilhouette: React.FC<{
     return (
       <g transform={`scale(${flip}, 1)`}>
         <rect
-          x="-11"
-          y="-4"
-          width="22"
-          height="24"
+          x="-9"
+          y="-3"
+          width="18"
+          height="20"
           rx="8"
-          fill="#0B111E"
+          fill="#070B14"
           stroke={rimColor}
-          strokeWidth="2"
+          strokeWidth="1.8"
         />
-        <line x1="-6" y1="6" x2="6" y2="6" stroke={rimColor} strokeWidth="1.2" opacity="0.6" />
       </g>
     );
   }
-  // Open / reach / temple articulated palm + fingers
-  const spread = pose === "reach" ? 1.25 : 1.0;
+  const spread = pose === "reach" ? 1.16 : 1.0;
   return (
     <g transform={`scale(${flip * spread}, ${spread})`}>
       <path
-        d="M-9,-2 L-11,16 C-11,22 -5,26 0,26 C6,26 11,21 11,15 L10,-2 Z"
-        fill="#0B111E"
+        d="M-6,-2 C-9,5 -11,14 -7,22 C-4,27 2,28 6,24 C9,20 9,10 6,-2 Z"
+        fill="#070B14"
         stroke={rimColor}
-        strokeWidth="1.8"
+        strokeWidth="1.6"
+        strokeLinejoin="round"
       />
-      {/* Thumb + 3 articulated finger silhouettes */}
+      {/* Subtle thumb contour */}
       <path
-        d="M-10,6 L-16,14 M-5,24 L-6,36 M0,25 L0,38 M6,24 L7,35"
+        d="M-7,6 C-12,10 -12,15 -9,17"
+        fill="none"
         stroke={rimColor}
-        strokeWidth="3.2"
+        strokeWidth="1.6"
         strokeLinecap="round"
       />
     </g>
@@ -221,7 +262,7 @@ export interface HmkActorRigV2Props {
 export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
   keyframes,
   scale = 1,
-  showOrbitals = true,
+  showOrbitals? = true,
 }) => {
   const frame = useCurrentFrame();
 
@@ -250,12 +291,19 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
   );
 
   // Subtle step bob when moving horizontally
-  const stepBob = Math.abs(Math.sin(frame * 0.14)) * (Math.abs((trBody.b.stageX ?? 0) - (trBody.a.stageX ?? 0)) > 20 && trBody.t > 0.05 && trBody.t < 0.95 ? 8 : 0);
+  const stepBob =
+    Math.abs(Math.sin(frame * 0.14)) *
+    (Math.abs((trBody.b.stageX ?? 0) - (trBody.a.stageX ?? 0)) > 20 &&
+    trBody.t > 0.05 &&
+    trBody.t < 0.95
+      ? 8
+      : 0);
 
-  const breath = Math.sin(frame * 0.085) * 3.5;
+  const breath = Math.sin(frame * 0.085) * 3.2;
   const spineBend = lerp(pA.spineBendDeg, pB.spineBendDeg, trBody.t);
   const kneeBend = lerp(pA.kneeBendDeg, pB.kneeBendDeg, trBody.t);
-  const chestDropY = lerp(pA.chestDropY, pB.chestDropY, trBody.t) + breath - stepBob;
+  const chestDropY =
+    lerp(pA.chestDropY, pB.chestDropY, trBody.t) + breath - stepBob;
 
   const headPitch = lerp(hA.headPitchDeg, hB.headPitchDeg, trHead.t);
   const browTilt = lerp(hA.browTiltDeg, hB.browTiltDeg, trHead.t);
@@ -267,8 +315,11 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
   const leftArmDeg = lerp(aA.leftArmDeg, aB.leftArmDeg, trArm.t);
   const leftForearmDeg = lerp(aA.leftForearmDeg, aB.leftForearmDeg, trArm.t);
   const rightArmDeg = lerp(aA.rightArmDeg, aB.rightArmDeg, trArm.t);
-  const rightForearmDeg = lerp(aA.rightForearmDeg, aB.rightForearmDeg, trArm.t);
-  const coatFlare = lerp(pA.coatFlare, pB.coatFlare, trOrbit.t);
+  const rightForearmDeg = lerp(
+    aA.rightForearmDeg,
+    aB.rightForearmDeg,
+    trArm.t
+  );
 
   const tremorAmp = lerp(pA.tremorAmp, pB.tremorAmp, trBody.t);
   const tremorX = Math.sin(frame * 1.9) * tremorAmp;
@@ -276,9 +327,13 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
 
   const heartColor = lerpColor(pA.heartColor, pB.heartColor, trBody.t);
   const heartGlow = lerp(pA.heartGlow, pB.heartGlow, trBody.t);
-  const heartPulse =
-    trBody.b.emotion === "anxious" ? 1 + 0.14 * Math.sin(frame * 0.55) : 1 + 0.04 * Math.sin(frame * 0.12);
-  const heartRadius = lerp(pA.heartRadius, pB.heartRadius, trBody.t) * heartPulse;
+  const isUrgent =
+    trBody.b.emotion === "anxious" || trBody.b.emotion === "angry";
+  const heartPulse = isUrgent
+    ? 1 + 0.14 * Math.sin(frame * 0.55)
+    : 1 + 0.04 * Math.sin(frame * 0.12);
+  const heartRadius =
+    lerp(pA.heartRadius, pB.heartRadius, trBody.t) * heartPulse;
 
   const rimColor = lerpColor(pA.rimColor, pB.rimColor, trBody.t);
   const orbitSpread = lerp(oA.orbitSpread, oB.orbitSpread, trOrbit.t);
@@ -297,19 +352,23 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
       <defs>
         <radialGradient id="hmkHeartGlowV2" cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#FFFFFF" stopOpacity={heartGlow} />
-          <stop offset="38%" stopColor={heartColor} stopOpacity={heartGlow * 0.92} />
+          <stop
+            offset="38%"
+            stopColor={heartColor}
+            stopOpacity={heartGlow * 0.92}
+          />
           <stop offset="100%" stopColor={heartColor} stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="hmkCoatGradV2" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#1E293B" />
-          <stop offset="50%" stopColor="#0B1120" />
+        <linearGradient id="hmkBodyGradV23" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#111827" />
+          <stop offset="55%" stopColor="#070B14" />
           <stop offset="100%" stopColor="#030712" />
         </linearGradient>
       </defs>
 
       {/* Coupled Compass Orbitals */}
       {showOrbitals && (
-        <g transform={`translate(${hipX}, ${hipY - 125})`}>
+        <g transform={`translate(${hipX}, ${hipY - 155})`}>
           <g transform={`rotate(${frame * 0.28}) scale(${orbitSpread})`}>
             <circle
               cx="0"
@@ -317,12 +376,20 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
               r="225"
               fill="none"
               stroke={rimColor}
-              strokeWidth="1.6"
+              strokeWidth="1.4"
               strokeDasharray="16 14"
-              opacity="0.34"
+              opacity="0.3"
             />
-            <polygon points="0,-240 8,-222 -8,-222" fill={rimColor} opacity="0.78" />
-            <polygon points="0,240 8,222 -8,222" fill={rimColor} opacity="0.5" />
+            <polygon
+              points="0,-240 7,-223 -7,-223"
+              fill={rimColor}
+              opacity="0.72"
+            />
+            <polygon
+              points="0,240 7,223 -7,223"
+              fill={rimColor}
+              opacity="0.45"
+            />
           </g>
           <g transform={`rotate(${-frame * 0.42}) scale(${orbitSpread * 0.88})`}>
             <circle
@@ -331,9 +398,9 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
               r="180"
               fill="none"
               stroke={heartColor}
-              strokeWidth="1.5"
+              strokeWidth="1.4"
               strokeDasharray="5 12"
-              opacity="0.42"
+              opacity="0.38"
             />
           </g>
         </g>
@@ -343,91 +410,74 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
       <ellipse
         cx={hipX}
         cy={905 + stageY}
-        rx={95 + Math.abs(spineBend)}
-        ry={18}
+        rx={75 + Math.abs(spineBend)}
+        ry={15}
         fill={heartColor}
-        opacity={0.22 + heartGlow * 0.16}
+        opacity={0.2 + heartGlow * 0.16}
       />
 
-      {/* Articulated Legs with Knee Bend */}
+      {/* Sleek Minimalist Legs (No coat flaps / no shorts) */}
       <g transform={`translate(${hipX}, ${hipY})`}>
         {/* Left Leg */}
-        <g transform={`rotate(${-kneeBend * 0.4})`}>
+        <g transform={`rotate(${kneeBend * 0.22})`}>
           <path
-            d="M-32,0 L-44,140 L-36,285"
+            d="M-20,-4 L-26,142 L-22,285"
             fill="none"
-            stroke="#0A0F1C"
-            strokeWidth="34"
+            stroke="#070B14"
+            strokeWidth="22"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <path
-            d="M-47,4 L-58,140 L-50,285"
+            d="M-30,0 L-36,142 L-32,282"
             fill="none"
             stroke={rimColor}
-            strokeWidth="2"
-            opacity="0.5"
+            strokeWidth="1.6"
+            opacity="0.45"
           />
         </g>
         {/* Right Leg */}
-        <g transform={`rotate(${kneeBend * 0.55})`}>
+        <g transform={`rotate(${-kneeBend * 0.28})`}>
           <path
-            d="M32,0 L46,140 L38,285"
+            d="M20,-4 L26,142 L22,285"
             fill="none"
-            stroke="#0A0F1C"
-            strokeWidth="34"
+            stroke="#070B14"
+            strokeWidth="22"
             strokeLinecap="round"
             strokeLinejoin="round"
           />
           <path
-            d="M47,4 L60,140 L52,285"
+            d="M30,0 L36,142 L32,282"
             fill="none"
             stroke={rimColor}
-            strokeWidth="2"
-            opacity="0.5"
+            strokeWidth="1.6"
+            opacity="0.45"
           />
         </g>
-
-        {/* Tailored Coat Hem Tails (Smooth Follow-Through) */}
-        <path
-          d={`M-54,-8 C-60,55 ${-66 * coatFlare},115 ${-56 * coatFlare},148 L-14,138 C-18,90 -16,35 -14,-6 Z`}
-          fill="url(#hmkCoatGradV2)"
-          stroke={rimColor}
-          strokeWidth="1.5"
-          opacity="0.9"
-        />
-        <path
-          d={`M54,-8 C60,55 ${66 * coatFlare},115 ${56 * coatFlare},148 L14,138 C18,90 16,35 14,-6 Z`}
-          fill="url(#hmkCoatGradV2)"
-          stroke={rimColor}
-          strokeWidth="1.5"
-          opacity="0.9"
-        />
       </g>
 
-      {/* Hierarchical Upper Body (Spine -> Shoulders/Coat -> Lapels -> Heart -> Arms -> Neck/Head) */}
+      {/* Hierarchical Upper Body (Sleek Coatless Silhouette: Spine -> Torso -> Heart -> Arms -> Neck/Head) */}
       <g
-        transform={`translate(${hipX}, ${hipY}) rotate(${spineBend + facingDeg * 0.2})`}
+        transform={`translate(${hipX}, ${hipY}) rotate(${
+          spineBend + facingDeg * 0.2
+        })`}
       >
-        {/* Sculpted Torso / Tailored Coat */}
+        {/* Sleek Tapered Minimalist Torso (No coat, no lapels) */}
         <path
-          d="M-56,8 C-62,-65 -84,-155 -78,-218 C-74,-242 -36,-256 0,-256 C36,-256 74,-242 78,-218 C84,-155 62,-65 56,8 Z"
-          fill="url(#hmkCoatGradV2)"
+          d="M-28,6 C-34,-68 -48,-156 -44,-224 C-42,-246 -20,-256 0,-256 C20,-256 42,-246 44,-224 C48,-156 34,-68 28,6 C16,12 -16,12 -28,6 Z"
+          fill="url(#hmkBodyGradV23)"
           stroke={rimColor}
-          strokeWidth="2.8"
-        />
-        {/* Coat Lapels & Collar Detail */}
-        <path
-          d="M-24,-254 L-44,-210 L-12,-145 M24,-254 L44,-210 L12,-145"
-          fill="none"
-          stroke={rimColor}
-          strokeWidth="2.2"
-          opacity="0.8"
+          strokeWidth="2"
         />
 
         {/* Emotional Heart Core */}
         <g transform="translate(0, -155)">
-          <circle cx="0" cy="0" r={heartRadius * 3.1} fill="url(#hmkHeartGlowV2)" />
+          <circle
+            cx="0"
+            cy="0"
+            r={heartRadius * 3.1}
+            fill="url(#hmkHeartGlowV2)"
+          />
           <circle
             cx="0"
             cy="0"
@@ -437,35 +487,135 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
             strokeOpacity={0.35 + heartGlow * 0.55}
             strokeWidth="2"
           />
-          <circle cx="0" cy="0" r={heartRadius * 0.4} fill="#FFFFFF" opacity={heartGlow * 0.9} />
+          <circle
+            cx="0"
+            cy="0"
+            r={heartRadius * 0.4}
+            fill={"#FFFFFF"}
+            opacity={heartGlow * 0.9}
+          />
         </g>
 
-        {/* Left Articulated Arm + Hand */}
-        <g transform={`translate(-76, -214) rotate(${leftArmDeg})`}>
+        {/* Left Slim Articulated Arm + Hand */}
+        <g transform={`translate(-44, -220) rotate(${leftArmDeg})`}>
           <path
-            d="M0,0 L-12,115"
-            stroke="#0B1120"
-            strokeWidth="28"
+            d="M0,0 L-10,112"
+            stroke="#070B14"
+            strokeWidth="19"
             strokeLinecap="round"
           />
-          <path d="M-13,4 L-24,112" stroke={rimColor} strokeWidth="2.2" opacity="0.75" />
-          <g transform={`translate(-12, 115) rotate(${leftForearmDeg})`}>
-            <path d="M0,0 L8,104" stroke="#0B1120" strokeWidth="23" strokeLinecap="round" />
-            <path d="M-10,6 L-3,100" stroke={rimColor} strokeWidth="1.8" opacity="0.7" />
-            <g transform="translate(8, 108)">
+          <path
+            d="M-9,6 L-18,110"
+            stroke={rimColor}
+            strokeWidth="1.6"
+            opacity="0.6"
+          />
+          <g transform={`translate(-10, 112) rotate(${leftForearmDeg})`}>
+            <path
+              d="M0,0 L6,102"
+              stroke="#070B14"
+              strokeWidth="15"
+              strokeLinecap="round"
+            />
+            <path
+              d="M-7,6 L-2,98"
+              stroke={rimColor}
+              strokeWidth="1.4"
+              opacity="0.55"
+            />
+            <g transform="translate(6, 105)">
               <HandSilhouette pose={handPose} side="left" rimColor={rimColor} />
             </g>
           </g>
         </g>
 
-        {/* Right Articulated Arm + Hand */}
-        <g transform={`translate(76, -214) rotate(${rightArmDeg})`}>
+        {/* Right Slim Articulated Arm + Hand */}
+        <g transform={`translate(44, -220) rotate(${rightArmDeg})`}>
           <path
-            d="M0,0 L12,115"
-            stroke="#0B1120"
-            strokeWidth="28"
+            d="M0,0 L10,112"
+            stroke="#070B14"
+            strokeWidth="19"
             strokeLinecap="round"
           />
-          <path d="M13,4 L24,112" stroke={rimColor} strokeWidth="2.2" opacity="0.75" />
-          <g transform={`translate(12, 115) rotate(${rightForearmDeg})`}>
-            <path ô‰4À°À0´à°ÄÀÐˆÍÑÉ½­”ôˆŒÁÄÄÈÀˆÍÑÉ½­•]¥‘Ñ ôˆÈÌˆÍÑÉ½­•1¥¹•…Àô‰É½Õ¹ˆ€¼ø(€€€€€€€€€€€€ñÁ…Ñ ô‰4ÄÀ°Ø0Ì°ÄÀÀˆÍÑÉ½­”õíÉ¥µ½±½ÉôÍÑÉ½­•]¥‘Ñ ôˆÄ¸àˆ½Á…¥ÑäôˆÀ¸Üˆ€¼ø(€€€€€€€€€€€€ñœÑÉ…¹Í™½É´ô‰ÑÉ…¹Í±…Ñ” ´à°€ÄÀà¤ˆø(€€€€€€€€€€€€€€ñ!…¹‘M¥±¡½Õ•ÑÑ”Á½Í”õí¡…¹‘A½Í•ôÍ¥‘”ô‰É¥¡ÐˆÉ¥µ½±½ÈõíÉ¥µ½±½Éô€¼ø(€€€€€€€€€€€€ð½œø(€€€€€€€€€€ð½œø(€€€€€€€€ð½œø((€€€€€€€ì¼¨9•¬€˜…•±•ÍÌ!•…Ý¥Ñ 1Õµ¥¹½ÕÌ	É½Ü€¬…é”Y¥Í½È€¨½ô(€€€€€€€€ñœÑÉ…¹Í™½É´õíÑÉ…¹Í±…Ñ” ‘í™…¥¹•œ€¨€À¸ÐÕô°€´ÈØÈ¤É½Ñ…Ñ” ‘í¡•…‘A¥Ñ¡ô¥ôø(€€€€€€€€€ì¼¨9•¬€¨½ô(€€€€€€€€€€ñÉ•Ðàôˆ´ÄÔˆäôˆ´ÈÈˆÝ¥‘Ñ ôˆÌÀˆ¡•¥¡ÐôˆÌÈˆÉàôˆÄÀˆ™¥±°ôˆŒÁÄÄÈÀˆ€¼ø(€€€€€€€€€ì¼¨MÕ±ÁÑ•!•…M¥±¡½Õ•ÑÑ”€¨½ô(€€€€€€€€€€ñÁ…Ñ (€€€€€€€€€€€ô‰4À°´ÄÈÈÌØ°´ÄÈÈ€ÔÈ°´äÐ€ÔÀ°´ÔØÐà°´ÈÐ€Èà°È€À°Ð´Èà°È€´Ðà°´ÈÐ€´ÔÀ°´ÔØ´ÔÈ°´äÐ€´ÌØ°´ÄÈÈ€À°´ÄÈÈhˆ(€€€€€€€€€€€™¥±°ô‰ÕÉ° ¡µ­½…ÑÉ…‘XÈ¤ˆ(€€€€€€€€€€€ÍÑÉ½­”õíÉ¥µ½±½Éô(€€€€€€€€€€€ÍÑÉ½­•]¥‘Ñ ôˆÈ¸Øˆ(€€€€€€€€€€¼ø((€€€€€€€€€ì¼¨1Õµ¥¹½ÕÌ	É½Ü€¬…é”Y¥Í½È€¡Í¡¥™ÑÌÝ¥Ñ ™…¥¹œ€˜…é•`½d¤€¨½ô(€€€€€€€€€€ñœÑÉ…¹Í™½É´õíÑÉ…¹Í±…Ñ” ‘í™…¥¹•œ€¨€À¸ÔÔ€¬…é•aô°€‘ì´ØÀ€¬…é•eô¥ôø(€€€€€€€€€€€ì¼¨1•™Ð€˜I¥¡Ð1Õµ¥¹½ÕÌ	É½Ü1¥¹•Ì€¨½ô(€€€€€€€€€€€€ñ±¥¹”(€€€€€€€€€€€€€àÄôˆ´Èàˆ(€€€€€€€€€€€€€äÄõì´ÄÈ€¬‰É½Ý1¥™Ñô(€€€€€€€€€€€€€àÈôˆ´Üˆ(€€€€€€€€€€€€€äÈõì´ÄÈ€¬‰É½Ý1¥™Ð€¬‰É½ÝQ¥±Ð€¨€À¸ÐÉô(€€€€€€€€€€€€€ÍÑÉ½­”õíÉ¥µ½±½Éô(€€€€€€€€€€€€€ÍÑÉ½­•]¥‘Ñ ôˆÌ¸Ôˆ(€€€€€€€€€€€€€ÍÑÉ½­•1¥¹•…Àô‰É½Õ¹ˆ(€€€€€€€€€€€€¼ø(€€€€€€€€€€€€ñ±¥¹”(€€€€€€€€€€€€€àÄôˆÜˆ(€€€€€€€€€€€€€äÄõì´ÄÈ€¬‰É½Ý1¥™Ð€¬‰É½ÝQ¥±Ð€¨€À¸ÐÉô(€€€€€€€€€€€€€àÈôˆÈàˆ(€€€€€€€€€€€€€äÈõì´ÄÈ€¬‰É½Ý1¥™Ñô(€€€€€€€€€€€€€ÍÑÉ½­”õíÉ¥µ½±½Éô(€€€€€€€€€€€€€ÍÑÉ½­•]¥‘Ñ ôˆÌ¸Ôˆ(€€€€€€€€€€€€€ÍÑÉ½­•1¥¹•…Àô‰É½Õ¹ˆ(€€€€€€€€€€€€¼ø((€€€€€€€€€€€ì¼¨5¥¹¥µ…°å”µM±¥Ð€¼…é”±¥¹Ð€¨½ô(€€€€€€€€€€€€ñ•±±¥ÁÍ”(€€€€€€€€€€€€€àôˆ´ÄØˆ(€€€€€€€€€€€€€äôˆÐˆ(€€€€€€€€€€€€€Éàôˆàˆ(€€€€€€€€€€€€€ÉäõìÌ¸È€¨•å•Á•ÉÑÕÉ•ô(€€€€€€€€€€€€€™¥±°õí¡•…ÉÑ½±½È€ôôô€ˆŒÌÌÐÄÔÔˆ€ü€ˆŒäÑÍàˆ€è€ˆá‰ô(€€€€€€€€€€€€€½Á…¥ÑäõìÀ¸ÜÕô(€€€€€€€€€€€€¼ø(€€€€€€€€€€€€ñ•±±¥ÁÍ”(€€€€€€€€€€€€€àôˆÄØˆ(€€€€€€€€€€€€€äôˆÐˆ(€€€€€€€€€€€€€Éàôˆàˆ(€€€€€€€€€€€€€ÉäõìÌ¸È€¨•å•Á•ÉÑÕÉ•ô(€€€€€€€€€€€€€™¥±°õí¡•…ÉÑ½±½È€ôôô€ˆŒÌÌÐÄÔÔˆ€ü€ˆŒäÑÍàˆ€è€ˆá‰ô(€€€€€€€€€€€€€½Á…¥ÑäõìÀ¸ÜÕô(€€€€€€€€€€€€¼ø(€€€€€€€€€€ð½œø(€€€€€€€€ð½œø(€€€€€€ð½œø(€€€€ð½ÍÙœø(€€¤ì)ôì
+          <path
+            d="M9,6 L18,110"
+            stroke={rimColor}
+            strokeWidth="1.6"
+            opacity="0.6"
+          />
+          <g transform={`translate(10, 112) rotate(${rightForearmDeg})`}>
+            <path
+              d="M0,0 L-6,102"
+              stroke="#070B14"
+              strokeWidth="15"
+              strokeLinecap="round"
+            />
+            <path
+              d="M7,6 L2,98"
+              stroke={rimColor}
+              strokeWidth="1.4"
+              opacity="0.55"
+            />
+            <g transform="translate(-6, 105)">
+              <HandSilhouette
+                pose={handPose}
+                side="right"
+                rimColor={rimColor}
+              />
+            </g>
+          </g>
+        </g>
+
+        {/* Neck & Sculpted Head with Luminous Brow + Gaze Visor */}
+        <g transform={`translate(${facingDeg * 0.45}, -262) rotate(${headPitch})`}>
+          <rect x="-12" y="-22" width="24" height="32" rx="10" fill="#070B14" />
+          <path
+            d="M0,-120 C35,-120 50,-92 48,-55 C46,-24 27,2 0,4 C-27,2 -46,-24 -48,-55 C-50,-92 -35,-120 0,-120 Z"
+            fill="url(#hmkBodyGradV23)"
+            stroke={rimColor}
+            strokeWidth="2.4"
+          />
+
+          {/* Luminous Brow + Gaze Visor */}
+          <g transform={`translate(${facingDeg * 0.55 + gazeX}, ${-60 + gazeY})`}>
+            <line
+              x1="-28"
+              y1={-12 + browLift}
+              x2="-7"
+              y2={-12 + browLift + browTilt * 0.42}
+              stroke={rimColor}
+              strokeWidth="3.5"
+              strokeLinecap="round"
+            />
+            <line
+              x1="7"
+              y1={-12 + browLift + browTilt * 0.42}
+              x2="28"
+              y2={-12 + browLift}
+              stroke={rimColor}
+              strokeWidth="3.5"
+              strokeLinecap="round"
+            />
+
+            <ellipse
+              cx="-16"
+              cy="4"
+              rx="8"
+              ry={3.2 * eyeAperture}
+              fill={heartColor === "#2563EB" || heartColor === "#0EA5E9" ? "#BFDBFE" : "#F8FAFC"}
+              opacity={0.78}
+            />
+            <ellipse
+              cx="16"
+              cy="4"
+              rx="8"
+              ry={3.2 * eyeAperture}
+              fill={heartColor === "#2563EB" || heartColor === "#0EA5E9" ? "#BFDBFE" : "#F8FAFC"}
+              opacity={0.78}
+            />
+          </g>
+        </g>
+      </g>
+    </svg>
+  );
+};

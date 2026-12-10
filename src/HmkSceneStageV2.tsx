@@ -2,9 +2,7 @@ import React from "react";
 import {
   AbsoluteFill,
   Easing,
-  Img,
   interpolate,
-  staticFile,
   useCurrentFrame,
 } from "remotion";
 import { ActorEmotion, ActorV2Keyframe } from "./HmkActorRigV2";
@@ -19,13 +17,13 @@ export interface CameraCut {
   panYFrom?: number;
   panYTo?: number;
   tiltDeg?: number;
-  glassWallGap?: number; // px from center; smaller = claustrophobic cage
+  glassWallGap?: number; // px from center; omit or >= 700 for clean open void
 }
 
 export interface HmkSceneStageV2Props {
   cameraCuts: CameraCut[];
   actorKeyframes: ActorV2Keyframe[];
-  backgroundLayer?: React.ReactNode; // For Depth-Layered Text behind actor!
+  backgroundLayer?: React.ReactNode; // For Depth-Layered Text behind actor
   children?: React.ReactNode;
 }
 
@@ -33,33 +31,59 @@ const LIGHT_MAP: Record<
   ActorEmotion,
   { eventRgb: string; eventOpacity: number; ambientRgb: string }
 > = {
-  depressed: { eventRgb: "71, 85, 105", eventOpacity: 0.22, ambientRgb: "15, 23, 42" },
-  anxious: { eventRgb: "239, 68, 68", eventOpacity: 0.46, ambientRgb: "35, 12, 18" },
-  explaining: { eventRgb: "245, 158, 11", eventOpacity: 0.34, ambientRgb: "20, 27, 45" },
-  clarity: { eventRgb: "251, 191, 36", eventOpacity: 0.52, ambientRgb: "26, 32, 46" },
+  depressed: {
+    eventRgb: "37, 99, 235", // Deep emotional blue
+    eventOpacity: 0.24,
+    ambientRgb: "8, 18, 44", // Dark cold abyss
+  },
+  numb: {
+    eventRgb: "14, 165, 233", // Frost cyan-blue
+    eventOpacity: 0.16,
+    ambientRgb: "6, 15, 32",
+  },
+  anxious: {
+    eventRgb: "239, 68, 68",
+    eventOpacity: 0.44,
+    ambientRgb: "35, 12, 18",
+  },
+  angry: {
+    eventRgb: "220, 38, 38",
+    eventOpacity: 0.5,
+    ambientRgb: "42, 10, 14",
+  },
+  explaining: {
+    eventRgb: "245, 158, 11",
+    eventOpacity: 0.32,
+    ambientRgb: "20, 27, 45",
+  },
+  clarity: {
+    eventRgb: "251, 191, 36",
+    eventOpacity: 0.5,
+    ambientRgb: "26, 32, 46",
+  },
 };
 
 function getEmotion(frame: number, keyframes: ActorV2Keyframe[]): ActorEmotion {
   const sorted = [...keyframes].sort((a, b) => a.frame - b.frame);
-  let active: ActorEmotion = sorted[0]?.emotion ?? "explaining";
+  let active: ActorEmotion = sorted[0]?.emotion ?? "depressed";
   for (const kf of sorted) {
     if (frame >= kf.frame) active = kf.emotion;
   }
   return active;
 }
 
-const PARTICLES = Array.from({ length: 20 }, (_, i) => ({
+const PARTICLES = Array.from({ length: 18 }, (_, i) => ({
   id: i,
   x: ((i * 193) % 980) + 50,
   y: ((i * 317) % 1700) + 110,
-  size: 2.5 + (i % 4) * 1.4,
-  speedY: 0.4 + (i % 5) * 0.22,
+  size: 2.2 + (i % 4) * 1.2,
+  speedY: 0.35 + (i % 5) * 0.2,
   phase: i * 0.85,
 }));
 
 export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
   cameraCuts,
-  actorKeyframes: ActorV2Keyframe[],
+  actorKeyframes,
   backgroundLayer,
   children,
 }) => {
@@ -67,7 +91,6 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
   const emotion = getEmotion(frame, actorKeyframes);
   const light = LIGHT_MAP[emotion];
 
-  // Active hard-cut camera segment
   const cut =
     cameraCuts.find((c) => frame >= c.startFrame && frame < c.endFrame) ??
     cameraCuts[cameraCuts.length - 1];
@@ -80,50 +103,58 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
   });
 
   const zoom = cut.zoomFrom + (cut.zoomTo - cut.zoomFrom) * t;
-  const panX = (cut.panXFrom ?? 0) + ((cut.panXTo ?? 0) - (cut.panXFrom ?? 0)) * t;
-  const panY = (cut.panYFrom ?? 0) + ((cut.panYTo ?? 0) - (cut.panYFrom ?? 0)) * t;
+  const panX =
+    (cut.panXFrom ?? 0) + ((cut.panXTo ?? 0) - (cut.panXFrom ?? 0)) * t;
+  const panY =
+    (cut.panYFrom ?? 0) + ((cut.panYTo ?? 0) - (cut.panYFrom ?? 0)) * t;
   const tilt = cut.tiltDeg ?? 0;
 
-  // Reactive Glassmorphic Cage Walls
-  const wallGap = cut.glassWallGap ?? (emotion === "anxious" ? 190 : emotion === "clarity" ? 560 : 380);
-  const wallOpacity = emotion === "clarity" ? 0.14 : emotion === "anxious" ? 0.62 : 0.34;
-  const pulse = emotion === "anxious" ? 0.09 * Math.sin(frame * 0.55) : 0;
+  const showGlassWalls =
+    cut.glassWallGap !== undefined && cut.glassWallGap < 500;
+  const wallGap = cut.glassWallGap ?? 900;
+  const wallOpacity =
+    emotion === "clarity" ? 0.14 : emotion === "anxious" || emotion === "angry" ? 0.56 : 0.3;
+  const pulse =
+    emotion === "anxious" || emotion === "angry"
+      ? 0.08 * Math.sin(frame * 0.55)
+      : 0;
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#04060A", overflow: "hidden" }}>
       <AbsoluteFill
         style={{
           transform: `translate(${panX}px, ${panY}px) scale(${zoom}) rotate(${tilt}deg)`,
-          transformOrigin: "50% 52%",
+          transformOrigin: "50% 42%",
         }}
       >
-        {/* Hybrid Compass Texture */}
-        <AbsoluteFill
-          style={{
-            opacity: 0.2,
-            transform: `scale(1.18) rotate(${frame * 0.05}deg)`,
-            filter: "contrast(1.15) saturate(0.8)",
-          }}
+        {/* Clean Procedural Compass Grid (Zero ghost human silhouettes!) */}
+        <svg
+          width={1080}
+          height={1920}
+          viewBox="0 0 1080 1920"
+          style={{ position: "absolute", inset: 0, opacity: 0.14, pointerEvents: "none" }}
         >
-          <Img
-            src={staticFile("assets/compass_base.jpg")}
-            style={{ width: "100%", height: "100%", objectFit: "cover" }}
-          />
-        </AbsoluteFill>
+          <g transform={`translate(540, 465) rotate(${frame * 0.06})`}>
+            <circle cx="0" cy="0" r="360" fill="none" stroke={`rgb(${light.eventRgb})`} strokeWidth="1" strokeDasharray="4 14" />
+            <circle cx="0" cy="0" r="490" fill="none" stroke="#94A3B8" strokeWidth="0.8" strokeDasharray="12 24" />
+            <line x1="-540" y1="0" x2="540" y2="0" stroke="#475569" strokeWidth="0.6" opacity="0.4" />
+            <line x1="0" y1="-540" x2="0" y2="540" stroke="#475569" strokeWidth="0.6" opacity="0.4" />
+          </g>
+        </svg>
 
         {/* Ambient Wash */}
         <AbsoluteFill
           style={{
-            background: `radial-gradient(ellipse at 50% 24%, rgba(${light.ambientRgb}, 0.74) 0%, rgba(4, 6, 10, 0.94) 74%, #04060A 100%)`0,
+            background: `radial-gradient(ellipse at 50% 24%, rgba(${light.ambientRgb}, 0.72) 0%, rgba(4, 6, 10, 0.95) 72%, #04060A 100%)`,
           }}
         />
 
-        {/* Event Bloom */}
+        {/* Event Bloom centered on Heart (y=465 -> ~24.2% or ~45% depending on framing) */}
         <AbsoluteFill
           style={{
-            background: `radial-gradient(circle at 50% 53%, rgba(${light.eventRgb}, $t
+            background: `radial-gradient(circle at 50% 28%, rgba(${light.eventRgb}, ${
               light.eventOpacity + pulse
-            }) 0%, rgba(${light.eventRgb}, ${(light.eventOpacity + pulse) * 0.3}) 30%, transparent 65%)`,
+            }) 0%, rgba(${light.eventRgb}, ${(light.eventOpacity + pulse) * 0.28}) 28%, transparent 62%)`,
             mixBlendMode: "screen",
           }}
         />
@@ -131,62 +162,70 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
         {/* Depth-Layered Typography / Props Behind Actor */}
         {backgroundLayer && <AbsoluteFill>{backgroundLayer}</AbsoluteFill>}
 
-        {/* Reactive Floor Ripples (Crimson cracks on anxiety / Gold bloom on clarity) */}
+        {/* Reactive Floor Ripple centered under x=540 */}
         <div
           style={{
             position: "absolute",
             left: "50%",
-            bottom: 240,
-            width: emotion === "clarity" ? 900 : 620,
-            height: 120,
+            bottom: 830,
+            width: emotion === "clarity" ? 860 : 580,
+            height: 110,
             transform: "translateX(-50%)",
             borderRadius: "50%",
             border:
-              emotion === "anxious"
-                ? `2px solid rgba(239, 68, 68, ${ 0.45 + pulse * 2})`
+              emotion === "anxious" || emotion === "angry"
+                ? `2px solid rgba(239, 68, 68, ${0.42 + pulse * 2})`
+                : emotion === "depressed" || emotion === "numb"
+                ? `1.5px solid rgba(${light.eventRgb}, 0.35)`
                 : emotion === "clarity"
-                ? "2px solid rgba(251, 191, 36, 0.55)"
+                ? "2px solid rgba(251, 191, 36, 0.5)"
                 : "1px solid rgba(148, 163, 184, 0.2)",
             boxShadow:
-              emotion === "anxious"
-                ? "0 0 40px rgba(239, 68, 68, 0.35)"
+              emotion === "anxious" || emotion === "angry"
+                ? "0 0 36px rgba(239, 68, 68, 0.3)"
+                : emotion === "depressed"
+                ? "0 0 40px rgba(37, 99, 235, 0.25)"
                 : emotion === "clarity"
-                ? "0 0 65px rgba(251, 191, 36, 0.35)"
+                ? "0 0 60px rgba(251, 191, 36, 0.3)"
                 : "none",
           }}
         />
 
-        {/* Reactive Glassmorphic Corridor Walls */}
-        <div
-          style={{
-            position: "absolute",
-            top: 220,
-            bottom: 220,
-            left: 540 - wallGap - 220,
-            width: 220,
-            borderRadius: 28,
-            background:
-              "linear-gradient(90deg, rgba(15,23,42,0.12) 0%, rgba(148,163,184,0.14) 100%)",
-            borderRight: `2px solid rgba(${light.eventRgb}, ${wallOpacity})`,
-            boxShadow: `12px 0 38px rgba(${light.eventRgb}, ${wallOpacity * 0.35})`,
-            opacity: wallOpacity,
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            top: 220,
-            bottom: 220,
-            left: 540 + wallGap,
-            width: 220,
-            borderRadius: 28,
-            background:
-              "linear-gradient(270deg, rgba(15,23,42,0.12) 0%, rgba(148,163,184,0.14) 100%)",
-            borderLeft: `2px solid rgba(${light.eventRgb}, ${wallOpacity})`,
-            boxShadow: `-12px 0 38px rgba(${light.eventRgb}, ${wallOpacity * 0.35})`,
-            opacity: wallOpacity,
-          }}
-        />
+        {/* Optional Glassmorphic Corridor Walls */}
+        {showGlassWalls && (
+          <>
+            <div
+              style={{
+                position: "absolute",
+                top: 220,
+                bottom: 220,
+                left: 540 - wallGap - 220,
+                width: 220,
+                borderRadius: 28,
+                background:
+                  "linear-gradient(90deg, rgba(15,23,42,0.12) 0%, rgba(148,163,184,0.14) 100%)",
+                borderRight: `2px solid rgba(${light.eventRgb}, ${wallOpacity})`,
+                boxShadow: `12px 0 38px rgba(${light.eventRgb}, ${wallOpacity * 0.35})`,
+                opacity: wallOpacity,
+              }}
+            />
+            <div
+              style={{
+                position: "absolute",
+                top: 220,
+                bottom: 220,
+                left: 540 + wallGap,
+                width: 220,
+                borderRadius: 28,
+                background:
+                  "linear-gradient(270deg, rgba(15,23,42,0.12) 0%, rgba(148,163,184,0.14) 100%)",
+                borderLeft: `2px solid rgba(${light.eventRgb}, ${wallOpacity})`,
+                boxShadow: `-12px 0 38px rgba(${light.eventRgb}, ${wallOpacity * 0.35})`,
+                opacity: wallOpacity,
+              }}
+            />
+          </>
+        )}
 
         {/* Foreground Actor & Visual Props */}
         <AbsoluteFill>{children}</AbsoluteFill>
@@ -194,7 +233,8 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
         {/* Depth Dust Particles */}
         <AbsoluteFill style={{ pointerEvents: "none" }}>
           {PARTICLES.map((p) => {
-            const py = (p.y - frame * p.speedY + 1920) % 1920;
+            const dir = emotion === "depressed" || emotion === "numb" ? 1 : -1;
+            const py = (p.y + dir * frame * p.speedY + 1920) % 1920;
             const px = p.x + Math.sin(frame * 0.045 + p.phase) * 16;
             return (
               <div
@@ -207,12 +247,14 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
                   height: p.size,
                   borderRadius: "50%",
                   backgroundColor:
-                    emotion === "anxious"
+                    emotion === "anxious" || emotion === "angry"
                       ? "#FCA5A5"
+                      : emotion === "depressed" || emotion === "numb"
+                      ? "#93C5FD"
                       : emotion === "clarity"
                       ? "#FDE68A"
                       : "#CBD5E1",
-                  opacity: 0.28,
+                  opacity: 0.25,
                 }}
               />
             );
@@ -225,7 +267,7 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
         style={{
           pointerEvents: "none",
           background:
-            "radial-gradient(circle at 50% 50%, transparent 46%, rgba(2, 4, 8, 0.78) 100%)",
+            "radial-gradient(circle at 50% 50%, transparent 44%, rgba(2, 4, 8, 0.82) 100%)",
         }}
       />
     </AbsoluteFill>
