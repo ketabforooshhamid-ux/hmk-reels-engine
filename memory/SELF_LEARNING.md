@@ -21,3 +21,11 @@
 ### [L-005] Screenshot Audit (`1796905531902.jpeg`) — Subtitle Size & Heart Alignment
 - **Diagnosis:** `fontSize: 34` and `bottom: 250px` were too small and collided with Instagram's `hamidhmk.ir` profile row; props at `y=900` landed at the actor's feet instead of the chest (`y=465`). Also triangular coat flaps looked stiff.
 - **Fix:** Updated `HmkCaptionTrack.tsx` to `fontSize: 48`, `bottomOffsetPx: 410`; smoothed coat hem tails in `HmkActorRigV2.tsx`; aligned `ReelBreadcrumbingV22_60s.tsx` props/sun/tether to `y=465` and `transformOrigin: "540px 610px"`.
+
+### [L-006] V2.3 Direction — Remove Coat, Blue Depression Palette, Literal Props & Two-Stage 5-5-5
+- **Diagnosis (User Feedback):**
+  1. The tailored coat / triangular lower silhouette adds subconscious visual heaviness ("چاق شدن و مثلثی بودن"). Keep the **luminous brow + eye-slit head details**, but **remove the coat/clothing** in favor of a sleek, clean minimalist human silhouette.
+  2. Expand emotional state design beyond Yellow/Red—specifically design a dedicated **Blue (`آبی`)** visual language for **Depression/Dejection** (instead of flat dull gray `#334155`).
+  3. Keep environment/stage styling consistent; fix **Persian RTL `<text>` layout/clipping** inside SVG Editorial Cutaways (`DopamineSlotCutaway` text overflow/overlap).
+  4. **Literal Mute-Test Props:** When narration references a concrete mechanism (e.g., "slot machine / قمار"), render the actual **spinning slot machine reels/lever**, not just a static line chart—so the story is 100% clear with zero audio/text.
+  5. **Two-Stage 5-5-5 + 3-Camp Execution (No Rushing):** Never skip deep reasoning under heavy production load. Run `5-5-5 + 3-Camp` to generate 3 options, then run `5-5-5 + 3-Camp` *again* to evaluate those 3 options and pick the best before coding/rendering.
