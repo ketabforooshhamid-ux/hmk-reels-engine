@@ -1,0 +1,17 @@
+{
+  "name": "hmk-reels-engine",
+  "version": "2.2.0",
+  "description": "hamidhmk.ir V2.2 Remotion Reels Engine",
+  "main": "src/index.ts",
+  "scripts": {
+    "build": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.549",
+    "@remotion/google-fonts": "4.0.549",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.549",
+    "zod": "4.6.7"
+  }
+}
