@@ -24,6 +24,228 @@ export const HMK_V2_FONT_CSS = `
 
 export const HMK_V2_FONT = "'VazirmatnLocal', sans-serif";
 
+export type CalloutPlacement =
+  | "top-center"
+  | "upper-left"
+  | "upper-right"
+  | "lower-third";
+
+const PLACEMENT_STYLES: Record<CalloutPlacement, React.CSSProperties> = {
+  "top-center": {
+    top: 150,
+    left: 64,
+    right: 64,
+    alignItems: "center",
+    textAlign: "center",
+  },
+  "upper-left": {
+    top: 185,
+    left: 64,
+    right: 220,
+    alignItems: "flex-start",
+    textAlign: "right",
+  },
+  "upper-right": {
+    top: 185,
+    left: 220,
+    right: 64,
+    alignItems: "flex-end",
+    textAlign: "right",
+  },
+  "lower-third": {
+    bottom: 240,
+    left: 64,
+    right: 64,
+    alignItems: "center",
+    textAlign: "center",
+  },
+};
+
+/**
+ * V1 Signature Callout Box (exact match to Screenshot_20261210_173421_Gallery.jpg):
+ * Dark glassmorphic card with 5px right accent bar, 54px bold white headline, and 30px colored subtitle.
+ */
+export const HmkKineticCallout: React.FC<{
+  title: string;
+  subtitle?: string;
+  placement?: CalloutPlacement;
+  accentColor?: string;
+  durationInFrames?: number;
+}> = ({
+  title,
+  subtitle,
+  placement = "upper-left",
+  accentColor = "#FBBF24",
+  durationInFrames = 90,
+}) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const enter = spring({
+    frame,
+    fps,
+    config: { damping: 16, stiffness: 165, mass: 0.9 },
+  });
+  const exit = interpolate(
+    frame,
+    [durationInFrames - 10, durationInFrames],
+    [1, 0],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+  );
+
+  const slideY = interpolate(enter, [0, 1], [22, 0]);
+  const placementStyle = PLACEMENT_STYLES[placement];
+
+  return (
+    <div
+      dir="rtl"
+      style={{
+        position: "absolute",
+        display: "flex",
+        flexDirection: "column",
+        gap: 10,
+        opacity: enter * exit,
+        transform: `translateY(${slideY}px)`,
+        padding: "18px 26px",
+        borderRadius: 20,
+        background: "rgba(9, 13, 22, 0.64)",
+        borderRight: `5px solid ${accentColor}`,
+        boxShadow: `0 16px 38px rgba(0,0,0,0.72), 0 0 28px ${accentColor}22`,
+        zIndex: 35,
+        ...placementStyle,
+      }}
+    >
+      <div
+        style={{
+          fontFamily: HMK_V2_FONT,
+          fontSize: 54,
+          lineHeight: 1.25,
+          fontWeight: 800,
+          color: "#F8FAFC",
+          textShadow: `0 6px 20px rgba(0,0,0,0.95), 0 0 22px ${accentColor}40`,
+        }}
+      >
+        {title}
+      </div>
+      {subtitle && (
+        <div
+          style={{
+            fontFamily: HMK_V2_FONT,
+            fontSize: 30,
+            fontWeight: 700,
+            color: accentColor,
+            textShadow: "0 4px 14px rgba(0,0,0,0.95)",
+          }}
+        >
+          {subtitle}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/** V1 Signature 0-2s Hook Banner */
+export const HmkHookBanner: React.FC<{
+  headline: string;
+  accentWord?: string;
+  subline?: string;
+  accentColor?: string;
+  durationInFrames?: number;
+}> = ({
+  headline,
+  accentWord,
+  subline,
+  accentColor = "#FBBF24",
+  durationInFrames = 60,
+}) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const enter = spring({
+    frame,
+    fps,
+    config: { damping: 14, stiffness: 190, mass: 0.8 },
+  });
+  const exit = interpolate(
+    frame,
+    [durationInFrames - 10, durationInFrames],
+    [1, 0],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+  );
+
+  const y = interpolate(enter, [0, 1], [34, 0]);
+  const scale = interpolate(enter, [0, 1], [0.94, 1]);
+  const parts = accentWord ? headline.split(accentWord) : [headline];
+
+  return (
+    <div
+      dir="rtl"
+      style={{
+        position: "absolute",
+        top: 155,
+        left: 56,
+        right: 56,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        textAlign: "center",
+        gap: 14,
+        opacity: enter * exit,
+        transform: `translateY(${y}px) scale(${scale})`,
+        padding: "24px 28px",
+        borderRadius: 24,
+        background:
+          "linear-gradient(180deg, rgba(15, 23, 42, 0.72) 0%, rgba(5, 7, 11, 0.45) 100%)",
+        border: "1px solid rgba(255, 255, 255, 0.12)",
+        boxShadow: `0 22px 48px rgba(0, 0, 0, 0.78), 0 0 36px ${accentColor}26`,
+        zIndex: 35,
+      }}
+    >
+      <div
+        style={{
+          fontFamily: HMK_V2_FONT,
+          fontSize: 64,
+          lineHeight: 1.25,
+          fontWeight: 800,
+          color: "#F8FAFC",
+          textShadow: `0 6px 24px rgba(0,0,0,0.95), 0 0 26px ${accentColor}44`,
+        }}
+      >
+        {accentWord && parts.length > 1 ? (
+          <>
+            {parts[0]}
+            <span
+              style={{
+                color: accentColor,
+                textShadow: `0 4px 22px ${accentColor}88, 0 6px 24px rgba(0,0,0,0.95)`,
+              }}
+            >
+              {accentWord}
+            </span>
+            {parts.slice(1).join(accentWord)}
+          </>
+        ) : (
+          headline
+        )}
+      </div>
+
+      {subline && (
+        <div
+          style={{
+            fontFamily: HMK_V2_FONT,
+            fontSize: 34,
+            fontWeight: 700,
+            color: "#CBD5E1",
+            textShadow: "0 4px 16px rgba(0,0,0,0.95)",
+          }}
+        >
+          {subline}
+        </div>
+      )}
+    </div>
+  );
+};
+
 /** Mode 1: Fast 0-2s Hook Punch (1-3 words, spring overshoot) */
 export const HookPunch: React.FC<{
   text: string;
@@ -124,9 +346,9 @@ export const GlassShardTag: React.FC<{
         left,
         padding: "16px 32px",
         borderRadius: 18,
-        background: "rgba(15, 23, 42, 0.58)",
-        border: `1.5px solid ${accentColor}77`,
-        boxShadow: `0 18px 40px rgba(0,0,0,0.75), 0 0 28px ${accentColor}33`,
+        background: "rgba(9, 13, 22, 0.64)",
+        borderRight: `5px solid ${accentColor}`,
+        boxShadow: `0 16px 38px rgba(0,0,0,0.72), 0 0 28px ${accentColor}22`,
         opacity: enter * exit,
         transform: `translateX(${interpolate(enter, [0, 1], [-40, 0])}px)`,
       }}
@@ -137,7 +359,7 @@ export const GlassShardTag: React.FC<{
           fontSize: 48,
           fontWeight: 800,
           color: "#F8FAFC",
-          textShadow: `0 4px 16px rgba(0,0,0,0.95)`,
+          textShadow: "0 4px 16px rgba(0,0,0,0.95)",
         }}
       >
         {text}
