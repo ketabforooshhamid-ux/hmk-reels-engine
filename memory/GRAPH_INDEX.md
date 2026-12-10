@@ -30,3 +30,4 @@ This graph prevents context-window drift. Every node links to concrete code, rul
   - `ep01` -> `src/ReelRumination60s.tsx` (1,401+ views — dark void + strong heart focal lock)
   - `ep02` -> `src/ReelSabotageV2_60s.tsx` (387 views — pre-V2.3; lesson: missing subtitles + multi-prop clutter)
   - `ep03` -> `src/ReelBreadcrumbingV22_60s.tsx` (**V2.3 Complete & Published to IG** — default neutral black opening, yellow anxiety, red anger, sleek centered actor, spinning slot machine + RTL cards, fixed captions)
+  - `ep04` -> `src/ReelGhostingV23_60s.tsx` (**V2.3 Ghosting / Zeigarnik Open Loop** — 62s, 1080x1920, -15 LUFS Persian VO, frozen typing `...` prop + RTL comparison cutaway, uploaded to Google Drive for review)
