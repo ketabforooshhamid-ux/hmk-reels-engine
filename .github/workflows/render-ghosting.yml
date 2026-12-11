@@ -22,6 +22,14 @@ on:
         description: "Exported Root component name"
         required: false
         default: "ReelGhostingV23Root"
+      envelope_json:
+        description: "Optional relative path inside src/ to overwrite with 30fps vocal envelope"
+        required: false
+        default: ""
+      sfx_cues:
+        description: "Optional path to V2.8 sfx_cues.json"
+        required: false
+        default: ""
 
 jobs:
   render:
@@ -44,11 +52,35 @@ jobs:
       - name: Preflight check & fetch assets
         run: bash scripts/preflight_check.sh
 
-      - name: Download mastered audio
+      - name: Download mastered audio & run V2.8 envelope + SFX engine
         run: |
           curl -sL "https://drive.google.com/uc?export=download&id=${{ github.event.inputs.audio_drive_id }}" -o audio_in.mp3
           ls -lh audio_in.mp3
-          ffmpeg -y -i audio_in.mp3 -ar 44100 -ac 1 audio_mix.wav
+          ffmpeg -y -i audio_in.mp3 -ar 44100 -ac 1 -sample_fmt s16 audio_mix.wav
+          FINAL_WAV="audio_mix.wav"
+          if [ -n "${{ github.event.inputs.envelope_json }}" ]; then
+            SFX_ARG=""
+            if [ -n "${{ github.event.inputs.sfx_cues }}" ]; then
+              SFX_ARG="--sfx-cues ${{ github.event.inputs.sfx_cues }}"
+            fi
+            python3 scripts/voiceover_pipeline.py \
+              --analyze-only \
+              --output-wav audio_mix.wav \
+              --envelope-json "src/${{ github.event.inputs.envelope_json }}" \
+              $SFX_ARG
+            if [ -f "audio_mix_sfx.wav" ]; then
+              FINAL_WAV="audio_mix_sfx.wav"
+            fi
+          fi
+          cp "$FINAL_WAV" audio_final.wav
+          ls -lh audio_final.wav
+
+      - name: Run V2.8 Mechanical QA Gate
+        run: |
+          TSX_PATH="src/${{ github.event.inputs.entry_module#./ }}.tsx"
+          if [ -f "$TSX_PATH" ]; then
+            python3 scripts/qa_gate.py "$TSX_PATH" --audio-wav audio_final.wav
+          fi
 
       - name: Render Remotion video-only
         run: |
@@ -62,8 +94,8 @@ jobs:
 
       - name: Mux audio and transcode IG-ready MP4
         run: |
-          ffmpeg -y -i out/raw.mp4 -i audio_mix.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k -shortest out/final.mp4
-          ffmpeg -y -i out/final.mp4 -c:v libx264 -preset medium -crf 24 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart "out/${{ github.event.inputs.out_name }}.mp4"
+          ffmpeg -y -i out/raw.mp4 -i audio_final.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k -shortest out/final.mp4
+          ffmpeg -y -i out/final.mp4 -c:v libx264 -preset medium -crf 26 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart "out/${{ github.event.inputs.out_name }}.mp4"
           ls -lh "out/${{ github.event.inputs.out_name }}.mp4"
 
       - name: Extract 5 mandatory QA frames
