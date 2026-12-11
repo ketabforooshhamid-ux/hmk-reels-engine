@@ -47,7 +47,10 @@
       "composition_id": "Reel-Ep5-GhostingPart2-60s",
       "tsx_file": "src/ReelEp5_GhostingPart2_60s.tsx",
       "topic": "گوستینگ قسمت ۲ — توهمِ داستان (Illusion of Story)",
-      "status": "qa_verified_ready",
+      "status": "published",
+      "ig_permalink": "https://www.instagram.com/reel/DgzUStKB-ba/",
+      "ig_media_id": "17916376071585638",
+      "drive_id": "1PQJjLLLkdamDBF-iPcrCgqgSxO2NptoQ",
       "duration_sec": 60,
       "voice_model": "HMK_v2",
       "audio_lufs": -14.0,
@@ -57,7 +60,8 @@
         "illusion_of_story",
         "part2",
         "v2.7"
-      ]
+      ],
+      "notes": "Published to @hamidhmk.ir; V2.7 Candle-Yellow heart + Over-the-Shoulder 3AM Chat + Hard Cut + IllusionVsRealityCutaway + Low-Angle Release. Note: improve inter-word pauses and pronunciation of 'بود' in Ep6+."
     }
   ]
 }
