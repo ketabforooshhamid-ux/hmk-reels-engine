@@ -45,7 +45,12 @@ jobs:
       - name: Render Remotion video-only
         run: |
           mkdir -p out/qa
-          npx remotion render src/index.ts "${{ github.event.inputs.comp_id }}" out/raw.mp4 --concurrency=2 --log=error
+          cat << 'EOF' > src/ghosting-entry.ts
+          import { registerRoot } from "remotion";
+          import { ReelGhostingV23Root } from "./ReelGhostingV23_60s";
+          registerRoot(ReelGhostingV23Root);
+          EOF
+          npx remotion render src/ghosting-entry.ts "${{ github.event.inputs.comp_id }}" out/raw.mp4 --concurrency=2 --log=error
 
       - name: Mux audio and transcode IG-ready MP4
         run: |
