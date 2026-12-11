@@ -22,6 +22,69 @@ export interface CameraCut {
   glassWallGap?: number; // px from center; omit or >= 700 for clean open void
 }
 
+/**
+ * Narrative Cinematography Presets (Story-Driven Camera Grammar):
+ * Every camera move must serve the psychological beat, never random zoom.
+ */
+export const NARRATIVE_CAMERA = {
+  /** 0-3s Hook: Steady intimate lock on heart & brow in dark void */
+  hookLock: (startFrame: number, endFrame: number): CameraCut => ({
+    startFrame,
+    endFrame,
+    zoomFrom: 1.04,
+    zoomTo: 1.07,
+    panYFrom: -8,
+    panYTo: -4,
+    tiltDeg: 0,
+  }),
+  /** Downcast / Depressed: Slow downward weight & subtle isolation push */
+  downcastWeight: (startFrame: number, endFrame: number): CameraCut => ({
+    startFrame,
+    endFrame,
+    zoomFrom: 1.02,
+    zoomTo: 1.08,
+    panYFrom: 0,
+    panYTo: 22,
+    tiltDeg: 0.6,
+  }),
+  /** Anxious / Pressure: Claustrophobic tight punch-in with Dutch tilt */
+  claustrophobicPressure: (startFrame: number, endFrame: number): CameraCut => ({
+    startFrame,
+    endFrame,
+    zoomFrom: 1.12,
+    zoomTo: 1.22,
+    panYFrom: 6,
+    panYTo: -22,
+    tiltDeg: -1.4,
+    glassWallGap: 260,
+  }),
+  /** Explaining / Reframing: Medium horizontal pan tracking actor turn & hand gestures */
+  explainingPan: (startFrame: number, endFrame: number, dir: 1 | -1 = 1): CameraCut => ({
+    startFrame,
+    endFrame,
+    zoomFrom: 1.08,
+    zoomTo: 1.03,
+    panXFrom: -18 * dir,
+    panXTo: 18 * dir,
+    panYFrom: -6,
+    panYTo: 0,
+    tiltDeg: 0.4 * dir,
+  }),
+  /** Clarity / Release: Wide pull-back opening negative space around the actor */
+  clarityRelease: (startFrame: number, endFrame: number): CameraCut => ({
+    startFrame,
+    endFrame,
+    zoomFrom: 1.02,
+    zoomTo: 0.94,
+    panXFrom: 0,
+    panXTo: 0,
+    panYFrom: -4,
+    panYTo: 12,
+    tiltDeg: 0,
+    glassWallGap: 800,
+  }),
+};
+
 export interface HmkSceneStageV2Props {
   cameraCuts: CameraCut[];
   actorKeyframes: ActorV2Keyframe[];
@@ -40,34 +103,34 @@ const LIGHT_MAP: Record<
     ambientRgb: "10, 16, 28",
   },
   depressed: {
-    eventRgb: "37, 99, 235", // Deep emotional blue ONLY for depression/deep sadness
-    eventOpacity: 0.26,
+    eventRgb: "37, 99, 235", // Deep emotional blue (dimmed heart)
+    eventOpacity: 0.22,
     ambientRgb: "8, 18, 44",
   },
   numb: {
     eventRgb: "14, 165, 233", // Frost cyan-blue
-    eventOpacity: 0.18,
+    eventOpacity: 0.15,
     ambientRgb: "6, 15, 32",
   },
   anxious: {
-    eventRgb: "245, 158, 11", // Anxiety = Yellow/Amber
-    eventOpacity: 0.38,
-    ambientRgb: "28, 19, 6",
+    eventRgb: "239, 68, 68", // Anxiety = Red
+    eventOpacity: 0.44,
+    ambientRgb: "34, 12, 16",
   },
   angry: {
-    eventRgb: "220, 38, 38", // Anger = Red
+    eventRgb: "220, 38, 38", // Anger = Deep Red
     eventOpacity: 0.5,
     ambientRgb: "42, 10, 14",
   },
   explaining: {
-    eventRgb: "245, 158, 11",
-    eventOpacity: 0.34,
-    ambientRgb: "20, 27, 45",
+    eventRgb: "251, 191, 36", // Explaining/Understanding = Warm Yellow/Gold
+    eventOpacity: 0.36,
+    ambientRgb: "22, 26, 40",
   },
   clarity: {
-    eventRgb: "251, 191, 36",
+    eventRgb: "251, 191, 36", // Calm & Clarity = Bright Yellow/Gold
     eventOpacity: 0.5,
-    ambientRgb: "26, 32, 46",
+    ambientRgb: "28, 30, 38",
   },
 };
 
@@ -138,7 +201,7 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
           transformOrigin: "50% 42%",
         }}
       >
-        {/* V1 3D Orbital Compass Backdrop (Depth Layer) */}
+        {/* V1 3D Orbital Compass Backdrop */}
         {showCompassBackdrop && (
           <AbsoluteFill
             style={{
@@ -196,7 +259,7 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
           }}
         />
 
-        {/* V1 Overhead Volumetric Cone (Ambient Key Light) */}
+        {/* V1 Overhead Volumetric Cone */}
         <AbsoluteFill
           style={{
             background:
@@ -231,23 +294,19 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
             transform: "translateX(-50%)",
             borderRadius: "50%",
             border:
-              emotion === "angry"
-                ? `2px solid rgba(220, 38, 38, ${0.46 + pulse * 2})`
-                : emotion === "anxious"
-                ? `2px solid rgba(245, 158, 11, ${0.44 + pulse * 2})`
+              emotion === "anxious" || emotion === "angry"
+                ? `2px solid rgba(239, 68, 68, ${0.46 + pulse * 2})`
                 : emotion === "depressed" || emotion === "numb"
                 ? `1.5px solid rgba(${light.eventRgb}, 0.38)`
-                : emotion === "clarity"
+                : emotion === "clarity" || emotion === "explaining"
                 ? "2px solid rgba(251, 191, 36, 0.52)"
                 : "1px solid rgba(148, 163, 184, 0.22)",
             boxShadow:
-              emotion === "angry"
-                ? "0 0 36px rgba(220, 38, 38, 0.35)"
-                : emotion === "anxious"
-                ? "0 0 36px rgba(245, 158, 11, 0.32)"
+              emotion === "anxious" || emotion === "angry"
+                ? "0 0 36px rgba(239, 68, 68, 0.35)"
                 : emotion === "depressed"
                 ? "0 0 40px rgba(37, 99, 235, 0.28)"
-                : emotion === "clarity"
+                : emotion === "clarity" || emotion === "explaining"
                 ? "0 0 60px rgba(251, 191, 36, 0.32)"
                 : "none",
           }}
@@ -310,13 +369,11 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
                   height: p.size,
                   borderRadius: "50%",
                   backgroundColor:
-                    emotion === "angry"
+                    emotion === "anxious" || emotion === "angry"
                       ? "#FCA5A5"
-                      : emotion === "anxious"
-                      ? "#FCD34D"
                       : emotion === "depressed" || emotion === "numb"
                       ? "#93C5FD"
-                      : emotion === "clarity"
+                      : emotion === "clarity" || emotion === "explaining"
                       ? "#FDE68A"
                       : "#CBD5E1",
                   opacity: Math.max(0.08, op),

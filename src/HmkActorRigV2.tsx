@@ -21,6 +21,11 @@ export interface ActorV2Keyframe {
   handPose?: HandPose;
   gazeX?: number; // -12..+12
   gazeY?: number; // -6..+6
+  spineBendDeg?: number; // optional director override
+  headPitchDeg?: number; // optional director override
+  leftArmDeg?: number; // optional director override
+  rightArmDeg?: number; // optional director override
+  orbitSpread?: number; // optional director override
 }
 
 interface PosePreset {
@@ -30,16 +35,16 @@ interface PosePreset {
   headPitchDeg: number;
   browTiltDeg: number; // + = worried/sad inner-up, - = V-angry/anxious
   browLiftY: number;
-  eyeAperture: number; // 0.35 (squint/heavy) .. 1.0 (wide/alert)
+  eyeAperture: number; // 0.32 (heavy/downcast) .. 1.0 (wide/alert)
   leftArmDeg: number;
   leftForearmDeg: number;
   rightArmDeg: number;
   rightForearmDeg: number;
   heartColor: string;
-  heartGlow: number;
+  heartGlow: number; // 0.10..1.0 (dimmed on negative/depressed)
   heartRadius: number;
   rimColor: string;
-  orbitSpread: number;
+  orbitSpread: number; // < 1 contracts inward, > 1 expands outward
   tremorAmp: number;
 }
 
@@ -52,92 +57,92 @@ const PRESETS: Record<ActorEmotion, PosePreset> = {
     browTiltDeg: 0,
     browLiftY: 0,
     eyeAperture: 0.72,
+    leftArmDeg: 7,
+    leftForearmDeg: 9,
+    rightArmDeg: -7,
+    rightForearmDeg: -9,
+    heartColor: "#CBD5E1", // Subtle silver-white pulse in empty darkness
+    heartGlow: 0.14,
+    heartRadius: 11,
+    rimColor: "#64748B",
+    orbitSpread: 0.92,
+    tremorAmp: 0,
+  },
+  depressed: {
+    spineBendDeg: 28, // Deep downcast slump (سرافکندگی واضح)
+    kneeBendDeg: 16,
+    chestDropY: 32,
+    headPitchDeg: 34, // Head clearly bowed down
+    browTiltDeg: 18, // Sad inner-up brow
+    browLiftY: 4,
+    eyeAperture: 0.34, // Heavy downcast eyes
+    leftArmDeg: 14,
+    leftForearmDeg: 20,
+    rightArmDeg: -14,
+    rightForearmDeg: -20,
+    heartColor: "#2563EB", // Deep blue
+    heartGlow: 0.15, // Dimmed hollow heart on negative emotion
+    heartRadius: 10,
+    rimColor: "#60A5FA",
+    orbitSpread: 0.78,
+    tremorAmp: 0,
+  },
+  numb: {
+    spineBendDeg: 10,
+    kneeBendDeg: 5,
+    chestDropY: 16,
+    headPitchDeg: 14,
+    browTiltDeg: 5,
+    browLiftY: 2,
+    eyeAperture: 0.32,
     leftArmDeg: 6,
     leftForearmDeg: 8,
     rightArmDeg: -6,
     rightForearmDeg: -8,
-    heartColor: "#CBD5E1", // Subtle silver-white pulse in empty darkness
-    heartGlow: 0.14,
-    heartRadius: 11,
-    rimColor: "#64748B", // Minimal cool slate rim in black void
-    orbitSpread: 0.85,
-    tremorAmp: 0,
-  },
-  depressed: {
-    spineBendDeg: 24,
-    kneeBendDeg: 14,
-    chestDropY: 28,
-    headPitchDeg: 26,
-    browTiltDeg: 16, // inner-up grief
-    browLiftY: 3,
-    eyeAperture: 0.42,
-    leftArmDeg: 10,
-    leftForearmDeg: 12,
-    rightArmDeg: -10,
-    rightForearmDeg: -10,
-    heartColor: "#2563EB", // Deep emotional blue
-    heartGlow: 0.36,
-    heartRadius: 13,
-    rimColor: "#60A5FA", // Cold icy blue rimlight
-    orbitSpread: 0.82,
-    tremorAmp: 0,
-  },
-  numb: {
-    spineBendDeg: 6,
-    kneeBendDeg: 4,
-    chestDropY: 12,
-    headPitchDeg: 10,
-    browTiltDeg: 4,
-    browLiftY: 1,
-    eyeAperture: 0.35, // heavy detached gaze
-    leftArmDeg: 5,
-    leftForearmDeg: 6,
-    rightArmDeg: -5,
-    rightForearmDeg: -6,
-    heartColor: "#0EA5E9", // Pale frost cyan-blue
-    heartGlow: 0.18,
-    heartRadius: 10,
+    heartColor: "#0EA5E9",
+    heartGlow: 0.1, // Very dim heart core
+    heartRadius: 9,
     rimColor: "#93C5FD",
-    orbitSpread: 0.72,
+    orbitSpread: 0.74,
     tremorAmp: 0,
   },
   anxious: {
-    spineBendDeg: 10,
+    spineBendDeg: 12,
     kneeBendDeg: 10,
-    chestDropY: 10,
-    headPitchDeg: 8,
-    browTiltDeg: -20, // sharp V-brow tension
+    chestDropY: 12,
+    headPitchDeg: 9,
+    browTiltDeg: -22, // Sharp V-brow tension
     browLiftY: -2,
-    eyeAperture: 1.0,
+    eyeAperture: 1.0, // Wide alert eyes
     leftArmDeg: 46,
-    leftForearmDeg: 82,
-    rightArmDeg: -44,
+    leftForearmDeg: 84,
+    rightArmDeg: -46,
     rightForearmDeg: -84,
-    heartColor: "#F59E0B", // Anxiety = Yellow/Amber!
-    heartGlow: 0.9,
-    heartRadius: 19,
-    rimColor: "#FCD34D",
-    orbitSpread: 0.68,
-    tremorAmp: 2.4,
+    heartColor: "#EF4444", // Anxiety = Red!
+    heartGlow: 0.95,
+    heartRadius: 20,
+    rimColor: "#FCA5A5",
+    orbitSpread: 0.62, // Symbols press inward tightly
+    tremorAmp: 2.3,
   },
   angry: {
     spineBendDeg: -4,
     kneeBendDeg: 8,
     chestDropY: 4,
     headPitchDeg: -4,
-    browTiltDeg: -26, // fierce downward V-brow
+    browTiltDeg: -26,
     browLiftY: -4,
     eyeAperture: 0.92,
-    leftArmDeg: 34,
-    leftForearmDeg: 68,
-    rightArmDeg: -34,
-    rightForearmDeg: -68,
+    leftArmDeg: 36,
+    leftForearmDeg: 72,
+    rightArmDeg: -36,
+    rightForearmDeg: -72,
     heartColor: "#DC2626",
     heartGlow: 1.0,
     heartRadius: 21,
-    rimColor: "#FCA5A5",
-    orbitSpread: 0.76,
-    tremorAmp: 1.6,
+    rimColor: "#F87171",
+    orbitSpread: 0.72,
+    tremorAmp: 1.8,
   },
   explaining: {
     spineBendDeg: 2,
@@ -146,35 +151,35 @@ const PRESETS: Record<ActorEmotion, PosePreset> = {
     headPitchDeg: -3,
     browTiltDeg: 3,
     browLiftY: -1,
-    eyeAperture: 0.85,
-    leftArmDeg: 16,
-    leftForearmDeg: 24,
-    rightArmDeg: -72,
-    rightForearmDeg: -34,
-    heartColor: "#F59E0B",
-    heartGlow: 0.74,
-    heartRadius: 16,
+    eyeAperture: 0.86,
+    leftArmDeg: 18,
+    leftForearmDeg: 28,
+    rightArmDeg: -68,
+    rightForearmDeg: -36,
+    heartColor: "#FBBF24", // Understanding/Explanation = Warm Yellow/Gold
+    heartGlow: 0.78,
+    heartRadius: 17,
     rimColor: "#FDE68A",
-    orbitSpread: 1.04,
+    orbitSpread: 1.08,
     tremorAmp: 0,
   },
   clarity: {
-    spineBendDeg: -6,
+    spineBendDeg: -6, // Open chest, lifted posture
     kneeBendDeg: 0,
     chestDropY: -8,
     headPitchDeg: -10,
     browTiltDeg: 0,
     browLiftY: -4,
-    eyeAperture: 0.9,
-    leftArmDeg: 30,
-    leftForearmDeg: 16,
-    rightArmDeg: -30,
-    rightForearmDeg: -16,
-    heartColor: "#FBBF24",
+    eyeAperture: 0.92,
+    leftArmDeg: 32,
+    leftForearmDeg: 18,
+    rightArmDeg: -32,
+    rightForearmDeg: -18,
+    heartColor: "#FBBF24", // Calm & Clarity = Bright Yellow/Gold
     heartGlow: 1.0,
     heartRadius: 24,
     rimColor: "#FDE68A",
-    orbitSpread: 1.32,
+    orbitSpread: 1.34, // Symbols expand outward, opening space
     tremorAmp: 0,
   },
 };
@@ -192,25 +197,49 @@ function hexToRgb(hex: string): [number, number, number] {
 function lerpColor(c1: string, c2: string, t: number): string {
   const [r1, g1, b1] = hexToRgb(c1);
   const [r2, g2, b2] = hexToRgb(c2);
-  return `rgb(${Math.round(lerp(r1, r2, t))}, ${Math.round(
-    lerp(g1, g2, t)
-  )}, ${Math.round(lerp(b1, b2, t))})`;
+  const clamped = Math.max(0, Math.min(1, t));
+  return `rgb(${Math.round(lerp(r1, r2, clamped))}, ${Math.round(
+    lerp(g1, g2, clamped)
+  )}, ${Math.round(lerp(b1, b2, clamped))})`;
+}
+
+/**
+ * Illusion-of-Life transition curve:
+ * - 0.00..0.15: subtle anticipation (-6% wind-up)
+ * - 0.15..0.82: expressive ease-out into slight overshoot (+5%)
+ * - 0.82..1.00: organic settle to 1.0
+ */
+function illusionCurve(raw: number): number {
+  if (raw <= 0) return 0;
+  if (raw >= 1) return 1;
+  if (raw < 0.15) {
+    const p = raw / 0.15;
+    return -0.06 * Math.sin(p * Math.PI);
+  }
+  if (raw < 0.82) {
+    const p = (raw - 0.15) / 0.67;
+    return Easing.out(Easing.cubic)(p) * 1.05;
+  }
+  const p = (raw - 0.82) / 0.18;
+  return 1.05 - 0.05 * Easing.inOut(Easing.quad)(p);
 }
 
 function getTransition(
   frame: number,
   keyframes: ActorV2Keyframe[],
   delayFrames: number,
-  duration = 24
+  duration = 26,
+  useIllusion = true
 ): {
   a: ActorV2Keyframe;
   b: ActorV2Keyframe;
   t: number;
+  rawT: number;
 } {
   const sorted = [...keyframes].sort((x, y) => x.frame - y.frame);
   if (sorted.length === 0) {
     const def: ActorV2Keyframe = { frame: 0, emotion: "neutral" };
-    return { a: def, b: def, t: 1 };
+    return { a: def, b: def, t: 1, rawT: 1 };
   }
   let idx = 0;
   for (let i = 0; i < sorted.length; i++) {
@@ -218,17 +247,21 @@ function getTransition(
   }
   const b = sorted[idx];
   const a = sorted[Math.max(0, idx - 1)];
-  if (idx === 0) return { a: b, b, t: 1 };
+  if (idx === 0) return { a: b, b, t: 1, rawT: 1 };
   const elapsed = frame - (b.frame + delayFrames);
   const raw = interpolate(elapsed, [0, duration], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: Easing.inOut(Easing.cubic),
   });
-  return { a, b, t: raw };
+  return {
+    a,
+    b,
+    t: useIllusion ? illusionCurve(raw) : Easing.inOut(Easing.cubic)(raw),
+    rawT: raw,
+  };
 }
 
-/** Sleek minimalist hand silhouette (no stiff stick-fork fingers) */
+/** Sleek minimalist hand silhouette */
 const HandSilhouette: React.FC<{
   pose: HandPose;
   side: "left" | "right";
@@ -251,7 +284,7 @@ const HandSilhouette: React.FC<{
       </g>
     );
   }
-  const spread = pose === "reach" ? 1.16 : 1.0;
+  const spread = pose === "reach" ? 1.18 : 1.0;
   return (
     <g transform={`scale(${flip * spread}, ${spread})`}>
       <path
@@ -261,7 +294,6 @@ const HandSilhouette: React.FC<{
         strokeWidth="1.6"
         strokeLinejoin="round"
       />
-      {/* Subtle thumb contour */}
       <path
         d="M-7,6 C-12,10 -12,15 -9,17"
         fill="none"
@@ -286,11 +318,11 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
 }) => {
   const frame = useCurrentFrame();
 
-  // Overlapping action delays (Illusion of Life)
-  const trBody = getTransition(frame, keyframes, 0, 26);
-  const trHead = getTransition(frame, keyframes, 4, 22);
-  const trArm = getTransition(frame, keyframes, 7, 24);
-  const trOrbit = getTransition(frame, keyframes, 10, 30);
+  // Overlapping action delays (Illusion of Life: Spine -> Head -> Arms -> Orbitals)
+  const trBody = getTransition(frame, keyframes, 0, 26, true);
+  const trHead = getTransition(frame, keyframes, 4, 22, true);
+  const trArm = getTransition(frame, keyframes, 7, 24, true);
+  const trOrbit = getTransition(frame, keyframes, 10, 30, false);
 
   const pA = PRESETS[trBody.a.emotion];
   const pB = PRESETS[trBody.b.emotion];
@@ -314,49 +346,88 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
   const stepBob =
     Math.abs(Math.sin(frame * 0.14)) *
     (Math.abs((trBody.b.stageX ?? 0) - (trBody.a.stageX ?? 0)) > 20 &&
-    trBody.t > 0.05 &&
-    trBody.t < 0.95
+    trBody.rawT > 0.05 &&
+    trBody.rawT < 0.95
       ? 8
       : 0);
 
-  const breath = Math.sin(frame * 0.085) * 3.2;
-  const spineBend = lerp(pA.spineBendDeg, pB.spineBendDeg, trBody.t);
+  const breath = Math.sin(frame * 0.085) * 3.4;
+  const spineBend = lerp(
+    trBody.a.spineBendDeg ?? pA.spineBendDeg,
+    trBody.b.spineBendDeg ?? pB.spineBendDeg,
+    trBody.t
+  );
   const kneeBend = lerp(pA.kneeBendDeg, pB.kneeBendDeg, trBody.t);
   const chestDropY =
     lerp(pA.chestDropY, pB.chestDropY, trBody.t) + breath - stepBob;
 
-  const headPitch = lerp(hA.headPitchDeg, hB.headPitchDeg, trHead.t);
+  // Dynamic gaze + natural eye blink every ~3.4s
+  const blinkCycle = frame % 102;
+  const blinkScale =
+    blinkCycle >= 96 && blinkCycle <= 101
+      ? Math.abs(blinkCycle - 98.5) / 2.5
+      : 1;
+
+  const headPitch =
+    lerp(
+      trHead.a.headPitchDeg ?? hA.headPitchDeg,
+      trHead.b.headPitchDeg ?? hB.headPitchDeg,
+      trHead.t
+    ) +
+    (trHead.b.emotion === "explaining" ? Math.sin(frame * 0.11) * 2.5 : 0);
+
   const browTilt = lerp(hA.browTiltDeg, hB.browTiltDeg, trHead.t);
   const browLift = lerp(hA.browLiftY, hB.browLiftY, trHead.t);
-  const eyeAperture = lerp(hA.eyeAperture, hB.eyeAperture, trHead.t);
-  const gazeX = lerp(trHead.a.gazeX ?? 0, trHead.b.gazeX ?? 0, trHead.t);
+  const eyeAperture =
+    lerp(hA.eyeAperture, hB.eyeAperture, trHead.t) * Math.max(0.12, blinkScale);
+
+  const gazeShift =
+    trHead.b.emotion === "anxious"
+      ? Math.sin(frame * 0.28) * 4.5
+      : trHead.b.emotion === "explaining"
+      ? Math.sin(frame * 0.09) * 3.5
+      : 0;
+  const gazeX =
+    lerp(trHead.a.gazeX ?? 0, trHead.b.gazeX ?? 0, trHead.t) + gazeShift;
   const gazeY = lerp(trHead.a.gazeY ?? 0, trHead.b.gazeY ?? 0, trHead.t);
 
-  const leftArmDeg = lerp(aA.leftArmDeg, aB.leftArmDeg, trArm.t);
-  const leftForearmDeg = lerp(aA.leftForearmDeg, aB.leftForearmDeg, trArm.t);
-  const rightArmDeg = lerp(aA.rightArmDeg, aB.rightArmDeg, trArm.t);
-  const rightForearmDeg = lerp(
-    aA.rightForearmDeg,
-    aB.rightForearmDeg,
-    trArm.t
-  );
+  // Live conversational hand articulation when explaining or breathing idle
+  const explainWave =
+    trArm.b.emotion === "explaining" ? Math.sin(frame * 0.16) * 14 : Math.sin(frame * 0.07) * 2;
+  const explainWaveOpp =
+    trArm.b.emotion === "explaining" ? Math.cos(frame * 0.13) * 12 : -Math.sin(frame * 0.07) * 2;
 
-  const tremorAmp = lerp(pA.tremorAmp, pB.tremorAmp, trBody.t);
+  const leftArmDeg =
+    lerp(trArm.a.leftArmDeg ?? aA.leftArmDeg, trArm.b.leftArmDeg ?? aB.leftArmDeg, trArm.t) +
+    explainWave * 0.5;
+  const leftForearmDeg =
+    lerp(aA.leftForearmDeg, aB.leftForearmDeg, trArm.t) + explainWave;
+  const rightArmDeg =
+    lerp(trArm.a.rightArmDeg ?? aA.rightArmDeg, trArm.b.rightArmDeg ?? aB.rightArmDeg, trArm.t) +
+    explainWaveOpp * 0.65;
+  const rightForearmDeg =
+    lerp(aA.rightForearmDeg, aB.rightForearmDeg, trArm.t) + explainWaveOpp;
+
+  const tremorAmp = lerp(pA.tremorAmp, pB.tremorAmp, trBody.rawT);
   const tremorX = Math.sin(frame * 1.9) * tremorAmp;
   const tremorY = Math.cos(frame * 2.3) * (tremorAmp * 0.6);
 
-  const heartColor = lerpColor(pA.heartColor, pB.heartColor, trBody.t);
-  const heartGlow = lerp(pA.heartGlow, pB.heartGlow, trBody.t);
+  const heartColor = lerpColor(pA.heartColor, pB.heartColor, trBody.rawT);
+  const heartGlow = Math.max(0.08, lerp(pA.heartGlow, pB.heartGlow, trBody.rawT));
   const isUrgent =
     trBody.b.emotion === "anxious" || trBody.b.emotion === "angry";
   const heartPulse = isUrgent
-    ? 1 + 0.14 * Math.sin(frame * 0.55)
+    ? 1 + 0.15 * Math.sin(frame * 0.55)
     : 1 + 0.04 * Math.sin(frame * 0.12);
   const heartRadius =
-    lerp(pA.heartRadius, pB.heartRadius, trBody.t) * heartPulse;
+    lerp(pA.heartRadius, pB.heartRadius, trBody.rawT) * heartPulse;
 
-  const rimColor = lerpColor(pA.rimColor, pB.rimColor, trBody.t);
-  const orbitSpread = lerp(oA.orbitSpread, oB.orbitSpread, trOrbit.t);
+  const rimColor = lerpColor(pA.rimColor, pB.rimColor, trBody.rawT);
+  const orbitSpread = lerp(
+    trOrbit.a.orbitSpread ?? oA.orbitSpread,
+    trOrbit.b.orbitSpread ?? oB.orbitSpread,
+    trOrbit.t
+  );
   const handPose: HandPose = trArm.b.handPose ?? "open";
 
   const hipX = 400 + stageX + tremorX;
@@ -386,7 +457,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
         </linearGradient>
       </defs>
 
-      {/* Coupled Compass Orbitals */}
+      {/* Coupled Compass Orbitals & Dynamic Surrounding Symbols */}
       {showOrbitals && (
         <g transform={`translate(${hipX}, ${hipY - 155})`}>
           <g transform={`rotate(${frame * 0.28}) scale(${orbitSpread})`}>
@@ -396,31 +467,33 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
               r="225"
               fill="none"
               stroke={rimColor}
-              strokeWidth="1.4"
+              strokeWidth="1.5"
               strokeDasharray="16 14"
-              opacity="0.3"
+              opacity="0.34"
             />
             <polygon
               points="0,-240 7,-223 -7,-223"
               fill={rimColor}
-              opacity="0.72"
+              opacity="0.78"
             />
             <polygon
               points="0,240 7,223 -7,223"
               fill={rimColor}
-              opacity="0.45"
+              opacity="0.52"
             />
+            <circle cx="-225" cy="0" r="5" fill={heartColor} opacity="0.7" />
+            <circle cx="225" cy="0" r="5" fill={heartColor} opacity="0.7" />
           </g>
-          <g transform={`rotate(${-frame * 0.42}) scale(${orbitSpread * 0.88})`}>
+          <g transform={`rotate(${-frame * 0.42}) scale(${orbitSpread * 0.86})`}>
             <circle
               cx="0"
               cy="0"
               r="180"
               fill="none"
               stroke={heartColor}
-              strokeWidth="1.4"
+              strokeWidth="1.5"
               strokeDasharray="5 12"
-              opacity="0.38"
+              opacity="0.42"
             />
           </g>
         </g>
@@ -433,12 +506,11 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
         rx={75 + Math.abs(spineBend)}
         ry={15}
         fill={heartColor}
-        opacity={0.2 + heartGlow * 0.16}
+        opacity={0.16 + heartGlow * 0.18}
       />
 
-      {/* Sleek Minimalist Legs (No coat flaps / no shorts) */}
+      {/* Sleek Minimalist Legs */}
       <g transform={`translate(${hipX}, ${hipY})`}>
-        {/* Left Leg */}
         <g transform={`rotate(${kneeBend * 0.22})`}>
           <path
             d="M-20,-4 L-26,142 L-22,285"
@@ -456,7 +528,6 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
             opacity="0.45"
           />
         </g>
-        {/* Right Leg */}
         <g transform={`rotate(${-kneeBend * 0.28})`}>
           <path
             d="M20,-4 L26,142 L22,285"
@@ -476,13 +547,12 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
         </g>
       </g>
 
-      {/* Hierarchical Upper Body (Sleek Coatless Silhouette: Spine -> Torso -> Heart -> Arms -> Neck/Head) */}
+      {/* Hierarchical Upper Body (Spine -> Torso -> Heart -> Arms -> Neck/Head) */}
       <g
         transform={`translate(${hipX}, ${hipY}) rotate(${
-          spineBend + facingDeg * 0.2
+          spineBend + facingDeg * 0.22
         })`}
       >
-        {/* Sleek Tapered Minimalist Torso (No coat, no lapels) */}
         <path
           d="M-28,6 C-34,-68 -48,-156 -44,-224 C-42,-246 -20,-256 0,-256 C20,-256 42,-246 44,-224 C48,-156 34,-68 28,6 C16,12 -16,12 -28,6 Z"
           fill="url(#hmkBodyGradV23)"
@@ -490,7 +560,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
           strokeWidth="2"
         />
 
-        {/* Emotional Heart Core */}
+        {/* Emotional Heart Core (dims & hollows on negative emotions, red on anxiety, yellow on calm/clarity) */}
         <g transform="translate(0, -155)">
           <circle
             cx="0"
@@ -502,15 +572,15 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
             cx="0"
             cy="0"
             r={heartRadius}
-            fill={heartColor}
-            stroke="#FFFFFF"
-            strokeOpacity={0.35 + heartGlow * 0.55}
-            strokeWidth="2"
+            fill={heartGlow < 0.22 ? "#050914" : heartColor}
+            stroke={heartColor}
+            strokeOpacity={0.4 + heartGlow * 0.6}
+            strokeWidth={heartGlow < 0.22 ? "2.4" : "2"}
           />
           <circle
             cx="0"
             cy="0"
-            r={heartRadius * 0.4}
+            r={heartRadius * 0.42}
             fill="#FFFFFF"
             opacity={heartGlow * 0.9}
           />
@@ -623,7 +693,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
               rx="8"
               ry={3.2 * eyeAperture}
               fill={heartColor === "#2563EB" || heartColor === "#0EA5E9" ? "#BFDBFE" : "#F8FAFC"}
-              opacity={0.78}
+              opacity={0.82}
             />
             <ellipse
               cx="16"
@@ -631,7 +701,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
               rx="8"
               ry={3.2 * eyeAperture}
               fill={heartColor === "#2563EB" || heartColor === "#0EA5E9" ? "#BFDBFE" : "#F8FAFC"}
-              opacity={0.78}
+              opacity={0.82}
             />
           </g>
         </g>

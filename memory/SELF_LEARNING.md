@@ -44,3 +44,16 @@
   2. Ported `HmkKineticCallout` and `HmkHookBanner` into `src/HmkKineticTypeV2.tsx`.
   3. Fixed `HmkCaptionTrack.tsx` default `fontFamily` to `'VazirmatnLocal'` (preventing Tahoma fallback) and aligned its glassmorphic right-accent style.
   4. Added `scripts/preflight_check.sh` and committed `public/assets/compass_base.jpg` + `public/compass_atmosphere_v23.jpg` directly to GitHub `main`.
+
+## [L-010] 2026-12-11 — Actor Illusion-of-Life Upgrade & Final Color Palette Lock
+- **Context:** Hamid decided to pause episode production briefly to invest in the foundational Actor Rig & Illusion of Life (`HmkActorRigV2.tsx`) and confirmed the final color rule: `anxious` = Red (`#EF4444`), `clarity`/`explaining` = Yellow/Gold (`#FBBF24`), `depressed` = Blue (`#2563EB`) with dimmed hollow heart (`heartGlow: 0.15`), `neutral` = dark void.
+- **Upgrades Applied:**
+  1. Added `illusionCurve` (anticipation wind-up + overshoot + settle), natural eye blinks, dynamic gaze shifts, live conversational arm/forearm wave during `explaining`, deep downcast spine (`28deg`) + bowed head (`34deg`) for `depressed`, and dynamic orbital symbol contraction (`0.62`) vs expansion (`1.34`).
+  2. Synchronized `HmkSceneStageV2.tsx` lighting/particles with the confirmed Red-anxiety / Yellow-clarity / Blue-depressed palette.
+  3. Built and visually verified `Test-Actor-Acting-12s` (`test_actor_acting_12s.mp4`) across all 5 states before proceeding to Ep4 `5-5-5 + 3` choreography.
+
+## [L-011] 2026-12-11 — Fast Boot Rule (Fixing Stateless Bot Stalls) & Narrative Camera Grammar
+- **Diagnosis (Stateless Bot Stall):** A stateless Gemini session entering the GitHub repo got stuck in thinking/reading loops because `BOOT_AND_HANDOFF.md` previously instructed reading 9+ files sequentially over GitHub API before starting, plus unbounded `5-5-5` reasoning.
+- **Permanent Fixes:**
+  1. Replaced 9-file API boot with **1-command Fast Boot** (`git clone --depth 1 ... && bash scripts/preflight_check.sh`) + reading only `BOOT_AND_HANDOFF.md` and `EPISODES_REGISTRY.json`, plus time-boxed `5-5-5 + 3`.
+  2. Added `NARRATIVE_CAMERA` presets (`hookLock`, `downcastWeight`, `claustrophobicPressure`, `explainingPan`, `clarityRelease`) to `HmkSceneStageV2.tsx` so camera angles and zooms always follow the narrative beat.
