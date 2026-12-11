@@ -71,11 +71,16 @@
       "composition_id": "Reel-Ep6-BreadcrumbingPart2-60s",
       "keyword": "6",
       "mood": "anxious",
-      "duration_sec": 54,
-      "status": "qa_verified_ready",
-      "storytelling_model": "Sunk Cost Fallacy + Mirror Confession (V2.8)",
+      "duration_sec": 58,
+      "status": "published",
+      "storytelling_model": "Sunk Cost Fallacy + Mirror Confession (V2.9)",
       "voice": "Google TTS Charon -> RVC HMK_v2",
-      "source_tsx": "src/ReelEp6_BreadcrumbingPart2_60s.tsx"
+      "source_tsx": "src/ReelEp6_BreadcrumbingPart2_60s.tsx",
+      "drive_id": "1Kg1K3nANwrogEnuWTM82OYKyAvbXPFFv",
+      "audio_lufs": -14.0,
+      "qa_gate": "PASS (22 cues, 0 warnings)",
+      "notes": "V2.9 stabilized: exact heart tether, breadcrumb shards, TactileQueueBadge at Cue 13, cueIndex-anchored SFX, full RVC post-mastering.",
+      "ig_media_id": "18134972791794934"
     }
   ]
 }

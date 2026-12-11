@@ -1,21 +1,21 @@
 {
   "heartbeat_segments": [
-    { "startSec": 0.0, "endSec": 9.0, "bpm": 58, "intensity": 0.65 },
-    { "startSec": 9.0, "endSec": 25.0, "bpm": 86, "intensity": 0.78 },
-    { "startSec": 25.0, "endSec": 42.5, "bpm": 118, "intensity": 0.94 },
-    { "startSec": 42.5, "endSec": 54.0, "bpm": 64, "intensity": 0.68 }
+    { "startSec": 0.0, "endSec": 10.35, "bpm": 58, "intensity": 0.65 },
+    { "startSec": 10.35, "endSec": 27.16, "bpm": 86, "intensity": 0.78 },
+    { "startSec": 27.16, "endSec": 45.5, "bpm": 118, "intensity": 0.94 },
+    { "startSec": 45.5, "endSec": 58.0, "bpm": 64, "intensity": 0.68 }
   ],
   "events": [
-    { "sec": 4.15, "type": "silence_drop", "duration": 0.25 },
-    { "sec": 9.0, "type": "whoosh", "gain_db": -18 },
-    { "sec": 9.8, "type": "ui_tick", "gain_db": -16 },
-    { "sec": 15.3, "type": "silence_drop", "duration": 0.40 },
-    { "sec": 18.2, "type": "typing_dots", "gain_db": -17 },
-    { "sec": 24.55, "type": "silence_drop", "duration": 0.40 },
-    { "sec": 25.05, "type": "whoosh", "gain_db": -15 },
-    { "sec": 28.3, "type": "lock_click", "gain_db": -15 },
-    { "sec": 42.05, "type": "silence_drop", "duration": 0.38 },
-    { "sec": 42.5, "type": "whoosh", "gain_db": -18 },
-    { "sec": 42.7, "type": "clarity_chime", "gain_db": -19 }
+    { "cueIndex": 2, "anchor": "end", "offsetSec": 0.12, "type": "silence_drop", "duration": 0.35 },
+    { "cueIndex": 5, "anchor": "start", "offsetSec": -0.2, "type": "whoosh", "gain_db": -18 },
+    { "cueIndex": 5, "anchor": "start", "offsetSec": 0.1, "type": "ui_tick", "gain_db": -16 },
+    { "cueIndex": 6, "anchor": "end", "offsetSec": 0.15, "type": "silence_drop", "duration": 0.45 },
+    { "cueIndex": 7, "anchor": "start", "offsetSec": 0.0, "type": "typing_dots", "gain_db": -17 },
+    { "cueIndex": 10, "anchor": "end", "offsetSec": 0.12, "type": "silence_drop", "duration": 0.40 },
+    { "cueIndex": 11, "anchor": "start", "offsetSec": -0.05, "type": "whoosh", "gain_db": -15 },
+    { "cueIndex": 13, "anchor": "start", "offsetSec": 0.05, "type": "lock_click", "gain_db": -15 },
+    { "cueIndex": 17, "anchor": "end", "offsetSec": 0.15, "type": "silence_drop", "duration": 0.42 },
+    { "cueIndex": 18, "anchor": "start", "offsetSec": -0.15, "type": "whoosh", "gain_db": -18 },
+    { "cueIndex": 20, "anchor": "start", "offsetSec": -0.1, "type": "clarity_chime", "gain_db": -19 }
   ]
 }
