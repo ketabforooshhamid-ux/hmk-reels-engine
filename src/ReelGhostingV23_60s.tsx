@@ -3,129 +3,95 @@ import {
   AbsoluteFill,
   Composition,
   Easing,
+  Sequence,
   interpolate,
-  spring,
   useCurrentFrame,
-  useVideoConfig,
 } from "remotion";
 import { ActorV2Keyframe, HmkActorRigV2 } from "./HmkActorRigV2";
-import { CameraCut, HmkSceneStageV2 } from "./HmkSceneStageV2";
+import { CameraCut, HmkSceneStageV2, NARRATIVE_CAMERA } from "./HmkSceneStageV2";
 import {
   DepthLayeredWord,
   HMK_V2_FONT,
   HMK_V2_FONT_CSS,
-  HookPunch,
+  HmkHookBanner,
+  HmkKineticCallout,
   MinimalLowerThird,
-  NegativeSpaceSlam,
 } from "./HmkKineticTypeV2";
 import { CaptionCue, HmkCaptionTrack } from "./HmkCaptionTrack";
 
 const FPS = 30;
-const DURATION_SEC = 62;
-const TOTAL_FRAMES = DURATION_SEC * FPS; // 1860
+const DURATION_SEC = 56;
+const TOTAL_FRAMES = DURATION_SEC * FPS; // 1680
 
-// Synced directly to silencedetect timestamps of ghosting_vo_15lufs.mp3
+// Synced directly to silencedetect timestamps of ghosting_charon_15lufs.mp3 (53.48s)
 const CAPTION_CUES: CaptionCue[] = [
-  { startSec: 0.0, endSec: 2.1, text: "چرا غیب شدنِ یه آدم،", emphasis: true },
-  { startSec: 2.35, endSec: 5.4, text: "از خداحافظیِ مستقیم بیشتر درد داره؟", emphasis: true },
-  { startSec: 5.95, endSec: 8.8, text: "وقتی یه‌دفعه بی‌هیچ توضیحی می‌ره،" },
-  { startSec: 9.0, endSec: 11.8, text: "مغزت نمی‌تونه پرونده رو ببنده." },
-  { startSec: 12.2, endSec: 14.8, text: "تو روان‌شناسی بهش می‌گن اثر زیگارنیک؛", emphasis: true },
-  { startSec: 15.15, endSec: 17.0, text: "یه حلقهٔ باز تو ذهن.", emphasis: true },
-  { startSec: 17.4, endSec: 20.2, text: "نه می‌گه تموم شده، نه می‌مونه." },
-  { startSec: 20.65, endSec: 23.0, text: "فقط یه نقطهٔ سه‌تاییِ خاموش…" },
-  { startSec: 23.55, endSec: 26.2, text: "و ذهنِ تو برای پر کردنِ این سکوت،" },
-  { startSec: 26.45, endSec: 29.2, text: "شروع می‌کنه به مقصر کردنِ خودت:" },
-  { startSec: 29.6, endSec: 31.15, text: "نکنه یه حرفی زدم؟" },
-  { startSec: 31.45, endSec: 32.85, text: "نکنه کافی نبودم؟" },
-  { startSec: 33.1, endSec: 36.4, text: "رد شدنِ مستقیم درد داره، ولی واضحه؛" },
-  { startSec: 36.8, endSec: 39.3, text: "مغز می‌فهمه و آروم می‌شه." },
-  { startSec: 39.75, endSec: 42.45, text: "اما گوستینگ، یه فقدانِ مبهمه؛", emphasis: true },
-  { startSec: 42.75, endSec: 45.9, text: "شبیه کتابی که صفحهٔ آخرش کنده شده." },
-  { startSec: 46.3, endSec: 48.2, text: "پس یادت باشه:", emphasis: true },
-  { startSec: 48.2, endSec: 51.7, text: "سکوتِ طرفِ مقابل، گزارشِ ارزشِ تو نیست…", emphasis: true },
-  { startSec: 52.05, endSec: 54.3, text: "نشونهٔ ظرفیتِ هیجانیِ اونه" },
-  { startSec: 54.3, endSec: 56.4, text: "برای روبه‌رو شدن با حقیقت." },
-  { startSec: 56.75, endSec: 58.3, text: "حلقه رو خودت ببند.", emphasis: true },
-  { startSec: 58.7, endSec: 61.8, text: "جوابی که نیومد، خودش کامل‌ترین جوابه.", emphasis: true },
+  { startSec: 0.0, endSec: 2.3, text: "چرا غیب شدنِ یه آدم،", emphasis: true },
+  { startSec: 2.3, endSec: 4.64, text: "از خداحافظیِ مستقیم بیشتر درد داره؟", emphasis: true },
+  { startSec: 5.56, endSec: 7.5, text: "وقتی یه‌دفعه بی‌هیچ توضیحی می‌ره،" },
+  { startSec: 7.76, endSec: 9.54, text: "مغزت نمی‌تونه پرونده رو ببنده." },
+  { startSec: 10.27, endSec: 12.75, text: "تو روان‌شناسی بهش می‌گن اثرِ زیگارنیک؛", emphasis: true },
+  { startSec: 13.17, endSec: 14.44, text: "یه حلقهٔ باز تو ذهن.", emphasis: true },
+  { startSec: 14.93, endSec: 16.72, text: "نه می‌گه تموم شده، نه می‌مونه." },
+  { startSec: 17.24, endSec: 19.14, text: "فقط یه نقطهٔ سه‌تاییِ خاموش." },
+  { startSec: 19.74, endSec: 21.8, text: "و ذهنِ تو برای پر کردنِ این سکوت،" },
+  { startSec: 21.8, endSec: 24.07, text: "شروع می‌کنه به مقصر کردنِ خودت:" },
+  { startSec: 24.62, endSec: 25.71, text: "نکنه یه حرفی زدم؟" },
+  { startSec: 26.17, endSec: 27.39, text: "نکنه کافی نبودم؟" },
+  { startSec: 28.37, endSec: 30.24, text: "رد شدنِ مستقیم درد داره،" },
+  { startSec: 30.6, endSec: 31.36, text: "ولی واضحه؛" },
+  { startSec: 31.73, endSec: 33.32, text: "مغز می‌فهمه و آروم می‌شه." },
+  { startSec: 33.87, endSec: 36.26, text: "اما گوستینگ، یه فقدانِ مبهمه؛", emphasis: true },
+  { startSec: 36.72, endSec: 39.27, text: "شبیه کتابی که صفحهٔ آخرش کنده شده." },
+  { startSec: 40.06, endSec: 40.76, text: "پس یادت باشه:", emphasis: true },
+  { startSec: 41.25, endSec: 44.1, text: "سکوتِ طرفِ مقابل، گزارشِ ارزشِ تو نیست،", emphasis: true },
+  { startSec: 44.56, endSec: 46.5, text: "نشونهٔ ظرفیتِ هیجانیِ اونه" },
+  { startSec: 46.5, endSec: 48.43, text: "برای روبه‌رو شدن با حقیقت." },
+  { startSec: 48.98, endSec: 49.94, text: "حلقه رو خودت ببند.", emphasis: true },
+  { startSec: 50.42, endSec: 53.48, text: "جوابی که نیومد، خودش کامل‌ترین جوابه.", emphasis: true },
 ];
 
 const CAMERA_CUTS: CameraCut[] = [
-  // 0 - 3.2s: Blue ECU Heart/Brow (head 100% inside frame)
-  { startFrame: 0, endFrame: 96, zoomFrom: 1.22, zoomTo: 1.28, panYFrom: 90, panYTo: 80 },
-  // 3.2 - 12.2s: Wide Blocking (typing bubble freezes & drifts)
-  { startFrame: 96, endFrame: 366, zoomFrom: 0.96, zoomTo: 1.02, panYFrom: 0, panYTo: -16 },
-  // 12.2 - 23.0s: 3/4 Corridor (Zeigarnik tether + open loop ring)
-  { startFrame: 366, endFrame: 690, zoomFrom: 1.08, zoomTo: 1.15, panXFrom: -16, panXTo: 18, tiltDeg: -1.2 },
-  // 23.0 - 32.8s: ECU Deep Blue Self-Blame
-  { startFrame: 690, endFrame: 984, zoomFrom: 1.18, zoomTo: 1.26, panYFrom: 45, panYTo: 60 },
-  // 32.8 - 46.0s: Editorial Cutaway (Zeigarnik Open Loop vs Direct Rejection)
-  { startFrame: 984, endFrame: 1380, zoomFrom: 1.0, zoomTo: 1.0 },
-  // 46.0 - 52.0s: 3/4 Pivot (tether dissolves)
-  { startFrame: 1380, endFrame: 1560, zoomFrom: 1.06, zoomTo: 1.0, panXFrom: 18, panXTo: 0 },
-  // 52.0 - 58.0s: Low-Angle Clarity Reveal
-  { startFrame: 1560, endFrame: 1740, zoomFrom: 1.0, zoomTo: 0.94, panYFrom: 15, panYTo: 0 },
-  // 58.0 - 62.0s: Centered Signature
-  { startFrame: 1740, endFrame: TOTAL_FRAMES, zoomFrom: 0.94, zoomTo: 0.92 },
+  NARRATIVE_CAMERA.hookLock(0, 144),
+  NARRATIVE_CAMERA.downcastWeight(144, 306),
+  NARRATIVE_CAMERA.claustrophobicPressure(306, 585),
+  NARRATIVE_CAMERA.downcastWeight(585, 840),
+  { startFrame: 840, endFrame: 1200, zoomFrom: 1.0, zoomTo: 1.0 },
+  NARRATIVE_CAMERA.explainingPan(1200, 1455, 1),
+  NARRATIVE_CAMERA.clarityRelease(1455, TOTAL_FRAMES),
 ];
 
 const ACTOR_KEYFRAMES: ActorV2Keyframe[] = [
   { frame: 0, emotion: "depressed", stageX: 0, stageY: 0, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: 3 },
-  { frame: 96, emotion: "anxious", stageX: -45, stageY: 6, facingDeg: 8, handPose: "reach", gazeX: 6, gazeY: -4 },
-  { frame: 220, emotion: "anxious", stageX: 40, stageY: -8, facingDeg: -8, handPose: "reach", gazeX: 8, gazeY: -5 },
-  { frame: 366, emotion: "anxious", stageX: -60, stageY: 8, facingDeg: 10, handPose: "temple", gazeX: -8, gazeY: -2 },
-  { frame: 540, emotion: "anxious", stageX: 0, stageY: 6, facingDeg: 0, handPose: "fist", gazeX: 0, gazeY: 2 },
-  { frame: 690, emotion: "depressed", stageX: 0, stageY: 20, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: 5 },
-  { frame: 1380, emotion: "explaining", stageX: 14, stageY: 0, facingDeg: 6, handPose: "reach", gazeX: 3, gazeY: -2 },
-  { frame: 1560, emotion: "clarity", stageX: 0, stageY: 0, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: -1 },
+  { frame: 144, emotion: "anxious", stageX: -35, stageY: 6, facingDeg: 8, handPose: "reach", gazeX: 5, gazeY: -3 },
+  { frame: 306, emotion: "anxious", stageX: -50, stageY: 6, facingDeg: 10, handPose: "temple", gazeX: -6, gazeY: -2 },
+  { frame: 460, emotion: "anxious", stageX: 25, stageY: 4, facingDeg: -8, handPose: "fist", gazeX: 4, gazeY: 2 },
+  { frame: 585, emotion: "depressed", stageX: 0, stageY: 16, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: 5 },
+  { frame: 1200, emotion: "explaining", stageX: 12, stageY: 0, facingDeg: 10, handPose: "reach", gazeX: 4, gazeY: -1 },
+  { frame: 1340, emotion: "explaining", stageX: -12, stageY: 0, facingDeg: -10, handPose: "open", gazeX: -4, gazeY: -1 },
+  { frame: 1455, emotion: "clarity", stageX: 0, stageY: 0, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: -2 },
   { frame: TOTAL_FRAMES, emotion: "clarity", stageX: 0, stageY: 0, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: 0 },
 ];
 
-/** Illusion of Life physics: Anticipation (4f dip) + Squash & Stretch + Spring Recoil */
-function computeIllusionPhysics(frame: number, fps: number) {
-  const hitFrames = [96, 165, 366, 690, 1380, 1560];
-  let scaleX = 1;
-  let scaleY = 1;
-  let offsetY = 0;
-
-  for (const hit of hitFrames) {
-    const dt = frame - hit;
-    if (dt >= -4 && dt < 0) {
-      const p = (dt + 4) / 4;
-      scaleY = 1 - 0.06 * p;
-      scaleX = 1 + 0.05 * p;
-      offsetY = 14 * p;
-    } else if (dt >= 0 && dt <= 22) {
-      const rec = spring({ frame: dt, fps, config: { damping: 9, stiffness: 240, mass: 0.7 } });
-      const impact = Math.exp(-dt * 0.24);
-      scaleY = 1 + 0.08 * impact - 0.03 * (1 - rec);
-      scaleX = 1 - 0.06 * impact + 0.02 * (1 - rec);
-      offsetY = -16 * impact;
-    }
-  }
-  return { scaleX, scaleY, offsetY };
-}
-
-/** Literal animated prop: Hopeful (...) typing bubble that freezes, turns crimson, and drifts away */
+/** Literal animated prop: Hopeful (...) typing bubble (starts AFTER 0-3s hook) that freezes red and drifts away */
 const GhostingTypingSpark: React.FC = () => {
   const frame = useCurrentFrame();
-  if (frame >= 690) return null;
+  if (frame < 96 || frame >= 585) return null;
 
-  const isGhosted = frame >= 140;
+  const isGhosted = frame >= 165;
   const driftX = isGhosted
-    ? interpolate(frame, [140, 320], [0, 160], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+    ? interpolate(frame, [165, 360], [0, 170], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
     : 0;
   const driftY = isGhosted
-    ? interpolate(frame, [140, 320], [0, -110], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+    ? interpolate(frame, [165, 360], [0, -100], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
     : Math.sin(frame * 0.08) * 6;
-  const fadeIn = interpolate(frame, [15, 40], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const fadeIn = interpolate(frame, [96, 120], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const fadeOut = isGhosted
-    ? interpolate(frame, [140, 360], [0.95, 0.12], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+    ? interpolate(frame, [165, 390], [0.95, 0.08], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
     : 1;
   const op = fadeIn * fadeOut;
 
   const bx = 540 + driftX;
-  const by = 265 + driftY;
+  const by = 290 + driftY;
   const strokeCol = isGhosted ? "#EF4444" : "#60A5FA";
   const dotPhase = Math.floor(frame / 10) % 3;
 
@@ -152,13 +118,13 @@ const GhostingTypingSpark: React.FC = () => {
   );
 };
 
-/** Editorial Graphic Cutaway (32.8s - 46.0s): Zeigarnik Open Loop vs Direct Rejection */
+/** Editorial Graphic Cutaway (28.0s - 40.0s): Zeigarnik Open Loop vs Direct Rejection */
 const GhostingLoopCutaway: React.FC = () => {
   const frame = useCurrentFrame();
-  const local = frame - 984;
+  const local = frame - 840;
   const opacity =
     interpolate(local, [0, 14], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) *
-    interpolate(local, [378, 396], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+    interpolate(local, [344, 360], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
   const dotIdx = Math.floor(local / 12) % 3;
   const spinDeg = (local * 4.5) % 360;
@@ -167,6 +133,7 @@ const GhostingLoopCutaway: React.FC = () => {
     <AbsoluteFill
       style={{
         opacity,
+        backgroundColor: "#05070B",
         justifyContent: "flex-start",
         alignItems: "center",
         paddingTop: 205,
@@ -177,7 +144,7 @@ const GhostingLoopCutaway: React.FC = () => {
       <div
         dir="rtl"
         style={{
-          width: 700,
+          width: 720,
           borderRadius: 28,
           background: "rgba(11, 18, 34, 0.94)",
           border: "2.5px solid rgba(59, 130, 246, 0.62)",
@@ -194,7 +161,6 @@ const GhostingLoopCutaway: React.FC = () => {
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 34 }} dir="ltr">
-          {/* Frozen typing bubble */}
           <svg width={180} height={90} viewBox="0 0 180 90">
             <rect
               x={4}
@@ -217,13 +183,11 @@ const GhostingLoopCutaway: React.FC = () => {
             ))}
           </svg>
 
-          {/* Vector Arrow */}
           <svg width={90} height={36} viewBox="0 0 90 36">
             <line x1={4} y1={18} x2={72} y2={18} stroke="#94A3B8" strokeWidth={5} strokeLinecap="round" />
             <polygon points="86,18 66,6 66,30" fill="#94A3B8" />
           </svg>
 
-          {/* Spinning Open Loop Ring */}
           <svg width={120} height={120} viewBox="0 0 120 120">
             <circle cx={60} cy={60} r={48} fill="none" stroke="rgba(239,68,68,0.22)" strokeWidth={10} />
             <circle
@@ -307,154 +271,127 @@ const GhostingLoopCutaway: React.FC = () => {
 
 export const ReelGhostingV23_60s: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-
-  const physics = computeIllusionPhysics(frame, fps);
-  const isCutaway = frame >= 984 && frame < 1380;
-
-  const tetherOpacity =
-    interpolate(frame, [165, 190], [0, 0.72], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) *
-    interpolate(frame, [1380, 1420], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const isCutaway = frame >= 840 && frame < 1200;
 
   const openLoopOpacity =
-    interpolate(frame, [366, 390], [0, 0.78], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) *
-    interpolate(frame, [960, 984], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+    interpolate(frame, [306, 336], [0, 0.72], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) *
+    interpolate(frame, [815, 840], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
-  const clarityScale = interpolate(frame, [1420, 1455], [0, 1], {
+  const clarityScale = interpolate(frame, [1320, 1370], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
 
-  const stageEmotion =
-    frame < 96
-      ? "depressed"
-      : frame < 690
-      ? "anxious"
-      : frame < 1380
-      ? "depressed"
-      : frame < 1560
-      ? "explaining"
-      : "clarity";
-
-  const stageEventColor =
-    stageEmotion === "depressed"
-      ? "#2563EB"
-      : stageEmotion === "anxious"
-      ? "#EF4444"
-      : stageEmotion === "explaining"
-      ? "#F59E0B"
-      : "#FBBF24";
-
   return (
-    <AbsoluteFill style={{ backgroundColor: "#04060A", fontFamily: HMK_V2_FONT }}>
+    <AbsoluteFill style={{ backgroundColor: "#05070B", fontFamily: HMK_V2_FONT }}>
       <style>{HMK_V2_FONT_CSS}</style>
 
       {!isCutaway ? (
         <HmkSceneStageV2
           cameraCuts={CAMERA_CUTS}
-          ambientColor="#08122C"
-          eventColor={stageEventColor}
-          eventOpacity={stageEmotion === "clarity" ? 0.44 : 0.28}
-          backgroundSlot={
+          actorKeyframes={ACTOR_KEYFRAMES}
+          showCompassBackdrop={true}
+          backgroundLayer={
             <>
-              {frame >= 690 && frame < 984 && (
-                <DepthLayeredWord word="نکنه تقصیر منه؟" startFrame={690} color="#3B82F6" opacity={0.24} y={240} />
+              {frame >= 585 && frame < 840 && (
+                <DepthLayeredWord word="نکنه تقصیر منه؟" startFrame={585} color="#3B82F6" opacity={0.22} y={240} />
               )}
-              {frame >= 1560 && frame < 1740 && (
-                <DepthLayeredWord word="ظرفیتِ او" startFrame={1560} color="#FBBF24" opacity={0.28} y={220} />
+              {frame >= 1455 && frame < 1680 && (
+                <DepthLayeredWord word="ظرفیتِ او" startFrame={1455} color="#FBBF24" opacity={0.26} y={220} />
               )}
             </>
           }
-          propSlot={
-            <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
-              <GhostingTypingSpark />
-
-              {tetherOpacity > 0.01 && (
-                <g opacity={tetherOpacity}>
-                  <line
-                    x1={540 + Math.sin(frame * 0.14) * 16}
-                    y1={135}
-                    x2={540}
-                    y2={465}
-                    stroke="#EF4444"
-                    strokeWidth={3}
-                    strokeDasharray="10 10"
-                  />
-                  <circle
-                    cx={540}
-                    cy={101}
-                    r={36}
-                    fill="none"
-                    stroke="#EF4444"
-                    strokeWidth={5}
-                    strokeDasharray="165 65"
-                  />
-                </g>
-              )}
-
-              {openLoopOpacity > 0.01 && (
-                <g opacity={openLoopOpacity}>
-                  <circle
-                    cx={540}
-                    cy={465}
-                    r={90}
-                    fill="none"
-                    stroke="#3B82F6"
-                    strokeWidth={5}
-                    strokeDasharray="410 155"
-                    transform={`rotate(${(frame * 3) % 360} 540 465)`}
-                  />
-                </g>
-              )}
-
-              {clarityScale > 0.01 && (
-                <g opacity={clarityScale}>
-                  <circle cx={540} cy={575} r={145 * clarityScale} fill="#FBBF24" opacity={0.22} />
-                  <circle
-                    cx={540}
-                    cy={575}
-                    r={235 * clarityScale}
-                    fill="none"
-                    stroke="#FBBF24"
-                    strokeWidth={3}
-                    opacity={0.55}
-                  />
-                </g>
-              )}
-            </svg>
-          }
         >
-          <g
-            transform={`translate(540, 465) translate(0, ${physics.offsetY}) scale(${physics.scaleX}, ${physics.scaleY}) translate(-540, -465)`}
-          >
+          <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
             <HmkActorRigV2 keyframes={ACTOR_KEYFRAMES} />
-          </g>
+          </AbsoluteFill>
+
+          <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+            <GhostingTypingSpark />
+
+            {/* Broken Zeigarnik loop centered around chest/heart (y=465), never above head */}
+            {openLoopOpacity > 0.01 && (
+              <g opacity={openLoopOpacity}>
+                <circle
+                  cx={540}
+                  cy={465}
+                  r={120}
+                  fill="none"
+                  stroke="#EF4444"
+                  strokeWidth={4}
+                  strokeDasharray="520 220"
+                  strokeLinecap="round"
+                  transform={`rotate(${(frame * 2.8) % 360} 540 465)`}
+                />
+              </g>
+            )}
+
+            {/* Golden clarity aura around chest */}
+            {clarityScale > 0.01 && (
+              <g opacity={clarityScale}>
+                <circle cx={540} cy={465} r={140 * clarityScale} fill="#FBBF24" opacity={0.18} />
+                <circle
+                  cx={540}
+                  cy={465}
+                  r={225 * clarityScale}
+                  fill="none"
+                  stroke="#FBBF24"
+                  strokeWidth={3}
+                  opacity={0.48}
+                />
+              </g>
+            )}
+          </svg>
         </HmkSceneStageV2>
       ) : (
         <GhostingLoopCutaway />
       )}
 
-      {/* Act 1 Opening Hook */}
-      {frame < 96 && <HookPunch text="چرا غیب شدن دردناکتره؟" startFrame={0} endFrame={96} />}
+      {/* Act 1 Opening Hook (0-3s, clean & uncluttered) */}
+      <Sequence from={0} durationInFrames={90}>
+        <HmkHookBanner
+          headline="چرا غیب شدن"
+          accentWord="دردناکتره؟"
+          accentColor="#60A5FA"
+          durationInFrames={90}
+        />
+      </Sequence>
 
       {/* Act 2 Kinetic Callout */}
-      {frame >= 366 && frame < 456 && (
-        <NegativeSpaceSlam text="حلقهٔ بازِ ذهن" startFrame={366} endFrame={456} x={660} y={220} accentColor="#EF4444" />
-      )}
+      <Sequence from={310} durationInFrames={90}>
+        <HmkKineticCallout
+          title="اثر زیگارنیک"
+          subtitle="پروندهٔ باز در مغز"
+          placement="upper-left"
+          accentColor="#EF4444"
+          durationInFrames={90}
+        />
+      </Sequence>
+
+      {/* Act 4 Reframe Callout */}
+      <Sequence from={1240} durationInFrames={105}>
+        <HmkKineticCallout
+          title="ظرفیتِ هیجانیِ او"
+          subtitle="نه گزارشِ ارزشِ تو"
+          placement="upper-right"
+          accentColor="#FBBF24"
+          durationInFrames={105}
+        />
+      </Sequence>
 
       {/* Act 4 Signature */}
-      {frame >= 1740 && (
+      {frame >= 1500 && (
         <MinimalLowerThird
           brand="hamidhmk.ir"
           subtitle="جوابِ نیامده هم جوابه"
-          startFrame={1740}
+          startFrame={1500}
           color="#FBBF24"
         />
       )}
 
       {/* IG-Safe Synced Persian Subtitles from Frame 1 */}
-      <HmkCaptionTrack cues={CAPTION_CUES} bottomOffsetPx={410} fontSize={46} />
+      <HmkCaptionTrack cues={CAPTION_CUES} bottomOffsetPx={410} fontSize={48} />
     </AbsoluteFill>
   );
 };
