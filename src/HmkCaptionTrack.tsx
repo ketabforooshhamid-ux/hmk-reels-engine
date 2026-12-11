@@ -54,7 +54,6 @@ export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
 
   const voiceEnergy = audioEnvelope ? (audioEnvelope[frame] ?? 0.35) : 0.4;
 
-  // Dynamic Word-by-Word Kinetic Progress (pulls viewer forward)
   const words = activeCue.text.trim().split(/\s+/);
   const duration = Math.max(0.2, activeCue.endSec - activeCue.startSec);
   const progress = Math.max(
@@ -88,8 +87,7 @@ export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
           fontWeight: 800,
           lineHeight: 1.45,
           textAlign: 'center',
-          background: 'rgba(7, 10, 18, 0.82)',
-          backdropFilter: 'blur(12px)',
+          background: 'rgba(7, 10, 18, 0.90)',
           border: activeCue.emphasis
             ? '1.5px solid rgba(251, 191, 36, 0.52)'
             : '1px solid rgba(148, 163, 184, 0.24)',
@@ -98,7 +96,7 @@ export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
             : '4px solid rgba(251, 191, 36, 0.65)',
           borderRadius: 20,
           padding: '14px 26px',
-          boxShadow: '0 16px 38px rgba(0, 0, 0, 0.72)',
+          boxShadow: '0 14px 30px rgba(0, 0, 0, 0.72)',
           opacity,
           transform: `translateY(${translateY}px) scale(${scale})`,
           maxWidth: '96%',
@@ -130,9 +128,8 @@ export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
                   ? `scale(${1.05 + voiceEnergy * 0.05})`
                   : 'scale(1)',
                 textShadow: isCurrent
-                  ? `0 0 18px rgba(251, 191, 36, ${glowAlpha})`
+                  ? `0 0 14px rgba(251, 191, 36, ${glowAlpha})`
                   : 'none',
-                transition: 'color 80ms ease-out',
               }}
             >
               {word}

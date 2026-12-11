@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-V2.6 Procedural Sound Design & Smart Ducking Engine for hamidhmk.ir Reels.
+V2.8 Procedural Sound Design & Smart Ducking Engine for hamidhmk.ir Reels.
+Supports both exact `sec` timestamps and `cueIndex`-anchored events locked to CAPTION_CUES!
 Generates & mixes:
   1. Sub-bass dark void ambient bed (-29 dB) with dramatic silence drops
   2. Mood-driven lub-dub heartbeat (55-85 Hz, 48-115 BPM)
@@ -10,7 +11,7 @@ Generates & mixes:
 """
 import argparse
 import json
-import math
+import re
 import subprocess
 import sys
 import wave
@@ -22,6 +23,42 @@ SR = 44100
 
 def db_to_amp(db: float) -> float:
     return 10.0 ** (db / 20.0)
+
+
+def parse_caption_cues_from_tsx(tsx_path: Path) -> list[dict]:
+    src = tsx_path.read_text(encoding="utf-8")
+    cues = []
+    for m in re.finditer(
+        r'startSec:\s*([0-9.]+)\s*,\s*endSec:\s*([0-9.]+)\s*,\s*text:\s*"([^"]+)"',
+        src,
+    ):
+        cues.append({
+            "startSec": float(m.group(1)),
+            "endSec": float(m.group(2)),
+            "text": m.group(3),
+        })
+    return cues
+
+
+def resolve_event_sec(ev: dict, caption_cues: list[dict]) -> float:
+    """Resolve event timestamp from cueIndex (1-based) + anchor + offsetSec, or fallback to sec."""
+    if "cueIndex" in ev and caption_cues:
+        idx = int(ev["cueIndex"]) - 1
+        if idx < 0 or idx >= len(caption_cues):
+            raise ValueError(f"cueIndex {ev['cueIndex']} out of range (1..{len(caption_cues)})")
+        cue = caption_cues[idx]
+        anchor = str(ev.get("anchor", "start"))
+        offset = float(ev.get("offsetSec", 0.0))
+        if anchor == "start":
+            base = cue["startSec"]
+        elif anchor == "end":
+            base = cue["endSec"]
+        elif anchor == "mid":
+            base = (cue["startSec"] + cue["endSec"]) / 2.0
+        else:
+            base = cue["startSec"]
+        return max(0.0, round(base + offset, 3))
+    return float(ev.get("sec", 0.0))
 
 
 def read_wav_mono(path: Path) -> tuple[np.ndarray, int]:
@@ -63,16 +100,13 @@ def synth_ambient_bed(n_samples: int, seed: int = 42) -> np.ndarray:
         + 0.25 * np.sin(2 * np.pi * 104.0 * t + 0.7)
         + 0.15 * np.sin(2 * np.pi * 78.0 * t + 1.9)
     )
-    # Slow breathing LFO on drone
     lfo = 0.75 + 0.25 * np.sin(2 * np.pi * 0.12 * t)
-    # Soft filtered noise
     white = rng.normal(0, 0.08, n_samples).astype(np.float32)
     brown = np.cumsum(white)
     brown = brown - np.convolve(brown, np.ones(400, dtype=np.float32) / 400.0, mode="same")
     max_b = np.max(np.abs(brown)) + 1e-6
     brown = (brown / max_b) * 0.22
     bed = (drone * lfo + brown) * db_to_amp(-29.0)
-    # 0.5s fade in / out
     fade = min(int(0.5 * SR), n_samples // 4)
     if fade > 0:
         bed[:fade] *= np.linspace(0.0, 1.0, fade, dtype=np.float32)
@@ -128,7 +162,6 @@ def synth_sfx(kind: str, gain_db: float = -16.0) -> np.ndarray:
         t = np.arange(n, dtype=np.float32) / SR
         rng = np.random.default_rng(7)
         noise = rng.normal(0, 1.0, n).astype(np.float32)
-        # Smooth bandpass-like air sweep via modulated carrier + smoothed noise
         sweep = np.sin(np.pi * t / 0.36) ** 1.6
         low_air = np.convolve(noise, np.ones(48, dtype=np.float32) / 48.0, mode="same")
         tone = np.sin(2 * np.pi * (140.0 + 260.0 * sweep) * t) * 0.25
@@ -156,7 +189,6 @@ def build_ducking_curve(envelope: list[float], fps: int, n_samples: int) -> np.n
     frame_times = np.arange(len(env_arr), dtype=np.float32) / float(fps)
     sample_times = np.arange(n_samples, dtype=np.float32) / float(SR)
     interp_env = np.interp(sample_times, frame_times, env_arr)
-    # Duck by ~5.2 dB (0.55x) when voice energy > 0.14
     active = np.clip((interp_env - 0.10) / 0.35, 0.0, 1.0)
     return (1.0 - 0.45 * active).astype(np.float32)
 
@@ -172,11 +204,12 @@ def place_audio(target: np.ndarray, clip: np.ndarray, start_sample: int) -> None
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="HMK Reels V2.6 SFX & Smart Ducking Mixer")
+    p = argparse.ArgumentParser(description="HMK Reels V2.8 SFX & Smart Ducking Mixer")
     p.add_argument("--voice-wav", required=True, help="Input mastered voiceover WAV")
     p.add_argument("--output-wav", required=True, help="Output mixed & mastered WAV (-14 LUFS)")
     p.add_argument("--envelope-json", default="", help="Optional 30fps vocal envelope JSON for smart ducking")
     p.add_argument("--sfx-cues", default="", help="Optional sfx_cues.json defining beats, drops & foley events")
+    p.add_argument("--tsx-file", default="", help="Optional episode TSX to resolve cueIndex-anchored SFX events")
     p.add_argument("--fps", type=int, default=30, help="Envelope FPS (default: 30)")
     args = p.parse_args()
 
@@ -194,10 +227,12 @@ def main() -> None:
     if args.sfx_cues and Path(args.sfx_cues).exists():
         cues_data = json.loads(Path(args.sfx_cues).read_text(encoding="utf-8"))
 
-    # 1. Ambient Bed
+    caption_cues = []
+    if args.tsx_file and Path(args.tsx_file).exists():
+        caption_cues = parse_caption_cues_from_tsx(Path(args.tsx_file))
+
     bed = synth_ambient_bed(n_samples)
 
-    # 2. Heartbeat Track from mood segments (default gentle 58 BPM if none provided)
     hb_track = np.zeros(n_samples, dtype=np.float32)
     heart_segments = cues_data.get(
         "heartbeat_segments",
@@ -217,11 +252,10 @@ def main() -> None:
             place_audio(hb_track, pulse, int(cur * SR))
             cur += beat_period
 
-    # 3. Events: Foley, Whooshes & Dramatic Silence Drops
     sfx_track = np.zeros(n_samples, dtype=np.float32)
     drop_mask = np.ones(n_samples, dtype=np.float32)
     for ev in cues_data.get("events", []):
-        sec = float(ev.get("sec", 0.0))
+        sec = resolve_event_sec(ev, caption_cues)
         kind = str(ev.get("type", ""))
         gain_db = float(ev.get("gain_db", -16.0))
         if kind == "silence_drop":
@@ -230,7 +264,6 @@ def main() -> None:
             s1 = min(n_samples, int((sec + dur) * SR))
             if s1 > s0:
                 drop_mask[s0:s1] = 0.04
-                # Smooth 30ms fade edges
                 edge = min(int(0.03 * SR), (s1 - s0) // 2)
                 if edge > 0:
                     drop_mask[s0 : s0 + edge] = np.linspace(1.0, 0.04, edge, dtype=np.float32)
@@ -239,12 +272,10 @@ def main() -> None:
             clip = synth_sfx(kind, gain_db=gain_db)
             place_audio(sfx_track, clip, int(sec * SR))
 
-    # 4. Apply vocal-aware smart ducking + silence drops to bed/heartbeat
     duck = build_ducking_curve(envelope, args.fps, n_samples)
     bed_hb = (bed + hb_track) * drop_mask * duck
     sfx_bus = bed_hb + sfx_track * (0.35 + 0.65 * duck)
 
-    # 5. Write temporary SFX bus, carve vocal band (250Hz-3.5kHz) via ffmpeg, and master mix to -14 LUFS
     out_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_sfx = out_path.with_name(out_path.stem + "_sfx_bus.wav")
     write_wav_mono(tmp_sfx, sfx_bus)
@@ -266,7 +297,7 @@ def main() -> None:
         print(res.stderr, file=sys.stderr)
         sys.exit(res.returncode)
     tmp_sfx.unlink(missing_ok=True)
-    print(f"DONE: V2.6 SFX & Smart-Ducked Mix (-14 LUFS) -> {out_path}")
+    print(f"DONE: V2.8 SFX & Smart-Ducked Mix (-14 LUFS) -> {out_path}")
 
 
 if __name__ == "__main__":
