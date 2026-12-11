@@ -73,14 +73,14 @@ jobs:
           mkdir -p rvc_repo/assets/hubert rvc_repo/assets/rmvpe downloads/rvc_model
           curl -sL "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/hubert_base.pt" -o rvc_repo/assets/hubert/hubert_base.pt
           curl -sL "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/rmvpe.pt" -o rvc_repo/assets/rmvpe/rmvpe.pt
-          rvc_infer_env/bin/gdown --id "15JYDWCg-K73GltOugozpHOgfhC-XuPNB" -O HMK_v2_model.zip
+          rvc_infer_env/bin/gdown "15JYDWCg-K73GltOugozpHOgfhC-XuPNB" -O HMK_v2_model.zip
           unzip -o HMK_v2_model.zip -d downloads/rvc_model
           ls -lh downloads/rvc_model
 
       - name: Download audio, run optional RVC HMK_v2, envelope & SFX engine
         run: |
           if [ "${{ inputs.use_rvc }}" = "true" ]; then
-            rvc_infer_env/bin/gdown --id "${{ github.event.inputs.audio_drive_id }}" -O audio_in_raw
+            rvc_infer_env/bin/gdown "${{ github.event.inputs.audio_drive_id }}" -O audio_in_raw
             ffmpeg -y -i audio_in_raw -ar 44100 -ac 1 -sample_fmt s16 audio_in.wav
             MODEL_PTH=$(find downloads/rvc_model -name "*.pth" | head -n 1)
             INDEX_FILE=$(find downloads/rvc_model -name "*.index" | head -n 1)
