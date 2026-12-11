@@ -81,6 +81,23 @@
       "qa_gate": "PASS (22 cues, 0 warnings)",
       "notes": "V2.9 stabilized: exact heart tether, breadcrumb shards, TactileQueueBadge at Cue 13, cueIndex-anchored SFX, full RVC post-mastering.",
       "ig_media_id": "18134972791794934"
+    },
+    {
+      "id": "ep07",
+      "episode_number": 7,
+      "slug": "NotifPalpitation",
+      "title_fa": "تپش قلب ناگهانی با صدای نوتیفیکیشن",
+      "composition_id": "Reel-NotifPalpitation-V24-60s",
+      "mood": "anxious",
+      "duration_sec": 58,
+      "status": "rendered_pending_review",
+      "storytelling_model": "Illusion of Story + Mirror Confession + Variable Reward Conditioning (V2.8)",
+      "voice": "Google TTS Charon (fa-IR) -> -38dB Gate -> V2.8 SFX Engine (-14 LUFS)",
+      "source_tsx": "src/ReelNotifPalpitationV24_60s.tsx",
+      "drive_id": "1KRpnK4hsbKbtcsk8Fc1Znj1GDi5FfD59",
+      "audio_lufs": -14.0,
+      "qa_gate": "PASS (17 cues, 0 warnings)",
+      "notes": "V2.8: Candle-Yellow heart hook (0-3s), HmkGhostSilhouette + TactileHeartTether snapping at 38s, audioEnvelope wired to HmkActorRigV2 & HmkCaptionTrack, sfx_engine (-14 LUFS smart ducking + heartbeat 62->108->58 BPM), HUD outside HmkSceneStageV2, 5-frame QA passed; uploaded to Drive for review (not posted)."
     }
   ]
 }
