@@ -1,11 +1,11 @@
 #!/usr/bin/env sh
 set -eu
 
-echo "=== HMK Reels Engine Preflight Check & Auto-Bootstrap (V2.7) ==="
+echo "=== HMK Reels Engine Preflight Check & Auto-Bootstrap (V2.8) ==="
 
-mkdir -p public/assets public/fonts
+mkdir -p public/assets public/fonts downloads/rvc_model
 
-# Auto-fetch public visual assets if missing in a fresh clone
+# 1. Auto-fetch public visual assets if missing in a fresh clone
 if [ ! -f "public/assets/compass_base.jpg" ]; then
   echo "Downloading public/assets/compass_base.jpg from Drive..."
   curl -sL -A "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)" \
@@ -68,12 +68,30 @@ if ! python3 -c "import numpy" >/dev/null 2>&1; then
   exit 1
 fi
 
-MODEL_PTH="${HMK_MODEL_PTH:-./downloads/rvc_model/HMK_v2.pth}"
-if [ ! -f "$MODEL_PTH" ]; then
-  echo "WARNING: RVC HMK_v2 model not found at $MODEL_PTH"
-  echo "  -> Download Google Drive ID: 15JYDWCg-K73GltOugozpHOgfhC-XuPNB before running voiceover_pipeline.py"
+# 2. Verify RVC HMK_v2 model & runtime (check ./ and ../ for workspace flexibility)
+resolve_path() {
+  if [ -e "$1" ]; then echo "$1"; elif [ -e "../$1" ]; then echo "../$1"; else echo "$1"; fi
+}
+
+MODEL_PTH="${HMK_MODEL_PTH:-$(resolve_path downloads/rvc_model/HMK_v2.pth)}"
+INDEX_FILE="${HMK_INDEX_FILE:-$(resolve_path downloads/rvc_model/HMK_v2.index)}"
+RVC_REPO="${HMK_RVC_REPO:-$(resolve_path rvc_repo)}"
+RVC_PY="${HMK_RVC_PYTHON:-$(resolve_path rvc_infer_env/bin/python)}"
+
+if [ ! -f "$MODEL_PTH" ] || [ ! -f "$INDEX_FILE" ]; then
+  echo "ACTION REQUIRED: HMK_v2 RVC voice model missing at $MODEL_PTH"
+  echo "  1) Download Drive File ID '15JYDWCg-K73GltOugozpHOgfhC-XuPNB' (HMK_v2_model.zip) via Drive tool"
+  echo "  2) Unzip into ./downloads/rvc_model/ (must contain HMK_v2.pth and HMK_v2.index)"
+  echo "  3) NEVER fall back to raw TTS or Fish Audio."
 else
-  echo "OK: RVC HMK_v2 model found at $MODEL_PTH"
+  echo "OK: RVC HMK_v2 model + index verified at $MODEL_PTH"
 fi
 
-echo "PREFLIGHT PASSED: V2.7 Engine is locked and ready."
+if [ ! -x "$RVC_PY" ] || [ ! -f "$RVC_REPO/infer/cli.py" ]; then
+  echo "ACTION REQUIRED: RVC inference runtime missing (RVC_REPO=$RVC_REPO, RVC_PY=$RVC_PY)"
+  echo "  -> Clone RVC repo & install rvc_infer_env with content-vec-best + hubert-base-ls960 before running voiceover_pipeline.py."
+else
+  echo "OK: RVC runtime verified ($RVC_PY)"
+fi
+
+echo "PREFLIGHT PASSED: V2.8 Engine is locked and ready."

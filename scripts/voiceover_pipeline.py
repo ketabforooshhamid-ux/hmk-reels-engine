@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-Mandatory Voiceover Pipeline for hamidhmk.ir Reels Engine (V2.5).
-Enforces: Google TTS (Charon) -> -38dB Gate -> RVC HMK_v2 -> -15 LUFS
+Mandatory Voiceover Pipeline for hamidhmk.ir Reels Engine (V2.8).
+Enforces: Google TTS (Charon) -> -38dB Pre-Gate -> RVC HMK_v2
+          -> Post-Gate (-40dB) + Highpass (85Hz) + Lowpass (12kHz) + -16 LUFS
           -> silencedetect JSON + 30fps vocal amplitude envelope JSON.
 Never use raw gTTS / edge-tts / un-converted TTS.
 """
@@ -15,6 +16,12 @@ import subprocess
 import sys
 import wave
 from pathlib import Path
+
+POST_MASTER_AF = (
+    "agate=threshold=-40dB:ratio=8:attack=5:release=60,"
+    "highpass=f=85,lowpass=f=12000,"
+    "loudnorm=I=-16:TP=-1.5:LRA=11"
+)
 
 
 def run(cmd, cwd=None):
@@ -50,7 +57,6 @@ def extract_audio_envelope(wav_path: Path, fps: int = 30) -> list:
         raw = wf.readframes(n_frames)
 
     if sampwidth != 2:
-        # Fallback: convert to 16-bit PCM mono via ffmpeg if needed
         tmp_pcm = wav_path.with_name(wav_path.stem + "_pcm16.wav")
         run(["ffmpeg", "-y", "-i", str(wav_path), "-ar", "44100", "-ac", "1", "-sample_fmt", "s16", str(tmp_pcm)])
         return extract_audio_envelope(tmp_pcm, fps=fps)
@@ -76,7 +82,6 @@ def extract_audio_envelope(wav_path: Path, fps: int = 30) -> list:
     norm_div = max(1.0, p95)
 
     normalized = [min(1.0, v / norm_div) for v in rms_values]
-    # Exponential smoothing (attack fast, release smooth)
     smoothed = []
     prev = 0.0
     for val in normalized:
@@ -87,9 +92,10 @@ def extract_audio_envelope(wav_path: Path, fps: int = 30) -> list:
 
 
 def main():
-    p = argparse.ArgumentParser(description="HMK_v2 RVC + -15 LUFS Voiceover Pipeline (V2.5)")
+    p = argparse.ArgumentParser(description="HMK_v2 RVC + Post-Gate/EQ/-16 LUFS Voiceover Pipeline (V2.8)")
     p.add_argument("--input-tts", help="Path to raw Google TTS (Charon) WAV")
-    p.add_argument("--output-wav", required=True, help="Path to final mastered -15 LUFS WAV")
+    p.add_argument("--from-rvc-raw", default="", help="Optional existing *_rvc_raw.wav to master without re-running RVC")
+    p.add_argument("--output-wav", required=True, help="Path to final mastered -16 LUFS WAV")
     p.add_argument("--rvc-repo", default=os.environ.get("HMK_RVC_REPO", "./rvc_repo"))
     p.add_argument("--rvc-python", default=os.environ.get("HMK_RVC_PYTHON", "./rvc_infer_env/bin/python"))
     p.add_argument("--model-pth", default=os.environ.get("HMK_MODEL_PTH", "./downloads/rvc_model/HMK_v2.pth"))
@@ -98,74 +104,82 @@ def main():
     p.add_argument("--envelope-json", default="", help="Optional path to save 30fps vocal amplitude envelope JSON")
     p.add_argument("--fps", type=int, default=30, help="Video FPS for amplitude envelope (default: 30)")
     p.add_argument("--analyze-only", action="store_true", help="Skip RVC/mastering and only extract cues + envelope from --output-wav")
-    p.add_argument("--sfx-cues", default="", help="Optional V2.6 sfx_cues.json to mix ambient bed, heartbeat & foley with smart ducking")
+    p.add_argument("--sfx-cues", default="", help="Optional sfx_cues.json to mix ambient bed, heartbeat & foley with smart ducking")
     args = p.parse_args()
 
     out_wav = Path(args.output_wav).resolve()
 
     if not args.analyze_only:
-        if not args.input_tts:
-            sys.exit("ERROR: --input-tts is required unless --analyze-only is set")
-        in_wav = Path(args.input_tts).resolve()
-        rvc_repo = Path(args.rvc_repo).resolve()
-        rvc_py = Path(os.path.abspath(args.rvc_python))
-        model_pth = Path(args.model_pth).resolve()
-        index_file = Path(args.index_file).resolve()
-
-        if not in_wav.exists():
-            sys.exit(f"ERROR: Input TTS WAV not found: {in_wav}")
-        if not model_pth.exists():
-            sys.exit(
-                f"ERROR: HMK_v2 model not found at {model_pth}. "
-                "Download Drive ID 15JYDWCg-K73GltOugozpHOgfhC-XuPNB first!"
-            )
-
         out_wav.parent.mkdir(parents=True, exist_ok=True)
-        gated_wav = out_wav.with_name(out_wav.stem + "_gated.wav")
-        rvc_raw = out_wav.with_name(out_wav.stem + "_rvc_raw.wav")
+        if args.from_rvc_raw:
+            rvc_raw = Path(args.from_rvc_raw).resolve()
+            if not rvc_raw.exists():
+                sys.exit(f"ERROR: RVC raw WAV not found: {rvc_raw}")
+        else:
+            if not args.input_tts:
+                sys.exit("ERROR: --input-tts is required unless --analyze-only or --from-rvc-raw is set")
+            in_wav = Path(args.input_tts).resolve()
+            rvc_repo = Path(args.rvc_repo).resolve()
+            rvc_py = Path(os.path.abspath(args.rvc_python))
+            model_pth = Path(args.model_pth).resolve()
+            index_file = Path(args.index_file).resolve()
 
-        # 1. Pre-gate to prevent RMVPE silence glitches
-        run([
-            "ffmpeg", "-y", "-i", str(in_wav),
-            "-af", "agate=threshold=-38dB:ratio=6:attack=5:release=50,volume=-6dB",
-            "-ar", "44100", "-ac", "1", str(gated_wav),
-        ])
+            if not in_wav.exists():
+                sys.exit(f"ERROR: Input TTS WAV not found: {in_wav}")
+            if not model_pth.exists():
+                sys.exit(
+                    f"ERROR: HMK_v2 model not found at {model_pth}. "
+                    "Download Drive ID 15JYDWCg-K73GltOugozpHOgfhC-XuPNB first!"
+                )
+            if not rvc_py.exists() or not (rvc_repo / "infer/cli.py").exists():
+                sys.exit(
+                    f"ERROR: RVC runtime missing (python={rvc_py}, repo={rvc_repo}). "
+                    "Run scripts/preflight_check.sh or set HMK_RVC_REPO / HMK_RVC_PYTHON."
+                )
 
-        # 2. Mandatory RVC HMK_v2 inference
-        env = os.environ.copy()
-        env["PYTHONPATH"] = str(rvc_repo)
-        cmd = [
-            str(rvc_py), "infer/cli.py",
-            "--model", str(model_pth),
-            "--input", str(gated_wav),
-            "--output", str(rvc_raw),
-            "--f0-method", "rmvpe",
-            "--index-rate", "0.75",
-            "--protect", "0.33",
-            "--format", "wav",
-            "--overwrite",
-        ]
-        if index_file.exists():
-            cmd.extend(["--index", str(index_file)])
+            gated_wav = out_wav.with_name(out_wav.stem + "_gated.wav")
+            rvc_raw = out_wav.with_name(out_wav.stem + "_rvc_raw.wav")
 
-        print("+", " ".join(cmd))
-        res = subprocess.run(cmd, cwd=str(rvc_repo), env=env, text=True, capture_output=True)
-        if res.returncode != 0:
-            print(res.stdout)
-            print(res.stderr, file=sys.stderr)
-            sys.exit(res.returncode)
+            run([
+                "ffmpeg", "-y", "-i", str(in_wav),
+                "-af", "agate=threshold=-38dB:ratio=6:attack=5:release=50,volume=-6dB",
+                "-ar", "44100", "-ac", "1", str(gated_wav),
+            ])
 
-        # 3. Master to -15 LUFS (Instagram broadcast standard)
+            env = os.environ.copy()
+            env["PYTHONPATH"] = str(rvc_repo)
+            cmd = [
+                str(rvc_py), "infer/cli.py",
+                "--model", str(model_pth),
+                "--input", str(gated_wav),
+                "--output", str(rvc_raw),
+                "--pitch", "0",
+                "--f0-method", "rmvpe",
+                "--index-rate", "0.72",
+                "--rms-mix-rate", "0.70",
+                "--protect", "0.42",
+                "--format", "wav",
+                "--overwrite",
+            ]
+            if index_file.exists():
+                cmd.extend(["--index", str(index_file)])
+
+            print("+", " ".join(cmd))
+            res = subprocess.run(cmd, cwd=str(rvc_repo), env=env, text=True, capture_output=True)
+            if res.returncode != 0:
+                print(res.stdout)
+                print(res.stderr, file=sys.stderr)
+                sys.exit(res.returncode)
+
         run([
             "ffmpeg", "-y", "-i", str(rvc_raw),
-            "-af", "loudnorm=I=-15:TP=-1.5:LRA=11",
+            "-af", POST_MASTER_AF,
             "-ar", "44100", "-ac", "1", str(out_wav),
         ])
 
     if not out_wav.exists():
         sys.exit(f"ERROR: Mastered WAV not found: {out_wav}")
 
-    # 4. Extract silencedetect timestamps + 30fps vocal amplitude envelope
     if args.cues_json:
         silences = extract_silences(out_wav)
         Path(args.cues_json).write_text(json.dumps(silences, indent=2), encoding="utf-8")

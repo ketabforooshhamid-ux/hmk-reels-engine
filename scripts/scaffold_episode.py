@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-V2.7 Episode Scaffolder for hamidhmk.ir Reels Engine.
-Generates a clean V2.6/V2.7 TSX composition, sfx_cues.json template,
-registers the Composition in src/Root.tsx, and adds a draft entry in
-memory/EPISODES_REGISTRY.json in <1 second.
+V2.9 Episode Scaffolder for hamidhmk.ir Reels Engine.
+Generates a clean V2.9 TSX composition (HUD outside HmkSceneStageV2),
+cueIndex-anchored sfx_cues.json template, registers in src/Root.tsx,
+and adds a draft entry in memory/EPISODES_REGISTRY.json in <1 second.
 """
 import argparse
 import json
@@ -47,7 +47,7 @@ const CAMERA_CUTS: CameraCut[] = [
   NARRATIVE_CAMERA.lowAngleRelease(1320, {prefix}_TOTAL_FRAMES),
 ];
 
-// V2.6: neutral uses warm candle-yellow heart; use "depressed" ONLY for genuine depression
+// V2.9: neutral uses warm candle-yellow heart; use "depressed" ONLY for genuine depression
 const ACTOR_KEYFRAMES: ActorV2Keyframe[] = [
   { frame: 0, emotion: "neutral", stageX: 0, stageY: 140, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: 0, heartGlow: 0.65 },
   { frame: 120, emotion: "neutral", stageX: -30, stageY: 142, facingDeg: 8, handPose: "reach", gazeX: 8, gazeY: -4, heartGlow: 0.58 },
@@ -76,19 +76,20 @@ export const {comp_name}: React.FC = () => {
         >
           <HmkActorRigV2 keyframes={ACTOR_KEYFRAMES} audioEnvelope={epEnvelope} />
         </div>
-
-        <HmkKineticCallout
-          title="{title}"
-          subtitle="زیرتیتر مفهوم روان‌شناختی"
-          startFrame={450}
-          endFrame={870}
-          accentColor="#EF4444"
-          topPx={230}
-        />
-
-        <HmkCaptionTrack cues={CAPTION_CUES} audioEnvelope={epEnvelope} />
-        <HmkBrandBadgeV2 handle="hamidhmk.ir" />
       </HmkSceneStageV2>
+
+      {/* HUD Overlays mounted OUTSIDE HmkSceneStageV2 so camera zoom/pan never crops them */}
+      <HmkKineticCallout
+        title="{title}"
+        subtitle="زیرتیتر مفهوم روان‌شناختی"
+        startFrame={450}
+        endFrame={870}
+        accentColor="#EF4444"
+        topPx={230}
+      />
+
+      <HmkCaptionTrack cues={CAPTION_CUES} audioEnvelope={epEnvelope} />
+      <HmkBrandBadgeV2 handle="hamidhmk.ir" />
     </AbsoluteFill>
   );
 };
@@ -96,8 +97,8 @@ export const {comp_name}: React.FC = () => {
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Scaffold a new V2.6/V2.7 Reel episode")
-    p.add_argument("--ep", type=int, required=True, help="Episode number (e.g. 5)")
+    p = argparse.ArgumentParser(description="Scaffold a new V2.9 Reel episode")
+    p.add_argument("--ep", type=int, required=True, help="Episode number (e.g. 7)")
     p.add_argument("--slug", required=True, help="ASCII PascalCase/slug name (e.g. Burnout)")
     p.add_argument("--title", required=True, help="Persian title for registry & callout")
     p.add_argument("--keyword", default="", help="CTA comment keyword (defaults to --ep)")
@@ -141,11 +142,9 @@ def main() -> None:
             {"startSec": 30.0, "endSec": float(args.duration_sec), "bpm": 66, "intensity": 0.72},
         ],
         "events": [
-            {"sec": 4.0, "type": "ui_tick", "gain_db": -16},
-            {"sec": 13.7, "type": "silence_drop", "duration": 0.35},
-            {"sec": 14.0, "type": "whoosh", "gain_db": -18},
-            {"sec": 30.0, "type": "whoosh", "gain_db": -18},
-            {"sec": 44.0, "type": "clarity_chime", "gain_db": -20},
+            {"cueIndex": 1, "anchor": "end", "offsetSec": 0.1, "type": "silence_drop", "duration": 0.30},
+            {"cueIndex": 2, "anchor": "start", "offsetSec": 0.0, "type": "ui_tick", "gain_db": -16},
+            {"cueIndex": 3, "anchor": "start", "offsetSec": -0.1, "type": "clarity_chime", "gain_db": -19},
         ],
     }
 
@@ -158,7 +157,6 @@ def main() -> None:
     tsx_rel.write_text(tsx_code, encoding="utf-8")
     sfx_rel.write_text(json.dumps(sfx_template, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    # Register in src/Root.tsx idempotently
     if root_path.exists():
         root_src = root_path.read_text(encoding="utf-8")
         import_line = (
@@ -180,7 +178,6 @@ def main() -> None:
             root_src = root_src.replace("    </>\n", comp_jsx + "    </>\n", 1)
         root_path.write_text(root_src, encoding="utf-8")
 
-    # Register in memory/EPISODES_REGISTRY.json idempotently
     if reg_path.exists():
         reg = json.loads(reg_path.read_text(encoding="utf-8"))
         ep_id = f"ep{args.ep:02d}"
@@ -193,7 +190,7 @@ def main() -> None:
                 "status": "draft",
                 "audio_pipeline": "Charon + HMK_v2 + sfx_engine (-14 LUFS)",
                 "qa_verified": False,
-                "notes": f"Scaffolded V2.7 episode (CTA keyword: {keyword})",
+                "notes": f"Scaffolded V2.9 episode (CTA keyword: {keyword})",
             })
             reg_path.write_text(json.dumps(reg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
