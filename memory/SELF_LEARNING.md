@@ -66,8 +66,8 @@
   3. **V2.6 Procedural SFX & Smart Ducking (`scripts/sfx_engine.py`):** Synthesizes dark void bed (`-29 dB`), mood-driven heartbeat (`58–115 BPM`), Foley/whoosh events, and dramatic `silence_drop` pauses with vocal-envelope `-5 dB` smart ducking and vocal-band EQ carve (`-14 LUFS`).
   4. **V2.7 Factory & Mechanical QA (`scripts/scaffold_episode.py`, `scripts/qa_gate.py`):** 10-second episode scaffolding + `<2s` static/Safe-Zone/LUFS QA gate integrated as Step `[0/4]` in `scripts/render_and_qa.sh`.
 
-## [L-013] 2026-12-11 — Ep5 Voice Pacing & Word Articulation Note ("بود")
-- **Context:** After approving and publishing Ep5 (`Reel-Ep5-GhostingPart2-60s`), Hamid noted that inter-word pauses need more natural breathing room and specifically flagged the delivery/pronunciation of **«بود»** (`bud`) for improvement in future episodes.
+## [L-013] 2026-12-11 — Ep5 Voice Delivery Note ("بود" Only)
+- **Context:** After publishing Ep5 (`Reel-Ep5-GhostingPart2-60s`), Hamid clarified that `silenceremove` and sentence pauses were natural and good (keep them as-is). The only issue was in TTS voiceover reading of **«بود»** (`bud`), which rushed too quickly into adjacent words in Ep5 compared to Ep3/Ep4.
 - **Action Rule for Ep6+:**
-  1. Avoid overly aggressive `atempo` + `silenceremove` trimming that crushes micro-pauses between Persian clauses; preserve natural dramatic cadence.
-  2. Explicitly verify TTS/RVC articulation of **«بود»** (and similar final-syllable words) during audio QA before locking the voiceover mix.
+  1. Keep current `silenceremove` pacing untouched.
+  2. During TTS audio check, specifically listen for **«بود»** (and adjacent word transitions) so it is articulated cleanly without rushing into the previous/next word.

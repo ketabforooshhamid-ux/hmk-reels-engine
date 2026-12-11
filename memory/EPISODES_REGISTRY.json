@@ -61,7 +61,7 @@
         "part2",
         "v2.7"
       ],
-      "notes": "Published to @hamidhmk.ir; V2.7 Candle-Yellow heart + Over-the-Shoulder 3AM Chat + Hard Cut + IllusionVsRealityCutaway + Low-Angle Release. Note: improve inter-word pauses and pronunciation of 'بود' in Ep6+."
+      "notes": "Published to @hamidhmk.ir; V2.7 Candle-Yellow heart + Over-the-Shoulder 3AM Chat + Hard Cut + IllusionVsRealityCutaway + Low-Angle Release. Note: sentence pauses/silenceremove are good; only fix TTS rushing on 'بود' into adjacent words in Ep6+."
     }
   ]
 }
