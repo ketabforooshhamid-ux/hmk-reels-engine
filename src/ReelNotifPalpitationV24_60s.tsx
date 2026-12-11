@@ -9,6 +9,8 @@ import {
 } from "remotion";
 import { ActorV2Keyframe, HmkActorRigV2 } from "./HmkActorRigV2";
 import { CameraCut, HmkSceneStageV2, NARRATIVE_CAMERA } from "./HmkSceneStageV2";
+import { HmkGhostSilhouette } from "./HmkGhostSilhouette";
+import { TactileHeartTether } from "./HmkTactileProps";
 import {
   DepthLayeredWord,
   HMK_V2_FONT,
@@ -19,6 +21,9 @@ import {
   MinimalLowerThird,
 } from "./HmkKineticTypeV2";
 import { CaptionCue, HmkCaptionTrack } from "./HmkCaptionTrack";
+import audioEnvelopeRaw from "./notif_audio_envelope.json";
+
+const AUDIO_ENVELOPE: number[] = Array.isArray(audioEnvelopeRaw) ? (audioEnvelopeRaw as number[]) : [];
 
 const FPS = 30;
 const DURATION_SEC = 58;
@@ -47,8 +52,8 @@ const CAPTION_CUES: CaptionCue[] = [
 
 const CAMERA_CUTS: CameraCut[] = [
   NARRATIVE_CAMERA.hookLock(0, 90),
-  NARRATIVE_CAMERA.claustrophobicPressure(90, 420),
-  NARRATIVE_CAMERA.downcastWeight(420, 810),
+  NARRATIVE_CAMERA.overShoulderProp(90, 420),
+  NARRATIVE_CAMERA.claustrophobicPressure(420, 810),
   { startFrame: 810, endFrame: 1080, zoomFrom: 1.0, zoomTo: 1.0 },
   NARRATIVE_CAMERA.explainingPan(1080, 1440, 1),
   NARRATIVE_CAMERA.clarityRelease(1440, TOTAL_FRAMES),
@@ -56,46 +61,41 @@ const CAMERA_CUTS: CameraCut[] = [
 
 const ACTOR_KEYFRAMES: ActorV2Keyframe[] = [
   { frame: 0, emotion: "neutral", stageX: 0, stageY: 0, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: 0 },
-  { frame: 90, emotion: "anxious", stageX: -30, stageY: 4, facingDeg: 8, handPose: "reach", gazeX: 4, gazeY: -2 },
-  { frame: 280, emotion: "anxious", stageX: 25, stageY: 6, facingDeg: -8, handPose: "temple", gazeX: -4, gazeY: -2 },
-  { frame: 520, emotion: "anxious", stageX: -20, stageY: 8, facingDeg: 6, handPose: "fist", gazeX: 3, gazeY: 2 },
-  { frame: 810, emotion: "depressed", stageX: 0, stageY: 14, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: 4 },
+  { frame: 90, emotion: "anxious", stageX: -35, stageY: 4, facingDeg: 10, handPose: "reach", gazeX: 6, gazeY: -2 },
+  { frame: 280, emotion: "anxious", stageX: -20, stageY: 6, facingDeg: 8, handPose: "temple", gazeX: 5, gazeY: -2 },
+  { frame: 520, emotion: "anxious", stageX: -28, stageY: 8, facingDeg: 12, handPose: "fist", gazeX: 6, gazeY: 2 },
+  { frame: 810, emotion: "anxious", stageX: 0, stageY: 6, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: 0 },
   { frame: 1080, emotion: "explaining", stageX: 14, stageY: 0, facingDeg: 10, handPose: "reach", gazeX: 4, gazeY: -1 },
   { frame: 1280, emotion: "explaining", stageX: -14, stageY: 0, facingDeg: -10, handPose: "open", gazeX: -4, gazeY: -1 },
   { frame: 1440, emotion: "clarity", stageX: 0, stageY: 0, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: -2 },
   { frame: TOTAL_FRAMES, emotion: "clarity", stageX: 0, stageY: 0, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: 0 },
 ];
 
-/** Literal prop: Phone notification ping pill + red chest heartbeat pulse rings (after 0-3s hook) */
+/** Literal prop: Phone notification ping pill + red chest heartbeat pulse rings (after 0-3.2s hook) */
 const NotificationPulseProp: React.FC = () => {
   const frame = useCurrentFrame();
-  if (frame < 95 || frame >= 810) return null;
+  if (frame < 96 || frame >= 810) return null;
 
-  const fadeIn = interpolate(frame, [95, 115], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const fadeIn = interpolate(frame, [96, 118], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const fadeOut = interpolate(frame, [780, 810], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   const op = fadeIn * fadeOut;
 
-  // Heartbeat pulse cycle every 20 frames (faster anxious beat)
-  const beatPhase = (frame % 22) / 22;
-  const ringR1 = 80 + beatPhase * 110;
+  const beatPhase = (frame % 20) / 20;
+  const ringR1 = 80 + beatPhase * 115;
   const ringOp1 = (1 - beatPhase) * 0.65;
 
-  const beatPhase2 = ((frame + 11) % 22) / 22;
-  const ringR2 = 80 + beatPhase2 * 110;
+  const beatPhase2 = ((frame + 10) % 20) / 20;
+  const ringR2 = 80 + beatPhase2 * 115;
   const ringOp2 = (1 - beatPhase2) * 0.45;
 
-  // Small notification pill floating right of actor (x=760, y=310)
   const pingBob = Math.sin(frame * 0.14) * 6;
 
   return (
     <g opacity={op}>
-      {/* Chest-centered heartbeat ripples (y=465) */}
       <circle cx={540} cy={465} r={ringR1} fill="none" stroke="#EF4444" strokeWidth={3.5} opacity={ringOp1} />
       <circle cx={540} cy={465} r={ringR2} fill="none" stroke="#F87171" strokeWidth={2.5} opacity={ringOp2} />
-
-      {/* Minimal notification ping badge on side */}
-      <g transform={`translate(765, ${300 + pingBob})`}>
-        <rect x={-72} y={-30} width={144} height={60} rx={30} fill="rgba(239,68,68,0.18)" stroke="#EF4444" strokeWidth={3} />
+      <g transform={`translate(795, ${310 + pingBob})`}>
+        <rect x={-72} y={-30} width={144} height={60} rx={30} fill="rgba(239,68,68,0.2)" stroke="#EF4444" strokeWidth={3} />
         <circle cx={-34} cy={0} r={10} fill="#EF4444" />
         <rect x={-12} y={-6} width={62} height={12} rx={6} fill="#FCA5A5" />
       </g>
@@ -103,7 +103,7 @@ const NotificationPulseProp: React.FC = () => {
   );
 };
 
-/** Editorial Graphic Cutaway (27s - 36s): Variable Reward Loop & Amygdala Spike vs 3s Pause */
+/** Editorial Graphic Cutaway (27s - 36s, mounted outside HmkSceneStageV2) */
 const NotifBrainCutaway: React.FC = () => {
   const frame = useCurrentFrame();
   const local = frame - 810;
@@ -144,20 +144,17 @@ const NotifBrainCutaway: React.FC = () => {
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 30 }} dir="ltr">
-          {/* Phone ping icon */}
           <svg width={130} height={100} viewBox="0 0 130 100">
-            <rect x={6} y={14} width={118} height={72} rx={36} fill="rgba(15,23,42,0.95)" stroke="#60A5FA" strokeWidth={3} />
+            <rect x={6} y={14} width={118} height={72} rx={36} fill="rgba(15,23,42,0.95)" stroke="#EF4444" strokeWidth={3} />
             <circle cx={42} cy={50} r={14} fill="#EF4444" transform={`scale(${pulseScale})`} style={{ transformOrigin: "42px 50px" }} />
-            <rect x={66} y={43} width={40} height={14} rx={7} fill="#93C5FD" />
+            <rect x={66} y={43} width={40} height={14} rx={7} fill="#FCA5A5" />
           </svg>
 
-          {/* Arrow */}
           <svg width={80} height={36} viewBox="0 0 80 36">
             <line x1={4} y1={18} x2={62} y2={18} stroke="#94A3B8" strokeWidth={5} strokeLinecap="round" />
             <polygon points="76,18 56,6 56,30" fill="#94A3B8" />
           </svg>
 
-          {/* Heart spike icon */}
           <svg width={110} height={100} viewBox="0 0 110 100">
             <circle cx={55} cy={50} r={40} fill="rgba(239,68,68,0.16)" stroke="#EF4444" strokeWidth={4} />
             <polyline points="22,50 38,50 47,26 59,74 68,42 76,50 88,50" fill="none" stroke="#EF4444" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
@@ -165,7 +162,6 @@ const NotifBrainCutaway: React.FC = () => {
         </div>
       </div>
 
-      {/* Red spike bar */}
       <div
         dir="rtl"
         style={{
@@ -195,7 +191,6 @@ const NotifBrainCutaway: React.FC = () => {
         </svg>
       </div>
 
-      {/* Gold calm bar */}
       <div
         dir="rtl"
         style={{
@@ -233,6 +228,10 @@ export const ReelNotifPalpitationV24_60s: React.FC = () => {
   const frame = useCurrentFrame();
   const isCutaway = frame >= 810 && frame < 1080;
 
+  const ghostOpacity =
+    interpolate(frame, [96, 130], [0, 0.45], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) *
+    interpolate(frame, [1140, 1200], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+
   const clarityScale = interpolate(frame, [1380, 1440], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -250,8 +249,8 @@ export const ReelNotifPalpitationV24_60s: React.FC = () => {
           showCompassBackdrop={true}
           backgroundLayer={
             <>
-              <Sequence from={810} durationInFrames={270}>
-                <DepthLayeredWord word="بلاتکلیفی" color="#3B82F6" top={240} />
+              <Sequence from={1080} durationInFrames={360}>
+                <DepthLayeredWord word="شرطی‌سازی" color="#F59E0B" top={235} />
               </Sequence>
               <Sequence from={1440} durationInFrames={300}>
                 <DepthLayeredWord word="سه ثانیه مکث" color="#FBBF24" top={220} />
@@ -259,14 +258,37 @@ export const ReelNotifPalpitationV24_60s: React.FC = () => {
             </>
           }
         >
+          {/* V2.8 Dyadic Ghost Silhouette (faceless secondary presence) */}
+          <HmkGhostSilhouette
+            x={795}
+            y={515}
+            scale={0.65}
+            opacity={ghostOpacity}
+            rimColor={frame >= 1080 ? "#FBBF24" : "#EF4444"}
+            tiltDeg={-6}
+          />
+
           <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
-            <HmkActorRigV2 keyframes={ACTOR_KEYFRAMES} />
+            <HmkActorRigV2 keyframes={ACTOR_KEYFRAMES} audioEnvelope={AUDIO_ENVELOPE} />
           </AbsoluteFill>
+
+          {/* V2.8 Tactile Heart Tether connecting actor heart to Ghost Silhouette, snapping at frame 1140 (38s) */}
+          {frame >= 96 && frame < 1220 && (
+            <TactileHeartTether
+              fromX={515}
+              fromY={465}
+              toX={795}
+              toY={440}
+              color={frame >= 1080 ? "#FBBF24" : "#EF4444"}
+              tension={frame >= 1080 ? 0.95 : 0.85}
+              snapFrame={1140}
+              opacity={0.85}
+            />
+          )}
 
           <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
             <NotificationPulseProp />
 
-            {/* Golden clarity aura around chest */}
             {clarityScale > 0.01 && (
               <g opacity={clarityScale}>
                 <circle cx={540} cy={465} r={140 * clarityScale} fill="#FBBF24" opacity={0.18} />
@@ -287,7 +309,7 @@ export const ReelNotifPalpitationV24_60s: React.FC = () => {
         <NotifBrainCutaway />
       )}
 
-      {/* Act 1 Opening Hook (0-3s, clean & uncluttered) */}
+      {/* HUD Overlays mounted OUTSIDE HmkSceneStageV2 so camera zoom/pan never crops them */}
       <Sequence from={0} durationInFrames={90}>
         <HmkHookBanner
           headline="تپش قلب با یک صدا"
@@ -297,7 +319,6 @@ export const ReelNotifPalpitationV24_60s: React.FC = () => {
         />
       </Sequence>
 
-      {/* Act 2 Kinetic Callout */}
       <Sequence from={180} durationInFrames={105}>
         <HmkKineticCallout
           title="شرطی‌سازی عصبی"
@@ -308,7 +329,6 @@ export const ReelNotifPalpitationV24_60s: React.FC = () => {
         />
       </Sequence>
 
-      {/* Act 4 Reframe Callout */}
       <Sequence from={1260} durationInFrames={120}>
         <HmkKineticCallout
           title="این فقط یه صداست"
@@ -319,15 +339,18 @@ export const ReelNotifPalpitationV24_60s: React.FC = () => {
         />
       </Sequence>
 
-      {/* Act 4 Signature */}
       <Sequence from={1560} durationInFrames={180}>
         <MinimalLowerThird text="آرامش تو از هر پیام مهم‌تره" accentColor="#FBBF24" />
       </Sequence>
 
       <HmkBrandBadgeV2 position="bottom-center" />
 
-      {/* IG-Safe Synced Persian Subtitles from Frame 1 */}
-      <HmkCaptionTrack cues={CAPTION_CUES} bottomOffsetPx={410} fontSize={48} />
+      <HmkCaptionTrack
+        cues={CAPTION_CUES}
+        bottomOffsetPx={410}
+        fontSize={48}
+        audioEnvelope={AUDIO_ENVELOPE}
+      />
     </AbsoluteFill>
   );
 };
