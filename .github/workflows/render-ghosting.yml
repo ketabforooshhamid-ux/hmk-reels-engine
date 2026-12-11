@@ -77,7 +77,8 @@ jobs:
 
       - name: Run V2.8 Mechanical QA Gate
         run: |
-          TSX_PATH="src/${{ github.event.inputs.entry_module#./ }}.tsx"
+          ENTRY_MOD="${{ github.event.inputs.entry_module }}"
+          TSX_PATH="src/${ENTRY_MOD#./}.tsx"
           if [ -f "$TSX_PATH" ]; then
             python3 scripts/qa_gate.py "$TSX_PATH" --audio-wav audio_final.wav
           fi
