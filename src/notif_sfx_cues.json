@@ -1,18 +1,113 @@
 {
   "heartbeat_segments": [
-    { "startSec": 0.0, "endSec": 2.4, "bpm": 62, "intensity": 0.45 },
-    { "startSec": 2.4, "endSec": 27.0, "bpm": 108, "intensity": 0.95 },
-    { "startSec": 27.0, "endSec": 36.0, "bpm": 86, "intensity": 0.7 },
-    { "startSec": 36.0, "endSec": 48.0, "bpm": 68, "intensity": 0.55 },
-    { "startSec": 48.0, "endSec": 58.0, "bpm": 58, "intensity": 0.4 }
+    {
+      "startSec": 0.0,
+      "endSec": 1.85,
+      "bpm": 64,
+      "intensity": 0.45
+    },
+    {
+      "startSec": 1.85,
+      "endSec": 10.5,
+      "bpm": 116,
+      "intensity": 1.0
+    },
+    {
+      "startSec": 10.5,
+      "endSec": 18.5,
+      "bpm": 108,
+      "intensity": 0.9
+    },
+    {
+      "startSec": 18.5,
+      "endSec": 34.17,
+      "bpm": 114,
+      "intensity": 0.96
+    },
+    {
+      "startSec": 35.0,
+      "endSec": 41.0,
+      "bpm": 84,
+      "intensity": 0.72
+    },
+    {
+      "startSec": 41.0,
+      "endSec": 49.15,
+      "bpm": 64,
+      "intensity": 0.5
+    },
+    {
+      "startSec": 49.95,
+      "endSec": 57.5,
+      "bpm": 56,
+      "intensity": 0.35
+    }
   ],
   "events": [
-    { "sec": 2.35, "type": "ui_tick", "gain_db": -12.5 },
-    { "sec": 3.0, "type": "whoosh", "gain_db": -16.0 },
-    { "sec": 9.1, "type": "typing_dots", "gain_db": -15.0 },
-    { "sec": 27.0, "type": "whoosh", "gain_db": -16.0 },
-    { "sec": 35.9, "type": "silence_drop", "duration": 0.45 },
-    { "sec": 38.0, "type": "lock_click", "gain_db": -14.0 },
-    { "sec": 48.0, "type": "clarity_chime", "gain_db": -15.0 }
+    {
+      "sec": 1.32,
+      "type": "notif_ping",
+      "gain_db": -9.5
+    },
+    {
+      "sec": 1.44,
+      "type": "silence_drop",
+      "duration": 0.38
+    },
+    {
+      "sec": 1.85,
+      "type": "whoosh",
+      "gain_db": -12.0
+    },
+    {
+      "sec": 1.86,
+      "type": "heart_shock",
+      "gain_db": -9.5
+    },
+    {
+      "sec": 10.55,
+      "type": "typing_dots",
+      "gain_db": -13.0
+    },
+    {
+      "sec": 18.1,
+      "type": "whoosh",
+      "gain_db": -12.5
+    },
+    {
+      "sec": 24.15,
+      "type": "tremor_riser",
+      "gain_db": -13.5
+    },
+    {
+      "sec": 27.0,
+      "type": "whoosh",
+      "gain_db": -12.0
+    },
+    {
+      "sec": 34.25,
+      "type": "silence_drop",
+      "duration": 0.55
+    },
+    {
+      "sec": 44.0,
+      "type": "lock_click",
+      "gain_db": -13.0
+    },
+    {
+      "sec": 49.25,
+      "type": "silence_drop",
+      "duration": 0.62
+    },
+    {
+      "sec": 49.95,
+      "type": "tether_snap",
+      "gain_db": -10.5
+    },
+    {
+      "sec": 50.05,
+      "type": "clarity_chime",
+      "gain_db": -11.5
+    }
   ]
 }

@@ -124,7 +124,7 @@ const PRESETS: Record<ActorEmotion, PosePreset> = {
     heartRadius: 20,
     rimColor: "#FCA5A5",
     orbitSpread: 0.62, // Symbols press inward tightly
-    tremorAmp: 2.3,
+    tremorAmp: 5.8,
   },
   angry: {
     spineBendDeg: -4,
@@ -223,6 +223,17 @@ function illusionCurve(raw: number): number {
   }
   const p = (raw - 0.82) / 0.18;
   return 1.05 - 0.05 * Easing.inOut(Easing.quad)(p);
+}
+
+function getPalpitationBounceY(frame: number, emA: ActorEmotion, emB: ActorEmotion, rawT: number): number {
+  const wA = emA === "anxious" ? 1 : emA === "angry" ? 0.7 : 0;
+  const wB = emB === "anxious" ? 1 : emB === "angry" ? 0.7 : 0;
+  const w = lerp(wA, wB, rawT);
+  if (w <= 0.01) return 0;
+  const cycle = (frame % 18) / 18;
+  const lub = Math.exp(-Math.pow((cycle - 0.14) / 0.085, 2));
+  const dub = 0.68 * Math.exp(-Math.pow((cycle - 0.36) / 0.085, 2));
+  return -w * (lub + dub) * 12.5;
 }
 
 function getTransition(
@@ -436,8 +447,9 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
     lerp(aA.rightForearmDeg, aB.rightForearmDeg, trArm.t) + explainWaveOpp;
 
   const tremorAmp = lerp(pA.tremorAmp, pB.tremorAmp, trBody.rawT);
-  const tremorX = Math.sin(frame * 1.9) * tremorAmp;
-  const tremorY = Math.cos(frame * 2.3) * (tremorAmp * 0.6);
+  const tremorX = Math.sin(frame * 2.3) * tremorAmp;
+  const palpitationBounceY = getPalpitationBounceY(frame, trBody.a.emotion, trBody.b.emotion, trBody.rawT);
+  const tremorY = Math.cos(frame * 2.7) * (tremorAmp * 0.72) + palpitationBounceY;
 
   const heartColor = lerpColor(pA.heartColor, pB.heartColor, trBody.rawT);
   const isUrgent =
@@ -854,8 +866,9 @@ export function getActorHeartPosition(
   const chestDropY = lerp(pA.chestDropY, pB.chestDropY, trBody.t) + breath - stepBob;
 
   const tremorAmp = lerp(pA.tremorAmp, pB.tremorAmp, trBody.rawT);
-  const tremorX = Math.sin(frame * 1.9) * tremorAmp;
-  const tremorY = Math.cos(frame * 2.3) * (tremorAmp * 0.6);
+  const tremorX = Math.sin(frame * 2.3) * tremorAmp;
+  const palpitationBounceY = getPalpitationBounceY(frame, trBody.a.emotion, trBody.b.emotion, trBody.rawT);
+  const tremorY = Math.cos(frame * 2.7) * (tremorAmp * 0.72) + palpitationBounceY;
 
   const hipX = 400 + stageX + weightShiftX + tremorX;
   const hipY = 610 + stageY + chestDropY * 0.35 + tremorY;

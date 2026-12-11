@@ -4,8 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       audio_drive_id:
-        description: "Google Drive file ID for mastered voiceover audio"
+        description: "Google Drive file ID for voiceover audio (mastered or base TTS when use_rvc=true)"
         required: true
+      use_rvc:
+        description: "Run HMK_v2 RVC voice conversion on audio_drive_id before SFX/render"
+        required: false
+        type: boolean
+        default: false
       comp_id:
         description: "Remotion composition ID"
         required: false
@@ -44,7 +49,7 @@ jobs:
           node-version: "20"
 
       - name: Install ffmpeg and python3-numpy
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-numpy
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-numpy unzip
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
@@ -52,24 +57,69 @@ jobs:
       - name: Preflight check & fetch assets
         run: bash scripts/preflight_check.sh
 
-      - name: Download mastered audio & run V2.8 envelope + SFX engine
+      - name: Setup RVC HMK_v2 runtime (when use_rvc=true)
+        if: ${{ inputs.use_rvc }}
         run: |
-          curl -sL "https://drive.google.com/uc?export=download&id=${{ github.event.inputs.audio_drive_id }}" -o audio_in.mp3
-          ls -lh audio_in.mp3
-          ffmpeg -y -i audio_in.mp3 -ar 44100 -ac 1 -sample_fmt s16 audio_mix.wav
-          FINAL_WAV="audio_mix.wav"
-          if [ -n "${{ github.event.inputs.envelope_json }}" ]; then
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          export PATH="$HOME/.local/bin:$PATH"
+          uv venv --python 3.10 rvc_infer_env
+          uv pip install --python rvc_infer_env/bin/python "pip<24.1" "setuptools<60" "wheel"
+          uv pip install --python rvc_infer_env/bin/python --index-url https://download.pytorch.org/whl/cpu torch==2.3.1 torchaudio==2.3.1
+          uv pip install --python rvc_infer_env/bin/python \
+            "numpy==1.23.5" "scipy==1.10.1" "librosa==0.9.1" "soundfile" \
+            "praat-parselmouth" "pyworld" "faiss-cpu==1.7.3" "fairseq==0.12.2" \
+            "ffmpeg-python" "av" "tensorboardX" "tqdm" "gdown"
+          git clone --depth 1 https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI.git rvc_repo
+          mkdir -p rvc_repo/assets/hubert rvc_repo/assets/rmvpe downloads/rvc_model
+          curl -sL "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/hubert_base.pt" -o rvc_repo/assets/hubert/hubert_base.pt
+          curl -sL "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/rmvpe.pt" -o rvc_repo/assets/rmvpe/rmvpe.pt
+          rvc_infer_env/bin/gdown --id "15JYDWCg-K73GltOugozpHOgfhC-XuPNB" -O HMK_v2_model.zip
+          unzip -o HMK_v2_model.zip -d downloads/rvc_model
+          ls -lh downloads/rvc_model
+
+      - name: Download audio, run optional RVC HMK_v2, envelope & SFX engine
+        run: |
+          if [ "${{ inputs.use_rvc }}" = "true" ]; then
+            rvc_infer_env/bin/gdown --id "${{ github.event.inputs.audio_drive_id }}" -O audio_in_raw
+            ffmpeg -y -i audio_in_raw -ar 44100 -ac 1 -sample_fmt s16 audio_in.wav
+            MODEL_PTH=$(find downloads/rvc_model -name "*.pth" | head -n 1)
+            INDEX_FILE=$(find downloads/rvc_model -name "*.index" | head -n 1)
+            echo "Using MODEL_PTH=$MODEL_PTH INDEX_FILE=$INDEX_FILE"
             SFX_ARG=""
             if [ -n "${{ github.event.inputs.sfx_cues }}" ]; then
               SFX_ARG="--sfx-cues ${{ github.event.inputs.sfx_cues }}"
             fi
             python3 scripts/voiceover_pipeline.py \
-              --analyze-only \
+              --input-tts audio_in.wav \
               --output-wav audio_mix.wav \
+              --rvc-repo ./rvc_repo \
+              --rvc-python ./rvc_infer_env/bin/python \
+              --model-pth "$MODEL_PTH" \
+              --index-file "$INDEX_FILE" \
               --envelope-json "src/${{ github.event.inputs.envelope_json }}" \
               $SFX_ARG
+            FINAL_WAV="audio_mix.wav"
             if [ -f "audio_mix_sfx.wav" ]; then
               FINAL_WAV="audio_mix_sfx.wav"
+            fi
+          else
+            curl -sL "https://drive.google.com/uc?export=download&id=${{ github.event.inputs.audio_drive_id }}" -o audio_in.mp3
+            ls -lh audio_in.mp3
+            ffmpeg -y -i audio_in.mp3 -ar 44100 -ac 1 -sample_fmt s16 audio_mix.wav
+            FINAL_WAV="audio_mix.wav"
+            if [ -n "${{ github.event.inputs.envelope_json }}" ]; then
+              SFX_ARG=""
+              if [ -n "${{ github.event.inputs.sfx_cues }}" ]; then
+                SFX_ARG="--sfx-cues ${{ github.event.inputs.sfx_cues }}"
+              fi
+              python3 scripts/voiceover_pipeline.py \
+                --analyze-only \
+                --output-wav audio_mix.wav \
+                --envelope-json "src/${{ github.event.inputs.envelope_json }}" \
+                $SFX_ARG
+              if [ -f "audio_mix_sfx.wav" ]; then
+                FINAL_WAV="audio_mix_sfx.wav"
+              fi
             fi
           fi
           cp "$FINAL_WAV" audio_final.wav

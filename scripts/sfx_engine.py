@@ -130,7 +130,7 @@ def synth_lub_dub(bpm: float, intensity: float = 1.0) -> np.ndarray:
     total = np.zeros(len(lub) + gap + len(dub), dtype=np.float32)
     total[: len(lub)] += lub
     total[len(lub) + gap :] += dub
-    return total * db_to_amp(-18.0)
+    return total * db_to_amp(-12.5)
 
 
 def synth_sfx(kind: str, gain_db: float = -16.0) -> np.ndarray:
@@ -166,6 +166,50 @@ def synth_sfx(kind: str, gain_db: float = -16.0) -> np.ndarray:
         low_air = np.convolve(noise, np.ones(48, dtype=np.float32) / 48.0, mode="same")
         tone = np.sin(2 * np.pi * (140.0 + 260.0 * sweep) * t) * 0.25
         return ((low_air * 1.4 + tone) * sweep * amp).astype(np.float32)
+
+    if kind == "notif_ping":
+        # Crisp two-tone smartphone notification bell (E6 -> A6) + subtle tactile tap
+        n = int(0.42 * SR)
+        t = np.arange(n, dtype=np.float32) / SR
+        p1 = (
+            np.sin(2 * np.pi * 1318.5 * t)
+            + 0.35 * np.sin(2 * np.pi * 2637.0 * t)
+        ) * np.exp(-t * 16.0) * np.minimum(1.0, t / 0.004)
+        delay = int(0.085 * SR)
+        p2 = np.zeros(n, dtype=np.float32)
+        t2 = np.arange(max(0, n - delay), dtype=np.float32) / SR
+        p2[delay:] = (
+            np.sin(2 * np.pi * 1760.0 * t2)
+            + 0.30 * np.sin(2 * np.pi * 3520.0 * t2)
+        ) * np.exp(-t2 * 11.0) * np.minimum(1.0, t2 / 0.004)
+        return ((p1 * 0.65 + p2 * 0.85) * amp).astype(np.float32)
+
+    if kind == "heart_shock":
+        # Deep sub-bass palpitation impact drop (110 Hz -> 34 Hz)
+        n = int(0.55 * SR)
+        t = np.arange(n, dtype=np.float32) / SR
+        freq = 34.0 + 76.0 * np.exp(-t * 14.0)
+        phase = 2 * np.pi * np.cumsum(freq) / SR
+        env = np.minimum(1.0, t / 0.006) * np.exp(-t * 5.8)
+        click = np.sin(2 * np.pi * 180.0 * t) * np.exp(-t * 48.0) * 0.35
+        return ((np.sin(phase) * env + click) * amp).astype(np.float32)
+
+    if kind == "tether_snap":
+        # Elastic snap + crystalline release transient
+        n = int(0.32 * SR)
+        t = np.arange(n, dtype=np.float32) / SR
+        rng = np.random.default_rng(19)
+        burst = rng.normal(0, 1.0, n).astype(np.float32) * np.exp(-t * 42.0)
+        twang = np.sin(2 * np.pi * np.linspace(920.0, 260.0, n) * t) * np.exp(-t * 18.0)
+        return ((burst * 0.55 + twang * 0.85) * amp).astype(np.float32)
+
+    if kind == "tremor_riser":
+        # Tension-building low-mid shimmer riser
+        n = int(0.85 * SR)
+        t = np.arange(n, dtype=np.float32) / SR
+        swell = (t / 0.85) ** 1.8 * np.exp(-np.maximum(0.0, t - 0.72) * 18.0)
+        sig = np.sin(2 * np.pi * np.linspace(110.0, 240.0, n) * t) * 0.6 + np.sin(2 * np.pi * np.linspace(220.0, 480.0, n) * t) * 0.3
+        return (sig * swell * amp).astype(np.float32)
 
     if kind == "clarity_chime":
         n = int(1.1 * SR)

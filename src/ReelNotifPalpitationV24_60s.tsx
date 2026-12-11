@@ -7,9 +7,16 @@ import {
   interpolate,
   useCurrentFrame,
 } from "remotion";
-import { ActorV2Keyframe, HmkActorRigV2 } from "./HmkActorRigV2";
+import {
+  ActorV2Keyframe,
+  HmkActorRigV2,
+  getActorHeartPosition,
+} from "./HmkActorRigV2";
 import { CameraCut, HmkSceneStageV2, NARRATIVE_CAMERA } from "./HmkSceneStageV2";
-import { HmkGhostSilhouette } from "./HmkGhostSilhouette";
+import {
+  HmkGhostSilhouette,
+  getGhostAnchorPosition,
+} from "./HmkGhostSilhouette";
 import { TactileHeartTether } from "./HmkTactileProps";
 import {
   DepthLayeredWord,
@@ -23,347 +30,625 @@ import {
 import { CaptionCue, HmkCaptionTrack } from "./HmkCaptionTrack";
 import audioEnvelopeRaw from "./notif_audio_envelope.json";
 
-const AUDIO_ENVELOPE: number[] = Array.isArray(audioEnvelopeRaw) ? (audioEnvelopeRaw as number[]) : [];
+const AUDIO_ENVELOPE: number[] = Array.isArray(audioEnvelopeRaw)
+  ? (audioEnvelopeRaw as number[])
+  : [];
 
 const FPS = 30;
 const DURATION_SEC = 58;
 const TOTAL_FRAMES = DURATION_SEC * FPS; // 1740
 
-// Synced directly to silencedetect timestamps of notif_palpitation_charon_15lufs.mp3 (55.77s)
+const ACTOR_LEFT = 140;
+const ACTOR_TOP = 410;
+
+// Exact silencedetect timestamps of notif_illusion_tts_pre.wav (57.27s)
 const CAPTION_CUES: CaptionCue[] = [
-  { startSec: 0.0, endSec: 2.35, text: "صدای یه نوتیفیکیشن ساده،", emphasis: true },
-  { startSec: 2.35, endSec: 4.7, text: "ولی قلبت یهو می‌کوبه به سینه‌ت؟", emphasis: true },
-  { startSec: 4.7, endSec: 8.46, text: "هنوز صفحه رو ندیدی، اما بدنت آماده فرار یا جنگ شده." },
-  { startSec: 9.3, endSec: 13.91, text: "مغزت صدای اون پیام رو به یک آدم خاص گره زده.", emphasis: true },
-  { startSec: 13.91, endSec: 17.39, text: "وقتی رابطه‌ای پر از ابهام و پاداش متغیره،" },
-  { startSec: 17.39, endSec: 21.93, text: "هر پیام هم‌زمان مثل زنگ خطر و جایزه عمل می‌کنه.", emphasis: true },
-  { startSec: 21.93, endSec: 24.98, text: "آمیگدال مغز فوراً آدرنالین آزاد می‌کنه" },
-  { startSec: 24.98, endSec: 27.2, text: "و ضربان قلبت می‌ره بالا.", emphasis: true },
-  { startSec: 27.2, endSec: 29.78, text: "تو از خود پیام نترسیدی؛" },
-  { startSec: 29.78, endSec: 32.11, text: "بدنت داره به بلاتکلیفی واکنش نشون می‌ده،" },
-  { startSec: 32.11, endSec: 36.03, text: "چون نمی‌دونه پشتش گرمیه یا بی‌محلی." },
-  { startSec: 36.03, endSec: 39.14, text: "دفعه بعد که با صدای نوتیفیکیشن قلبت لرزید،", emphasis: true },
-  { startSec: 39.14, endSec: 42.45, text: "قبل از باز کردن گوشی، سه ثانیه مکث کن.", emphasis: true },
-  { startSec: 42.45, endSec: 46.63, text: "یک نفس عمیق بکش و بگو:" },
-  { startSec: 46.63, endSec: 48.25, text: "این فقط یه صداست، نه یک تهدید.", emphasis: true },
-  { startSec: 48.25, endSec: 52.68, text: "با همین مکث، کنترل برمی‌گرده به بخش منطقی مغزت.", emphasis: true },
-  { startSec: 52.68, endSec: 55.8, text: "آرامش تو از هر پیام بلاتکلیفی مهم‌تره.", emphasis: true },
+  { startSec: 0.0, endSec: 1.35, text: "هنوز صفحه رو ندیدی،", emphasis: true },
+  { startSec: 1.87, endSec: 3.44, text: "ولی با یه صدای نوتیفیکیشن،", emphasis: true },
+  { startSec: 3.79, endSec: 5.39, text: "قلبت یهو می‌کوبه به سینه‌ت.", emphasis: true },
+  {
+    startSec: 6.03,
+    endSec: 10.16,
+    text: "تو از خودِ صدا نترسیدی؛ به اون گوشی یه معنیِ سنگین وصل کردی.",
+  },
+  {
+    startSec: 10.95,
+    endSec: 13.91,
+    text: "مغزت قبل از خوندن پیام، یه قصه می‌سازه:",
+    emphasis: true,
+  },
+  {
+    startSec: 14.5,
+    endSec: 17.65,
+    text: "نکنه سرد شده؟ نکنه همونی باشه که منتظرشی؟",
+  },
+  {
+    startSec: 18.52,
+    endSec: 24.17,
+    text: "وقتی رابطه‌ت پر از گرمی و سردیِ ناگهانیه، هر پیام هم جایزه‌ست هم زنگِ خطر.",
+    emphasis: true,
+  },
+  {
+    startSec: 24.38,
+    endSec: 28.94,
+    text: "آمیگدال فوری آدرنالین می‌ریزه و بدنت می‌لرزه؛",
+    emphasis: true,
+  },
+  {
+    startSec: 29.9,
+    endSec: 34.17,
+    text: "چون به تصویری که توی سرت ساختی واکنش نشون می‌دی، نه به خودِ اون آدم.",
+  },
+  {
+    startSec: 35.01,
+    endSec: 40.12,
+    text: "تو از شکستنِ اون قصه‌ای می‌ترسی که تنهایی توی ذهنت بافتی.",
+    emphasis: true,
+  },
+  { startSec: 41.06, endSec: 43.76, text: "دفعه بعد که قلبت لرزید،", emphasis: true },
+  { startSec: 44.24, endSec: 45.4, text: "سه ثانیه به صفحه نگاه نکن.", emphasis: true },
+  {
+    startSec: 45.67,
+    endSec: 49.15,
+    text: "یه نفس عمیق بکش و بگو: این فقط یه صداست، نه سرنوشتِ من.",
+  },
+  {
+    startSec: 50.13,
+    endSec: 52.96,
+    text: "همون مکث، بندِ اضطراب رو پاره می‌کنه.",
+    emphasis: true,
+  },
+  {
+    startSec: 53.84,
+    endSec: 57.3,
+    text: "برای تمرینِ رهایی از این توهم، عدد هفت رو کامنت کن.",
+    emphasis: true,
+  },
 ];
 
 const CAMERA_CUTS: CameraCut[] = [
-  NARRATIVE_CAMERA.hookLock(0, 90),
-  NARRATIVE_CAMERA.overShoulderProp(90, 420),
-  NARRATIVE_CAMERA.claustrophobicPressure(420, 810),
-  { startFrame: 810, endFrame: 1080, zoomFrom: 1.0, zoomTo: 1.0 },
-  NARRATIVE_CAMERA.explainingPan(1080, 1440, 1),
-  NARRATIVE_CAMERA.clarityRelease(1440, TOTAL_FRAMES),
+  NARRATIVE_CAMERA.hookLock(0, 56),
+  { ...NARRATIVE_CAMERA.overShoulderProp(56, 328, "right"), hardCut: true },
+  { ...NARRATIVE_CAMERA.claustrophobicPressure(328, 810), hardCut: true },
+  { startFrame: 810, endFrame: 1050, zoomFrom: 1.0, zoomTo: 1.0 },
+  NARRATIVE_CAMERA.explainingPan(1050, 1260, 1),
+  NARRATIVE_CAMERA.explainingPan(1260, 1498, -1),
+  { ...NARRATIVE_CAMERA.lowAngleRelease(1498, TOTAL_FRAMES), hardCut: false },
 ];
 
 const ACTOR_KEYFRAMES: ActorV2Keyframe[] = [
-  { frame: 0, emotion: "neutral", stageX: 0, stageY: 0, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: 0 },
-  { frame: 90, emotion: "anxious", stageX: -35, stageY: 4, facingDeg: 10, handPose: "reach", gazeX: 6, gazeY: -2 },
-  { frame: 280, emotion: "anxious", stageX: -20, stageY: 6, facingDeg: 8, handPose: "temple", gazeX: 5, gazeY: -2 },
-  { frame: 520, emotion: "anxious", stageX: -28, stageY: 8, facingDeg: 12, handPose: "fist", gazeX: 6, gazeY: 2 },
-  { frame: 810, emotion: "anxious", stageX: 0, stageY: 6, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: 0 },
-  { frame: 1080, emotion: "explaining", stageX: 14, stageY: 0, facingDeg: 10, handPose: "reach", gazeX: 4, gazeY: -1 },
-  { frame: 1280, emotion: "explaining", stageX: -14, stageY: 0, facingDeg: -10, handPose: "open", gazeX: -4, gazeY: -1 },
-  { frame: 1440, emotion: "clarity", stageX: 0, stageY: 0, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: -2 },
-  { frame: TOTAL_FRAMES, emotion: "clarity", stageX: 0, stageY: 0, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: 0 },
+  {
+    frame: 0,
+    emotion: "neutral",
+    stageX: 0,
+    stageY: 135,
+    facingDeg: 0,
+    handPose: "open",
+    gazeX: 0,
+    gazeY: 0,
+  },
+  {
+    frame: 56,
+    emotion: "anxious",
+    stageX: -95,
+    stageY: 120,
+    facingDeg: 14,
+    handPose: "reach",
+    gazeX: 8,
+    gazeY: -2,
+  },
+  {
+    frame: 195,
+    emotion: "anxious",
+    stageX: -65,
+    stageY: 132,
+    facingDeg: 12,
+    handPose: "temple",
+    gazeX: 7,
+    gazeY: -1,
+  },
+  {
+    frame: 360,
+    emotion: "anxious",
+    stageX: -110,
+    stageY: 142,
+    facingDeg: 16,
+    handPose: "fist",
+    gazeX: 8,
+    gazeY: 2,
+  },
+  {
+    frame: 570,
+    emotion: "anxious",
+    stageX: -50,
+    stageY: 128,
+    facingDeg: -10,
+    handPose: "temple",
+    gazeX: -6,
+    gazeY: 1,
+  },
+  {
+    frame: 810,
+    emotion: "anxious",
+    stageX: -35,
+    stageY: 136,
+    facingDeg: 8,
+    handPose: "fist",
+    gazeX: 4,
+    gazeY: 0,
+  },
+  {
+    frame: 1050,
+    emotion: "explaining",
+    stageX: 35,
+    stageY: 132,
+    facingDeg: -12,
+    handPose: "open",
+    gazeX: -4,
+    gazeY: -1,
+  },
+  {
+    frame: 1260,
+    emotion: "explaining",
+    stageX: -22,
+    stageY: 136,
+    facingDeg: 10,
+    handPose: "reach",
+    gazeX: 3,
+    gazeY: -1,
+  },
+  {
+    frame: 1498,
+    emotion: "clarity",
+    stageX: 0,
+    stageY: 135,
+    facingDeg: 0,
+    handPose: "open",
+    gazeX: 0,
+    gazeY: -2,
+  },
+  {
+    frame: TOTAL_FRAMES,
+    emotion: "clarity",
+    stageX: 0,
+    stageY: 135,
+    facingDeg: 0,
+    handPose: "open",
+    gazeX: 0,
+    gazeY: 0,
+  },
 ];
 
-/** Literal prop: Phone notification ping pill + red chest heartbeat pulse rings (after 0-3.2s hook) */
-const NotificationPulseProp: React.FC = () => {
+/** Heart-locked pulse rings + notification pill anchored to live actor heart */
+const NotificationPulseProp: React.FC<{
+  heartX: number;
+  heartY: number;
+  pillX: number;
+  pillY: number;
+}> = ({ heartX, heartY, pillX, pillY }) => {
   const frame = useCurrentFrame();
-  if (frame < 96 || frame >= 810) return null;
+  if (frame < 40 || frame >= 810) return null;
 
-  const fadeIn = interpolate(frame, [96, 118], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const fadeOut = interpolate(frame, [780, 810], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const fadeIn = interpolate(frame, [40, 56], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const fadeOut = interpolate(frame, [785, 810], [1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
   const op = fadeIn * fadeOut;
 
-  const beatPhase = (frame % 20) / 20;
-  const ringR1 = 80 + beatPhase * 115;
-  const ringOp1 = (1 - beatPhase) * 0.65;
+  const beatPhase = (frame % 18) / 18;
+  const ringR1 = 56 + beatPhase * 135;
+  const ringOp1 = (1 - beatPhase) * 0.72;
 
-  const beatPhase2 = ((frame + 10) % 20) / 20;
-  const ringR2 = 80 + beatPhase2 * 115;
-  const ringOp2 = (1 - beatPhase2) * 0.45;
+  const beatPhase2 = ((frame + 9) % 18) / 18;
+  const ringR2 = 56 + beatPhase2 * 135;
+  const ringOp2 = (1 - beatPhase2) * 0.48;
 
-  const pingBob = Math.sin(frame * 0.14) * 6;
+  const pingBob = Math.sin(frame * 0.18) * 5;
+  const pingScale =
+    frame >= 40 && frame <= 64
+      ? 1 + 0.14 * Math.sin(((frame - 40) / 24) * Math.PI)
+      : 1;
 
   return (
     <g opacity={op}>
-      <circle cx={540} cy={465} r={ringR1} fill="none" stroke="#EF4444" strokeWidth={3.5} opacity={ringOp1} />
-      <circle cx={540} cy={465} r={ringR2} fill="none" stroke="#F87171" strokeWidth={2.5} opacity={ringOp2} />
-      <g transform={`translate(795, ${310 + pingBob})`}>
-        <rect x={-72} y={-30} width={144} height={60} rx={30} fill="rgba(239,68,68,0.2)" stroke="#EF4444" strokeWidth={3} />
-        <circle cx={-34} cy={0} r={10} fill="#EF4444" />
-        <rect x={-12} y={-6} width={62} height={12} rx={6} fill="#FCA5A5" />
+      {frame >= 56 && (
+        <>
+          <circle
+            cx={heartX}
+            cy={heartY}
+            r={ringR1}
+            fill="none"
+            stroke="#EF4444"
+            strokeWidth={3.6}
+            opacity={ringOp1}
+          />
+          <circle
+            cx={heartX}
+            cy={heartY}
+            r={ringR2}
+            fill="none"
+            stroke="#FCA5A5"
+            strokeWidth={2.4}
+            opacity={ringOp2}
+          />
+        </>
+      )}
+      <g transform={`translate(${pillX}, ${pillY + pingBob}) scale(${pingScale})`}>
+        <rect
+          x={-76}
+          y={-30}
+          width={152}
+          height={60}
+          rx={30}
+          fill="rgba(239,68,68,0.24)"
+          stroke="#EF4444"
+          strokeWidth={3}
+        />
+        <circle cx={-38} cy={0} r={10} fill="#EF4444" />
+        <rect x={-14} y={-6} width={66} height={12} rx={6} fill="#FECACA" />
       </g>
     </g>
   );
 };
 
-/** Editorial Graphic Cutaway (27s - 36s, mounted outside HmkSceneStageV2) */
-const NotifBrainCutaway: React.FC = () => {
+/** Ep5-style Illusion of Story vs Reality Cutaway (27s - 35s, frames 810 - 1050) */
+const IllusionVsRealityCutaway: React.FC = () => {
   const frame = useCurrentFrame();
   const local = frame - 810;
   const opacity =
-    interpolate(local, [0, 14], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) *
-    interpolate(local, [254, 270], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+    interpolate(local, [0, 14], [0, 1], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    }) *
+    interpolate(local, [224, 240], [1, 0], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    });
 
-  const pulseScale = 1 + Math.sin(local * 0.25) * 0.05;
-
-  return (
-    <AbsoluteFill
-      style={{
-        opacity,
-        backgroundColor: "#05070B",
-        justifyContent: "flex-start",
-        alignItems: "center",
-        paddingTop: 205,
-        fontFamily: HMK_V2_FONT,
-      }}
-    >
-      <div
-        dir="rtl"
-        style={{
-          width: 780,
-          borderRadius: 28,
-          background: "rgba(11, 18, 34, 0.94)",
-          border: "2.5px solid rgba(239, 68, 68, 0.62)",
-          padding: "26px 36px 34px",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: 24,
-          boxShadow: "0 20px 60px rgba(0,0,0,0.55)",
-        }}
-      >
-        <div style={{ color: "#FCA5A5", fontSize: 34, fontWeight: 700 }}>
-          شرطی‌سازی با پاداش متغیر: چرا قلبت می‌لرزد؟
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 30 }} dir="ltr">
-          <svg width={130} height={100} viewBox="0 0 130 100">
-            <rect x={6} y={14} width={118} height={72} rx={36} fill="rgba(15,23,42,0.95)" stroke="#EF4444" strokeWidth={3} />
-            <circle cx={42} cy={50} r={14} fill="#EF4444" transform={`scale(${pulseScale})`} style={{ transformOrigin: "42px 50px" }} />
-            <rect x={66} y={43} width={40} height={14} rx={7} fill="#FCA5A5" />
-          </svg>
-
-          <svg width={80} height={36} viewBox="0 0 80 36">
-            <line x1={4} y1={18} x2={62} y2={18} stroke="#94A3B8" strokeWidth={5} strokeLinecap="round" />
-            <polygon points="76,18 56,6 56,30" fill="#94A3B8" />
-          </svg>
-
-          <svg width={110} height={100} viewBox="0 0 110 100">
-            <circle cx={55} cy={50} r={40} fill="rgba(239,68,68,0.16)" stroke="#EF4444" strokeWidth={4} />
-            <polyline points="22,50 38,50 47,26 59,74 68,42 76,50 88,50" fill="none" stroke="#EF4444" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </div>
-      </div>
-
-      <div
-        dir="rtl"
-        style={{
-          width: 820,
-          marginTop: 38,
-          borderRadius: 22,
-          background: "rgba(15, 23, 42, 0.85)",
-          border: "2px solid rgba(239, 68, 68, 0.55)",
-          padding: "22px 32px",
-          display: "flex",
-          flexDirection: "column",
-          gap: 16,
-        }}
-      >
-        <div style={{ color: "#FCA5A5", fontSize: 30, fontWeight: 700 }}>
-          بلاتکلیفی (گرمی یا بی‌محلی؟): ترشح آدرنالین و تپش قلب
-        </div>
-        <svg width="100%" height={54} viewBox="0 0 740 54">
-          <polyline
-            points="10,42 120,42 155,8 190,42 260,42 295,8 330,42 400,42 435,8 470,42 540,42 575,8 610,42 730,42"
-            fill="none"
-            stroke="#EF4444"
-            strokeWidth={5}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </div>
-
-      <div
-        dir="rtl"
-        style={{
-          width: 820,
-          marginTop: 26,
-          borderRadius: 22,
-          background: "rgba(15, 23, 42, 0.85)",
-          border: "2px solid rgba(251, 191, 36, 0.5)",
-          padding: "22px 32px",
-          display: "flex",
-          flexDirection: "column",
-          gap: 16,
-        }}
-      >
-        <div style={{ color: "#FBBF24", fontSize: 30, fontWeight: 700 }}>
-          مکث ۳ ثانیه‌ای: بازگشت کنترل به بخش منطقی مغز
-        </div>
-        <svg width="100%" height={50} viewBox="0 0 740 50">
-          <polyline
-            points="10,36 170,36 205,14 240,36 725,36"
-            fill="none"
-            stroke="#FBBF24"
-            strokeWidth={5}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <circle cx={725} cy={36} r={9} fill="#FBBF24" />
-        </svg>
-      </div>
-    </AbsoluteFill>
-  );
-};
-
-export const ReelNotifPalpitationV24_60s: React.FC = () => {
-  const frame = useCurrentFrame();
-  const isCutaway = frame >= 810 && frame < 1080;
-
-  const ghostOpacity =
-    interpolate(frame, [96, 130], [0, 0.45], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }) *
-    interpolate(frame, [1140, 1200], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-
-  const clarityScale = interpolate(frame, [1380, 1440], [0, 1], {
+  const pulseScale = 1 + Math.sin(local * 0.28) * 0.05;
+  const reveal = interpolate(local, [12, 42], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#05070B", fontFamily: HMK_V2_FONT }}>
-      <style>{HMK_V2_FONT_CSS}</style>
-
-      {!isCutaway ? (
-        <HmkSceneStageV2
-          cameraCuts={CAMERA_CUTS}
-          actorKeyframes={ACTOR_KEYFRAMES}
-          showCompassBackdrop={true}
-          backgroundLayer={
-            <>
-              <Sequence from={1080} durationInFrames={360}>
-                <DepthLayeredWord word="شرطی‌سازی" color="#F59E0B" top={235} />
-              </Sequence>
-              <Sequence from={1440} durationInFrames={300}>
-                <DepthLayeredWord word="سه ثانیه مکث" color="#FBBF24" top={220} />
-              </Sequence>
-            </>
-          }
-        >
-          {/* V2.8 Dyadic Ghost Silhouette (faceless secondary presence) */}
-          <HmkGhostSilhouette
-            x={795}
-            y={515}
-            scale={0.65}
-            opacity={ghostOpacity}
-            rimColor={frame >= 1080 ? "#FBBF24" : "#EF4444"}
-            tiltDeg={-6}
-          />
-
-          <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
-            <HmkActorRigV2 keyframes={ACTOR_KEYFRAMES} audioEnvelope={AUDIO_ENVELOPE} />
-          </AbsoluteFill>
-
-          {/* V2.8 Tactile Heart Tether connecting actor heart to Ghost Silhouette, snapping at frame 1140 (38s) */}
-          {frame >= 96 && frame < 1220 && (
-            <TactileHeartTether
-              fromX={515}
-              fromY={465}
-              toX={795}
-              toY={440}
-              color={frame >= 1080 ? "#FBBF24" : "#EF4444"}
-              tension={frame >= 1080 ? 0.95 : 0.85}
-              snapFrame={1140}
-              opacity={0.85}
-            />
-          )}
-
-          <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
-            <NotificationPulseProp />
-
-            {clarityScale > 0.01 && (
-              <g opacity={clarityScale}>
-                <circle cx={540} cy={465} r={140 * clarityScale} fill="#FBBF24" opacity={0.18} />
-                <circle
-                  cx={540}
-                  cy={465}
-                  r={225 * clarityScale}
-                  fill="none"
-                  stroke="#FBBF24"
-                  strokeWidth={3}
-                  opacity={0.48}
-                />
-              </g>
-            )}
-          </svg>
-        </HmkSceneStageV2>
-      ) : (
-        <NotifBrainCutaway />
-      )}
-
-      {/* HUD Overlays mounted OUTSIDE HmkSceneStageV2 so camera zoom/pan never crops them */}
-      <Sequence from={0} durationInFrames={90}>
-        <HmkHookBanner
-          headline="تپش قلب با یک صدا"
-          accentWord="نوتیفیکیشن!"
-          accentColor="#EF4444"
-          durationInFrames={90}
-        />
-      </Sequence>
-
-      <Sequence from={180} durationInFrames={105}>
-        <HmkKineticCallout
-          title="شرطی‌سازی عصبی"
-          subtitle="صدا ← آدرنالین و زنگ خطر"
-          placement="upper-left"
-          accentColor="#EF4444"
-          durationInFrames={105}
-        />
-      </Sequence>
-
-      <Sequence from={1260} durationInFrames={120}>
-        <HmkKineticCallout
-          title="این فقط یه صداست"
-          subtitle="نه یک تهدید واقعی"
-          placement="upper-right"
-          accentColor="#FBBF24"
-          durationInFrames={120}
-        />
-      </Sequence>
-
-      <Sequence from={1560} durationInFrames={180}>
-        <MinimalLowerThird text="آرامش تو از هر پیام مهم‌تره" accentColor="#FBBF24" />
-      </Sequence>
-
-      <HmkBrandBadgeV2 position="bottom-center" />
-
-      <HmkCaptionTrack
-        cues={CAPTION_CUES}
-        bottomOffsetPx={410}
-        fontSize={48}
-        audioEnvelope={AUDIO_ENVELOPE}
+    <AbsoluteFill
+      style={{
+        opacity,
+        backgroundColor: "#05070B",
+        justifyContent: "center",
+        alignItems: "center",
+        fontFamily: HMK_V2_FONT,
+        direction: "rtl",
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          background:
+            "radial-gradient(circle at 50% 42%, rgba(239,68,68,0.22) 0%, rgba(245,158,11,0.08) 45%, #05070B 78%)",
+        }}
       />
+
+      <div
+        style={{
+          position: "relative",
+          width: 900,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 34,
+          padding: "0 24px",
+        }}
+      >
+        <div
+          style={{
+            fontSize: 32,
+            fontWeight: 700,
+            color: "#FBBF24",
+            letterSpacing: "0.02em",
+            opacity: reveal,
+          }}
+        >
+          چرا قلبت این‌طور می‌کوبه؟
+        </div>
+
+        {/* Side-by-side Illusion vs Reality cards */}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "row",
+            gap: 28,
+            width: "100%",
+            justifyContent: "center",
+          }}
+        >
+          {/* Card 1: Mental Illusion */}
+          <div
+            style={{
+              flex: 1,
+              background: "rgba(127, 29, 29, 0.28)",
+              border: "2.5px solid rgba(239, 68, 68, 0.72)",
+              borderRadius: 28,
+              padding: "36px 26px",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 16,
+              transform: `scale(${pulseScale})`,
+            }}
+          >
+            <div style={{ fontSize: 28, fontWeight: 700, color: "#FCA5A5" }}>
+              توهمِ ذهن
+            </div>
+            <div
+              style={{
+                fontSize: 40,
+                fontWeight: 900,
+                color: "#FFFFFF",
+                textAlign: "center",
+                lineHeight: 1.35,
+              }}
+            >
+              قصه‌ای که تو ساختی
+            </div>
+            <div
+              style={{
+                fontSize: 26,
+                fontWeight: 600,
+                color: "#FECACA",
+                textAlign: "center",
+              }}
+            >
+              «نکنه سرد شده؟ نکنه بره؟»
+            </div>
+          </div>
+
+          {/* Card 2: Reality */}
+          <div
+            style={{
+              flex: 1,
+              background: "rgba(15, 23, 42, 0.78)",
+              border: "2.5px solid rgba(251, 191, 36, 0.65)",
+              borderRadius: 28,
+              padding: "36px 26px",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 16,
+            }}
+          >
+            <div style={{ fontSize: 28, fontWeight: 700, color: "#FDE68A" }}>
+              واقعیتِ لحظه
+            </div>
+            <div
+              style={{
+                fontSize: 40,
+                fontWeight: 900,
+                color: "#FFFFFF",
+                textAlign: "center",
+                lineHeight: 1.35,
+              }}
+            >
+              فقط یک صدای دیجیتال
+            </div>
+            <div
+              style={{
+                fontSize: 26,
+                fontWeight: 600,
+                color: "#CBD5E1",
+                textAlign: "center",
+              }}
+            >
+              هیچ خطری در اتاق نیست
+            </div>
+          </div>
+        </div>
+      </div>
     </AbsoluteFill>
   );
 };
 
-export const ReelNotifPalpitationV24Root: React.FC = () => {
+export const ReelNotifPalpitationV24: React.FC = () => {
+  const frame = useCurrentFrame();
+
+  const ghostOpacity = interpolate(
+    frame,
+    [40, 68, 790, 810],
+    [0, 0.74, 0.74, 0],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+  );
+  const ghostX = 835;
+  const ghostY = 690;
+  const ghostScale = 0.76;
+
+  // Exact pixel-locked heart position & ghost chest anchor
+  const heartPos = getActorHeartPosition(
+    frame,
+    ACTOR_KEYFRAMES,
+    AUDIO_ENVELOPE,
+    ACTOR_LEFT,
+    ACTOR_TOP
+  );
+  const ghostPos = getGhostAnchorPosition(ghostX, ghostY, ghostScale, frame);
+
+  const tetherOpacity = interpolate(
+    frame,
+    [48, 72, 1495, 1540],
+    [0, 0.92, 0.92, 0],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+  );
+
+  // Also show tether during 35s-50s (after cutaway) until snap at 1498
+  const showTether = frame >= 48 && (frame < 810 || frame >= 1050) && frame < 1545;
+
+  const isCutaway = frame >= 810 && frame < 1050;
+
   return (
-    <Composition
-      id="Reel-NotifPalpitation-V24-60s"
-      component={ReelNotifPalpitationV24_60s}
-      durationInFrames={TOTAL_FRAMES}
-      fps={FPS}
-      width={1080}
-      height={1920}
-    />
+    <AbsoluteFill style={{ backgroundColor: "#05070B" }}>
+      <style>{HMK_V2_FONT_CSS}</style>
+
+      <HmkSceneStageV2
+        cameraCuts={CAMERA_CUTS}
+        actorKeyframes={ACTOR_KEYFRAMES}
+        backgroundLayer={
+          <>
+            <Sequence from={0} durationInFrames={56}>
+              <DepthLayeredWord text="تپش؟" color="#F59E0B" y={600} />
+            </Sequence>
+            <Sequence from={56} durationInFrames={272}>
+              <DepthLayeredWord text="قصه‌سازی" color="#EF4444" y={590} />
+            </Sequence>
+            <Sequence from={328} durationInFrames={482}>
+              <DepthLayeredWord text="آدرنالین" color="#EF4444" y={590} />
+            </Sequence>
+            <Sequence from={1050} durationInFrames={448}>
+              <DepthLayeredWord text="سه ثانیه مکث" color="#FBBF24" y={585} />
+            </Sequence>
+            <Sequence from={1498} durationInFrames={TOTAL_FRAMES - 1498}>
+              <DepthLayeredWord text="رهایی" color="#FBBF24" y={585} />
+            </Sequence>
+          </>
+        }
+      >
+        {/* Expressive Dyadic Partner Silhouette */}
+        {ghostOpacity > 0.01 && (
+          <HmkGhostSilhouette
+            x={ghostX}
+            y={ghostY}
+            scale={ghostScale}
+            opacity={ghostOpacity}
+            rimColor={frame >= 328 ? "#EF4444" : "#F59E0B"}
+            tiltDeg={-4}
+            phoneGlow={frame >= 40 && frame < 810 ? 0.95 : 0.45}
+          />
+        )}
+
+        {/* Primary Actor Mounted in Exact Stage Box (140, 410, 800x1020) */}
+        <div
+          style={{
+            position: "absolute",
+            left: ACTOR_LEFT,
+            top: ACTOR_TOP,
+            width: 800,
+            height: 1020,
+            pointerEvents: "none",
+          }}
+        >
+          <HmkActorRigV2
+            keyframes={ACTOR_KEYFRAMES}
+            audioEnvelope={AUDIO_ENVELOPE}
+            scale={1}
+          />
+        </div>
+
+        {/* Pixel-Locked Heart Tether connecting Actor Heart <-> Ghost Chest */}
+        {showTether && (
+          <TactileHeartTether
+            fromX={heartPos.x}
+            fromY={heartPos.y}
+            toX={frame >= 1050 ? 830 : ghostPos.x}
+            toY={frame >= 1050 ? 640 : ghostPos.y}
+            color={frame >= 328 && frame < 1050 ? "#EF4444" : "#F59E0B"}
+            tension={frame >= 328 && frame < 1050 ? 0.92 : 0.65}
+            snapFrame={1498}
+            opacity={tetherOpacity}
+          />
+        )}
+
+        {/* Heart-Locked Notification Pulse Rings + Clarity Release Aura */}
+        <svg
+          width={1080}
+          height={1920}
+          viewBox="0 0 1080 1920"
+          style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 13 }}
+        >
+          <NotificationPulseProp
+            heartX={heartPos.x}
+            heartY={heartPos.y}
+            pillX={810}
+            pillY={405}
+          />
+          {frame >= 1498 && (
+            <circle
+              cx={heartPos.x}
+              cy={heartPos.y}
+              r={95 + Math.sin(frame * 0.12) * 14}
+              fill="none"
+              stroke="#FBBF24"
+              strokeWidth={3.4}
+              opacity={0.62}
+            />
+          )}
+        </svg>
+      </HmkSceneStageV2>
+
+      {/* Editorial Cutaway (27s - 35s) */}
+      {isCutaway && (
+        <Sequence from={810} durationInFrames={240}>
+          <IllusionVsRealityCutaway />
+        </Sequence>
+      )}
+
+      {/* Top Hook Banner (0-3.2s) */}
+      <Sequence from={0} durationInFrames={96}>
+        <HmkHookBanner
+          title="تپش قلب با صدای پیام؟"
+          subtitle="توهمِ ذهن قبل از خوندنِ صفحه"
+          accentColor="#F59E0B"
+        />
+      </Sequence>
+
+      {/* Kinetic Key Callouts */}
+      <Sequence from={115} durationInFrames={85}>
+        <HmkKineticCallout
+          text="معنیِ سنگینِ یک صدا"
+          color="#EF4444"
+          top={430}
+        />
+      </Sequence>
+      <Sequence from={540} durationInFrames={95}>
+        <HmkKineticCallout
+          text="جایزه یا زنگِ خطر؟"
+          color="#EF4444"
+          top={430}
+        />
+      </Sequence>
+      <Sequence from={1325} durationInFrames={95}>
+        <HmkKineticCallout
+          text="۳ ثانیه مکث قبل از گوشی"
+          color="#FBBF24"
+          top={430}
+        />
+      </Sequence>
+      <Sequence from={1590} durationInFrames={TOTAL_FRAMES - 1590}>
+        <HmkKineticCallout
+          text="عدد ۷ رو کامنت کن"
+          color="#FBBF24"
+          top={430}
+        />
+      </Sequence>
+
+      <HmkBrandBadgeV2 />
+      <MinimalLowerThird title="تپش قلبِ نوتیفیکیشن • تلهٔ توهمِ ذهن" />
+      <HmkCaptionTrack cues={CAPTION_CUES} />
+    </AbsoluteFill>
   );
 };
+
+export const ReelNotifPalpitationV24Root: React.FC = () => (
+  <Composition
+    id="Reel-NotifPalpitation-V24-60s"
+    component={ReelNotifPalpitationV24}
+    durationInFrames={TOTAL_FRAMES}
+    fps={FPS}
+    width={1080}
+    height={1920}
+  />
+);

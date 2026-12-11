@@ -244,11 +244,24 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-  const hookSigOpacity = interpolate(frame, [0, 20, 75, 95], [0.16, 0.34, 0.24, 0.16], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const compassRot = frame * 0.06 + hookSigRot;
+  const isAnxiousOrAngry = emotion === "anxious" || emotion === "angry";
+  const isClarityOrExplain = emotion === "clarity" || emotion === "explaining";
+  const hookSigOpacity = isAnxiousOrAngry
+    ? 0.56 + 0.10 * Math.sin(frame * 0.35)
+    : isClarityOrExplain
+    ? 0.62
+    : interpolate(frame, [0, 20, 75, 95], [0.36, 0.54, 0.44, 0.38], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      });
+  const compassJitter = isAnxiousOrAngry ? Math.sin(frame * 0.42) * 14 + Math.cos(frame * 0.9) * 5 : 0;
+  const compassRot = (isClarityOrExplain ? frame * 0.08 : frame * 0.14) + hookSigRot + compassJitter;
+  const counterCompassRot = -frame * 0.11 - hookSigRot * 0.7;
+  const needleRot = isAnxiousOrAngry
+    ? Math.sin(frame * 0.55) * 32 + Math.cos(frame * 1.1) * 12
+    : isClarityOrExplain
+    ? 0
+    : Math.sin(frame * 0.08) * 6;
   const vignetteRadius =
     emotion === "anxious" || emotion === "angry"
       ? 38 + Math.sin(frame * 0.55) * 2
@@ -276,9 +289,9 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
           {showCompassBackdrop && (
             <AbsoluteFill
               style={{
-                opacity: 0.24,
-                transform: `scale(1.18) rotate(${compassRot}deg)`,
-                filter: "contrast(1.15) saturate(0.85)",
+                opacity: isClarityOrExplain ? 0.46 : isAnxiousOrAngry ? 0.36 : 0.34,
+                transform: `scale(${isAnxiousOrAngry ? 1.21 + Math.sin(frame * 0.32) * 0.025 : 1.18}) rotate(${compassRot * 0.65}deg)`,
+                filter: "contrast(1.22) saturate(0.95)",
               }}
             >
               <Img
@@ -306,18 +319,59 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
             }}
           />
 
-          {/* Clean Procedural Compass Grid */}
+          {/* V2.9.2 Dynamic Multi-Ring Procedural Compasses */}
           <svg
             width={1080}
             height={1920}
             viewBox="0 0 1080 1920"
             style={{ position: "absolute", inset: 0, opacity: hookSigOpacity }}
           >
-            <g transform={`translate(540, 465) rotate(${compassRot})`}>
-              <circle cx="0" cy="0" r="360" fill="none" stroke={`rgb(${light.eventRgb})`} strokeWidth="1.2" strokeDasharray="4 14" />
-              <circle cx="0" cy="0" r="490" fill="none" stroke="#94A3B8" strokeWidth="0.8" strokeDasharray="12 24" />
-              <line x1="-540" y1="0" x2="540" y2="0" stroke="#475569" strokeWidth="0.6" opacity="0.4" />
-              <line x1="0" y1="-540" x2="0" y2="540" stroke="#475569" strokeWidth="0.6" opacity="0.4" />
+            <g transform={`translate(540, 620) rotate(${compassRot})`}>
+              <circle cx="0" cy="0" r="350" fill="none" stroke={`rgb(${light.eventRgb})`} strokeWidth="2.0" strokeDasharray="6 10" opacity="0.85" />
+              <circle cx="0" cy="0" r="430" fill="none" stroke="#CBD5E1" strokeWidth="1.4" strokeDasharray="16 14" opacity="0.6" />
+              {Array.from({ length: 36 }).map((_, idx) => {
+                const deg = idx * 10;
+                const isMajor = idx % 9 === 0;
+                const rIn = isMajor ? 332 : 342;
+                const rOut = isMajor ? 368 : 356;
+                return (
+                  <line
+                    key={idx}
+                    x1={0}
+                    y1={-rIn}
+                    x2={0}
+                    y2={-rOut}
+                    stroke={isMajor ? `rgb(${light.eventRgb})` : "#94A3B8"}
+                    strokeWidth={isMajor ? 2.6 : 1.1}
+                    opacity={isMajor ? 0.92 : 0.55}
+                    transform={`rotate(${deg})`}
+                  />
+                );
+              })}
+              {/* Cardinal N/E/S/W diamonds */}
+              {[0, 90, 180, 270].map((deg) => (
+                <polygon
+                  key={deg}
+                  points="0,-384 7,-372 0,-360 -7,-372"
+                  fill={`rgb(${light.eventRgb})`}
+                  opacity="0.9"
+                  transform={`rotate(${deg})`}
+                />
+              ))}
+              <line x1="-540" y1="0" x2="540" y2="0" stroke="#64748B" strokeWidth="0.9" opacity="0.45" />
+              <line x1="0" y1="-540" x2="0" y2="540" stroke="#64748B" strokeWidth="0.9" opacity="0.45" />
+            </g>
+
+            {/* Counter-rotating outer compass ring */}
+            <g transform={`translate(540, 620) rotate(${counterCompassRot})`}>
+              <circle cx="0" cy="0" r="520" fill="none" stroke={`rgb(${light.eventRgb})`} strokeWidth="1.5" strokeDasharray="20 18" opacity="0.45" />
+              <circle cx="0" cy="0" r="245" fill="none" stroke="#E2E8F0" strokeWidth="1.2" strokeDasharray="3 9" opacity="0.45" />
+            </g>
+
+            {/* Reactive inner compass needle (jitters on anxiety, locks north on clarity) */}
+            <g transform={`translate(540, 620) rotate(${needleRot})`}>
+              <polygon points="0,-290 6,-240 0,-252 -6,-240" fill={`rgb(${light.eventRgb})`} opacity="0.85" />
+              <polygon points="0,290 5,240 0,252 -5,240" fill="#94A3B8" opacity="0.55" />
             </g>
           </svg>
         </AbsoluteFill>
