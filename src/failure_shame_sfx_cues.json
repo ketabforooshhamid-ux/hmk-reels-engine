@@ -1,0 +1,108 @@
+{
+  "heartbeat_segments": [
+    {
+      "startSec": 0.0,
+      "endSec": 2.05,
+      "bpm": 64,
+      "intensity": 0.45
+    },
+    {
+      "startSec": 2.05,
+      "endSec": 10.1,
+      "bpm": 68,
+      "intensity": 0.65
+    },
+    {
+      "startSec": 10.1,
+      "endSec": 18.85,
+      "bpm": 74,
+      "intensity": 0.72
+    },
+    {
+      "startSec": 18.85,
+      "endSec": 28.99,
+      "bpm": 98,
+      "intensity": 0.94
+    },
+    {
+      "startSec": 28.99,
+      "endSec": 40.5,
+      "bpm": 90,
+      "intensity": 0.85
+    },
+    {
+      "startSec": 41.15,
+      "endSec": 52.8,
+      "bpm": 64,
+      "intensity": 0.48
+    },
+    {
+      "startSec": 52.8,
+      "endSec": 57.5,
+      "bpm": 56,
+      "intensity": 0.35
+    }
+  ],
+  "events": [
+    {
+      "sec": 2.02,
+      "type": "lock_click",
+      "gain_db": -11.5
+    },
+    {
+      "sec": 2.1,
+      "type": "silence_drop",
+      "duration": 0.42
+    },
+    {
+      "sec": 7.35,
+      "type": "tremor_riser",
+      "gain_db": -13.0
+    },
+    {
+      "sec": 10.1,
+      "type": "whoosh",
+      "gain_db": -12.5
+    },
+    {
+      "sec": 18.85,
+      "type": "heart_shock",
+      "gain_db": -9.5
+    },
+    {
+      "sec": 22.9,
+      "type": "whoosh",
+      "gain_db": -12.0
+    },
+    {
+      "sec": 25.1,
+      "type": "tremor_riser",
+      "gain_db": -13.0
+    },
+    {
+      "sec": 28.95,
+      "type": "whoosh",
+      "gain_db": -12.0
+    },
+    {
+      "sec": 37.0,
+      "type": "lock_click",
+      "gain_db": -12.5
+    },
+    {
+      "sec": 40.5,
+      "type": "silence_drop",
+      "duration": 0.6
+    },
+    {
+      "sec": 41.15,
+      "type": "tether_snap",
+      "gain_db": -10.5
+    },
+    {
+      "sec": 41.25,
+      "type": "clarity_chime",
+      "gain_db": -11.0
+    }
+  ]
+}
