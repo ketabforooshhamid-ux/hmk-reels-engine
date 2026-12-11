@@ -413,12 +413,15 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
   const tremorY = Math.cos(frame * 2.3) * (tremorAmp * 0.6);
 
   const heartColor = lerpColor(pA.heartColor, pB.heartColor, trBody.rawT);
-  const heartGlow = Math.max(0.08, lerp(pA.heartGlow, pB.heartGlow, trBody.rawT));
+  const heartGlow = Math.max(
+    0.18,
+    lerp(trBody.a.heartGlow ?? pA.heartGlow, trBody.b.heartGlow ?? pB.heartGlow, trBody.rawT)
+  );
   const isUrgent =
     trBody.b.emotion === "anxious" || trBody.b.emotion === "angry";
   const heartPulse = isUrgent
-    ? 1 + 0.15 * Math.sin(frame * 0.55)
-    : 1 + 0.04 * Math.sin(frame * 0.12);
+    ? 1 + 0.16 * Math.sin(frame * 0.48)
+    : 1 + 0.08 * Math.sin(frame * 0.14);
   const heartRadius =
     lerp(pA.heartRadius, pB.heartRadius, trBody.rawT) * heartPulse;
 
@@ -457,43 +460,73 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
         </linearGradient>
       </defs>
 
-      {/* Coupled Compass Orbitals & Dynamic Surrounding Symbols */}
+      {/* Coupled Compass Orbitals & Tick-Marked Rings (V1 Signature 1000054970.jpg) */}
       {showOrbitals && (
         <g transform={`translate(${hipX}, ${hipY - 155})`}>
-          <g transform={`rotate(${frame * 0.28}) scale(${orbitSpread})`}>
+          {/* Outer subtle dotted compass ring */}
+          <g transform={`rotate(${frame * 0.14}) scale(${orbitSpread})`}>
             <circle
               cx="0"
               cy="0"
-              r="225"
+              r="348"
               fill="none"
               stroke={rimColor}
               strokeWidth="1.5"
-              strokeDasharray="16 14"
-              opacity="0.34"
+              strokeDasharray="3 14"
+              opacity={0.28 + heartGlow * 0.22}
             />
-            <polygon
-              points="0,-240 7,-223 -7,-223"
-              fill={rimColor}
-              opacity="0.78"
-            />
-            <polygon
-              points="0,240 7,223 -7,223"
-              fill={rimColor}
-              opacity="0.52"
-            />
-            <circle cx="-225" cy="0" r="5" fill={heartColor} opacity="0.7" />
-            <circle cx="225" cy="0" r="5" fill={heartColor} opacity="0.7" />
           </g>
-          <g transform={`rotate(${-frame * 0.42}) scale(${orbitSpread * 0.86})`}>
+          {/* Main tick-marked compass ring */}
+          <g transform={`rotate(${frame * 0.24}) scale(${orbitSpread})`}>
             <circle
               cx="0"
               cy="0"
-              r="180"
+              r="268"
+              fill="none"
+              stroke={rimColor}
+              strokeWidth="1.8"
+              opacity={0.42 + heartGlow * 0.34}
+            />
+            {Array.from({ length: 24 }, (_, idx) => {
+              const deg = idx * 15;
+              const isMajor = idx % 6 === 0;
+              const tickLen = isMajor ? 22 : 11;
+              return (
+                <line
+                  key={idx}
+                  x1="0"
+                  y1={-268}
+                  x2="0"
+                  y2={-268 + tickLen}
+                  stroke={rimColor}
+                  strokeWidth={isMajor ? "2.4" : "1.4"}
+                  opacity={isMajor ? 0.82 : 0.54}
+                  transform={`rotate(${deg})`}
+                />
+              );
+            })}
+            <polygon
+              points="0,-284 7,-268 -7,-268"
+              fill={rimColor}
+              opacity="0.85"
+            />
+            <polygon
+              points="0,284 7,268 -7,268"
+              fill={rimColor}
+              opacity="0.62"
+            />
+          </g>
+          {/* Inner dashed compass ring */}
+          <g transform={`rotate(${-frame * 0.36}) scale(${orbitSpread})`}>
+            <circle
+              cx="0"
+              cy="0"
+              r="168"
               fill="none"
               stroke={heartColor}
-              strokeWidth="1.5"
-              strokeDasharray="5 12"
-              opacity="0.42"
+              strokeWidth="2.2"
+              strokeDasharray="18 16"
+              opacity={0.45 + heartGlow * 0.35}
             />
           </g>
         </g>
@@ -557,7 +590,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
           d="M-28,6 C-34,-68 -48,-156 -44,-224 C-42,-246 -20,-256 0,-256 C20,-256 42,-246 44,-224 C48,-156 34,-68 28,6 C16,12 -16,12 -28,6 Z"
           fill="url(#hmkBodyGradV23)"
           stroke={rimColor}
-          strokeWidth="2"
+          strokeWidth="2.6"
         />
 
         {/* Emotional Heart Core (dims & hollows on negative emotions, red on anxiety, yellow on calm/clarity) */}
@@ -565,24 +598,25 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
           <circle
             cx="0"
             cy="0"
-            r={heartRadius * 3.1}
+            r={heartRadius * 4.4}
             fill="url(#hmkHeartGlowV2)"
           />
           <circle
             cx="0"
             cy="0"
             r={heartRadius}
-            fill={heartGlow < 0.22 ? "#050914" : heartColor}
+            fill={heartGlow < 0.28 ? "#070C18" : heartColor}
+            fillOpacity={heartGlow < 0.28 ? 0.85 : 0.42 + heartGlow * 0.58}
             stroke={heartColor}
-            strokeOpacity={0.4 + heartGlow * 0.6}
-            strokeWidth={heartGlow < 0.22 ? "2.4" : "2"}
+            strokeOpacity={0.72 + heartGlow * 0.28}
+            strokeWidth="2.6"
           />
           <circle
             cx="0"
             cy="0"
             r={heartRadius * 0.42}
             fill="#FFFFFF"
-            opacity={heartGlow * 0.9}
+            opacity={Math.max(0.32, heartGlow * 0.92)}
           />
         </g>
 

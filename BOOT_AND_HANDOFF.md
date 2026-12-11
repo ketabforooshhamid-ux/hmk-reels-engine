@@ -36,7 +36,7 @@
      - `clarityRelease` (`clarity`): Wide pull-back `1.02 -> 0.94` opening negative space.
 3. **Voiceover (`scripts/voiceover_pipeline.py`):**
    - Generate raw TTS **exclusively** with Google TTS (`Charon` Persian) — **NEVER** use `gTTS`, `edge-tts`, or un-converted TTS.
-   - Run `python3 scripts/voiceover_pipeline.py --input-tts raw.wav --output-wav mix.wav --cues-json cues.json`.
+   - Run `python3 scripts/voiceover_pipeline.py --input-tts raw.wav --output-wav mix.wav --cues-json cues.json` (which runs `rvc_infer_env/bin/python` + `HMK_v2.pth` + `HMK_v2.index`). **NEVER** ship a video with raw un-cloned `Charon` audio.
 4. **Render + Mandatory 5-Frame Visual QA (`scripts/render_and_qa.sh`):**
    - Run `./scripts/render_and_qa.sh <CompId> <mix.wav> <output_name>`.
    - Inspect all 5 QA frames (`1.5s`, `8s`, `20s`, `35s`, `52s`) via `view_file`:
@@ -51,7 +51,8 @@
 ## 3. Non-Negotiable Visual & Actor Rules (Locked Palette)
 
 - **`neutral` (Default):** Empty dark cosmic void (`#05070B` + V1 3D compass + spotlight), cool slate rim (`#64748B`), silver heart (`#CBD5E1`).
-- **`depressed` / `numb`:** **Deep Blue (`#2563EB` / `#60A5FA`)**, **dimmed hollow heart (`heartGlow: 0.10–0.15`)**, deep spine slump (`28deg`), bowed head (`34deg`).
+- **`depressed` / `numb` (ONLY when genuine depression is depicted — NEVER force Blue into every video):** **Deep Blue (`#2563EB` / `#60A5FA`)**, deep spine slump (`28deg`), bowed head (`34deg`).
+- **Always-Visible Heart Hook:** Even in the darkest state (`neutral` or `depressed`), the **heart circle MUST remain clearly visible** with a gentle living heartbeat pulse (dim & slow in dark/calm beats, bright & fast in urgent beats).
 - **`anxious`:** **Red (`#EF4444` / `#FCA5A5`)**, tight contracting orbital symbols (`orbitSpread: 0.62`), tremor.
 - **`angry`:** **Deep Red (`#DC2626` / `#F87171`)**.
 - **`explaining` / `clarity`:** **Yellow / Warm Gold (`#FBBF24` / `#FDE68A`)**, live conversational hand gestures, expanded orbital space (`orbitSpread: 1.34`).

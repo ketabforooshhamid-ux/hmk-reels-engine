@@ -56,7 +56,6 @@ export const NARRATIVE_CAMERA = {
     panYFrom: 6,
     panYTo: -22,
     tiltDeg: -1.4,
-    glassWallGap: 260,
   }),
   /** Explaining / Reframing: Medium horizontal pan tracking actor turn & hand gestures */
   explainingPan: (startFrame: number, endFrame: number, dir: 1 | -1 = 1): CameraCut => ({
@@ -113,9 +112,9 @@ const LIGHT_MAP: Record<
     ambientRgb: "6, 15, 32",
   },
   anxious: {
-    eventRgb: "239, 68, 68", // Anxiety = Red
-    eventOpacity: 0.44,
-    ambientRgb: "34, 12, 16",
+    eventRgb: "239, 68, 68", // Anxiety = Rich Crimson Wash (matches 1000054970.jpg)
+    eventOpacity: 0.56,
+    ambientRgb: "56, 16, 20",
   },
   angry: {
     eventRgb: "220, 38, 38", // Anger = Deep Red
@@ -124,13 +123,13 @@ const LIGHT_MAP: Record<
   },
   explaining: {
     eventRgb: "251, 191, 36", // Explaining/Understanding = Warm Yellow/Gold
-    eventOpacity: 0.36,
-    ambientRgb: "22, 26, 40",
+    eventOpacity: 0.44,
+    ambientRgb: "40, 30, 12",
   },
   clarity: {
     eventRgb: "251, 191, 36", // Calm & Clarity = Bright Yellow/Gold
-    eventOpacity: 0.5,
-    ambientRgb: "28, 30, 38",
+    eventOpacity: 0.56,
+    ambientRgb: "48, 36, 14",
   },
 };
 
@@ -272,9 +271,9 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
         {/* Event Lighting (Emotional Heart/Scene Bloom) */}
         <AbsoluteFill
           style={{
-            background: `radial-gradient(circle at 50% 32%, rgba(${light.eventRgb}, ${
+            background: `radial-gradient(circle at 50% 42%, rgba(${light.eventRgb}, ${
               light.eventOpacity + pulse
-            }) 0%, rgba(${light.eventRgb}, ${(light.eventOpacity + pulse) * 0.32}) 30%, transparent 64%)`,
+            }) 0%, rgba(${light.eventRgb}, ${(light.eventOpacity + pulse) * 0.42}) 38%, transparent 76%)`,
             mixBlendMode: "screen",
             pointerEvents: "none",
           }}

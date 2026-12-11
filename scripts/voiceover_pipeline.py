@@ -30,14 +30,14 @@ def main():
     p.add_argument("--rvc-repo", default=os.environ.get("HMK_RVC_REPO", "./rvc_repo"))
     p.add_argument("--rvc-python", default=os.environ.get("HMK_RVC_PYTHON", "./rvc_infer_env/bin/python"))
     p.add_argument("--model-pth", default=os.environ.get("HMK_MODEL_PTH", "./downloads/rvc_model/HMK_v2.pth"))
-    p.add_argument("--index-file", default=os.environ.get("HMK_INDEX_FILE", "./downloads/rvc_model/added_IVF_HMK_v2.index"))
+    p.add_argument("--index-file", default=os.environ.get("HMK_INDEX_FILE", "./downloads/rvc_model/HMK_v2.index"))
     p.add_argument("--cues-json", default="", help="Optional path to save silencedetect timestamps JSON")
     args = p.parse_args()
 
     in_wav = Path(args.input_tts).resolve()
     out_wav = Path(args.output_wav).resolve()
     rvc_repo = Path(args.rvc_repo).resolve()
-    rvc_py = Path(args.rvc_python).resolve()
+    rvc_py = Path(os.path.abspath(args.rvc_python))
     model_pth = Path(args.model_pth).resolve()
     index_file = Path(args.index_file).resolve()
 
@@ -65,15 +65,18 @@ def main():
     env["PYTHONPATH"] = str(rvc_repo)
     cmd = [
         str(rvc_py), "infer/cli.py",
-        "--f0method", "rmvpe",
-        "--input_path", str(gated_wav),
-        "--opt_path", str(rvc_raw),
-        "--model_name", str(model_pth),
-        "--index_path", str(index_file) if index_file.exists() else "",
-        "--index_rate", "0.75",
+        "--model", str(model_pth),
+        "--input", str(gated_wav),
+        "--output", str(rvc_raw),
+        "--f0-method", "rmvpe",
+        "--index-rate", "0.75",
         "--protect", "0.33",
-        "--device", "cpu",
+        "--format", "wav",
+        "--overwrite",
     ]
+    if index_file.exists():
+        cmd.extend(["--index", str(index_file)])
+
     print("+", " ".join(cmd))
     res = subprocess.run(cmd, cwd=str(rvc_repo), env=env, text=True, capture_output=True)
     if res.returncode != 0:

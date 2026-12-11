@@ -8,7 +8,8 @@
 4. **Visual & Actor Rules (Locked Palette):**
    - **State-Color Mapping (STRICT):**
      - `neutral` (Default): **Empty dark void (`#05070B`)** with minimal cool slate rim and subtle silver heart.
-     - `depressed` / `numb`: **Deep Blue (`#2563EB` / `#60A5FA`)** — depression, downcast posture (`spineBend: 28deg`, `headPitch: 34deg`), and **dimmed hollow heart (`heartGlow: 0.10–0.15`)**.
+     - `depressed` / `numb`: **Deep Blue (`#2563EB` / `#60A5FA`)** — **ONLY for genuine depression/grief** (never force Blue into non-depressive videos), downcast posture (`spineBend: 28deg`, `headPitch: 34deg`).
+     - **Heart Circle Hook:** Always visible even in the darkest state, with a living heartbeat pulse scaling from dim/slow to bright/rapid by emotion.
      - `anxious`: **Red (`#EF4444` / `#FCA5A5`)** — anxiety/pressure, tight contracting orbital symbols (`orbitSpread: 0.62`), tremor.
      - `angry`: **Deep Red (`#DC2626` / `#F87171`)**.
      - `explaining` / `clarity`: **Yellow / Warm Gold (`#FBBF24` / `#FDE68A`)** — calm, understanding, active conversational hand gestures, expanded orbital space (`orbitSpread: 1.34`).

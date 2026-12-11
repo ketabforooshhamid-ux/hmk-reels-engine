@@ -14,8 +14,13 @@ RAW_MP4="${OUT_DIR}/${OUT_NAME}_raw.mp4"
 FINAL_MP4="${OUT_DIR}/${OUT_NAME}.mp4"
 IG_MP4="${OUT_DIR}/${OUT_NAME}_ig.mp4"
 
+REMOTION_BIN="npx remotion"
+if [[ -x "./node_modules/.bin/remotion" ]]; then
+  REMOTION_BIN="./node_modules/.bin/remotion"
+fi
+
 echo "[1/4] Rendering Remotion video-only (--concurrency=2)..."
-npx remotion render src/index.ts "${COMP_ID}" "${RAW_MP4}" --concurrency=2 --log=error
+${REMOTION_BIN} render src/index.ts "${COMP_ID}" "${RAW_MP4}" --concurrency=2 --log=error
 
 echo "[2/4] Muxing mastered -15 LUFS audio..."
 ffmpeg -y -i "${RAW_MP4}" -i "${AUDIO_WAV}" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k -shortest "${FINAL_MP4}"
@@ -32,7 +37,7 @@ echo "============================================================"
 echo "QA FRAMES READY in ${QA_DIR}"
 echo "MANDATORY CHECK BEFORE UPLOAD:"
 echo "  1. Two slim eyes + luminous brow (NO white mouth box)"
-echo "  2. Colors: neutral=black, anxious=yellow, angry=red, depressed=blue"
+echo "  2. Colors: neutral=slate, depressed=blue (dim heart), anxious=red, explaining/clarity=yellow-gold"
 echo "  3. Compass + top-right spotlight atmosphere visible"
 echo "  4. Zero rope-like lines above actor head"
 echo "  5. Persian subtitles readable (48px, bottom 410px)"

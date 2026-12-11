@@ -35,10 +35,10 @@ export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
   const enter = spring({
     frame: localFrame,
     fps,
-    config: { damping: 18, stiffness: 220, mass: 0.7 },
+    config: { damping: 16, stiffness: 260, mass: 0.65 },
   });
 
-  const fadeOutStart = Math.max(activeCue.startSec, activeCue.endSec - 0.12);
+  const fadeOutStart = Math.max(activeCue.startSec, activeCue.endSec - 0.1);
   const exitOpacity = interpolate(
     currentSec,
     [fadeOutStart, activeCue.endSec],
@@ -47,14 +47,27 @@ export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
   );
 
   const opacity = Math.min(enter, exitOpacity);
-  const translateY = interpolate(enter, [0, 1], [14, 0]);
+  const translateY = interpolate(enter, [0, 1], [16, 0]);
+  const scale = interpolate(enter, [0, 1], [0.95, 1]);
+
+  // Dynamic Word-by-Word Kinetic Progress (pulls viewer forward)
+  const words = activeCue.text.trim().split(/\s+/);
+  const duration = Math.max(0.2, activeCue.endSec - activeCue.startSec);
+  const progress = Math.max(
+    0,
+    Math.min(1, (currentSec - activeCue.startSec) / (duration * 0.92))
+  );
+  const activeWordIdx = Math.min(
+    words.length - 1,
+    Math.floor(progress * words.length)
+  );
 
   return (
     <div
       style={{
         position: 'absolute',
-        left: 64,
-        right: 120,
+        left: 56,
+        right: 110,
         bottom: bottomOffsetPx,
         display: 'flex',
         justifyContent: 'center',
@@ -68,27 +81,57 @@ export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
         style={{
           fontFamily,
           fontSize: 48,
-          fontWeight: activeCue.emphasis ? 800 : 700,
+          fontWeight: 800,
           lineHeight: 1.45,
           textAlign: 'center',
-          color: activeCue.emphasis ? '#FBBF24' : '#F8FAFC',
-          background: 'rgba(9, 13, 22, 0.78)',
+          background: 'rgba(7, 10, 18, 0.82)',
           backdropFilter: 'blur(12px)',
           border: activeCue.emphasis
-            ? '1px solid rgba(251, 191, 36, 0.45)'
-            : '1px solid rgba(148, 163, 184, 0.22)',
+            ? '1.5px solid rgba(251, 191, 36, 0.52)'
+            : '1px solid rgba(148, 163, 184, 0.24)',
           borderRight: activeCue.emphasis
             ? '5px solid #FBBF24'
-            : '4px solid rgba(251, 191, 36, 0.6)',
+            : '4px solid rgba(251, 191, 36, 0.65)',
           borderRadius: 20,
-          padding: '14px 28px',
-          boxShadow: '0 16px 38px rgba(0, 0, 0, 0.65)',
+          padding: '14px 26px',
+          boxShadow: '0 16px 38px rgba(0, 0, 0, 0.72)',
           opacity,
-          transform: `translateY(${translateY}px)`,
+          transform: `translateY(${translateY}px) scale(${scale})`,
           maxWidth: '96%',
+          display: 'flex',
+          flexWrap: 'wrap',
+          justifyContent: 'center',
+          gap: '0 12px',
         }}
       >
-        {activeCue.text}
+        {words.map((word, idx) => {
+          const isCurrent = idx === activeWordIdx;
+          const isSpoken = idx < activeWordIdx;
+          const wordColor = isCurrent
+            ? '#FBBF24'
+            : isSpoken
+            ? activeCue.emphasis
+              ? '#FDE68A'
+              : '#F8FAFC'
+            : 'rgba(226, 232, 240, 0.56)';
+
+          return (
+            <span
+              key={`${idx}-${word}`}
+              style={{
+                display: 'inline-block',
+                color: wordColor,
+                transform: isCurrent ? 'scale(1.07)' : 'scale(1)',
+                textShadow: isCurrent
+                  ? '0 0 18px rgba(251, 191, 36, 0.55)'
+                  : 'none',
+                transition: 'color 80ms ease-out',
+              }}
+            >
+              {word}
+            </span>
+          );
+        })}
       </div>
     </div>
   );
