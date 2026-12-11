@@ -64,8 +64,13 @@ const CAPTION_CUES: CaptionCue[] = [
   },
   {
     startSec: 18.52,
+    endSec: 21.45,
+    text: "وقتی رابطه‌ت پر از گرمی و سردیِ ناگهانیه،",
+  },
+  {
+    startSec: 21.45,
     endSec: 24.17,
-    text: "وقتی رابطه‌ت پر از گرمی و سردیِ ناگهانیه، هر پیام هم جایزه‌ست هم زنگِ خطر.",
+    text: "هر پیام هم جایزه‌ست، هم زنگِ خطر.",
     emphasis: true,
   },
   {
@@ -637,7 +642,7 @@ export const ReelNotifPalpitationV24: React.FC = () => {
 
       <HmkBrandBadgeV2 />
       <MinimalLowerThird title="تپش قلبِ نوتیفیکیشن • تلهٔ توهمِ ذهن" />
-      <HmkCaptionTrack cues={CAPTION_CUES} />
+      <HmkCaptionTrack cues={CAPTION_CUES} audioEnvelope={AUDIO_ENVELOPE} />
     </AbsoluteFill>
   );
 };
