@@ -20,22 +20,25 @@ export interface CameraCut {
   panYTo?: number;
   tiltDeg?: number;
   glassWallGap?: number; // px from center; omit or >= 700 for clean open void
+  blurBackdropPx?: number; // V2.5 shallow Depth-of-Field blur on compass/backdrop
+  hardCut?: boolean; // V2.5 instant snap cut (no easing)
 }
 
 /**
- * Narrative Cinematography Presets (Story-Driven Camera Grammar):
+ * Narrative Cinematography Presets (Story-Driven Camera Grammar V2.5):
  * Every camera move must serve the psychological beat, never random zoom.
  */
 export const NARRATIVE_CAMERA = {
-  /** 0-3s Hook: Steady intimate lock on heart & brow in dark void */
+  /** 0-3s Hook: Steady intimate lock on heart & brow in dark void with soft DOF */
   hookLock: (startFrame: number, endFrame: number): CameraCut => ({
     startFrame,
     endFrame,
     zoomFrom: 1.04,
-    zoomTo: 1.07,
+    zoomTo: 1.08,
     panYFrom: -8,
     panYTo: -4,
     tiltDeg: 0,
+    blurBackdropPx: 1.6,
   }),
   /** Downcast / Depressed: Slow downward weight & subtle isolation push */
   downcastWeight: (startFrame: number, endFrame: number): CameraCut => ({
@@ -46,8 +49,9 @@ export const NARRATIVE_CAMERA = {
     panYFrom: 0,
     panYTo: 22,
     tiltDeg: 0.6,
+    blurBackdropPx: 1.2,
   }),
-  /** Anxious / Pressure: Claustrophobic tight punch-in with Dutch tilt */
+  /** Anxious / Pressure: Claustrophobic tight punch-in with Dutch tilt + shallow DOF */
   claustrophobicPressure: (startFrame: number, endFrame: number): CameraCut => ({
     startFrame,
     endFrame,
@@ -56,6 +60,7 @@ export const NARRATIVE_CAMERA = {
     panYFrom: 6,
     panYTo: -22,
     tiltDeg: -1.4,
+    blurBackdropPx: 3.2,
   }),
   /** Explaining / Reframing: Medium horizontal pan tracking actor turn & hand gestures */
   explainingPan: (startFrame: number, endFrame: number, dir: 1 | -1 = 1): CameraCut => ({
@@ -68,6 +73,7 @@ export const NARRATIVE_CAMERA = {
     panYFrom: -6,
     panYTo: 0,
     tiltDeg: 0.4 * dir,
+    blurBackdropPx: 1.0,
   }),
   /** Clarity / Release: Wide pull-back opening negative space around the actor */
   clarityRelease: (startFrame: number, endFrame: number): CameraCut => ({
@@ -81,6 +87,7 @@ export const NARRATIVE_CAMERA = {
     panYTo: 12,
     tiltDeg: 0,
     glassWallGap: 800,
+    blurBackdropPx: 0,
   }),
 };
 
@@ -167,11 +174,13 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
     cameraCuts[cameraCuts.length - 1];
 
   const span = Math.max(1, cut.endFrame - cut.startFrame);
-  const t = interpolate(frame - cut.startFrame, [0, span], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: Easing.inOut(Easing.quad),
-  });
+  const t = cut.hardCut
+    ? 1
+    : interpolate(frame - cut.startFrame, [0, span], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+        easing: Easing.inOut(Easing.quad),
+      });
 
   const zoom = cut.zoomFrom + (cut.zoomTo - cut.zoomFrom) * t;
   const panX =
@@ -179,6 +188,7 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
   const panY =
     (cut.panYFrom ?? 0) + ((cut.panYTo ?? 0) - (cut.panYFrom ?? 0)) * t;
   const tilt = cut.tiltDeg ?? 0;
+  const backdropBlur = cut.blurBackdropPx ?? 0;
 
   const showGlassWalls =
     cut.glassWallGap !== undefined && cut.glassWallGap < 500;
@@ -200,56 +210,62 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
           transformOrigin: "50% 42%",
         }}
       >
-        {/* V1 3D Orbital Compass Backdrop */}
-        {showCompassBackdrop && (
-          <AbsoluteFill
-            style={{
-              opacity: 0.24,
-              transform: `scale(1.18) rotate(${compassRot}deg)`,
-              filter: "contrast(1.15) saturate(0.85)",
-              pointerEvents: "none",
-            }}
-          >
-            <Img
-              src={staticFile("assets/compass_base.jpg")}
-              style={{
-                width: "100%",
-                height: "100%",
-                objectFit: "cover",
-              }}
-            />
-          </AbsoluteFill>
-        )}
-
-        {/* V2.3 Top-Right Cosmic Spotlight Layer */}
-        <Img
-          src={staticFile("compass_atmosphere_v23.jpg")}
+        {/* Depth-of-Field Background Stack (softly blurs on tight emotional close-ups) */}
+        <AbsoluteFill
           style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            objectFit: "cover",
-            opacity: 0.24,
-            mixBlendMode: "screen",
+            filter: backdropBlur > 0 ? `blur(${backdropBlur}px)` : "none",
             pointerEvents: "none",
           }}
-        />
-
-        {/* Clean Procedural Compass Grid */}
-        <svg
-          width={1080}
-          height={1920}
-          viewBox="0 0 1080 1920"
-          style={{ position: "absolute", inset: 0, opacity: 0.14, pointerEvents: "none" }}
         >
-          <g transform={`translate(540, 465) rotate(${compassRot})`}>
-            <circle cx="0" cy="0" r="360" fill="none" stroke={`rgb(${light.eventRgb})`} strokeWidth="1" strokeDasharray="4 14" />
-            <circle cx="0" cy="0" r="490" fill="none" stroke="#94A3B8" strokeWidth="0.8" strokeDasharray="12 24" />
-            <line x1="-540" y1="0" x2="540" y2="0" stroke="#475569" strokeWidth="0.6" opacity="0.4" />
-            <line x1="0" y1="-540" x2="0" y2="540" stroke="#475569" strokeWidth="0.6" opacity="0.4" />
-          </g>
-        </svg>
+          {/* V1 3D Orbital Compass Backdrop */}
+          {showCompassBackdrop && (
+            <AbsoluteFill
+              style={{
+                opacity: 0.24,
+                transform: `scale(1.18) rotate(${compassRot}deg)`,
+                filter: "contrast(1.15) saturate(0.85)",
+              }}
+            >
+              <Img
+                src={staticFile("assets/compass_base.jpg")}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                }}
+              />
+            </AbsoluteFill>
+          )}
+
+          {/* V2.3 Top-Right Cosmic Spotlight Layer */}
+          <Img
+            src={staticFile("compass_atmosphere_v23.jpg")}
+            style={{
+              position: "absolute",
+              inset: 0,
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              opacity: 0.24,
+              mixBlendMode: "screen",
+            }}
+          />
+
+          {/* Clean Procedural Compass Grid */}
+          <svg
+            width={1080}
+            height={1920}
+            viewBox="0 0 1080 1920"
+            style={{ position: "absolute", inset: 0, opacity: 0.14 }}
+          >
+            <g transform={`translate(540, 465) rotate(${compassRot})`}>
+              <circle cx="0" cy="0" r="360" fill="none" stroke={`rgb(${light.eventRgb})`} strokeWidth="1" strokeDasharray="4 14" />
+              <circle cx="0" cy="0" r="490" fill="none" stroke="#94A3B8" strokeWidth="0.8" strokeDasharray="12 24" />
+              <line x1="-540" y1="0" x2="540" y2="0" stroke="#475569" strokeWidth="0.6" opacity="0.4" />
+              <line x1="0" y1="-540" x2="0" y2="540" stroke="#475569" strokeWidth="0.6" opacity="0.4" />
+            </g>
+          </svg>
+        </AbsoluteFill>
 
         {/* Ambient Environmental Wash */}
         <AbsoluteFill

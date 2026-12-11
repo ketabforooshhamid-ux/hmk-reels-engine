@@ -10,12 +10,14 @@ export interface CaptionCue {
 
 interface HmkCaptionTrackProps {
   cues: CaptionCue[];
+  audioEnvelope?: number[];
   fontFamily?: string;
   bottomOffsetPx?: number;
 }
 
 export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
   cues,
+  audioEnvelope,
   fontFamily = "'VazirmatnLocal', 'Vazirmatn', sans-serif",
   bottomOffsetPx = 410,
 }) => {
@@ -49,6 +51,8 @@ export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
   const opacity = Math.min(enter, exitOpacity);
   const translateY = interpolate(enter, [0, 1], [16, 0]);
   const scale = interpolate(enter, [0, 1], [0.95, 1]);
+
+  const voiceEnergy = audioEnvelope ? (audioEnvelope[frame] ?? 0.35) : 0.4;
 
   // Dynamic Word-by-Word Kinetic Progress (pulls viewer forward)
   const words = activeCue.text.trim().split(/\s+/);
@@ -115,15 +119,18 @@ export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
               : '#F8FAFC'
             : 'rgba(226, 232, 240, 0.56)';
 
+          const glowAlpha = Math.min(0.85, 0.4 + voiceEnergy * 0.45);
           return (
             <span
               key={`${idx}-${word}`}
               style={{
                 display: 'inline-block',
                 color: wordColor,
-                transform: isCurrent ? 'scale(1.07)' : 'scale(1)',
+                transform: isCurrent
+                  ? `scale(${1.05 + voiceEnergy * 0.05})`
+                  : 'scale(1)',
                 textShadow: isCurrent
-                  ? '0 0 18px rgba(251, 191, 36, 0.55)'
+                  ? `0 0 18px rgba(251, 191, 36, ${glowAlpha})`
                   : 'none',
                 transition: 'color 80ms ease-out',
               }}

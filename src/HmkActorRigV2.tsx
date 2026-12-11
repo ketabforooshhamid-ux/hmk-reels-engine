@@ -10,7 +10,7 @@ export type ActorEmotion =
   | "explaining"
   | "clarity";
 
-export type HandPose = "open" | "fist" | "temple" | "reach";
+export type HandPose = "open" | "fist" | "temple" | "reach" | "closed";
 
 export interface ActorV2Keyframe {
   frame: number;
@@ -21,6 +21,7 @@ export interface ActorV2Keyframe {
   handPose?: HandPose;
   gazeX?: number; // -12..+12
   gazeY?: number; // -6..+6
+  heartGlow?: number; // optional director override (minimum floor 0.18 enforced)
   spineBendDeg?: number; // optional director override
   headPitchDeg?: number; // optional director override
   leftArmDeg?: number; // optional director override
@@ -41,7 +42,7 @@ interface PosePreset {
   rightArmDeg: number;
   rightForearmDeg: number;
   heartColor: string;
-  heartGlow: number; // 0.10..1.0 (dimmed on negative/depressed)
+  heartGlow: number; // 0.18..1.0 (always visible, dimmed on dark/depressed)
   heartRadius: number;
   rimColor: string;
   orbitSpread: number; // < 1 contracts inward, > 1 expands outward
@@ -62,7 +63,7 @@ const PRESETS: Record<ActorEmotion, PosePreset> = {
     rightArmDeg: -7,
     rightForearmDeg: -9,
     heartColor: "#CBD5E1", // Subtle silver-white pulse in empty darkness
-    heartGlow: 0.14,
+    heartGlow: 0.24,
     heartRadius: 11,
     rimColor: "#64748B",
     orbitSpread: 0.92,
@@ -80,8 +81,8 @@ const PRESETS: Record<ActorEmotion, PosePreset> = {
     leftForearmDeg: 20,
     rightArmDeg: -14,
     rightForearmDeg: -20,
-    heartColor: "#2563EB", // Deep blue
-    heartGlow: 0.15, // Dimmed hollow heart on negative emotion
+    heartColor: "#2563EB", // Deep blue (ONLY for genuine depression)
+    heartGlow: 0.22, // Dimmed hollow heart, still clearly visible
     heartRadius: 10,
     rimColor: "#60A5FA",
     orbitSpread: 0.78,
@@ -100,7 +101,7 @@ const PRESETS: Record<ActorEmotion, PosePreset> = {
     rightArmDeg: -6,
     rightForearmDeg: -8,
     heartColor: "#0EA5E9",
-    heartGlow: 0.1, // Very dim heart core
+    heartGlow: 0.18,
     heartRadius: 9,
     rimColor: "#93C5FD",
     orbitSpread: 0.74,
@@ -157,7 +158,7 @@ const PRESETS: Record<ActorEmotion, PosePreset> = {
     rightArmDeg: -68,
     rightForearmDeg: -36,
     heartColor: "#FBBF24", // Understanding/Explanation = Warm Yellow/Gold
-    heartGlow: 0.78,
+    heartGlow: 0.82,
     heartRadius: 17,
     rimColor: "#FDE68A",
     orbitSpread: 1.08,
@@ -268,7 +269,7 @@ const HandSilhouette: React.FC<{
   rimColor: string;
 }> = ({ pose, side, rimColor }) => {
   const flip = side === "left" ? 1 : -1;
-  if (pose === "fist") {
+  if (pose === "fist" || pose === "closed") {
     return (
       <g transform={`scale(${flip}, 1)`}>
         <rect
@@ -307,16 +308,21 @@ const HandSilhouette: React.FC<{
 
 export interface HmkActorRigV2Props {
   keyframes: ActorV2Keyframe[];
+  audioEnvelope?: number[]; // V2.5: 30fps normalized 0..1 vocal energy
   scale?: number;
   showOrbitals?: boolean;
 }
 
 export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
   keyframes,
+  audioEnvelope,
   scale = 1,
   showOrbitals = true,
 }) => {
   const frame = useCurrentFrame();
+  const voiceEnergy = audioEnvelope
+    ? Math.max(0, Math.min(1, audioEnvelope[frame] ?? 0))
+    : 0;
 
   // Overlapping action delays (Illusion of Life: Spine -> Head -> Arms -> Orbitals)
   const trBody = getTransition(frame, keyframes, 0, 26, true);
@@ -333,7 +339,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
   const oA = PRESETS[trOrbit.a.emotion];
   const oB = PRESETS[trOrbit.b.emotion];
 
-  // Locomotion & stage blocking
+  // Locomotion, weight transfer & stage blocking
   const stageX = lerp(trBody.a.stageX ?? 0, trBody.b.stageX ?? 0, trBody.t);
   const stageY = lerp(trBody.a.stageY ?? 0, trBody.b.stageY ?? 0, trBody.t);
   const facingDeg = lerp(
@@ -341,6 +347,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
     trBody.b.facingDeg ?? 0,
     trBody.t
   );
+  const weightShiftX = facingDeg * 0.42;
 
   // Subtle step bob when moving horizontally
   const stepBob =
@@ -351,7 +358,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
       ? 8
       : 0);
 
-  const breath = Math.sin(frame * 0.085) * 3.4;
+  const breath = Math.sin(frame * 0.085) * (3.4 + voiceEnergy * 1.4);
   const spineBend = lerp(
     trBody.a.spineBendDeg ?? pA.spineBendDeg,
     trBody.b.spineBendDeg ?? pB.spineBendDeg,
@@ -368,42 +375,62 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
       ? Math.abs(blinkCycle - 98.5) / 2.5
       : 1;
 
+  // V2.5: Subtle vocal head nod when speaking
+  const vocalHeadNod = audioEnvelope
+    ? -voiceEnergy * 2.6 * Math.sin(frame * 0.24)
+    : trHead.b.emotion === "explaining"
+    ? Math.sin(frame * 0.11) * 2.5
+    : 0;
+
   const headPitch =
     lerp(
       trHead.a.headPitchDeg ?? hA.headPitchDeg,
       trHead.b.headPitchDeg ?? hB.headPitchDeg,
       trHead.t
-    ) +
-    (trHead.b.emotion === "explaining" ? Math.sin(frame * 0.11) * 2.5 : 0);
+    ) + vocalHeadNod;
 
   const browTilt = lerp(hA.browTiltDeg, hB.browTiltDeg, trHead.t);
-  const browLift = lerp(hA.browLiftY, hB.browLiftY, trHead.t);
+  const browLift =
+    lerp(hA.browLiftY, hB.browLiftY, trHead.t) - voiceEnergy * 1.6;
   const eyeAperture =
     lerp(hA.eyeAperture, hB.eyeAperture, trHead.t) * Math.max(0.12, blinkScale);
 
   const gazeShift =
     trHead.b.emotion === "anxious"
-      ? Math.sin(frame * 0.28) * 4.5
+      ? Math.sin(frame * 0.28) * 3.5
       : trHead.b.emotion === "explaining"
-      ? Math.sin(frame * 0.09) * 3.5
+      ? Math.sin(frame * 0.09) * 2.8
       : 0;
   const gazeX =
     lerp(trHead.a.gazeX ?? 0, trHead.b.gazeX ?? 0, trHead.t) + gazeShift;
   const gazeY = lerp(trHead.a.gazeY ?? 0, trHead.b.gazeY ?? 0, trHead.t);
 
-  // Live conversational hand articulation when explaining or breathing idle
-  const explainWave =
-    trArm.b.emotion === "explaining" ? Math.sin(frame * 0.16) * 14 : Math.sin(frame * 0.07) * 2;
-  const explainWaveOpp =
-    trArm.b.emotion === "explaining" ? Math.cos(frame * 0.13) * 12 : -Math.sin(frame * 0.07) * 2;
+  // V2.5: Voice-reactive hand articulation (moves with speech energy, settles in silence)
+  const ampScale = audioEnvelope
+    ? trArm.b.emotion === "explaining" || trArm.b.emotion === "clarity"
+      ? 5 + voiceEnergy * 18
+      : 2 + voiceEnergy * 10
+    : trArm.b.emotion === "explaining"
+    ? 14
+    : 2;
+  const explainWave = Math.sin(frame * 0.18) * ampScale;
+  const explainWaveOpp = Math.cos(frame * 0.14) * (ampScale * 0.85);
 
   const leftArmDeg =
-    lerp(trArm.a.leftArmDeg ?? aA.leftArmDeg, trArm.b.leftArmDeg ?? aB.leftArmDeg, trArm.t) +
+    lerp(
+      trArm.a.leftArmDeg ?? aA.leftArmDeg,
+      trArm.b.leftArmDeg ?? aB.leftArmDeg,
+      trArm.t
+    ) +
     explainWave * 0.5;
   const leftForearmDeg =
     lerp(aA.leftForearmDeg, aB.leftForearmDeg, trArm.t) + explainWave;
   const rightArmDeg =
-    lerp(trArm.a.rightArmDeg ?? aA.rightArmDeg, trArm.b.rightArmDeg ?? aB.rightArmDeg, trArm.t) +
+    lerp(
+      trArm.a.rightArmDeg ?? aA.rightArmDeg,
+      trArm.b.rightArmDeg ?? aB.rightArmDeg,
+      trArm.t
+    ) +
     explainWaveOpp * 0.65;
   const rightForearmDeg =
     lerp(aA.rightForearmDeg, aB.rightForearmDeg, trArm.t) + explainWaveOpp;
@@ -415,13 +442,19 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
   const heartColor = lerpColor(pA.heartColor, pB.heartColor, trBody.rawT);
   const heartGlow = Math.max(
     0.18,
-    lerp(trBody.a.heartGlow ?? pA.heartGlow, trBody.b.heartGlow ?? pB.heartGlow, trBody.rawT)
+    lerp(
+      trBody.a.heartGlow ?? pA.heartGlow,
+      trBody.b.heartGlow ?? pB.heartGlow,
+      trBody.rawT
+    )
   );
   const isUrgent =
     trBody.b.emotion === "anxious" || trBody.b.emotion === "angry";
-  const heartPulse = isUrgent
-    ? 1 + 0.16 * Math.sin(frame * 0.48)
-    : 1 + 0.08 * Math.sin(frame * 0.14);
+  const heartPulse =
+    (isUrgent
+      ? 1 + 0.16 * Math.sin(frame * 0.48)
+      : 1 + 0.08 * Math.sin(frame * 0.14)) +
+    voiceEnergy * 0.07;
   const heartRadius =
     lerp(pA.heartRadius, pB.heartRadius, trBody.rawT) * heartPulse;
 
@@ -433,8 +466,15 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
   );
   const handPose: HandPose = trArm.b.handPose ?? "open";
 
-  const hipX = 400 + stageX + tremorX;
+  const hipX = 400 + stageX + weightShiftX + tremorX;
   const hipY = 610 + stageY + chestDropY * 0.35 + tremorY;
+
+  const eyeColor =
+    heartColor === "#2563EB" || heartColor === "#0EA5E9"
+      ? "#BFDBFE"
+      : "#F8FAFC";
+  const pupilOffsetX = Math.max(-3.6, Math.min(3.6, gazeX * 0.36));
+  const pupilOffsetY = Math.max(-1.8, Math.min(1.8, gazeY * 0.24));
 
   return (
     <svg
@@ -460,7 +500,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
         </linearGradient>
       </defs>
 
-      {/* Coupled Compass Orbitals & Tick-Marked Rings (V1 Signature 1000054970.jpg) */}
+      {/* Coupled Compass Orbitals & Tick-Marked Rings (V1 Signature) */}
       {showOrbitals && (
         <g transform={`translate(${hipX}, ${hipY - 155})`}>
           {/* Outer subtle dotted compass ring */}
@@ -542,9 +582,9 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
         opacity={0.16 + heartGlow * 0.18}
       />
 
-      {/* Sleek Minimalist Legs */}
+      {/* Sleek Minimalist Legs with Weight Transfer */}
       <g transform={`translate(${hipX}, ${hipY})`}>
-        <g transform={`rotate(${kneeBend * 0.22})`}>
+        <g transform={`rotate(${kneeBend * 0.22 - facingDeg * 0.14})`}>
           <path
             d="M-20,-4 L-26,142 L-22,285"
             fill="none"
@@ -561,7 +601,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
             opacity="0.45"
           />
         </g>
-        <g transform={`rotate(${-kneeBend * 0.28})`}>
+        <g transform={`rotate(${-kneeBend * 0.28 - facingDeg * 0.08})`}>
           <path
             d="M20,-4 L26,142 L22,285"
             fill="none"
@@ -593,7 +633,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
           strokeWidth="2.6"
         />
 
-        {/* Emotional Heart Core (dims & hollows on negative emotions, red on anxiety, yellow on calm/clarity) */}
+        {/* Emotional Heart Core (Always-visible living heartbeat + vocal resonance) */}
         <g transform="translate(0, -155)">
           <circle
             cx="0"
@@ -690,7 +730,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
           </g>
         </g>
 
-        {/* Neck & Sculpted Head with Luminous Brow + Gaze Visor */}
+        {/* Neck & Sculpted Head with Luminous Brow + Interactive Gaze Pupils */}
         <g transform={`translate(${facingDeg * 0.45}, -262) rotate(${headPitch})`}>
           <rect x="-12" y="-22" width="24" height="32" rx="10" fill="#070B14" />
           <path
@@ -700,8 +740,8 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
             strokeWidth="2.4"
           />
 
-          {/* Luminous Brow + Gaze Visor */}
-          <g transform={`translate(${facingDeg * 0.55 + gazeX}, ${-60 + gazeY})`}>
+          {/* Luminous Brow + Slim Eyes + Tracking Pupils */}
+          <g transform={`translate(${facingDeg * 0.55 + gazeX * 0.5}, ${-60 + gazeY * 0.5})`}>
             <line
               x1="-28"
               y1={-12 + browLift}
@@ -721,21 +761,40 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
               strokeLinecap="round"
             />
 
+            {/* Left Eye + Tracking Pupil */}
             <ellipse
               cx="-16"
               cy="4"
-              rx="8"
-              ry={3.2 * eyeAperture}
-              fill={heartColor === "#2563EB" || heartColor === "#0EA5E9" ? "#BFDBFE" : "#F8FAFC"}
-              opacity={0.82}
+              rx="8.4"
+              ry={3.4 * eyeAperture}
+              fill={eyeColor}
+              opacity={0.86}
             />
+            <ellipse
+              cx={-16 + pupilOffsetX}
+              cy={4 + pupilOffsetY}
+              rx="2.8"
+              ry={Math.max(0.8, 2.4 * eyeAperture)}
+              fill="#05070B"
+              opacity={0.92}
+            />
+
+            {/* Right Eye + Tracking Pupil */}
             <ellipse
               cx="16"
               cy="4"
-              rx="8"
-              ry={3.2 * eyeAperture}
-              fill={heartColor === "#2563EB" || heartColor === "#0EA5E9" ? "#BFDBFE" : "#F8FAFC"}
-              opacity={0.82}
+              rx="8.4"
+              ry={3.4 * eyeAperture}
+              fill={eyeColor}
+              opacity={0.86}
+            />
+            <ellipse
+              cx={16 + pupilOffsetX}
+              cy={4 + pupilOffsetY}
+              rx="2.8"
+              ry={Math.max(0.8, 2.4 * eyeAperture)}
+              fill="#05070B"
+              opacity={0.92}
             />
           </g>
         </g>

@@ -21,6 +21,7 @@ import {
   HmkKineticCallout,
 } from "./HmkKineticTypeV2";
 import { CaptionCue, HmkCaptionTrack } from "./HmkCaptionTrack";
+import ep4Envelope from "./ep4_ghosting_env.json";
 
 export const EP4_FPS = 30;
 export const EP4_DURATION_SEC = 57;
@@ -399,7 +400,7 @@ export const ReelGhostingV24_60s: React.FC = () => {
         actorKeyframes={ACTOR_KEYFRAMES}
         showCompassBackdrop={true}
       >
-        <HmkActorRigV2 keyframes={ACTOR_KEYFRAMES} />
+        <HmkActorRigV2 keyframes={ACTOR_KEYFRAMES} audioEnvelope={ep4Envelope} />
         <GhostingChatCardProp />
         <CloseLoopCornerProp />
       </HmkSceneStageV2>
@@ -449,7 +450,7 @@ export const ReelGhostingV24_60s: React.FC = () => {
       </Sequence>
 
       <HmkBrandBadgeV2 />
-      <HmkCaptionTrack cues={CAPTION_CUES} />
+      <HmkCaptionTrack cues={CAPTION_CUES} audioEnvelope={ep4Envelope} />
     </AbsoluteFill>
   );
 };
