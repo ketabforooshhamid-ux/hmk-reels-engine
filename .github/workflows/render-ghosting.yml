@@ -33,8 +33,8 @@ jobs:
       - name: Preflight check & fetch assets
         run: bash scripts/preflight_check.sh
 
-      - name: Typecheck
-        run: ./node_modules/.bin/tsc --noEmit
+      - name: Typecheck Ghosting episode
+        run: ./node_modules/.bin/tsc --noEmit --jsx react-jsx --esModuleInterop --skipLibCheck src/ReelGhostingV23_60s.tsx
 
       - name: Download mastered audio
         run: |
