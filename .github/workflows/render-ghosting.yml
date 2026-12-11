@@ -14,6 +14,14 @@ on:
         description: "Output base filename"
         required: false
         default: "reel_ghosting_v24_ig"
+      entry_module:
+        description: "Relative module path inside src/ (without .tsx)"
+        required: false
+        default: "./ReelGhostingV23_60s"
+      root_export:
+        description: "Exported Root component name"
+        required: false
+        default: "ReelGhostingV23Root"
 
 jobs:
   render:
@@ -45,12 +53,12 @@ jobs:
       - name: Render Remotion video-only
         run: |
           mkdir -p out/qa
-          cat << 'EOF' > src/ghosting-entry.ts
+          cat << EOF > src/isolated-entry.ts
           import { registerRoot } from "remotion";
-          import { ReelGhostingV23Root } from "./ReelGhostingV23_60s";
-          registerRoot(ReelGhostingV23Root);
+          import { ${{ github.event.inputs.root_export }} } from "${{ github.event.inputs.entry_module }}";
+          registerRoot(${{ github.event.inputs.root_export }});
           EOF
-          npx remotion render src/ghosting-entry.ts "${{ github.event.inputs.comp_id }}" out/raw.mp4 --concurrency=2 --log=error
+          npx remotion render src/isolated-entry.ts "${{ github.event.inputs.comp_id }}" out/raw.mp4 --concurrency=2 --log=error
 
       - name: Mux audio and transcode IG-ready MP4
         run: |
