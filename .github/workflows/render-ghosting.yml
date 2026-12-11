@@ -64,11 +64,13 @@ jobs:
           export PATH="$HOME/.local/bin:$PATH"
           uv venv --python 3.10 rvc_infer_env
           uv pip install --python rvc_infer_env/bin/python "pip<24.1" "setuptools<60" "wheel"
-          uv pip install --python rvc_infer_env/bin/python --index-url https://download.pytorch.org/whl/cpu torch==2.3.1 torchaudio==2.3.1
           uv pip install --python rvc_infer_env/bin/python \
+            --extra-index-url https://download.pytorch.org/whl/cpu \
+            "torch==2.3.1" "torchaudio==2.3.1" \
             "numpy==1.23.5" "scipy==1.10.1" "librosa==0.9.1" "soundfile" \
             "praat-parselmouth" "pyworld" "faiss-cpu==1.7.3" "fairseq==0.12.2" \
-            "ffmpeg-python" "av" "tensorboardX" "tqdm" "gdown" "transformers" "einops"
+            "ffmpeg-python" "av" "tensorboardX" "tqdm" "gdown" "transformers==4.44.2" "einops"
+          rvc_infer_env/bin/python -c "import torch, torchaudio, transformers, faiss; print('OK:', torch.__version__, transformers.__version__)"
           git clone --depth 1 https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI.git rvc_repo
           mkdir -p rvc_repo/assets/hubert rvc_repo/assets/rmvpe downloads/rvc_model
           curl -sL "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/hubert_base.pt" -o rvc_repo/assets/hubert/hubert_base.pt
