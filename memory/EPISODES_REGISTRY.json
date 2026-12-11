@@ -33,25 +33,49 @@
     },
     {
       "id": "ep04",
-      "composition": "ReelGhostingV23-60s",
-      "file": "src/ReelGhostingV23_60s.tsx",
+      "composition": "Reel-Ghosting-V24-60s",
+      "file": "src/ReelGhostingV24_60s.tsx",
       "title": "گوستینگ و اثر زیگارنیک",
-      "status": "rendered_pending_review",
-      "drive_id": "1VbPPqEu2i3Ky70R0jeLeRYu--_iuZmbK",
-      "audio_pipeline": "Charon fa-IR (-38dB gate, -15 LUFS loudnorm)",
+      "status": "published",
+      "drive_id": "1I5-gACVDKGowtb9Erxb2JMH3MVd5T1Sh",
+      "audio_pipeline": "Charon + HMK_v2 (-15 LUFS)",
       "qa_verified": true,
-      "notes": "Rebuilt ep04 (56s, 1680f): HmkActorRigV2 slim eyes/luminous brow (no white mouth), HmkSceneStageV2 compass/spotlight + NARRATIVE_CAMERA, locked palette (Blue=depressed, Red=anxious, Gold=explaining/clarity), Zeigarnik loop centered on chest (no noose), clean 0-3s hook, 48px captions synced to silencedetect; 5-frame QA passed; uploaded to Drive for review (not posted)."
+      "notes": "Published to @hamidhmk.ir; V2.4 Illusion-of-Life + NARRATIVE_CAMERA + V1 3D compass/callout + 48px captions + literal GhostingBubble & ZeigarnikLoop props; later upgraded in-repo to V2.5 audioEnvelope + V2.6 candle heart & environmental lighting."
     },
     {
       "id": "ep05",
-      "composition": "Reel-NotifPalpitation-V24-60s",
-      "file": "src/ReelNotifPalpitationV24_60s.tsx",
-      "title": "تپش قلب ناگهانی با صدای نوتیفیکیشن",
-      "status": "rendered_pending_review",
-      "drive_id": "1IxtCkiYxjX6uhSWcgYWnnGUdEmtBvZVO",
-      "audio_pipeline": "Charon fa-IR (-38dB gate, -15 LUFS loudnorm)",
-      "qa_verified": true,
-      "notes": "V2.4 (58s, 1740f): HmkActorRigV2, HmkSceneStageV2 compass/spotlight + NARRATIVE_CAMERA, NotificationPulseProp (chest heartbeat ripples + ping badge), Variable Reward Loop cutaway (27-36s), 3-second pause reframe, 48px captions synced to silencedetect; 5-frame QA passed; uploaded to Drive for review."
+      "composition_id": "Reel-Ep5-GhostingPart2-60s",
+      "tsx_file": "src/ReelEp5_GhostingPart2_60s.tsx",
+      "topic": "گوستینگ قسمت ۲ — توهمِ داستان (Illusion of Story)",
+      "status": "published",
+      "duration_sec": 60,
+      "voice_model": "HMK_v2",
+      "audio_lufs": -14.0,
+      "qa_gate": "PASS (26 cues, 0 warnings)",
+      "tags": [
+        "ghosting",
+        "illusion_of_story",
+        "part2",
+        "v2.7"
+      ],
+      "drive_id": "1PQJjLLLkdamDBF-iPcrCgqgSxO2NptoQ",
+      "ig_media_id": "17916376071585638",
+      "notes": "Published to @hamidhmk.ir; V2.7 Candle-Yellow heart + Over-the-Shoulder 3AM Chat + Hard Cut + IllusionVsRealityCutaway + Low-Angle Release. Note: sentence pauses/silenceremove are good; only fix TTS rushing on 'بود' into adjacent words in Ep6+.",
+      "ig_permalink": "https://www.instagram.com/reel/DgzUStKB-ba/"
+    },
+    {
+      "id": "ep06",
+      "episode_number": 6,
+      "slug": "BreadcrumbingPart2",
+      "title_fa": "تلهٔ وقتِ تلف‌شده",
+      "composition_id": "Reel-Ep6-BreadcrumbingPart2-60s",
+      "keyword": "6",
+      "mood": "anxious",
+      "duration_sec": 54,
+      "status": "qa_verified_ready",
+      "storytelling_model": "Sunk Cost Fallacy + Mirror Confession (V2.8)",
+      "voice": "Google TTS Charon -> RVC HMK_v2",
+      "source_tsx": "src/ReelEp6_BreadcrumbingPart2_60s.tsx"
     }
   ]
 }

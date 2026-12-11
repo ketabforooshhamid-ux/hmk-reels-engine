@@ -71,24 +71,38 @@ export const HmkKineticCallout: React.FC<{
   placement?: CalloutPlacement;
   accentColor?: string;
   durationInFrames?: number;
+  startFrame?: number;
+  endFrame?: number;
+  topPx?: number;
 }> = ({
   title,
   subtitle,
   placement = "upper-left",
   accentColor = "#FBBF24",
   durationInFrames = 90,
+  startFrame = 0,
+  endFrame,
+  topPx,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
+  const effectiveEnd = endFrame ?? startFrame + durationInFrames;
+  if (frame < startFrame || frame > effectiveEnd) {
+    return null;
+  }
+
+  const localFrame = frame - startFrame;
+  const localDuration = effectiveEnd - startFrame;
+
   const enter = spring({
-    frame,
+    frame: localFrame,
     fps,
     config: { damping: 16, stiffness: 165, mass: 0.9 },
   });
   const exit = interpolate(
-    frame,
-    [durationInFrames - 10, durationInFrames],
+    localFrame,
+    [Math.max(1, localDuration - 10), localDuration],
     [1, 0],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
   );
@@ -113,6 +127,7 @@ export const HmkKineticCallout: React.FC<{
         boxShadow: `0 16px 38px rgba(0,0,0,0.72), 0 0 28px ${accentColor}22`,
         zIndex: 35,
         ...placementStyle,
+        ...(topPx !== undefined ? { top: topPx } : {}),
       }}
     >
       <div

@@ -1,3 +1,4 @@
+import { ReelEp6_BreadcrumbingPart2_60s, EP6_FPS, EP6_TOTAL_FRAMES } from "./ReelEp6_BreadcrumbingPart2_60s";
 import { TestV28DyadicStage } from "./TestV28DyadicStage";
 import { ReelEp5_GhostingPart2_60s, EP5_FPS, EP5_TOTAL_FRAMES } from "./ReelEp5_GhostingPart2_60s";
 import { Composition } from "remotion";
@@ -48,6 +49,14 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
       />
       <Composition id="Test-V28-DyadicStage" component={TestV28DyadicStage} durationInFrames={180} fps={30} width={1080} height={1920} />
+      <Composition
+        id="Reel-Ep6-BreadcrumbingPart2-60s"
+        component={ReelEp6_BreadcrumbingPart2_60s}
+        durationInFrames={EP6_TOTAL_FRAMES}
+        fps={EP6_FPS}
+        width={1080}
+        height={1920}
+      />
     </>
   );
 };
