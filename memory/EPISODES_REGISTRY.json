@@ -33,21 +33,14 @@
     },
     {
       "id": "ep04",
-      "composition": "ReelGhostingV23-60s",
-      "file": "src/ReelGhostingV23_60s.tsx",
+      "composition": "Reel-Ghosting-V24-60s",
+      "file": "src/ReelGhostingV24_60s.tsx",
       "title": "گوستینگ و اثر زیگارنیک",
-      "status": "qa_failed_needs_rebuild",
+      "status": "qa_verified_ready",
       "drive_id": "1dvIaWCZkjTgQOFX2_ZSYnTl0v4vjWe9W",
-      "audio_pipeline": "INVALID_NON_HMK_TTS",
-      "qa_verified": false,
-      "defects": [
-        "Wrong voiceover (non-HMK_v2 Indian-accent TTS)",
-        "White-mouth face bug instead of slim eyes",
-        "Red used for anxious instead of yellow; purple tint in hook",
-        "Vertical red dashed line + ring above head looks like noose",
-        "Missing compass/spotlight atmosphere",
-        "Cluttered overlapping layers in 0-3s hook"
-      ]
+      "audio_pipeline": "Charon + HMK_v2 (-15 LUFS)",
+      "qa_verified": true,
+      "notes": "V2.4 Illusion-of-Life + NARRATIVE_CAMERA + V1 3D compass/callout + 48px captions + literal GhostingBubble & ZeigarnikLoop props; 5-frame QA passed"
     }
   ]
 }
