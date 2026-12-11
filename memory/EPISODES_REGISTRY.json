@@ -33,14 +33,14 @@
     },
     {
       "id": "ep04",
-      "composition": "ReelGhostingV23-60s",
-      "file": "src/ReelGhostingV23_60s.tsx",
+      "composition": "Reel-Ghosting-V24-60s",
+      "file": "src/ReelGhostingV24_60s.tsx",
       "title": "گوستینگ و اثر زیگارنیک",
-      "status": "rendered_pending_review",
-      "drive_id": "1VbPPqEu2i3Ky70R0jeLeRYu--_iuZmbK",
-      "audio_pipeline": "Charon fa-IR (-38dB gate, -15 LUFS loudnorm)",
+      "status": "published",
+      "drive_id": "1I5-gACVDKGowtb9Erxb2JMH3MVd5T1Sh",
+      "audio_pipeline": "Charon + HMK_v2 (-15 LUFS)",
       "qa_verified": true,
-      "notes": "Rebuilt ep04 (56s, 1680f): HmkActorRigV2 slim eyes/luminous brow (no white mouth), HmkSceneStageV2 compass/spotlight + NARRATIVE_CAMERA, locked palette (Blue=depressed, Red=anxious, Gold=explaining/clarity), Zeigarnik loop centered on chest (no noose), clean 0-3s hook, 48px captions synced to silencedetect; 5-frame QA passed; uploaded to Drive for review (not posted)."
+      "notes": "Published to @hamidhmk.ir; V2.4 Illusion-of-Life + NARRATIVE_CAMERA + V1 3D compass/callout + 48px captions + literal GhostingBubble & ZeigarnikLoop props; later upgraded in-repo to V2.5 audioEnvelope + V2.6 candle heart & environmental lighting."
     }
   ]
 }

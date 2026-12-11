@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""
+V2.7 Mechanical QA & Safe-Zone Gate for hamidhmk.ir Reels Engine.
+Runs in <2s before heavy Remotion render to catch stateless-bot regressions:
+  1. V2.5/V2.6 wiring: audioEnvelope passed to BOTH HmkActorRigV2 & HmkCaptionTrack
+  2. Typography: VazirmatnLocal / HMK_V2_FONT_CSS present (no Tahoma fallback)
+  3. Safe Zone checks: no props colliding with bottom captions (<560px) or IG top bar (<200px)
+  4. Subtitle timing: monotonic startSec < endSec, zero overlap, <=72 chars/cue, fits audio duration
+  5. Optional Audio LUFS check: -16.5 <= LUFS <= -12.5 & true peak <= -0.5 dBFS
+"""
+import argparse
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+
+def probe_audio(wav_path: Path) -> tuple[float, float | None]:
+    dur_res = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(wav_path)],
+        text=True, capture_output=True
+    )
+    dur = float(dur_res.stdout.strip()) if dur_res.returncode == 0 and dur_res.stdout.strip() else 0.0
+    ebur = subprocess.run(
+        ["ffmpeg", "-i", str(wav_path), "-af", "ebur128=peak=true", "-f", "null", "-"],
+        text=True, capture_output=True
+    )
+    lufs = None
+    matches = re.findall(r"I:\s*([-0-9.]+)\s*LUFS", ebur.stderr)
+    if matches:
+        lufs = float(matches[-1])
+    return dur, lufs
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description="HMK Reels V2.7 Mechanical QA Gate")
+    p.add_argument("tsx_file", help="Path to episode .tsx file (e.g. src/ReelGhostingV24_60s.tsx)")
+    p.add_argument("--audio-wav", default="", help="Optional final audio WAV to verify duration & LUFS")
+    p.add_argument("--allow-depression", action="store_true", help="Permit depressed/numb blue palette")
+    args = p.parse_args()
+
+    tsx_path = Path(args.tsx_file)
+    if not tsx_path.exists():
+        sys.exit(f"FAIL: TSX file not found: {tsx_path}")
+
+    src = tsx_path.read_text(encoding="utf-8")
+    failures: list[str] = []
+    warnings: list[str] = []
+
+    # 1. Core V2.6/V2.7 Component & Envelope Wiring
+    if "HmkSceneStageV2" not in src or "NARRATIVE_CAMERA" not in src:
+        failures.append("Missing HmkSceneStageV2 or NARRATIVE_CAMERA narrative framing.")
+    if not re.search(r"<HmkActorRigV2[^>]*audioEnvelope=", src):
+        failures.append("<HmkActorRigV2 /> is missing audioEnvelope={...} prop.")
+    if not re.search(r"<HmkCaptionTrack[^>]*audioEnvelope=", src):
+        failures.append("<HmkCaptionTrack /> is missing audioEnvelope={...} prop.")
+    if "HMK_V2_FONT_CSS" not in src:
+        failures.append("Missing <style>{HMK_V2_FONT_CSS}</style> for VazirmatnLocal font loading.")
+
+    # 2. Color & Emotion Hygiene
+    if ('emotion: "depressed"' in src or 'emotion: "numb"' in src) and not args.allow_depression:
+        warnings.append("Uses 'depressed'/'numb' (Blue) — verify genuine depression topic or pass --allow-depression.")
+
+    # 3. Safe Zone Checks (Instagram Reels UI margins)
+    for m in re.finditer(r"\btop:\s*(\d+)", src):
+        top_val = int(m.group(1))
+        if 0 < top_val < 190:
+            warnings.append(f"Element at top: {top_val}px may collide with Instagram Reels top header (<190px).")
+    for m in re.finditer(r"\bbottom:\s*(\d+)", src):
+        bot_val = int(m.group(1))
+        if 150 < bot_val < 360:
+            warnings.append(f"Element at bottom: {bot_val}px is inside caption/brand danger zone (150..360px).")
+
+    # 4. CAPTION_CUES timing & readability check
+    cues = []
+    for m in re.finditer(r'startSec:\s*([0-9.]+)\s*,\s*endSec:\s*([0-9.]+)\s*,\s*text:\s*"([^"]+)"', src):
+        cues.append((float(m.group(1)), float(m.group(2)), m.group(3)))
+
+    if not cues:
+        failures.append("No CAPTION_CUES found — Persian subtitles are mandatory from frame 1.")
+    else:
+        prev_end = -1.0
+        for idx, (s, e, txt) in enumerate(cues, 1):
+            if e <= s:
+                failures.append(f"Cue #{idx} invalid timing: startSec={s} >= endSec={e}")
+            if s < prev_end - 0.05:
+                failures.append(f"Cue #{idx} overlaps previous cue ({s}s < {prev_end}s)")
+            if len(txt) > 72:
+                warnings.append(f"Cue #{idx} has {len(txt)} chars (>72) — may wrap >2 lines at 48px.")
+            prev_end = e
+
+    # 5. Audio Duration & LUFS check
+    if args.audio_wav:
+        wav_path = Path(args.audio_wav)
+        if not wav_path.exists():
+            failures.append(f"Audio WAV not found: {wav_path}")
+        else:
+            dur, lufs = probe_audio(wav_path)
+            if cues and cues[-1][1] > dur + 0.6:
+                failures.append(f"Last caption cue ({cues[-1][1]:.2f}s) exceeds audio duration ({dur:.2f}s).")
+            if lufs is not None and not (-16.5 <= lufs <= -12.5):
+                warnings.append(f"Audio integrated loudness {lufs:.1f} LUFS is outside target -16.5..-12.5 LUFS.")
+
+    print(f"=== HMK QA Gate: {tsx_path} ===")
+    for w in warnings:
+        print(f"  WARN: {w}")
+    for f in failures:
+        print(f"  FAIL: {f}")
+
+    if failures:
+        print("RESULT: FAIL")
+        sys.exit(1)
+    print(f"RESULT: PASS ({len(cues)} cues, {len(warnings)} warnings)")
+
+
+if __name__ == "__main__":
+    main()

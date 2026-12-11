@@ -57,3 +57,11 @@
 - **Permanent Fixes:**
   1. Replaced 9-file API boot with **1-command Fast Boot** (`git clone --depth 1 ... && bash scripts/preflight_check.sh`) + reading only `BOOT_AND_HANDOFF.md` and `EPISODES_REGISTRY.json`, plus time-boxed `5-5-5 + 3`.
   2. Added `NARRATIVE_CAMERA` presets (`hookLock`, `downcastWeight`, `claustrophobicPressure`, `explainingPan`, `clarityRelease`) to `HmkSceneStageV2.tsx` so camera angles and zooms always follow the narrative beat.
+
+## [L-012] 2026-12-11 — V2.5–V2.7 Upgrades (Candle-Yellow Heart, SFX Engine, Environmental Lighting & Auto-QA Factory)
+- **Context:** After publishing Ep4 (`Reel-Ghosting-V24-60s`), Hamid paused Ep5 briefly to upgrade the core engine before recording a fresh `HMK_v3` voice sample once his voice recovers.
+- **Permanent Upgrades Implemented:**
+  1. **V2.5 Voice-Reactive Acting & Gaze:** `voiceover_pipeline.py` extracts 30fps smoothed RMS `audio_envelope.json`, driving hand articulation, vocal head nods, heartbeat resonance, and active caption word scale/glow (`HmkCaptionTrack.tsx`), plus interactive pupil tracking (`gazeX/Y`) and leg weight transfer (`weightShiftX`).
+  2. **V2.6 Candle-Yellow Heart Hook & Environmental Lighting:** Replaced flat silver-white `neutral` heart with warm candle-yellow (`#F59E0B` / `#FEF08A` core) and organic multi-wave candle flicker (`کم‌سو و پر‌سو شدن شمعی`) that reflects onto the stage floor pool, 3D compass rings, volumetric cone, and breathing mood vignette (`HmkSceneStageV2.tsx`). Added `overShoulderProp` and `lowAngleRelease` camera presets with depth parallax.
+  3. **V2.6 Procedural SFX & Smart Ducking (`scripts/sfx_engine.py`):** Synthesizes dark void bed (`-29 dB`), mood-driven heartbeat (`58–115 BPM`), Foley/whoosh events, and dramatic `silence_drop` pauses with vocal-envelope `-5 dB` smart ducking and vocal-band EQ carve (`-14 LUFS`).
+  4. **V2.7 Factory & Mechanical QA (`scripts/scaffold_episode.py`, `scripts/qa_gate.py`):** 10-second episode scaffolding + `<2s` static/Safe-Zone/LUFS QA gate integrated as Step `[0/4]` in `scripts/render_and_qa.sh`.

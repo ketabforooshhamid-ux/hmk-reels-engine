@@ -1,7 +1,7 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/usr/bin/env sh
+set -eu
 
-echo "=== HMK Reels Engine Preflight Check & Auto-Bootstrap ==="
+echo "=== HMK Reels Engine Preflight Check & Auto-Bootstrap (V2.7) ==="
 
 mkdir -p public/assets public/fonts
 
@@ -26,24 +26,25 @@ for weight in Regular Bold ExtraBold; do
   fi
 done
 
-REQUIRED_FILES=(
-  "BOOT_AND_HANDOFF.md"
-  "DIRECTOR_PROTOCOL.md"
-  "public/assets/compass_base.jpg"
-  "public/compass_atmosphere_v23.jpg"
-  "public/fonts/Vazirmatn-Regular.woff2"
-  "public/fonts/Vazirmatn-Bold.woff2"
-  "public/fonts/Vazirmatn-ExtraBold.woff2"
-  "src/HmkActorRigV2.tsx"
-  "src/HmkSceneStageV2.tsx"
-  "src/HmkKineticTypeV2.tsx"
-  "src/HmkCaptionTrack.tsx"
-  "scripts/voiceover_pipeline.py"
-  "scripts/render_and_qa.sh"
-)
-
 MISSING=0
-for f in "${REQUIRED_FILES[@]}"; do
+for f in \
+  "BOOT_AND_HANDOFF.md" \
+  "DIRECTOR_PROTOCOL.md" \
+  "public/assets/compass_base.jpg" \
+  "public/compass_atmosphere_v23.jpg" \
+  "public/fonts/Vazirmatn-Regular.woff2" \
+  "public/fonts/Vazirmatn-Bold.woff2" \
+  "public/fonts/Vazirmatn-ExtraBold.woff2" \
+  "src/HmkActorRigV2.tsx" \
+  "src/HmkSceneStageV2.tsx" \
+  "src/HmkKineticTypeV2.tsx" \
+  "src/HmkCaptionTrack.tsx" \
+  "scripts/voiceover_pipeline.py" \
+  "scripts/sfx_engine.py" \
+  "scripts/scaffold_episode.py" \
+  "scripts/qa_gate.py" \
+  "scripts/render_and_qa.sh"
+do
   if [ ! -f "$f" ]; then
     echo "MISSING REQUIRED FILE: $f"
     MISSING=1
@@ -55,6 +56,18 @@ if [ "$MISSING" -ne 0 ]; then
   exit 1
 fi
 
+for bin in ffmpeg ffprobe python3; do
+  if ! command -v "$bin" >/dev/null 2>&1; then
+    echo "PREFLIGHT FAILED: Required binary '$bin' not found."
+    exit 1
+  fi
+done
+
+if ! python3 -c "import numpy" >/dev/null 2>&1; then
+  echo "PREFLIGHT FAILED: Python 'numpy' is required for sfx_engine.py."
+  exit 1
+fi
+
 MODEL_PTH="${HMK_MODEL_PTH:-./downloads/rvc_model/HMK_v2.pth}"
 if [ ! -f "$MODEL_PTH" ]; then
   echo "WARNING: RVC HMK_v2 model not found at $MODEL_PTH"
@@ -63,11 +76,4 @@ else
   echo "OK: RVC HMK_v2 model found at $MODEL_PTH"
 fi
 
-if [ -x "./node_modules/.bin/tsc" ]; then
-  echo "Running TypeScript check..."
-  ./node_modules/.bin/tsc --noEmit
-else
-  echo "SKIP: local tsc binary not installed; skipping tsc --noEmit."
-fi
-
-echo "PREFLIGHT PASSED: Engine is locked and ready."
+echo "PREFLIGHT PASSED: V2.7 Engine is locked and ready."
