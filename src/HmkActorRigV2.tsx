@@ -62,9 +62,9 @@ const PRESETS: Record<ActorEmotion, PosePreset> = {
     leftForearmDeg: 9,
     rightArmDeg: -7,
     rightForearmDeg: -9,
-    heartColor: "#CBD5E1", // Subtle silver-white pulse in empty darkness
-    heartGlow: 0.24,
-    heartRadius: 11,
+    heartColor: "#F59E0B", // Warm candle-yellow visual hook (never flat white)
+    heartGlow: 0.56,
+    heartRadius: 14,
     rimColor: "#64748B",
     orbitSpread: 0.92,
     tremorAmp: 0,
@@ -440,7 +440,15 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
   const tremorY = Math.cos(frame * 2.3) * (tremorAmp * 0.6);
 
   const heartColor = lerpColor(pA.heartColor, pB.heartColor, trBody.rawT);
-  const heartGlow = Math.max(
+  const isUrgent =
+    trBody.b.emotion === "anxious" || trBody.b.emotion === "angry";
+  // Organic candle flicker: breathes between dim (کم‌سو) and bright (پر‌سو)
+  const candleWave =
+    0.58 +
+    0.26 * Math.sin(frame * 0.16) +
+    0.12 * Math.sin(frame * 0.41 + 1.3) +
+    0.06 * Math.cos(frame * 0.73);
+  const baseHeartGlow = Math.max(
     0.18,
     lerp(
       trBody.a.heartGlow ?? pA.heartGlow,
@@ -448,12 +456,14 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
       trBody.rawT
     )
   );
-  const isUrgent =
-    trBody.b.emotion === "anxious" || trBody.b.emotion === "angry";
+  const heartGlow = Math.max(
+    0.18,
+    Math.min(1.0, baseHeartGlow * (isUrgent ? 0.85 + 0.15 * candleWave : 0.45 + 0.72 * candleWave))
+  );
   const heartPulse =
     (isUrgent
       ? 1 + 0.16 * Math.sin(frame * 0.48)
-      : 1 + 0.08 * Math.sin(frame * 0.14)) +
+      : 1 + 0.11 * Math.sin(frame * 0.16) + 0.04 * Math.sin(frame * 0.41 + 1.3)) +
     voiceEnergy * 0.07;
   const heartRadius =
     lerp(pA.heartRadius, pB.heartRadius, trBody.rawT) * heartPulse;
@@ -485,7 +495,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
     >
       <defs>
         <radialGradient id="hmkHeartGlowV2" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity={heartGlow} />
+          <stop offset="0%" stopColor={heartColor} stopOpacity={Math.min(1, heartGlow * 1.1)} />
           <stop
             offset="38%"
             stopColor={heartColor}
@@ -654,9 +664,9 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
           <circle
             cx="0"
             cy="0"
-            r={heartRadius * 0.42}
-            fill="#FFFFFF"
-            opacity={Math.max(0.32, heartGlow * 0.92)}
+            r={heartRadius * 0.46}
+            fill={isUrgent ? "#FCA5A5" : (trBody.b.emotion === "depressed" || trBody.b.emotion === "numb") ? "#93C5FD" : "#FEF08A"}
+            opacity={Math.max(0.35, heartGlow * 0.95)}
           />
         </g>
 
