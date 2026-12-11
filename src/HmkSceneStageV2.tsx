@@ -20,12 +20,12 @@ export interface CameraCut {
   panYTo?: number;
   tiltDeg?: number;
   glassWallGap?: number; // px from center; omit or >= 700 for clean open void
-  blurBackdropPx?: number; // V2.5 shallow Depth-of-Field blur on compass/backdrop
-  hardCut?: boolean; // V2.5 instant snap cut (no easing)
+  blurBackdropPx?: number; // V2.5/2.6 shallow Depth-of-Field blur on compass/backdrop
+  hardCut?: boolean; // V2.5/2.6 instant snap cut (no easing)
 }
 
 /**
- * Narrative Cinematography Presets (Story-Driven Camera Grammar V2.5):
+ * Narrative Cinematography Presets (Story-Driven Camera Grammar V2.6):
  * Every camera move must serve the psychological beat, never random zoom.
  */
 export const NARRATIVE_CAMERA = {
@@ -50,6 +50,23 @@ export const NARRATIVE_CAMERA = {
     panYTo: 22,
     tiltDeg: 0.6,
     blurBackdropPx: 1.2,
+  }),
+  /** V2.6 Over-the-Shoulder toward Corner Prop: frames actor + external prop together */
+  overShoulderProp: (
+    startFrame: number,
+    endFrame: number,
+    propSide: "left" | "right" = "right"
+  ): CameraCut => ({
+    startFrame,
+    endFrame,
+    zoomFrom: 1.15,
+    zoomTo: 1.2,
+    panXFrom: propSide === "right" ? -85 : 85,
+    panXTo: propSide === "right" ? -108 : 108,
+    panYFrom: -14,
+    panYTo: -22,
+    tiltDeg: propSide === "right" ? 0.7 : -0.7,
+    blurBackdropPx: 3.6,
   }),
   /** Anxious / Pressure: Claustrophobic tight punch-in with Dutch tilt + shallow DOF */
   claustrophobicPressure: (startFrame: number, endFrame: number): CameraCut => ({
@@ -89,6 +106,20 @@ export const NARRATIVE_CAMERA = {
     glassWallGap: 800,
     blurBackdropPx: 0,
   }),
+  /** V2.6 Low-Angle Release: Heroic grounded upward framing for moments of boundary/power */
+  lowAngleRelease: (startFrame: number, endFrame: number): CameraCut => ({
+    startFrame,
+    endFrame,
+    zoomFrom: 0.99,
+    zoomTo: 0.91,
+    panXFrom: 0,
+    panXTo: 0,
+    panYFrom: -28,
+    panYTo: -46,
+    tiltDeg: 0,
+    glassWallGap: 850,
+    blurBackdropPx: 0,
+  }),
 };
 
 export interface HmkSceneStageV2Props {
@@ -104,12 +135,12 @@ const LIGHT_MAP: Record<
   { eventRgb: string; eventOpacity: number; ambientRgb: string }
 > = {
   neutral: {
-    eventRgb: "148, 163, 184", // Minimal cool slate with deep cosmic spotlight
-    eventOpacity: 0.14,
-    ambientRgb: "10, 16, 28",
+    eventRgb: "245, 158, 11", // V2.6: Warm candle-yellow environmental reflection
+    eventOpacity: 0.24,
+    ambientRgb: "22, 16, 10",
   },
   depressed: {
-    eventRgb: "37, 99, 235", // Deep emotional blue (dimmed heart)
+    eventRgb: "37, 99, 235", // Deep emotional blue (ONLY for genuine depression)
     eventOpacity: 0.22,
     ambientRgb: "8, 18, 44",
   },
@@ -119,7 +150,7 @@ const LIGHT_MAP: Record<
     ambientRgb: "6, 15, 32",
   },
   anxious: {
-    eventRgb: "239, 68, 68", // Anxiety = Rich Crimson Wash (matches 1000054970.jpg)
+    eventRgb: "239, 68, 68", // Anxiety = Rich Crimson Wash
     eventOpacity: 0.56,
     ambientRgb: "56, 16, 20",
   },
@@ -195,12 +226,25 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
   const wallGap = cut.glassWallGap ?? 900;
   const wallOpacity =
     emotion === "clarity" ? 0.14 : emotion === "anxious" || emotion === "angry" ? 0.56 : 0.3;
+
+  // V2.6 Organic candle flicker & emotional pulse synced with heart
+  const candleWave =
+    0.58 +
+    0.26 * Math.sin(frame * 0.16) +
+    0.12 * Math.sin(frame * 0.41 + 1.3) +
+    0.06 * Math.cos(frame * 0.73);
   const pulse =
     emotion === "anxious" || emotion === "angry"
-      ? 0.08 * Math.sin(frame * 0.55)
-      : 0.02 * Math.sin(frame * 0.12);
+      ? 0.09 * Math.sin(frame * 0.55)
+      : (candleWave - 0.58) * 0.22;
 
   const compassRot = frame * 0.06;
+  const vignetteRadius =
+    emotion === "anxious" || emotion === "angry"
+      ? 38 + Math.sin(frame * 0.55) * 2
+      : emotion === "clarity"
+      ? 52
+      : 44;
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#05070B", overflow: "hidden" }}>
@@ -210,10 +254,11 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
           transformOrigin: "50% 42%",
         }}
       >
-        {/* Depth-of-Field Background Stack (softly blurs on tight emotional close-ups) */}
+        {/* Depth-of-Field Background Stack with 0.58x Depth Parallax */}
         <AbsoluteFill
           style={{
             filter: backdropBlur > 0 ? `blur(${backdropBlur}px)` : "none",
+            transform: `translate(${-panX * 0.42}px, ${-panY * 0.42}px)`,
             pointerEvents: "none",
           }}
         >
@@ -256,10 +301,10 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
             width={1080}
             height={1920}
             viewBox="0 0 1080 1920"
-            style={{ position: "absolute", inset: 0, opacity: 0.14 }}
+            style={{ position: "absolute", inset: 0, opacity: 0.16 }}
           >
             <g transform={`translate(540, 465) rotate(${compassRot})`}>
-              <circle cx="0" cy="0" r="360" fill="none" stroke={`rgb(${light.eventRgb})`} strokeWidth="1" strokeDasharray="4 14" />
+              <circle cx="0" cy="0" r="360" fill="none" stroke={`rgb(${light.eventRgb})`} strokeWidth="1.2" strokeDasharray="4 14" />
               <circle cx="0" cy="0" r="490" fill="none" stroke="#94A3B8" strokeWidth="0.8" strokeDasharray="12 24" />
               <line x1="-540" y1="0" x2="540" y2="0" stroke="#475569" strokeWidth="0.6" opacity="0.4" />
               <line x1="0" y1="-540" x2="0" y2="540" stroke="#475569" strokeWidth="0.6" opacity="0.4" />
@@ -267,29 +312,28 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
           </svg>
         </AbsoluteFill>
 
-        {/* Ambient Environmental Wash */}
+        {/* Ambient Environmental Wash (60%+ dark void preserved) */}
         <AbsoluteFill
           style={{
             background: `radial-gradient(ellipse at 50% 25%, rgba(${light.ambientRgb}, 0.72) 0%, rgba(5, 7, 11, 0.92) 72%, #05070B 100%)`,
           }}
         />
 
-        {/* V1 Overhead Volumetric Cone */}
+        {/* V2.6 Overhead Volumetric Cone with subtle 12% emotion tint */}
         <AbsoluteFill
           style={{
-            background:
-              "conic-gradient(from 168deg at 50% -8%, rgba(226, 232, 240, 0.11) 0deg, rgba(226, 232, 240, 0.02) 26deg, transparent 48deg, transparent 312deg, rgba(226, 232, 240, 0.02) 334deg, rgba(226, 232, 240, 0.11) 360deg)",
+            background: `conic-gradient(from 168deg at 50% -8%, rgba(${light.eventRgb}, 0.08) 0deg, rgba(226, 232, 240, 0.10) 10deg, rgba(226, 232, 240, 0.02) 26deg, transparent 48deg, transparent 312deg, rgba(226, 232, 240, 0.02) 334deg, rgba(${light.eventRgb}, 0.08) 360deg)`,
             mixBlendMode: "screen",
             pointerEvents: "none",
           }}
         />
 
-        {/* Event Lighting (Emotional Heart/Scene Bloom) */}
+        {/* V2.6 Environmental Heart Bloom & Stage Bounce */}
         <AbsoluteFill
           style={{
             background: `radial-gradient(circle at 50% 42%, rgba(${light.eventRgb}, ${
-              light.eventOpacity + pulse
-            }) 0%, rgba(${light.eventRgb}, ${(light.eventOpacity + pulse) * 0.42}) 38%, transparent 76%)`,
+              Math.max(0.08, light.eventOpacity + pulse)
+            }) 0%, rgba(${light.eventRgb}, ${Math.max(0.04, (light.eventOpacity + pulse) * 0.42)}) 38%, transparent 76%)`,
             mixBlendMode: "screen",
             pointerEvents: "none",
           }}
@@ -297,6 +341,24 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
 
         {/* Depth-Layered Typography / Props Behind Actor */}
         {backgroundLayer && <AbsoluteFill>{backgroundLayer}</AbsoluteFill>}
+
+        {/* V2.6 Floor Pool: Heart Light Reflection on Stage Floor */}
+        <div
+          style={{
+            position: "absolute",
+            left: "50%",
+            bottom: 845,
+            width: emotion === "clarity" ? 760 : 480,
+            height: 92,
+            transform: "translateX(-50%)",
+            borderRadius: "50%",
+            background: `radial-gradient(ellipse at center, rgba(${light.eventRgb}, ${
+              Math.max(0.08, (light.eventOpacity + pulse) * 0.55)
+            }) 0%, transparent 72%)`,
+            mixBlendMode: "screen",
+            pointerEvents: "none",
+          }}
+        />
 
         {/* Reactive Floor Ripple centered under x=540 */}
         <div
@@ -315,7 +377,7 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
                 ? `1.5px solid rgba(${light.eventRgb}, 0.38)`
                 : emotion === "clarity" || emotion === "explaining"
                 ? "2px solid rgba(251, 191, 36, 0.52)"
-                : "1px solid rgba(148, 163, 184, 0.22)",
+                : `1.2px solid rgba(245, 158, 11, ${0.22 + Math.max(0, pulse)})`,
             boxShadow:
               emotion === "anxious" || emotion === "angry"
                 ? "0 0 36px rgba(239, 68, 68, 0.35)"
@@ -323,7 +385,7 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
                 ? "0 0 40px rgba(37, 99, 235, 0.28)"
                 : emotion === "clarity" || emotion === "explaining"
                 ? "0 0 60px rgba(251, 191, 36, 0.32)"
-                : "none",
+                : "0 0 28px rgba(245, 158, 11, 0.16)",
           }}
         />
 
@@ -390,6 +452,8 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
                       ? "#93C5FD"
                       : emotion === "clarity" || emotion === "explaining"
                       ? "#FDE68A"
+                      : p.id % 3 === 0
+                      ? "#FDE68A"
                       : "#CBD5E1",
                   opacity: Math.max(0.08, op),
                   boxShadow: "0 0 8px rgba(255,255,255,0.45)",
@@ -400,12 +464,11 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
         </AbsoluteFill>
       </AbsoluteFill>
 
-      {/* Vignette */}
+      {/* Breathing Mood Vignette */}
       <AbsoluteFill
         style={{
           pointerEvents: "none",
-          background:
-            "radial-gradient(circle at 50% 50%, transparent 44%, rgba(2, 4, 8, 0.82) 100%)",
+          background: `radial-gradient(circle at 50% 50%, transparent ${vignetteRadius}%, rgba(2, 4, 8, 0.84) 100%)`,
         }}
       />
     </AbsoluteFill>

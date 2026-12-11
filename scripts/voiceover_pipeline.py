@@ -50,6 +50,7 @@ def extract_audio_envelope(wav_path: Path, fps: int = 30) -> list:
         raw = wf.readframes(n_frames)
 
     if sampwidth != 2:
+        # Fallback: convert to 16-bit PCM mono via ffmpeg if needed
         tmp_pcm = wav_path.with_name(wav_path.stem + "_pcm16.wav")
         run(["ffmpeg", "-y", "-i", str(wav_path), "-ar", "44100", "-ac", "1", "-sample_fmt", "s16", str(tmp_pcm)])
         return extract_audio_envelope(tmp_pcm, fps=fps)
@@ -75,6 +76,7 @@ def extract_audio_envelope(wav_path: Path, fps: int = 30) -> list:
     norm_div = max(1.0, p95)
 
     normalized = [min(1.0, v / norm_div) for v in rms_values]
+    # Exponential smoothing (attack fast, release smooth)
     smoothed = []
     prev = 0.0
     for val in normalized:
@@ -96,6 +98,7 @@ def main():
     p.add_argument("--envelope-json", default="", help="Optional path to save 30fps vocal amplitude envelope JSON")
     p.add_argument("--fps", type=int, default=30, help="Video FPS for amplitude envelope (default: 30)")
     p.add_argument("--analyze-only", action="store_true", help="Skip RVC/mastering and only extract cues + envelope from --output-wav")
+    p.add_argument("--sfx-cues", default="", help="Optional V2.6 sfx_cues.json to mix ambient bed, heartbeat & foley with smart ducking")
     args = p.parse_args()
 
     out_wav = Path(args.output_wav).resolve()
@@ -121,12 +124,14 @@ def main():
         gated_wav = out_wav.with_name(out_wav.stem + "_gated.wav")
         rvc_raw = out_wav.with_name(out_wav.stem + "_rvc_raw.wav")
 
+        # 1. Pre-gate to prevent RMVPE silence glitches
         run([
             "ffmpeg", "-y", "-i", str(in_wav),
             "-af", "agate=threshold=-38dB:ratio=6:attack=5:release=50,volume=-6dB",
             "-ar", "44100", "-ac", "1", str(gated_wav),
         ])
 
+        # 2. Mandatory RVC HMK_v2 inference
         env = os.environ.copy()
         env["PYTHONPATH"] = str(rvc_repo)
         cmd = [
@@ -150,6 +155,7 @@ def main():
             print(res.stderr, file=sys.stderr)
             sys.exit(res.returncode)
 
+        # 3. Master to -15 LUFS (Instagram broadcast standard)
         run([
             "ffmpeg", "-y", "-i", str(rvc_raw),
             "-af", "loudnorm=I=-15:TP=-1.5:LRA=11",
@@ -159,6 +165,7 @@ def main():
     if not out_wav.exists():
         sys.exit(f"ERROR: Mastered WAV not found: {out_wav}")
 
+    # 4. Extract silencedetect timestamps + 30fps vocal amplitude envelope
     if args.cues_json:
         silences = extract_silences(out_wav)
         Path(args.cues_json).write_text(json.dumps(silences, indent=2), encoding="utf-8")
@@ -168,6 +175,17 @@ def main():
     envelope = extract_audio_envelope(out_wav, fps=args.fps)
     env_path.write_text(json.dumps(envelope), encoding="utf-8")
     print(f"DONE: HMK_v2 voiceover ({len(envelope)} frames @ {args.fps}fps) -> {out_wav} & {env_path}")
+    if args.sfx_cues:
+        sfx_script = Path(__file__).with_name("sfx_engine.py")
+        sfx_out = out_wav.with_name(out_wav.stem + "_sfx.wav")
+        run([
+            sys.executable, str(sfx_script),
+            "--voice-wav", str(out_wav),
+            "--envelope-json", str(env_path),
+            "--sfx-cues", args.sfx_cues,
+            "--fps", str(args.fps),
+            "--output-wav", str(sfx_out),
+        ])
 
 
 if __name__ == "__main__":
