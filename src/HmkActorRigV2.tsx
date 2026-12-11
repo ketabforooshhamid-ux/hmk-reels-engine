@@ -488,6 +488,20 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
   );
   const handPose: HandPose = trArm.b.handPose ?? "open";
 
+  // Illusion of Life: Volume-preserving Squash & Stretch on anticipation, transition & breath
+  const transMove = Math.abs((trBody.b.stageX ?? 0) - (trBody.a.stageX ?? 0)) + Math.abs(pB.chestDropY - pA.chestDropY);
+  const impactSquash =
+    transMove > 8 && trBody.rawT > 0 && trBody.rawT < 1
+      ? trBody.rawT < 0.16
+        ? -0.045 * Math.sin((trBody.rawT / 0.16) * Math.PI)
+        : trBody.rawT < 0.72
+        ? 0.04 * Math.sin(((trBody.rawT - 0.16) / 0.56) * Math.PI)
+        : -0.025 * Math.sin(((trBody.rawT - 0.72) / 0.28) * Math.PI)
+      : 0;
+  const breathSquash = Math.sin(frame * 0.085) * 0.012;
+  const squashY = Math.max(0.91, Math.min(1.08, 1 + impactSquash + breathSquash));
+  const squashX = 1 / Math.sqrt(squashY);
+
   const hipX = 400 + stageX + weightShiftX + tremorX;
   const hipY = 610 + stageY + chestDropY * 0.35 + tremorY;
 
@@ -503,7 +517,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
       width={800}
       height={1020}
       viewBox="0 0 800 1020"
-      style={{ transform: `scale(${scale})`, overflow: "visible" }}
+      style={{ transform: `scale(${scale * squashX}, ${scale * squashY})`, transformOrigin: "50% 62%", overflow: "visible" }}
     >
       <defs>
         <radialGradient id="hmkHeartGlowV2" cx="50%" cy="50%" r="50%">

@@ -6,6 +6,8 @@ export interface CaptionCue {
   endSec: number;
   text: string;
   emphasis?: boolean;
+  xOffsetPx?: number;
+  topPx?: number;
 }
 
 interface HmkCaptionTrackProps {
@@ -19,7 +21,7 @@ export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
   cues,
   audioEnvelope,
   fontFamily = "'VazirmatnLocal', 'Vazirmatn', sans-serif",
-  bottomOffsetPx = 410,
+  bottomOffsetPx = 445,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -69,9 +71,9 @@ export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
     <div
       style={{
         position: 'absolute',
-        left: 56,
-        right: 110,
-        bottom: bottomOffsetPx,
+        left: 60 + (activeCue.xOffsetPx ?? 0),
+        right: 135 - (activeCue.xOffsetPx ?? 0),
+        ...(activeCue.topPx !== undefined ? { top: activeCue.topPx } : { bottom: bottomOffsetPx }),
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',

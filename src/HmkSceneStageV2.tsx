@@ -122,11 +122,20 @@ export const NARRATIVE_CAMERA = {
   }),
 };
 
+export interface SceneLightSource {
+  x: number;
+  y: number;
+  color: string; // hex e.g. "#EF4444"
+  intensity: number; // 0..1
+  radius?: number;
+}
+
 export interface HmkSceneStageV2Props {
   cameraCuts: CameraCut[];
   actorKeyframes: ActorV2Keyframe[];
   backgroundLayer?: React.ReactNode; // For Depth-Layered Text behind actor
   showCompassBackdrop?: boolean;
+  lightSources?: SceneLightSource[];
   children?: React.ReactNode;
 }
 
@@ -194,6 +203,7 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
   actorKeyframes,
   backgroundLayer,
   showCompassBackdrop = true,
+  lightSources = [],
   children,
 }) => {
   const frame = useCurrentFrame();
@@ -262,6 +272,15 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
     : isClarityOrExplain
     ? 0
     : Math.sin(frame * 0.08) * 6;
+  const compassScale = isAnxiousOrAngry
+    ? 0.72 + Math.sin(frame * 0.28) * 0.025
+    : emotion === "depressed" || emotion === "numb"
+    ? 0.79
+    : emotion === "clarity"
+    ? 1.24
+    : emotion === "explaining"
+    ? 1.06
+    : 0.94;
   const vignetteRadius =
     emotion === "anxious" || emotion === "angry"
       ? 38 + Math.sin(frame * 0.55) * 2
@@ -326,7 +345,7 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
             viewBox="0 0 1080 1920"
             style={{ position: "absolute", inset: 0, opacity: hookSigOpacity }}
           >
-            <g transform={`translate(540, 620) rotate(${compassRot})`}>
+            <g transform={`translate(540, 620) scale(${compassScale}) rotate(${compassRot})`}>
               <circle cx="0" cy="0" r="350" fill="none" stroke={`rgb(${light.eventRgb})`} strokeWidth="2.0" strokeDasharray="6 10" opacity="0.85" />
               <circle cx="0" cy="0" r="430" fill="none" stroke="#CBD5E1" strokeWidth="1.4" strokeDasharray="16 14" opacity="0.6" />
               {Array.from({ length: 36 }).map((_, idx) => {
@@ -363,13 +382,13 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
             </g>
 
             {/* Counter-rotating outer compass ring */}
-            <g transform={`translate(540, 620) rotate(${counterCompassRot})`}>
+            <g transform={`translate(540, 620) scale(${compassScale}) rotate(${counterCompassRot})`}>
               <circle cx="0" cy="0" r="520" fill="none" stroke={`rgb(${light.eventRgb})`} strokeWidth="1.5" strokeDasharray="20 18" opacity="0.45" />
               <circle cx="0" cy="0" r="245" fill="none" stroke="#E2E8F0" strokeWidth="1.2" strokeDasharray="3 9" opacity="0.45" />
             </g>
 
             {/* Reactive inner compass needle (jitters on anxiety, locks north on clarity) */}
-            <g transform={`translate(540, 620) rotate(${needleRot})`}>
+            <g transform={`translate(540, 620) scale(${compassScale}) rotate(${needleRot})`}>
               <polygon points="0,-290 6,-240 0,-252 -6,-240" fill={`rgb(${light.eventRgb})`} opacity="0.85" />
               <polygon points="0,290 5,240 0,252 -5,240" fill="#94A3B8" opacity="0.55" />
             </g>
@@ -488,6 +507,45 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
             />
           </>
         )}
+
+        {/* Dynamic Light & Cast Shadow Propagation from Active Scene Elements */}
+        {lightSources.map((ls, i) => {
+          const r = ls.radius ?? 460;
+          const dx = 540 - ls.x;
+          const shadowX = 540 + dx * 0.32;
+          const alpha = Math.max(0, Math.min(0.45, ls.intensity * 0.34));
+          return (
+            <React.Fragment key={i}>
+              <div
+                style={{
+                  position: "absolute",
+                  left: ls.x - r,
+                  top: ls.y - r,
+                  width: r * 2,
+                  height: r * 2,
+                  borderRadius: "50%",
+                  background: `radial-gradient(circle, ${ls.color} 0%, transparent 70%)`,
+                  opacity: alpha,
+                  mixBlendMode: "screen",
+                  pointerEvents: "none",
+                }}
+              />
+              <div
+                style={{
+                  position: "absolute",
+                  left: shadowX - 180,
+                  bottom: 825,
+                  width: 360,
+                  height: 68,
+                  borderRadius: "50%",
+                  background: "radial-gradient(ellipse, rgba(2,4,8,0.82) 0%, transparent 72%)",
+                  opacity: Math.min(0.75, ls.intensity * 0.65),
+                  pointerEvents: "none",
+                }}
+              />
+            </React.Fragment>
+          );
+        })}
 
         {/* Foreground Actor & Visual Props */}
         <AbsoluteFill>{children}</AbsoluteFill>
