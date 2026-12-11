@@ -812,3 +812,60 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
     </svg>
   );
 };
+
+/**
+ * V2.9 Exact Heart Stage Coordinates:
+ * Computes the exact (x, y) center of the actor's glowing heart in 1080x1920 stage space
+ * so props like TactileHeartTether lock pixel-accurately to the heart on every frame.
+ */
+export function getActorHeartPosition(
+  frame: number,
+  keyframes: ActorV2Keyframe[],
+  audioEnvelope?: number[],
+  containerLeft = 140,
+  containerTop = 410
+): { x: number; y: number } {
+  const voiceEnergy = audioEnvelope
+    ? Math.max(0, Math.min(1, audioEnvelope[frame] ?? 0))
+    : 0;
+  const trBody = getTransition(frame, keyframes, 0, 26, true);
+  const pA = PRESETS[trBody.a.emotion];
+  const pB = PRESETS[trBody.b.emotion];
+
+  const stageX = lerp(trBody.a.stageX ?? 0, trBody.b.stageX ?? 0, trBody.t);
+  const stageY = lerp(trBody.a.stageY ?? 0, trBody.b.stageY ?? 0, trBody.t);
+  const facingDeg = lerp(trBody.a.facingDeg ?? 0, trBody.b.facingDeg ?? 0, trBody.t);
+  const weightShiftX = facingDeg * 0.42;
+
+  const stepBob =
+    Math.abs(Math.sin(frame * 0.14)) *
+    (Math.abs((trBody.b.stageX ?? 0) - (trBody.a.stageX ?? 0)) > 20 &&
+    trBody.rawT > 0.05 &&
+    trBody.rawT < 0.95
+      ? 8
+      : 0);
+
+  const breath = Math.sin(frame * 0.085) * (3.4 + voiceEnergy * 1.4);
+  const spineBend = lerp(
+    trBody.a.spineBendDeg ?? pA.spineBendDeg,
+    trBody.b.spineBendDeg ?? pB.spineBendDeg,
+    trBody.t
+  );
+  const chestDropY = lerp(pA.chestDropY, pB.chestDropY, trBody.t) + breath - stepBob;
+
+  const tremorAmp = lerp(pA.tremorAmp, pB.tremorAmp, trBody.rawT);
+  const tremorX = Math.sin(frame * 1.9) * tremorAmp;
+  const tremorY = Math.cos(frame * 2.3) * (tremorAmp * 0.6);
+
+  const hipX = 400 + stageX + weightShiftX + tremorX;
+  const hipY = 610 + stageY + chestDropY * 0.35 + tremorY;
+
+  const theta = ((spineBend + facingDeg * 0.22) * Math.PI) / 180;
+  const heartLocalX = hipX + 155 * Math.sin(theta);
+  const heartLocalY = hipY - 155 * Math.cos(theta);
+
+  return {
+    x: containerLeft + heartLocalX,
+    y: containerTop + heartLocalY,
+  };
+}

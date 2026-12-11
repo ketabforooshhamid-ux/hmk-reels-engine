@@ -180,7 +180,7 @@ function getEmotion(frame: number, keyframes: ActorV2Keyframe[]): ActorEmotion {
   return active;
 }
 
-const PARTICLES = Array.from({ length: 18 }, (_, i) => ({
+const PARTICLES = Array.from({ length: 10 }, (_, i) => ({
   id: i,
   x: ((i * 193) % 980) + 50,
   y: ((i * 317) % 1700) + 110,
@@ -267,7 +267,7 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
         {/* Depth-of-Field Background Stack with 0.58x Depth Parallax */}
         <AbsoluteFill
           style={{
-            filter: backdropBlur > 0 ? `blur(${backdropBlur}px)` : "none",
+            opacity: backdropBlur > 2 ? 0.72 : 1,
             transform: `translate(${-panX * 0.42}px, ${-panY * 0.42}px)`,
             pointerEvents: "none",
           }}
@@ -466,7 +466,7 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
                       ? "#FDE68A"
                       : "#CBD5E1",
                   opacity: Math.max(0.08, op),
-                  boxShadow: "0 0 8px rgba(255,255,255,0.45)",
+                  
                 }}
               />
             );

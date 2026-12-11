@@ -79,3 +79,10 @@
   2. **Tactile Physics Props (`src/HmkTactileProps.tsx`):** `TactileHeartTether` (living bezier thread that tightens under anxiety and snaps with spring recoil) and `TactileBreadcrumbPool` (warm flickering amber lure on the stage floor).
   3. **Brand Hook Signature (`src/HmkSceneStageV2.tsx`):** `0–2.5s` subtle compass iris alignment (`14deg -> 0deg`) with soft rim shimmer.
   4. **V2.8 Storytelling Matrix (`DIRECTOR_PROTOCOL.md` & `BOOT_AND_HANDOFF.md`):** Formalized `Illusion of Story`, `Mirror Confession`, `Sunk Cost Trap`, `Fundamental Attribution Error`, and `Peak-End Rule + Inversion`, plus HUD-outside-camera rule and `بود` articulation QA.
+
+## V2.9 Technical Stabilization (Ep6 Post-Mortem)
+- **Voice Consistency:** `scripts/voiceover_pipeline.py` MUST run full post-RVC mastering (`agate=-40dB`, `highpass=f=85`, `lowpass=f=12000`, `loudnorm=I=-16`)—never skip the EQ/gate filters.
+- **Cross-Account Reproducibility:** `Fish Audio` is deprecated. `scripts/preflight_check.sh` verifies `HMK_v2.pth`/`.index` and `rvc_repo`/`rvc_infer_env` across both `./` and `../`.
+- **Cue-Anchored SFX:** Never hand-type approximate `sec` values in `sfx_cues.json`. Use `"cueIndex"` + `"anchor"` (`start`/`end`/`mid`) resolved against `CAPTION_CUES` via `sfx_engine.py --tsx-file` and validated by `qa_gate.py --sfx-cues`.
+- **Exact Heart Coordinates & Prop Kit:** Use `getActorHeartPosition()` from `HmkActorRigV2.tsx` for `TactileHeartTether` instead of hardcoded `fromX/fromY`. Use `HmkTactileProps.tsx` (`TactileQueueBadge`, `TactileHourglassBadge`, `TactileReadReceiptBadge`, `TactileBoundaryWall`, `TactileBreadcrumbPool`).
+- **Render Performance:** Avoid per-frame CSS `backdropFilter: blur(...)` and full-screen `filter: blur(...)` in `HmkCaptionTrack.tsx`, `HmkSceneStageV2.tsx`, and `HmkGhostSilhouette.tsx` (~35% faster renders on 2-core VMs).
