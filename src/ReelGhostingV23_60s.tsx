@@ -13,6 +13,7 @@ import {
   DepthLayeredWord,
   HMK_V2_FONT,
   HMK_V2_FONT_CSS,
+  HmkBrandBadgeV2,
   HmkHookBanner,
   HmkKineticCallout,
   MinimalLowerThird,
@@ -140,7 +141,6 @@ const GhostingLoopCutaway: React.FC = () => {
         fontFamily: HMK_V2_FONT,
       }}
     >
-      {/* Top Engine Card: Frozen (...) -> Spinning Open Loop */}
       <div
         dir="rtl"
         style={{
@@ -205,7 +205,6 @@ const GhostingLoopCutaway: React.FC = () => {
         </div>
       </div>
 
-      {/* Comparison Row 1: Direct Rejection (Gold Closed Loop) */}
       <div
         dir="rtl"
         style={{
@@ -236,7 +235,6 @@ const GhostingLoopCutaway: React.FC = () => {
         </svg>
       </div>
 
-      {/* Comparison Row 2: Ghosting (Blue/Red Open Loop) */}
       <div
         dir="rtl"
         style={{
@@ -294,12 +292,12 @@ export const ReelGhostingV23_60s: React.FC = () => {
           showCompassBackdrop={true}
           backgroundLayer={
             <>
-              {frame >= 585 && frame < 840 && (
-                <DepthLayeredWord word="نکنه تقصیر منه؟" startFrame={585} color="#3B82F6" opacity={0.22} y={240} />
-              )}
-              {frame >= 1455 && frame < 1680 && (
-                <DepthLayeredWord word="ظرفیتِ او" startFrame={1455} color="#FBBF24" opacity={0.26} y={220} />
-              )}
+              <Sequence from={585} durationInFrames={255}>
+                <DepthLayeredWord word="نکنه تقصیر منه؟" color="#3B82F6" top={240} />
+              </Sequence>
+              <Sequence from={1455} durationInFrames={225}>
+                <DepthLayeredWord word="ظرفیتِ او" color="#FBBF24" top={220} />
+              </Sequence>
             </>
           }
         >
@@ -381,14 +379,11 @@ export const ReelGhostingV23_60s: React.FC = () => {
       </Sequence>
 
       {/* Act 4 Signature */}
-      {frame >= 1500 && (
-        <MinimalLowerThird
-          brand="hamidhmk.ir"
-          subtitle="جوابِ نیامده هم جوابه"
-          startFrame={1500}
-          color="#FBBF24"
-        />
-      )}
+      <Sequence from={1500} durationInFrames={180}>
+        <MinimalLowerThird text="جوابِ نیامده هم جوابه" accentColor="#FBBF24" />
+      </Sequence>
+
+      <HmkBrandBadgeV2 position="bottom-center" />
 
       {/* IG-Safe Synced Persian Subtitles from Frame 1 */}
       <HmkCaptionTrack cues={CAPTION_CUES} bottomOffsetPx={410} fontSize={48} />
