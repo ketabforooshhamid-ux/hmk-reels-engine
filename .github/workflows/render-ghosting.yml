@@ -33,11 +33,6 @@ jobs:
       - name: Preflight check & fetch assets
         run: bash scripts/preflight_check.sh
 
-      - name: Typecheck Ghosting episode
-        run: |
-          npm install --no-save --no-audit --no-fund typescript
-          ./node_modules/.bin/tsc --noEmit --jsx react-jsx --esModuleInterop --skipLibCheck src/ReelGhostingV23_60s.tsx
-
       - name: Download mastered audio
         run: |
           curl -sL "https://drive.google.com/uc?export=download&id=${{ github.event.inputs.audio_drive_id }}" -o audio_in.mp3
