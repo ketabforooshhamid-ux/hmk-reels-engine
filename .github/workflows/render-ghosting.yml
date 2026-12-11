@@ -68,7 +68,7 @@ jobs:
           uv pip install --python rvc_infer_env/bin/python \
             "numpy==1.23.5" "scipy==1.10.1" "librosa==0.9.1" "soundfile" \
             "praat-parselmouth" "pyworld" "faiss-cpu==1.7.3" "fairseq==0.12.2" \
-            "ffmpeg-python" "av" "tensorboardX" "tqdm" "gdown"
+            "ffmpeg-python" "av" "tensorboardX" "tqdm" "gdown" "transformers" "einops"
           git clone --depth 1 https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI.git rvc_repo
           mkdir -p rvc_repo/assets/hubert rvc_repo/assets/rmvpe downloads/rvc_model
           curl -sL "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/hubert_base.pt" -o rvc_repo/assets/hubert/hubert_base.pt
