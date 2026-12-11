@@ -34,7 +34,9 @@ jobs:
         run: bash scripts/preflight_check.sh
 
       - name: Typecheck Ghosting episode
-        run: ./node_modules/.bin/tsc --noEmit --jsx react-jsx --esModuleInterop --skipLibCheck src/ReelGhostingV23_60s.tsx
+        run: |
+          npm install --no-save --no-audit --no-fund typescript
+          ./node_modules/.bin/tsc --noEmit --jsx react-jsx --esModuleInterop --skipLibCheck src/ReelGhostingV23_60s.tsx
 
       - name: Download mastered audio
         run: |
