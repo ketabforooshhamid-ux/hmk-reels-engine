@@ -238,7 +238,17 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
       ? 0.09 * Math.sin(frame * 0.55)
       : (candleWave - 0.58) * 0.22;
 
-  const compassRot = frame * 0.06;
+  // V2.8 Brand Hook Signature: 0-2.5s subtle compass iris alignment
+  const hookSigRot = interpolate(frame, [0, 75], [14, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  const hookSigOpacity = interpolate(frame, [0, 20, 75, 95], [0.16, 0.34, 0.24, 0.16], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const compassRot = frame * 0.06 + hookSigRot;
   const vignetteRadius =
     emotion === "anxious" || emotion === "angry"
       ? 38 + Math.sin(frame * 0.55) * 2
@@ -301,7 +311,7 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
             width={1080}
             height={1920}
             viewBox="0 0 1080 1920"
-            style={{ position: "absolute", inset: 0, opacity: 0.16 }}
+            style={{ position: "absolute", inset: 0, opacity: hookSigOpacity }}
           >
             <g transform={`translate(540, 465) rotate(${compassRot})`}>
               <circle cx="0" cy="0" r="360" fill="none" stroke={`rgb(${light.eventRgb})`} strokeWidth="1.2" strokeDasharray="4 14" />

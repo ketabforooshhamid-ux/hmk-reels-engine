@@ -1,3 +1,4 @@
+import { TestV28DyadicStage } from "./TestV28DyadicStage";
 import { ReelEp5_GhostingPart2_60s, EP5_FPS, EP5_TOTAL_FRAMES } from "./ReelEp5_GhostingPart2_60s";
 import { Composition } from "remotion";
 import { TestActorV23 } from "./TestActorV23";
@@ -46,6 +47,7 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
       />
+      <Composition id="Test-V28-DyadicStage" component={TestV28DyadicStage} durationInFrames={180} fps={30} width={1080} height={1920} />
     </>
   );
 };

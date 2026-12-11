@@ -71,3 +71,11 @@
 - **Action Rule for Ep6+:**
   1. Keep current `silenceremove` pacing untouched.
   2. During TTS audio check, specifically listen for **«بود»** (and adjacent word transitions) so it is articulated cleanly without rushing into the previous/next word.
+
+## [L-014] 2026-12-11 — V2.8 Upgrades (Storytelling Matrix, Dyadic Ghost Silhouette, Tactile Props & Brand Hook Signature)
+- **Context:** Before starting Ep6, Hamid approved combining Option 2 (Storytelling Skill Matrix) and Option 1 (unique visual/physical upgrades).
+- **Permanent Upgrades Implemented & Visually Verified (`Test-V28-DyadicStage`):**
+  1. **Dyadic Ghost Silhouette (`src/HmkGhostSilhouette.tsx`):** Faceless, low-luminance secondary presence (`opacity <= 0.65`) for relational episodes without stealing focus from the primary actor's heart.
+  2. **Tactile Physics Props (`src/HmkTactileProps.tsx`):** `TactileHeartTether` (living bezier thread that tightens under anxiety and snaps with spring recoil) and `TactileBreadcrumbPool` (warm flickering amber lure on the stage floor).
+  3. **Brand Hook Signature (`src/HmkSceneStageV2.tsx`):** `0–2.5s` subtle compass iris alignment (`14deg -> 0deg`) with soft rim shimmer.
+  4. **V2.8 Storytelling Matrix (`DIRECTOR_PROTOCOL.md` & `BOOT_AND_HANDOFF.md`):** Formalized `Illusion of Story`, `Mirror Confession`, `Sunk Cost Trap`, `Fundamental Attribution Error`, and `Peak-End Rule + Inversion`, plus HUD-outside-camera rule and `بود` articulation QA.
