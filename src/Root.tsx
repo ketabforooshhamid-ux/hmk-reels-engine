@@ -1,12 +1,21 @@
+import { ReelEp5_GhostingPart2_60s, EP5_FPS, EP5_TOTAL_FRAMES } from "./ReelEp5_GhostingPart2_60s";
 import { Composition } from "remotion";
-import { ReelRuminationRoot } from "./ReelRumination60s";
-import { ReelSabotageV2Root } from "./ReelSabotageV2_60s";
-import { ReelBreadcrumbingV22Root } from "./ReelBreadcrumbingV22_60s";
+import { TestActorV23 } from "./TestActorV23";
+import { TestV1V23Fusion } from "./TestV1V23Fusion";
+import { TestActorActing12s } from "./TestActorActing12s";
 import {
   ReelGhostingV24_60s,
   EP4_FPS,
   EP4_TOTAL_FRAMES,
 } from "./ReelGhostingV24_60s";
+import React from "react";
+import { StyleTestCompositions } from "./StyleTestCompositions";
+import { HybridCompassRoot } from "./HybridCompassV2";
+import { ActorTestRoot } from "./ActorTest10s";
+import { MvpStageTestRoot } from "./MvpStageTest12s";
+import { ReelRuminationRoot } from "./ReelRumination60s";
+import { ReelSabotageV2Root } from "./ReelSabotageV2_60s";
+import { ReelBreadcrumbingV22Root } from "./ReelBreadcrumbingV22_60s";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -22,6 +31,21 @@ export const RemotionRoot: React.FC = () => {
       <ReelBreadcrumbingV22Root />
       <ReelSabotageV2Root />
       <ReelRuminationRoot />
+      <MvpStageTestRoot />
+      <ActorTestRoot />
+      <HybridCompassRoot />
+      <StyleTestCompositions />
+      <Composition id="Test-Actor-V23" component={TestActorV23} durationInFrames={90} fps={30} width={1080} height={1920} />
+      <Composition id="Test-V1V23-Fusion" component={TestV1V23Fusion} durationInFrames={120} fps={30} width={1080} height={1920} />
+      <Composition id="Test-Actor-Acting-12s" component={TestActorActing12s} durationInFrames={360} fps={30} width={1080} height={1920} />
+      <Composition
+        id="Reel-Ep5-GhostingPart2-60s"
+        component={ReelEp5_GhostingPart2_60s}
+        durationInFrames={EP5_TOTAL_FRAMES}
+        fps={EP5_FPS}
+        width={1080}
+        height={1920}
+      />
     </>
   );
 };

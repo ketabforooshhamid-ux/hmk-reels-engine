@@ -41,6 +41,23 @@
       "audio_pipeline": "Charon + HMK_v2 (-15 LUFS)",
       "qa_verified": true,
       "notes": "Published to @hamidhmk.ir; V2.4 Illusion-of-Life + NARRATIVE_CAMERA + V1 3D compass/callout + 48px captions + literal GhostingBubble & ZeigarnikLoop props; later upgraded in-repo to V2.5 audioEnvelope + V2.6 candle heart & environmental lighting."
+    },
+    {
+      "id": "ep05",
+      "composition_id": "Reel-Ep5-GhostingPart2-60s",
+      "tsx_file": "src/ReelEp5_GhostingPart2_60s.tsx",
+      "topic": "گوستینگ قسمت ۲ — توهمِ داستان (Illusion of Story)",
+      "status": "qa_verified_ready",
+      "duration_sec": 60,
+      "voice_model": "HMK_v2",
+      "audio_lufs": -14.0,
+      "qa_gate": "PASS (26 cues, 0 warnings)",
+      "tags": [
+        "ghosting",
+        "illusion_of_story",
+        "part2",
+        "v2.7"
+      ]
     }
   ]
 }

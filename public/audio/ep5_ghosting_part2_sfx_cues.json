@@ -1,0 +1,21 @@
+{
+  "heartbeat_segments": [
+    { "startSec": 0.0, "endSec": 15.0, "bpm": 58, "intensity": 0.65 },
+    { "startSec": 15.0, "endSec": 28.5, "bpm": 88, "intensity": 0.78 },
+    { "startSec": 28.5, "endSec": 47.8, "bpm": 118, "intensity": 0.94 },
+    { "startSec": 47.8, "endSec": 60.0, "bpm": 64, "intensity": 0.68 }
+  ],
+  "events": [
+    { "sec": 2.15, "type": "silence_drop", "duration": 0.35 },
+    { "sec": 14.95, "type": "silence_drop", "duration": 0.40 },
+    { "sec": 15.65, "type": "whoosh", "gain_db": -18 },
+    { "sec": 17.8, "type": "ui_tick", "gain_db": -16 },
+    { "sec": 20.1, "type": "typing_dots", "gain_db": -17 },
+    { "sec": 28.15, "type": "silence_drop", "duration": 0.45 },
+    { "sec": 29.05, "type": "whoosh", "gain_db": -15 },
+    { "sec": 31.7, "type": "lock_click", "gain_db": -15 },
+    { "sec": 47.4, "type": "silence_drop", "duration": 0.40 },
+    { "sec": 48.35, "type": "whoosh", "gain_db": -18 },
+    { "sec": 48.6, "type": "clarity_chime", "gain_db": -19 }
+  ]
+}

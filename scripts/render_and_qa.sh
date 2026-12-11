@@ -16,12 +16,12 @@ FINAL_MP4="${OUT_DIR}/${OUT_NAME}.mp4"
 IG_MP4="${OUT_DIR}/${OUT_NAME}_ig.mp4"
 
 REMOTION_BIN="npx remotion"
-if [[ -x "./node_modules/.bin/remotion" ]]; then
+if [ -x "./node_modules/.bin/remotion" ]; then
   REMOTION_BIN="./node_modules/.bin/remotion"
 fi
 
 # [0/4] Auto-resolve TSX from src/Root.tsx if not explicitly provided, and run V2.7 QA Gate
-if [[ -z "${TSX_FILE}" && -f "src/Root.tsx" ]]; then
+if [ -z "${TSX_FILE}" ] && [ -f "src/Root.tsx" ]; then
   COMP_SYM=$(python3 - << 'PY' "${COMP_ID}"
 import re, sys
 root = open("src/Root.tsx", encoding="utf-8").read()
@@ -31,12 +31,12 @@ if not m:
 print(m.group(1) if m else "")
 PY
 )
-  if [[ -n "${COMP_SYM}" && -f "src/${COMP_SYM}.tsx" ]]; then
+  if [ -n "${COMP_SYM}" ] && [ -f "src/${COMP_SYM}.tsx" ]; then
     TSX_FILE="src/${COMP_SYM}.tsx"
   fi
 fi
 
-if [[ -n "${TSX_FILE}" && -f "scripts/qa_gate.py" ]]; then
+if [ -n "${TSX_FILE}" ] && [ -f "scripts/qa_gate.py" ]; then
   echo "[0/4] Running V2.7 Mechanical QA Gate on ${TSX_FILE}..."
   python3 scripts/qa_gate.py "${TSX_FILE}" --audio-wav "${AUDIO_WAV}"
 fi
