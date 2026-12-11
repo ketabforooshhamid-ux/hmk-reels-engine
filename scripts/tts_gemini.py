@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""
+Free-tier Gemini TTS (Charon) client using Google AI Studio GEMINI_API_KEY.
+Replaces paid Google Cloud TTS so GitHub Actions runs with zero billing/card required.
+"""
+import argparse
+import base64
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.request
+import wave
+from pathlib import Path
+
+API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+
+
+def main():
+    p = argparse.ArgumentParser(description="Generate Persian TTS WAV via free Gemini API (Charon)")
+    p.add_argument("--text", default="", help="Text to synthesize")
+    p.add_argument("--text-file", default="", help="Optional UTF-8 text file to synthesize")
+    p.add_argument("--output-wav", required=True, help="Output 44.1kHz mono WAV path")
+    p.add_argument("--voice", default="Charon", help="Gemini prebuilt voice name (default: Charon)")
+    p.add_argument("--model", default="gemini-2.5-flash-preview-tts", help="Gemini TTS model ID")
+    p.add_argument(
+        "--style-prompt",
+        default=(
+            "با فارسی محاوره‌ای تهرانی، طبیعی، گرم و با فراز و فرود احساسی بخوان. "
+            "حرکات کوتاه (فتحه، کسره و ضمه؛ مثل بُود، کِه، تُو، مَرد) و حروف پایانی کلمات را "
+            "شفاف، دقیق و بدون لهجه کتابی یا شتاب‌زدگی ادا کن:\n"
+        ),
+        help="Optional delivery instruction prefix",
+    )
+    args = p.parse_args()
+
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        sys.exit("ERROR: GEMINI_API_KEY environment variable is required (free from Google AI Studio).")
+
+    text = args.text.strip()
+    if args.text_file:
+        text = Path(args.text_file).read_text(encoding="utf-8").strip()
+    if not text:
+        sys.exit("ERROR: Provide --text or --text-file.")
+
+    payload = {
+        "contents": [{"parts": [{"text": f"{args.style_prompt}{text}"}]}],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "speechConfig": {
+                "voiceConfig": {
+                    "prebuiltVoiceConfig": {"voiceName": args.voice}
+                }
+            },
+        },
+    }
+
+    url = API_URL.format(model=args.model, key=api_key)
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        body = e.read().decode("utf-8", errors="replace")
+        sys.exit(f"ERROR: Gemini TTS HTTP {e.code}: {body}")
+
+    parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+    inline = next((pt.get("inlineData") for pt in parts if pt.get("inlineData")), None)
+    if not inline or not inline.get("data"):
+        sys.exit(f"ERROR: No audio returned by Gemini TTS: {json.dumps(data)[:500]}")
+
+    raw_bytes = base64.b64decode(inline["data"])
+    mime = inline.get("mimeType", "audio/L16;rate=24000")
+
+    out_wav = Path(args.output_wav).resolve()
+    out_wav.parent.mkdir(parents=True, exist_ok=True)
+
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tf:
+        tmp_path = Path(tf.name)
+
+    try:
+        if "wav" in mime.lower():
+            tmp_path.write_bytes(raw_bytes)
+        else:
+            with wave.open(str(tmp_path), "wb") as wf:
+                wf.setnchannels(1)
+                wf.setsampwidth(2)
+                wf.setframerate(24000)
+                wf.writeframes(raw_bytes)
+
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", str(tmp_path), "-ar", "44100", "-ac", "1", str(out_wav)],
+            check=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+        )
+    finally:
+        tmp_path.unlink(missing_ok=True)
+
+    print(f"DONE: Gemini TTS ({args.voice}) -> {out_wav}")
+
+
+if __name__ == "__main__":
+    main()

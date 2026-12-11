@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Mandatory Voiceover Pipeline for hamidhmk.ir Reels Engine (V2.8).
-Enforces: Google TTS (Charon) -> -38dB Pre-Gate -> RVC HMK_v2
+Enforces: Google TTS (Charon) -> -38dB Pre-Gate -> RVC HMK_v3
           -> Post-Gate (-40dB) + Highpass (85Hz) + Lowpass (12kHz) + -16 LUFS
           -> silencedetect JSON + 30fps vocal amplitude envelope JSON.
 Never use raw gTTS / edge-tts / un-converted TTS.
@@ -92,14 +92,17 @@ def extract_audio_envelope(wav_path: Path, fps: int = 30) -> list:
 
 
 def main():
-    p = argparse.ArgumentParser(description="HMK_v2 RVC + Post-Gate/EQ/-16 LUFS Voiceover Pipeline (V2.8)")
+    p = argparse.ArgumentParser(description="HMK_v3 RVC + Post-Gate/EQ/-16 LUFS Voiceover Pipeline (V2.8)")
     p.add_argument("--input-tts", help="Path to raw Google TTS (Charon) WAV")
     p.add_argument("--from-rvc-raw", default="", help="Optional existing *_rvc_raw.wav to master without re-running RVC")
     p.add_argument("--output-wav", required=True, help="Path to final mastered -16 LUFS WAV")
     p.add_argument("--rvc-repo", default=os.environ.get("HMK_RVC_REPO", "./rvc_repo"))
     p.add_argument("--rvc-python", default=os.environ.get("HMK_RVC_PYTHON", "./rvc_infer_env/bin/python"))
-    p.add_argument("--model-pth", default=os.environ.get("HMK_MODEL_PTH", "./downloads/rvc_model/HMK_v2.pth"))
-    p.add_argument("--index-file", default=os.environ.get("HMK_INDEX_FILE", "./downloads/rvc_model/HMK_v2.index"))
+    p.add_argument("--model-pth", default=os.environ.get("HMK_MODEL_PTH", "./downloads/rvc_model/HMK_v3.pth"))
+    p.add_argument("--index-file", default=os.environ.get("HMK_INDEX_FILE", "./downloads/rvc_model/HMK_v3.index"))
+    p.add_argument("--index-rate", default=os.environ.get("HMK_INDEX_RATE", "0.58"))
+    p.add_argument("--rms-mix-rate", default=os.environ.get("HMK_RMS_MIX_RATE", "0.68"))
+    p.add_argument("--protect", default=os.environ.get("HMK_PROTECT", "0.46"))
     p.add_argument("--cues-json", default="", help="Optional path to save silencedetect timestamps JSON")
     p.add_argument("--envelope-json", default="", help="Optional path to save 30fps vocal amplitude envelope JSON")
     p.add_argument("--fps", type=int, default=30, help="Video FPS for amplitude envelope (default: 30)")
@@ -128,8 +131,8 @@ def main():
                 sys.exit(f"ERROR: Input TTS WAV not found: {in_wav}")
             if not model_pth.exists():
                 sys.exit(
-                    f"ERROR: HMK_v2 model not found at {model_pth}. "
-                    "Download Drive ID 15JYDWCg-K73GltOugozpHOgfhC-XuPNB first!"
+                    f"ERROR: HMK_v3 model not found at {model_pth}. "
+                    "Download from GitHub Release 'voice-models' or Drive ID 1FHHDHlw0abXe_4yKUd2GHPl35FCNmBY0 first!"
                 )
             if not rvc_py.exists() or not (rvc_repo / "infer/cli.py").exists():
                 sys.exit(
@@ -140,12 +143,14 @@ def main():
             gated_wav = out_wav.with_name(out_wav.stem + "_gated.wav")
             rvc_raw = out_wav.with_name(out_wav.stem + "_rvc_raw.wav")
 
+            # 1. Pre-gate to prevent RMVPE silence glitches
             run([
                 "ffmpeg", "-y", "-i", str(in_wav),
                 "-af", "agate=threshold=-38dB:ratio=6:attack=5:release=50,volume=-6dB",
                 "-ar", "44100", "-ac", "1", str(gated_wav),
             ])
 
+            # 2. Mandatory RVC HMK_v3 inference
             env = os.environ.copy()
             env["PYTHONPATH"] = str(rvc_repo)
             cmd = [
@@ -155,9 +160,9 @@ def main():
                 "--output", str(rvc_raw),
                 "--pitch", "0",
                 "--f0-method", "rmvpe",
-                "--index-rate", "0.72",
-                "--rms-mix-rate", "0.70",
-                "--protect", "0.42",
+                "--index-rate", str(args.index_rate),
+                "--rms-mix-rate", str(args.rms_mix_rate),
+                "--protect", str(args.protect),
                 "--format", "wav",
                 "--overwrite",
             ]
@@ -171,6 +176,7 @@ def main():
                 print(res.stderr, file=sys.stderr)
                 sys.exit(res.returncode)
 
+        # 3. Post-gate (-40dB) + Spectral Cleanup (85Hz-12kHz) + Master to -16 LUFS
         run([
             "ffmpeg", "-y", "-i", str(rvc_raw),
             "-af", POST_MASTER_AF,
@@ -180,6 +186,7 @@ def main():
     if not out_wav.exists():
         sys.exit(f"ERROR: Mastered WAV not found: {out_wav}")
 
+    # 4. Extract silencedetect timestamps + 30fps vocal amplitude envelope
     if args.cues_json:
         silences = extract_silences(out_wav)
         Path(args.cues_json).write_text(json.dumps(silences, indent=2), encoding="utf-8")
@@ -188,7 +195,7 @@ def main():
     env_path = Path(args.envelope_json) if args.envelope_json else out_wav.with_name(out_wav.stem + "_env.json")
     envelope = extract_audio_envelope(out_wav, fps=args.fps)
     env_path.write_text(json.dumps(envelope), encoding="utf-8")
-    print(f"DONE: HMK_v2 voiceover ({len(envelope)} frames @ {args.fps}fps) -> {out_wav} & {env_path}")
+    print(f"DONE: HMK_v3 voiceover ({len(envelope)} frames @ {args.fps}fps) -> {out_wav} & {env_path}")
     if args.sfx_cues:
         sfx_script = Path(__file__).with_name("sfx_engine.py")
         sfx_out = out_wav.with_name(out_wav.stem + "_sfx.wav")
