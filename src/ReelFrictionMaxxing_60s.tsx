@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Composition, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { ActorV2Keyframe, HmkActorRigV2 } from "./HmkActorRigV2";
 import { HmkBrandSignatureHook } from "./HmkBrandSignatureHook";
 import { CaptionCue, HmkCaptionTrack } from "./HmkCaptionTrack";
@@ -372,5 +372,18 @@ export const ReelFrictionMaxxing_60s: React.FC = () => {
         }}
       />
     </AbsoluteFill>
+  );
+};
+
+export const ReelFrictionMaxxingRoot: React.FC = () => {
+  return (
+    <Composition
+      id="Reel-FrictionMaxxing-60s"
+      component={ReelFrictionMaxxing_60s}
+      durationInFrames={FRICTION_TOTAL_FRAMES}
+      fps={FRICTION_FPS}
+      width={1080}
+      height={1920}
+    />
   );
 };
