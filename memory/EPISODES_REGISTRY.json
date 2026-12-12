@@ -46,7 +46,7 @@
       "id": "ep05",
       "composition_id": "Reel-Ep5-GhostingPart2-60s",
       "tsx_file": "src/ReelEp5_GhostingPart2_60s.tsx",
-      "topic": "گوستینگ قسمت ۲ — توهمِ داستان (Illusion of Story)",
+      "topic": "گوستینگ قسمت ۲ — توهم داستان (Illusion of Story)",
       "status": "published",
       "duration_sec": 60,
       "voice_model": "HMK_v2",
@@ -58,7 +58,7 @@
         "part2",
         "v2.7"
       ],
-      "drive_id": "1PQJjLLLkdamDBF-iPcrCgqgSxO2NptoQ",
+      "drive_id": "1PQJjLL1kdamDBF-iPcrCgqgSxO2NptoQ",
       "ig_media_id": "17916376071585638",
       "notes": "Published to @hamidhmk.ir; V2.7 Candle-Yellow heart + Over-the-Shoulder 3AM Chat + Hard Cut + IllusionVsRealityCutaway + Low-Angle Release. Note: sentence pauses/silenceremove are good; only fix TTS rushing on 'بود' into adjacent words in Ep6+.",
       "ig_permalink": "https://www.instagram.com/reel/DgzUStKB-ba/"
@@ -98,6 +98,23 @@
       "audio_lufs": -14.0,
       "qa_gate": "PASS (17 cues, 0 warnings)",
       "notes": "V2.8: Candle-Yellow heart hook (0-3s), HmkGhostSilhouette + TactileHeartTether snapping at 38s, audioEnvelope wired to HmkActorRigV2 & HmkCaptionTrack, sfx_engine (-14 LUFS smart ducking + heartbeat 62->108->58 BPM), HUD outside HmkSceneStageV2, 5-frame QA passed; uploaded to Drive for review (not posted)."
+    },
+    {
+      "id": "ep08",
+      "episode_number": 8,
+      "slug": "LoveBombing",
+      "title_fa": "تلهٔ لاوبامبینگ — وقتی طوفان توجه قطع می‌شود",
+      "composition_id": "Reel-Ep8-LoveBombing-60s",
+      "keyword": "8",
+      "mood": "anxious",
+      "duration_sec": 40.4,
+      "status": "rendered_pending_review",
+      "storytelling_model": "V3.0 Level 140 (Zero Sudden Zoom + Bold Brand Signature Hook/Loop + Split-Sentence Seamless Loop + 1-Question Therapeutic Rescuer)",
+      "voice": "Google TTS Charon (fa-IR) -> RVC HMK_v3 (index=0.58, rms=0.68, protect=0.46) -> sfx_engine (-14 LUFS)",
+      "source_tsx": "src/ReelEp8_LoveBombing_60s.tsx",
+      "audio_lufs": -14.0,
+      "qa_gate": "PASS (12 cues)",
+      "notes": "V3.0 flagship episode: HmkSceneStageV2 gentle_drift, HmkBrandSignatureHook (0-1.4s & last 1.2s), LoveBombingGauge (96% -> 18% -> 66%), HmkTherapeuticRescuer (frames 552..805, strictly 1 clinical question), split-sentence seamless loop."
     }
   ]
 }

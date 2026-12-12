@@ -1,0 +1,18 @@
+{
+  "episode": "ep08_love_bombing",
+  "ambient_bed_db": -30,
+  "heartbeat": [
+    { "start_sec": 0.0, "end_sec": 9.3, "bpm": 66, "intensity": 0.35 },
+    { "start_sec": 9.3, "end_sec": 18.5, "bpm": 106, "intensity": 0.88 },
+    { "start_sec": 18.5, "end_sec": 26.8, "bpm": 74, "intensity": 0.45 },
+    { "start_sec": 26.8, "end_sec": 40.4, "bpm": 60, "intensity": 0.28 }
+  ],
+  "events": [
+    { "cueIndex": 1, "offset_sec": 0.0, "kind": "chime", "gain_db": -16 },
+    { "cueIndex": 4, "offset_sec": -0.1, "kind": "hit", "gain_db": -13 },
+    { "cueIndex": 6, "offset_sec": 0.0, "kind": "rise", "gain_db": -16 },
+    { "cueIndex": 7, "offset_sec": -0.15, "kind": "bell", "gain_db": -14 },
+    { "cueIndex": 9, "offset_sec": 0.0, "kind": "whoosh", "gain_db": -17 },
+    { "cueIndex": 12, "offset_sec": 3.2, "kind": "chime", "gain_db": -18 }
+  ]
+}

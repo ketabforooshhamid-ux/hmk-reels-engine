@@ -1,3 +1,4 @@
+import { ReelEp8_LoveBombing_60s, EP8_FPS, EP8_TOTAL_FRAMES } from "./ReelEp8_LoveBombing_60s";
 import { ReelEp6_BreadcrumbingPart2_60s, EP6_FPS, EP6_TOTAL_FRAMES } from "./ReelEp6_BreadcrumbingPart2_60s";
 import { TestV28DyadicStage } from "./TestV28DyadicStage";
 import { ReelEp5_GhostingPart2_60s, EP5_FPS, EP5_TOTAL_FRAMES } from "./ReelEp5_GhostingPart2_60s";
@@ -54,6 +55,14 @@ export const RemotionRoot: React.FC = () => {
         component={ReelEp6_BreadcrumbingPart2_60s}
         durationInFrames={EP6_TOTAL_FRAMES}
         fps={EP6_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Reel-Ep8-LoveBombing-60s"
+        component={ReelEp8_LoveBombing_60s}
+        durationInFrames={EP8_TOTAL_FRAMES}
+        fps={EP8_FPS}
         width={1080}
         height={1920}
       />

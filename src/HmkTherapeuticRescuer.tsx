@@ -8,6 +8,7 @@ export interface HmkTherapeuticRescuerProps {
   endFrame: number;
   /** Optional subtle label above question */
   badgeLabel?: string;
+  top?: number;
 }
 
 export const HmkTherapeuticRescuer: React.FC<HmkTherapeuticRescuerProps> = ({
@@ -15,6 +16,7 @@ export const HmkTherapeuticRescuer: React.FC<HmkTherapeuticRescuerProps> = ({
   startFrame,
   endFrame,
   badgeLabel = "سوالِ نجات",
+  top = 890,
 }) => {
   const frame = useCurrentFrame();
   if (frame < startFrame || frame > endFrame) return null;
@@ -63,7 +65,7 @@ export const HmkTherapeuticRescuer: React.FC<HmkTherapeuticRescuerProps> = ({
       <div
         style={{
           position: "absolute",
-          top: 225,
+          top,
           left: 84,
           right: 84,
           transform: `translateY(${dropY}px)`,
