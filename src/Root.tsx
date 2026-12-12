@@ -1,3 +1,4 @@
+import { ReelEp14_PeoplePleasing_60s, EP14_FPS, EP14_TOTAL_FRAMES } from "./ReelEp14_PeoplePleasing_60s";
 import { ReelEp13_ProtestBehavior_60s, EP13_FPS, EP13_TOTAL_FRAMES } from "./ReelEp13_ProtestBehavior_60s";
 import { ReelEp12_ReconditioningEffort_60s, EP12_RECONDITIONING_FPS, EP12_RECONDITIONING_TOTAL_FRAMES } from "./ReelEp12_ReconditioningEffort_60s";
 import { ReelEp12_FaleHame_60s, EP12_FPS, EP12_TOTAL_FRAMES } from "./ReelEp12_FaleHame_60s";
@@ -121,7 +122,7 @@ export const RemotionRoot: React.FC = () => {
         id="Reel-Ep9-WindfallVsEarned-60s"
         component={ReelEp9_WindfallVsEarned_60s}
         durationInFrames={EP9_WINDFALL_TOTAL_FRAMES}
-        fps={EP9_WINDFALL_FPS}
+        fps={EP9_FPS}
         width={1080}
         height={1920}
       />
@@ -151,7 +152,7 @@ export const RemotionRoot: React.FC = () => {
       />
       <Composition
         id="Reel-Ep12-ReconditioningEffort-60s"
-        component={ReelEp12_ReconditioningEffort_60s}
+        compositionent={ReelEp12_ReconditioningEffort_60s}
         durationInFrames={EP12_RECONDITIONING_TOTAL_FRAMES}
         fps={EP12_RECONDITIONING_FPS}
         width={1080}
@@ -162,6 +163,14 @@ export const RemotionRoot: React.FC = () => {
         component={ReelEp13_ProtestBehavior_60s}
         durationInFrames={EP13_TOTAL_FRAMES}
         fps={EP13_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Reel-Ep14-PeoplePleasing-60s"
+        component={ReelEp14_PeoplePleasing_60s}
+        durationInFrames={EP14_TOTAL_FRAMES}
+        fps={EP14_FPS}
         width={1080}
         height={1920}
       />
