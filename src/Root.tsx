@@ -1,3 +1,4 @@
+import { ReelEp11_RuminationVsIndustriousness_60s, EP11_RUMINATION_FPS, EP11_RUMINATION_TOTAL_FRAMES } from "./ReelEp11_RuminationVsIndustriousness_60s";
 import { ReelEp10_MartyrdomEffect_60s, EP10_MARTYRDOM_FPS, EP10_MARTYRDOM_TOTAL_FRAMES } from "./ReelEp10_MartyrdomEffect_60s";
 import { ReelEp9_WindfallVsEarned_60s, EP9_WINDFALL_FPS, EP9_WINDFALL_TOTAL_FRAMES } from "./ReelEp9_WindfallVsEarned_60s";
 import { ReelEp8_GoodVsDumbFriction_60s, EP8_FRICTION_FPS, EP8_FRICTION_TOTAL_FRAMES } from "./ReelEp8_GoodVsDumbFriction_60s";
@@ -126,6 +127,14 @@ export const RemotionRoot: React.FC = () => {
         component={ReelEp10_MartyrdomEffect_60s}
         durationInFrames={EP10_MARTYRDOM_TOTAL_FRAMES}
         fps={EP10_MARTYRDOM_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Reel-Ep11-RuminationIndustriousness-60s"
+        component={ReelEp11_RuminationVsIndustriousness_60s}
+        durationInFrames={EP11_RUMINATION_TOTAL_FRAMES}
+        fps={EP11_RUMINATION_FPS}
         width={1080}
         height={1920}
       />
