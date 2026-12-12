@@ -108,13 +108,16 @@
       "keyword": "8",
       "mood": "anxious",
       "duration_sec": 40.4,
-      "status": "rendered_pending_review",
+      "status": "published",
       "storytelling_model": "V3.0 Level 140 (Zero Sudden Zoom + Bold Brand Signature Hook/Loop + Split-Sentence Seamless Loop + 1-Question Therapeutic Rescuer)",
       "voice": "Google TTS Charon (fa-IR) -> RVC HMK_v3 (index=0.58, rms=0.68, protect=0.46) -> sfx_engine (-14 LUFS)",
       "source_tsx": "src/ReelEp8_LoveBombing_60s.tsx",
+      "drive_id": "1Tf8tS5HVd3eDp8TB3ehS7CyOLgKnUvkI",
+      "ig_media_id": "17922397776498794",
+      "ig_permalink": "https://www.instagram.com/reel/Dg1TNV_gui3/",
       "audio_lufs": -14.0,
       "qa_gate": "PASS (12 cues)",
-      "notes": "V3.0 flagship episode: HmkSceneStageV2 gentle_drift, HmkBrandSignatureHook (0-1.4s & last 1.2s), LoveBombingGauge (96% -> 18% -> 66%), HmkTherapeuticRescuer (frames 552..805, strictly 1 clinical question), split-sentence seamless loop."
+      "notes": "Published to @hamidhmk.ir; V3.0 flagship episode: HmkSceneStageV2 gentle_drift, HmkBrandSignatureHook (0-1.4s & last 1.2s), LoveBombingGauge (96% -> 18% -> 66%), HmkTherapeuticRescuer (frames 552..805, strictly 1 clinical question), split-sentence seamless loop. Ep9+ feedback logged for V3.1 (centered larger character scale 0.85-0.92, louder -12.5/-13 LUFS studio mic EQ, stronger Tehrani colloquial diction)."
     }
   ]
 }
