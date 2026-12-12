@@ -86,3 +86,9 @@
 - **Cue-Anchored SFX:** Never hand-type approximate `sec` values in `sfx_cues.json`. Use `"cueIndex"` + `"anchor"` (`start`/`end`/`mid`) resolved against `CAPTION_CUES` via `sfx_engine.py --tsx-file` and validated by `qa_gate.py --sfx-cues`.
 - **Exact Heart Coordinates & Prop Kit:** Use `getActorHeartPosition()` from `HmkActorRigV2.tsx` for `TactileHeartTether` instead of hardcoded `fromX/fromY`. Use `HmkTactileProps.tsx` (`TactileQueueBadge`, `TactileHourglassBadge`, `TactileReadReceiptBadge`, `TactileBoundaryWall`, `TactileBreadcrumbPool`).
 - **Render Performance:** Avoid per-frame CSS `backdropFilter: blur(...)` and full-screen `filter: blur(...)` in `HmkCaptionTrack.tsx`, `HmkSceneStageV2.tsx`, and `HmkGhostSilhouette.tsx` (~35% faster renders on 2-core VMs).
+
+### [L-015] 2026-12-12 — Actor Center-Circle Anchor & Non-Overlapping HUD Rule
+- **Diagnosis (Friction Maxxing Screenshot Audit):** Actor at `y: 1020` floated above the stage's center floor circle, and upper-left UI cards (`اسکرولِ بی‌انتها` + `آرامش یا خلأ؟`) overlapped the actor's head and chest.
+- **Mandatory Rule for All Future Reels:**
+  1. **Center Floor Circle Anchor:** The primary actor MUST stand squarely in the center floor circle (ground/ring anchor on stage) as the visual focal point.
+  2. **Perimeter HUD Placement:** All motion-graphic props, kinetic callouts, and charts MUST be arranged around the actor's perimeter (top/sides within IG safe zones `x: 60..880`, `y: 230..1430`) and NEVER overlap the actor's head, brow, or heart/torso.
