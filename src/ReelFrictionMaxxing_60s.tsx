@@ -5,6 +5,7 @@ import { HmkBrandSignatureHook } from "./HmkBrandSignatureHook";
 import { CaptionCue, HmkCaptionTrack } from "./HmkCaptionTrack";
 import { HMK_V2_FONT, HMK_V2_FONT_CSS, HmkKineticCallout } from "./HmkKineticTypeV2";
 import { CameraCut, HmkSceneStageV2, NARRATIVE_CAMERA } from "./HmkSceneStageV2";
+import { HmkTherapeuticRescuer } from "./HmkTherapeuticRescuer";
 import envData from "./friction_maxxing_audio_envelope.json";
 
 export const FRICTION_FPS = 30;
@@ -145,14 +146,14 @@ const EndlessScrollVoidProp: React.FC = () => {
 
 const DopamineBaselineCurveProp: React.FC = () => {
   const frame = useCurrentFrame();
-  if (frame < 455 || frame > 1165) return null;
+  if (frame < 455 || frame > 865) return null;
 
   const opacity = Math.min(
     interpolate(frame, [455, 478], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
-    interpolate(frame, [1140, 1165], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+    interpolate(frame, [845, 865], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
   );
 
-  const progress = interpolate(frame, [470, 1120], [0, 1], {
+  const progress = interpolate(frame, [470, 845], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -358,6 +359,13 @@ export const ReelFrictionMaxxing_60s: React.FC = () => {
           endFrame={1770}
         />
       )}
+
+      <HmkTherapeuticRescuer
+        question="اگر همه‌چیز بدونِ زحمت آماده باشه، مغزت از کجا بفهمه که این لحظه واقعاً ارزشمنده؟"
+        startFrame={870}
+        endFrame={1160}
+        badgeLabel="سوالِ رهایی"
+      />
 
       <HmkCaptionTrack cues={CAPTION_CUES} audioEnvelope={envData} />
 
