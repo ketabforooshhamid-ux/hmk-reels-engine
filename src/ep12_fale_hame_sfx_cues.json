@@ -1,0 +1,17 @@
+{
+  "fps": 30,
+  "bpm": 68,
+  "events": [
+    { "cueIndex": 1, "type": "clarity_chime", "gain": 0.45 },
+    { "cueIndex": 5, "type": "whoosh", "gain": 0.40 },
+    { "cueIndex": 7, "type": "lock_click", "gain": 0.42 },
+    { "cueIndex": 12, "type": "whoosh", "gain": 0.35 },
+    { "cueIndex": 14, "type": "ui_tick", "gain": 0.42 },
+    { "cueIndex": 15, "type": "ui_tick", "gain": 0.45 },
+    { "cueIndex": 16, "type": "ui_tick", "gain": 0.45 },
+    { "cueIndex": 17, "type": "ui_tick", "gain": 0.45 },
+    { "cueIndex": 18, "type": "ui_tick", "gain": 0.45 },
+    { "cueIndex": 20, "type": "clarity_chime", "gain": 0.55 },
+    { "cueIndex": 22, "type": "lock_click", "gain": 0.40 }
+  ]
+}
