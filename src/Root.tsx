@@ -1,3 +1,4 @@
+import { ReelEp8_GoodVsDumbFriction_60s, EP8_FRICTION_FPS, EP8_FRICTION_TOTAL_FRAMES } from "./ReelEp8_GoodVsDumbFriction_60s";
 import { ReelEp4_EffortParadox_60s, EP4_EFFORT_FPS, EP4_EFFORT_TOTAL_FRAMES } from "./ReelEp4_EffortParadox_60s";
 import { ReelEp11_FixerSyndrome_60s, EP11_FPS, EP11_TOTAL_FRAMES } from "./ReelEp11_FixerSyndrome_60s";
 import { ReelEp10_MindReadingLie_60s, EP10_FPS, EP10_TOTAL_FRAMES } from "./ReelEp10_MindReadingLie_60s";
@@ -99,6 +100,14 @@ export const RemotionRoot: React.FC = () => {
         component={ReelEp4_EffortParadox_60s}
         durationInFrames={EP4_EFFORT_TOTAL_FRAMES}
         fps={EP4_EFFORT_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Reel-Ep8-GoodVsDumbFriction-60s"
+        component={ReelEp8_GoodVsDumbFriction_60s}
+        durationInFrames={EP8_FRICTION_TOTAL_FRAMES}
+        fps={EP8_FRICTION_FPS}
         width={1080}
         height={1920}
       />
