@@ -1,3 +1,4 @@
+import { ReelEp12_ReconditioningEffort_60s, EP12_RECONDITIONING_FPS, EP12_RECONDITIONING_TOTAL_FRAMES } from "./ReelEp12_ReconditioningEffort_60s";
 import { ReelEp12_FaleHame_60s, EP12_FPS, EP12_TOTAL_FRAMES } from "./ReelEp12_FaleHame_60s";
 import { ReelEp11_RuminationVsIndustriousness_60s, EP11_RUMINATION_FPS, EP11_RUMINATION_TOTAL_FRAMES } from "./ReelEp11_RuminationVsIndustriousness_60s";
 import { ReelEp10_MartyrdomEffect_60s, EP10_MARTYRDOM_FPS, EP10_MARTYRDOM_TOTAL_FRAMES } from "./ReelEp10_MartyrdomEffect_60s";
@@ -144,6 +145,14 @@ export const RemotionRoot: React.FC = () => {
         component={ReelEp12_FaleHame_60s}
         durationInFrames={EP12_TOTAL_FRAMES}
         fps={EP12_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Reel-Ep12-ReconditioningEffort-60s"
+        component={ReelEp12_ReconditioningEffort_60s}
+        durationInFrames={EP12_RECONDITIONING_TOTAL_FRAMES}
+        fps={EP12_RECONDITIONING_FPS}
         width={1080}
         height={1920}
       />
