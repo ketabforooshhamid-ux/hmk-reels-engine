@@ -1,3 +1,4 @@
+import { ReelEp9_WindfallVsEarned_60s, EP9_WINDFALL_FPS, EP9_WINDFALL_TOTAL_FRAMES } from "./ReelEp9_WindfallVsEarned_60s";
 import { ReelEp8_GoodVsDumbFriction_60s, EP8_FRICTION_FPS, EP8_FRICTION_TOTAL_FRAMES } from "./ReelEp8_GoodVsDumbFriction_60s";
 import { ReelEp4_EffortParadox_60s, EP4_EFFORT_FPS, EP4_EFFORT_TOTAL_FRAMES } from "./ReelEp4_EffortParadox_60s";
 import { ReelEp11_FixerSyndrome_60s, EP11_FPS, EP11_TOTAL_FRAMES } from "./ReelEp11_FixerSyndrome_60s";
@@ -108,6 +109,14 @@ export const RemotionRoot: React.FC = () => {
         component={ReelEp8_GoodVsDumbFriction_60s}
         durationInFrames={EP8_FRICTION_TOTAL_FRAMES}
         fps={EP8_FRICTION_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Reel-Ep9-WindfallVsEarned-60s"
+        component={ReelEp9_WindfallVsEarned_60s}
+        durationInFrames={EP9_WINDFALL_TOTAL_FRAMES}
+        fps={EP9_WINDFALL_FPS}
         width={1080}
         height={1920}
       />
