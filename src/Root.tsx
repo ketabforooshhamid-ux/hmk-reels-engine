@@ -1,5 +1,5 @@
-import { ReelEp3_47SecRule_60s, EP3_47SEC_FPS, EP3_47SEC_TOTAL_FRAMES } from "./ReelEp3_47SecRule_60s";
-import { ReelEp2_DopamineLoop_60s, EP2_DOPAMINE_FPS, EP2_DOPAMINE_TOTAL_FRAMES } from "./ReelEp2_DopamineLoop_60s";
+import { ReelEp11_FixerSyndrome_60s, EP11_FPS, EP11_TOTAL_FRAMES } from "./ReelEp11_FixerSyndrome_60s";
+import { ReelEp10_MindReadingLie_60s, EP10_FPS, EP10_TOTAL_FRAMES } from "./ReelEp10_MindReadingLie_60s";
 import { ReelEp9_LoveBombingDef_60s, EP9_FPS, EP9_TOTAL_FRAMES } from "./ReelEp9_LoveBombingDef_60s";
 import { ReelEp8_LoveBombing_60s, EP8_FPS, EP8_TOTAL_FRAMES } from "./ReelEp8_LoveBombing_60s";
 import { ReelEp6_BreadcrumbingPart2_60s, EP6_FPS, EP6_TOTAL_FRAMES } from "./ReelEp6_BreadcrumbingPart2_60s";
@@ -78,18 +78,18 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
       />
       <Composition
-        id="Reel-Ep2-DopamineLoop-60s"
-        component={ReelEp2_DopamineLoop_60s}
-        durationInFrames={EP2_DOPAMINE_TOTAL_FRAMES}
-        fps={EP2_DOPAMINE_FPS}
+        id="Reel-Ep10-MindReadingLie-60s"
+        component={ReelEp10_MindReadingLie_60s}
+        durationInFrames={EP10_TOTAL_FRAMES}
+        fps={EP10_FPS}
         width={1080}
         height={1920}
       />
       <Composition
-        id="Reel-Ep3-47SecRule-60s"
-        component={ReelEp3_47SecRule_60s}
-        durationInFrames={EP3_47SEC_TOTAL_FRAMES}
-        fps={EP3_47SEC_FPS}
+        id="Reel-Ep11-FixerSyndrome-60s"
+        component={ReelEp11_FixerSyndrome_60s}
+        durationInFrames={EP11_TOTAL_FRAMES}
+        fps={EP11_FPS}
         width={1080}
         height={1920}
       />

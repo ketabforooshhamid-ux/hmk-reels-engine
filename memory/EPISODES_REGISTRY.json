@@ -160,6 +160,27 @@
       "drive_id": "15ogG8AlVOaFU6Mlrew7SS1vu_SNaJtQv",
       "ig_media_id": "18030286484876066",
       "ig_permalink": "https://www.instagram.com/reel/Dg1j6rUBCfO/"
+    },
+    {
+      "id": "ep11",
+      "episode_number": 11,
+      "slug": "FixerSyndrome",
+      "title_fa": "سندرمِ «من درستش می‌کنم» — عاشقِ پتانسیل شدن",
+      "composition_id": "Reel-Ep11-FixerSyndrome-60s",
+      "keyword": "11",
+      "mood": "anxious",
+      "duration_sec": 49.97,
+      "status": "published_trial_reel",
+      "storytelling_model": "V3.1 Cue-Anchored Zero-Lag + CTA-Embedded Seamless Loop + Trial Reel (graduation_strategy=MANUAL)",
+      "voice": "Gemini TTS Charon (fa-IR, Tehran colloquial) -> RVC HMK_v2 -> Studio Mic EQ -> sfx_engine (-12.5 LUFS)",
+      "source_tsx": "src/ReelEp11_FixerSyndrome_60s.tsx",
+      "sfx_cues_json": "src/ep11_fixer_syndrome_sfx_cues.json",
+      "audio_lufs": -12.5,
+      "qa_gate": "PASS (18 cues, 0 failures)",
+      "notes": "V3.1 Cue-Anchored Zero-Lag: BEAT_CARDS derived directly from CAPTION_CUES with leadFrames=5 and 5f snappy entrance; CTA-embedded seamless loop ('اگه می‌خوای پیجمو گم نکنی، فالو کن! راستی، می‌دونی خطرناک‌ترین توهمِ اولِ رابطه چیه؟' -> 0.0s); published as Instagram Trial Reel.",
+      "drive_id": "1TfZSN797OR01Xa4W9XereUjZaRh4shAC",
+      "ig_media_id": "17926685643461334",
+      "ig_permalink": "https://www.instagram.com/reel/Dg1mVtxsfoG/"
     }
   ]
 }

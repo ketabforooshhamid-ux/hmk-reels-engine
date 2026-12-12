@@ -1,0 +1,19 @@
+{
+  "episode": "ep11_fixer_syndrome",
+  "ambient_bed_db": -30,
+  "heartbeat": [
+    { "start_sec": 0.0, "end_sec": 12.1, "bpm": 66, "intensity": 0.32 },
+    { "start_sec": 12.1, "end_sec": 28.4, "bpm": 96, "intensity": 0.72 },
+    { "start_sec": 28.4, "end_sec": 41.0, "bpm": 106, "intensity": 0.86 },
+    { "start_sec": 41.0, "end_sec": 49.98, "bpm": 62, "intensity": 0.30 }
+  ],
+  "events": [
+    { "cueIndex": 1, "offset_sec": 0.0, "kind": "chime", "gain_db": -16 },
+    { "cueIndex": 4, "offset_sec": -0.1, "kind": "whoosh", "gain_db": -17 },
+    { "cueIndex": 5, "offset_sec": -0.1, "kind": "whoosh", "gain_db": -16 },
+    { "cueIndex": 7, "offset_sec": -0.1, "kind": "rise", "gain_db": -16 },
+    { "cueIndex": 9, "offset_sec": -0.1, "kind": "hit", "gain_db": -13 },
+    { "cueIndex": 14, "offset_sec": -0.1, "kind": "bell", "gain_db": -14 },
+    { "cueIndex": 16, "offset_sec": 0.0, "kind": "chime", "gain_db": -16 }
+  ]
+}
