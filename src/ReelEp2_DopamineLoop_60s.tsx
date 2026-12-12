@@ -242,11 +242,13 @@ export const ReelEp2_DopamineLoop_60s: React.FC = () => {
         cameraCuts={CAMERA_CUTS}
         actorKeyframes={ACTOR_KEYFRAMES}
       >
-        <HmkActorRigV2
-          keyframes={ACTOR_KEYFRAMES}
-          audioEnvelope={envData}
-          scale={0.66}
-        />
+        <div style={{ position: "absolute", left: 140, top: 233, width: 800, height: 1020 }}>
+          <HmkActorRigV2
+            keyframes={ACTOR_KEYFRAMES}
+            audioEnvelope={envData}
+            scale={0.78}
+          />
+        </div>
       </HmkSceneStageV2>
 
       <HmkBrandSignatureHook
@@ -289,6 +291,7 @@ export const ReelEp2_DopamineLoop_60s: React.FC = () => {
         startFrame={1000}
         endFrame={1145}
         badgeLabel="سوالِ رهایی"
+        top={230}
       />
 
       <HmkCaptionTrack cues={CAPTION_CUES} audioEnvelope={envData} />
