@@ -19,8 +19,12 @@ from pathlib import Path
 
 POST_MASTER_AF = (
     "agate=threshold=-40dB:ratio=8:attack=5:release=60,"
-    "highpass=f=85,lowpass=f=12000,"
-    "loudnorm=I=-16:TP=-1.5:LRA=11"
+    "highpass=f=75,lowpass=f=14500,"
+    "equalizer=f=180:width_type=o:width=1.2:g=2.5,"
+    "equalizer=f=420:width_type=o:width=1.0:g=-1.5,"
+    "equalizer=f=3200:width_type=o:width=1.2:g=2.0,"
+    "acompressor=threshold=-18dB:ratio=3:attack=8:release=80:makeup=3,"
+    "loudnorm=I=-13:TP=-1.0:LRA=9"
 )
 
 
@@ -132,7 +136,7 @@ def main():
             if not model_pth.exists():
                 sys.exit(
                     f"ERROR: HMK_v3 model not found at {model_pth}. "
-                    "Download from GitHub Release 'voice-models' or Drive ID 1FHHDHlw0abXe_4yKUd2GHPl35FCNmBY0 first!"
+                    "Download Drive ID 15JYDWCg-K73GltOugozpHOgfhC-XuPNB first!"
                 )
             if not rvc_py.exists() or not (rvc_repo / "infer/cli.py").exists():
                 sys.exit(

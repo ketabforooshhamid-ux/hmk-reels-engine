@@ -1,5 +1,4 @@
-import { ReelEp1_FrictionAI_60s, EP1_FRICTION_FPS, EP1_FRICTION_TOTAL_FRAMES } from "./ReelEp1_FrictionAI_60s";
-import { ReelFrictionMaxxing_60s, FRICTION_FPS, FRICTION_TOTAL_FRAMES } from "./ReelFrictionMaxxing_60s";
+import { ReelEp9_LoveBombingDef_60s, EP9_FPS, EP9_TOTAL_FRAMES } from "./ReelEp9_LoveBombingDef_60s";
 import { ReelEp8_LoveBombing_60s, EP8_FPS, EP8_TOTAL_FRAMES } from "./ReelEp8_LoveBombing_60s";
 import { ReelEp6_BreadcrumbingPart2_60s, EP6_FPS, EP6_TOTAL_FRAMES } from "./ReelEp6_BreadcrumbingPart2_60s";
 import { TestV28DyadicStage } from "./TestV28DyadicStage";
@@ -55,7 +54,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="Reel-Ep6-BreadcrumbingPart2-60s"
         component={ReelEp6_BreadcrumbingPart2_60s}
-        durationInFrames={EP6_TOTAL_FRAMES}
+        durationInFrames={EP6_FPS ? EP6_TOTAL_FRAMES : 1740}
         fps={EP6_FPS}
         width={1080}
         height={1920}
@@ -69,18 +68,10 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
       />
       <Composition
-        id="Reel-FrictionMaxxing-60s"
-        component={ReelFrictionMaxxing_60s}
-        durationInFrames={FRICTION_TOTAL_FRAMES}
-        fps={FRICTION_FPS}
-        width={1080}
-        height={1920}
-      />
-      <Composition
-        id="Reel-Ep1-FrictionAI-60s"
-        component={ReelEp1_FrictionAI_60s}
-        durationInFrames={EP1_FRICTION_TOTAL_FRAMES}
-        fps={EP1_FRICTION_FPS}
+        id="Reel-Ep9-LoveBombingDef-60s"
+        component={ReelEp9_LoveBombingDef_60s}
+        durationInFrames={EP9_TOTAL_FRAMES}
+        fps={EP9_FPS}
         width={1080}
         height={1920}
       />

@@ -118,6 +118,27 @@
       "audio_lufs": -14.0,
       "qa_gate": "PASS (12 cues)",
       "notes": "Published to @hamidhmk.ir; V3.0 flagship episode: HmkSceneStageV2 gentle_drift, HmkBrandSignatureHook (0-1.4s & last 1.2s), LoveBombingGauge (96% -> 18% -> 66%), HmkTherapeuticRescuer (frames 552..805, strictly 1 clinical question), split-sentence seamless loop. Ep9+ feedback logged for V3.1 (centered larger character scale 0.85-0.92, louder -12.5/-13 LUFS studio mic EQ, stronger Tehrani colloquial diction)."
+    },
+    {
+      "id": "ep09",
+      "episode_number": 9,
+      "slug": "LoveBombingDef",
+      "title_fa": "تعریف لاوبامبینگ با ۳ مثال واقعی",
+      "composition_id": "Reel-Ep9-LoveBombingDef-60s",
+      "keyword": "9",
+      "mood": "anxious",
+      "duration_sec": 48.9,
+      "status": "published",
+      "storytelling_model": "V3.1 Level 140 (Centered Heart-Light Spotlight scale=0.88 + Zero Sudden Zoom + Bold Brand Signature + Split-Sentence Seamless Loop + 1-Question Therapeutic Rescuer)",
+      "voice": "Gemini TTS Charon (fa-IR, Tehran colloquial) -> RVC HMK_v2 -> Studio Mic EQ -> sfx_engine (-12.5 LUFS)",
+      "source_tsx": "src/ReelEp9_LoveBombingDef_60s.tsx",
+      "sfx_cues_json": "src/ep9_love_bombing_def_sfx_cues.json",
+      "audio_lufs": -12.5,
+      "qa_gate": "PASS (12 cues, 0 warnings)",
+      "notes": "V3.1: Character centered dead-on floor ring (left:140, top:177, scale:0.88), top safe-zone definition & 3 example cards + side orbitals (zero overlap), HmkTherapeuticRescuer at top:145, -12.5 LUFS studio mic EQ.",
+      "drive_id": "1LJGJp_AV1E5qu_rrqxb1-6g5elea3oSR",
+      "ig_media_id": "18102988193398148",
+      "ig_permalink": "https://www.instagram.com/reel/Dg1ep4UqAJq/"
     }
   ]
 }
