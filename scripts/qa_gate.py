@@ -131,6 +131,20 @@ def main() -> None:
                 elif "sec" in ev and dur > 0 and float(ev["sec"]) > dur:
                     failures.append(f"SFX event #{i} sec={ev['sec']} exceeds audio duration ({dur:.2f}s).")
 
+
+    # 7. V3.1 Beat/Pop-up Cue-Anchoring & Snappy Entrance Gate
+    if "BEAT_CARDS" in src:
+        has_cue_anchor = ("startCue" in src) or ("cueIndex" in src) or ("CAPTION_CUES[" in src)
+        if not has_cue_anchor:
+            msg = "BEAT_CARDS uses hardcoded frames instead of anchoring to CAPTION_CUES (startCue/cueIndex) — causes pop-up lag."
+            if is_v3:
+                failures.append(msg)
+            else:
+                warnings.append(msg)
+        slow_enter = re.search(r"interpolate\(\s*local\s*,\s*\[\s*0\s*,\s*(\d+)\s*\]", src)
+        if slow_enter and int(slow_enter.group(1)) > 8:
+            warnings.append(f"Card entrance takes {slow_enter.group(1)} frames (>8) — keep entrance snappy (4-6 frames) with 4-6f pre-cue lead.")
+
     print(f"=== HMK QA Gate: {tsx_path} ===")
     for w in warnings:
         print(f"  WARN: {w}")

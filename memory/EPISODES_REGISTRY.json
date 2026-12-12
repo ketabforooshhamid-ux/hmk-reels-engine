@@ -139,6 +139,27 @@
       "drive_id": "1LJGJp_AV1E5qu_rrqxb1-6g5elea3oSR",
       "ig_media_id": "18102988193398148",
       "ig_permalink": "https://www.instagram.com/reel/Dg1ep4UqAJq/"
+    },
+    {
+      "id": "ep10",
+      "episode_number": 10,
+      "slug": "MindReadingLie",
+      "title_fa": "توهمِ ذهن‌خوانی — بزرگ‌ترین دروغ دربارهٔ عشق",
+      "composition_id": "Reel-Ep10-MindReadingLie-60s",
+      "keyword": "10",
+      "mood": "anxious",
+      "duration_sec": 44.3,
+      "status": "published_trial_reel",
+      "storytelling_model": "V3.1 Cue-Anchored Zero-Lag + CTA-Embedded Seamless Loop + Trial Reel (graduation_strategy=MANUAL)",
+      "voice": "Gemini TTS Charon (fa-IR, Tehran colloquial) -> RVC HMK_v2 -> Studio Mic EQ -> sfx_engine (-12.5 LUFS)",
+      "source_tsx": "src/ReelEp10_MindReadingLie_60s.tsx",
+      "sfx_cues_json": "src/ep10_mind_reading_lie_sfx_cues.json",
+      "audio_lufs": -12.5,
+      "qa_gate": "PASS (13 cues, 0 failures)",
+      "notes": "V3.1 Cue-Anchored Zero-Lag: BEAT_CARDS derived directly from CAPTION_CUES with leadFrames=5 and 5f snappy entrance; CTA-embedded seamless loop ('اگه می‌خوای پیجمو گم نکنی، فالو کن! راستی، می‌دونی بزرگ‌ترین دروغی که دربارهٔ عشق بهمون گفتن چیه؟' -> 0.0s); published as Instagram Trial Reel.",
+      "drive_id": "15ogG8AlVOaFU6Mlrew7SS1vu_SNaJtQv",
+      "ig_media_id": "18030286484876066",
+      "ig_permalink": "https://www.instagram.com/reel/Dg1j6rUBCfO/"
     }
   ]
 }
