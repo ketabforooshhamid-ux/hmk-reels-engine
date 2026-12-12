@@ -1,3 +1,4 @@
+import { ReelEp4_EffortParadox_60s, EP4_EFFORT_FPS, EP4_EFFORT_TOTAL_FRAMES } from "./ReelEp4_EffortParadox_60s";
 import { ReelEp11_FixerSyndrome_60s, EP11_FPS, EP11_TOTAL_FRAMES } from "./ReelEp11_FixerSyndrome_60s";
 import { ReelEp10_MindReadingLie_60s, EP10_FPS, EP10_TOTAL_FRAMES } from "./ReelEp10_MindReadingLie_60s";
 import { ReelEp9_LoveBombingDef_60s, EP9_FPS, EP9_TOTAL_FRAMES } from "./ReelEp9_LoveBombingDef_60s";
@@ -90,6 +91,14 @@ export const RemotionRoot: React.FC = () => {
         component={ReelEp11_FixerSyndrome_60s}
         durationInFrames={EP11_TOTAL_FRAMES}
         fps={EP11_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Reel-Ep4-EffortParadox-60s"
+        component={ReelEp4_EffortParadox_60s}
+        durationInFrames={EP4_EFFORT_TOTAL_FRAMES}
+        fps={EP4_EFFORT_FPS}
         width={1080}
         height={1920}
       />
