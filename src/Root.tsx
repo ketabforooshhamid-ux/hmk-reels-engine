@@ -1,3 +1,4 @@
+import { ReelEp1_FrictionAI_60s, EP1_FRICTION_FPS, EP1_FRICTION_TOTAL_FRAMES } from "./ReelEp1_FrictionAI_60s";
 import { ReelFrictionMaxxing_60s, FRICTION_FPS, FRICTION_TOTAL_FRAMES } from "./ReelFrictionMaxxing_60s";
 import { ReelEp8_LoveBombing_60s, EP8_FPS, EP8_TOTAL_FRAMES } from "./ReelEp8_LoveBombing_60s";
 import { ReelEp6_BreadcrumbingPart2_60s, EP6_FPS, EP6_TOTAL_FRAMES } from "./ReelEp6_BreadcrumbingPart2_60s";
@@ -72,6 +73,14 @@ export const RemotionRoot: React.FC = () => {
         component={ReelFrictionMaxxing_60s}
         durationInFrames={FRICTION_TOTAL_FRAMES}
         fps={FRICTION_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Reel-Ep1-FrictionAI-60s"
+        component={ReelEp1_FrictionAI_60s}
+        durationInFrames={EP1_FRICTION_TOTAL_FRAMES}
+        fps={EP1_FRICTION_FPS}
         width={1080}
         height={1920}
       />
