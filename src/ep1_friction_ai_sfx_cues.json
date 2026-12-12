@@ -1,0 +1,70 @@
+{
+  "episode": "ep1_friction_ai",
+  "ambient_bed_db": -31,
+  "heartbeat_segments": [],
+  "events": [
+    {
+      "cueIndex": 1,
+      "anchor": "start",
+      "offsetSec": 0.1,
+      "kind": "chime",
+      "gain_db": -23.5
+    },
+    {
+      "cueIndex": 3,
+      "anchor": "start",
+      "offsetSec": 0.0,
+      "kind": "lock_click",
+      "gain_db": -21.5
+    },
+    {
+      "cueIndex": 5,
+      "anchor": "start",
+      "offsetSec": 0.0,
+      "kind": "whoosh",
+      "gain_db": -22.5
+    },
+    {
+      "cueIndex": 7,
+      "anchor": "start",
+      "offsetSec": 0.0,
+      "kind": "ui_tick",
+      "gain_db": -22.0
+    },
+    {
+      "cueIndex": 8,
+      "anchor": "start",
+      "offsetSec": 0.0,
+      "kind": "chime",
+      "gain_db": -22.0
+    },
+    {
+      "cueIndex": 10,
+      "anchor": "start",
+      "offsetSec": 0.0,
+      "kind": "ui_tick",
+      "gain_db": -23.0
+    },
+    {
+      "cueIndex": 11,
+      "anchor": "start",
+      "offsetSec": 0.0,
+      "kind": "ui_tick",
+      "gain_db": -23.0
+    },
+    {
+      "cueIndex": 12,
+      "anchor": "start",
+      "offsetSec": 0.0,
+      "kind": "ui_tick",
+      "gain_db": -23.0
+    },
+    {
+      "cueIndex": 14,
+      "anchor": "start",
+      "offsetSec": 0.0,
+      "kind": "clarity_chime",
+      "gain_db": -21.5
+    }
+  ]
+}
