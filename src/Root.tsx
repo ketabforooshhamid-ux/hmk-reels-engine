@@ -1,3 +1,4 @@
+import { ReelEp13_EffortIllusion_60s, EP13_ILLUSION_FPS, EP13_ILLUSION_TOTAL_FRAMES } from "./ReelEp13_EffortIllusion_60s";
 import { ReelEp14_PeoplePleasing_60s, EP14_FPS, EP14_TOTAL_FRAMES } from "./ReelEp14_PeoplePleasing_60s";
 import { ReelEp13_ProtestBehavior_60s, EP13_FPS, EP13_TOTAL_FRAMES } from "./ReelEp13_ProtestBehavior_60s";
 import { ReelEp12_ReconditioningEffort_60s, EP12_RECONDITIONING_FPS, EP12_RECONDITIONING_TOTAL_FRAMES } from "./ReelEp12_ReconditioningEffort_60s";
@@ -171,6 +172,14 @@ export const RemotionRoot: React.FC = () => {
         component={ReelEp14_PeoplePleasing_60s}
         durationInFrames={EP14_TOTAL_FRAMES}
         fps={EP14_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Reel-Ep13-EffortIllusion-60s"
+        component={ReelEp13_EffortIllusion_60s}
+        durationInFrames={EP13_ILLUSION_TOTAL_FRAMES}
+        fps={EP13_ILLUSION_FPS}
         width={1080}
         height={1920}
       />
