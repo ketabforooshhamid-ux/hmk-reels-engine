@@ -1,3 +1,4 @@
+import { ReelEp10_MartyrdomEffect_60s, EP10_MARTYRDOM_FPS, EP10_MARTYRDOM_TOTAL_FRAMES } from "./ReelEp10_MartyrdomEffect_60s";
 import { ReelEp9_WindfallVsEarned_60s, EP9_WINDFALL_FPS, EP9_WINDFALL_TOTAL_FRAMES } from "./ReelEp9_WindfallVsEarned_60s";
 import { ReelEp8_GoodVsDumbFriction_60s, EP8_FRICTION_FPS, EP8_FRICTION_TOTAL_FRAMES } from "./ReelEp8_GoodVsDumbFriction_60s";
 import { ReelEp4_EffortParadox_60s, EP4_EFFORT_FPS, EP4_EFFORT_TOTAL_FRAMES } from "./ReelEp4_EffortParadox_60s";
@@ -117,6 +118,14 @@ export const RemotionRoot: React.FC = () => {
         component={ReelEp9_WindfallVsEarned_60s}
         durationInFrames={EP9_WINDFALL_TOTAL_FRAMES}
         fps={EP9_WINDFALL_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Reel-Ep10-MartyrdomEffect-60s"
+        component={ReelEp10_MartyrdomEffect_60s}
+        durationInFrames={EP10_MARTYRDOM_TOTAL_FRAMES}
+        fps={EP10_MARTYRDOM_FPS}
         width={1080}
         height={1920}
       />
