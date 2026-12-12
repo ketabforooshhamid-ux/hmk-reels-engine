@@ -40,6 +40,7 @@ def main() -> None:
     p.add_argument("--audio-wav", default="", help="Optional final audio WAV to verify duration & LUFS")
     p.add_argument("--sfx-cues", default="", help="Optional sfx_cues.json to validate cueIndex & timing sync")
     p.add_argument("--allow-depression", action="store_true", help="Permit depressed/numb blue palette")
+    p.add_argument("--v3", action="store_true", help="Enforce V3.0 Brand Signature, Rescuer & Zero-Sudden-Zoom gates")
     args = p.parse_args()
 
     tsx_path = Path(args.tsx_file)
@@ -50,6 +51,7 @@ def main() -> None:
     failures: list[str] = []
     warnings: list[str] = []
 
+    # 1. Core V2.6/V2.8 Component & Envelope Wiring
     if "HmkSceneStageV2" not in src or "NARRATIVE_CAMERA" not in src:
         failures.append("Missing HmkSceneStageV2 or NARRATIVE_CAMERA narrative framing.")
     if not re.search(r"<HmkActorRigV2[^>]*audioEnvelope=", src):
@@ -59,9 +61,21 @@ def main() -> None:
     if "HMK_V2_FONT_CSS" not in src:
         failures.append("Missing <style>{HMK_V2_FONT_CSS}</style> for VazirmatnLocal font loading.")
 
+    # 1b. V3.0 Standard Gates (auto-enabled when --v3 or V3 components are used)
+    is_v3 = args.v3 or ("HmkBrandSignatureHook" in src) or ("HmkTherapeuticRescuer" in src)
+    if is_v3:
+        if "HmkBrandSignatureHook" not in src:
+            failures.append("V3.0 requires <HmkBrandSignatureHook /> for bold brand hook & seamless loop.")
+        if "HmkTherapeuticRescuer" not in src:
+            failures.append("V3.0 requires <HmkTherapeuticRescuer /> with 1 clinical intervention question.")
+        if 'cameraMode="cuts"' in src or "cameraMode={'cuts'}" in src:
+            failures.append("V3.0 forbids cameraMode='cuts' (no sudden camera zoom/jumps on character).")
+
+    # 2. Color & Emotion Hygiene
     if ('emotion: "depressed"' in src or 'emotion: "numb"' in src) and not args.allow_depression:
         warnings.append("Uses 'depressed'/'numb' (Blue) — verify genuine depression topic or pass --allow-depression.")
 
+    # 3. Safe Zone Checks (Instagram Reels UI margins)
     for m in re.finditer(r"\btop:\s*(\d+)", src):
         top_val = int(m.group(1))
         if 0 < top_val < 190:
@@ -71,6 +85,7 @@ def main() -> None:
         if 150 < bot_val < 360:
             warnings.append(f"Element at bottom: {bot_val}px is inside caption/brand danger zone (150..360px).")
 
+    # 4. CAPTION_CUES timing & readability check
     cues = []
     for m in re.finditer(r'startSec:\s*([0-9.]+)\s*,\s*endSec:\s*([0-9.]+)\s*,\s*text:\s*"([^"]+)"', src):
         cues.append((float(m.group(1)), float(m.group(2)), m.group(3)))
@@ -88,6 +103,7 @@ def main() -> None:
                 warnings.append(f"Cue #{idx} has {len(txt)} chars (>72) — may wrap >2 lines at 48px.")
             prev_end = e
 
+    # 5. Audio Duration & LUFS check
     dur = 0.0
     if args.audio_wav:
         wav_path = Path(args.audio_wav)
@@ -100,6 +116,7 @@ def main() -> None:
             if lufs is not None and not (-16.5 <= lufs <= -12.5):
                 warnings.append(f"Audio integrated loudness {lufs:.1f} LUFS is outside target -16.5..-12.5 LUFS.")
 
+    # 6. SFX Cue Sync validation
     if args.sfx_cues:
         sfx_path = Path(args.sfx_cues)
         if not sfx_path.exists():
