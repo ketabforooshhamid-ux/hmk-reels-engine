@@ -1,3 +1,4 @@
+import { ReelFrictionMaxxing_60s, FRICTION_FPS, FRICTION_TOTAL_FRAMES } from "./ReelFrictionMaxxing_60s";
 import { ReelEp8_LoveBombing_60s, EP8_FPS, EP8_TOTAL_FRAMES } from "./ReelEp8_LoveBombing_60s";
 import { ReelEp6_BreadcrumbingPart2_60s, EP6_FPS, EP6_TOTAL_FRAMES } from "./ReelEp6_BreadcrumbingPart2_60s";
 import { TestV28DyadicStage } from "./TestV28DyadicStage";
@@ -63,6 +64,14 @@ export const RemotionRoot: React.FC = () => {
         component={ReelEp8_LoveBombing_60s}
         durationInFrames={EP8_TOTAL_FRAMES}
         fps={EP8_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Reel-FrictionMaxxing-60s"
+        component={ReelFrictionMaxxing_60s}
+        durationInFrames={FRICTION_TOTAL_FRAMES}
+        fps={FRICTION_FPS}
         width={1080}
         height={1920}
       />
