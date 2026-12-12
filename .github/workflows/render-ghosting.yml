@@ -77,8 +77,8 @@ jobs:
           curl -sL "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/rmvpe.pt" -o rvc_repo/assets/rmvpe/rmvpe.pt
           cp rvc_repo/assets/rmvpe/rmvpe.pt rvc_repo/assets/rmvpe.pt
           rvc_infer_env/bin/python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='lengyue233/content-vec-best', local_dir='rvc_repo/assets/hubert_base')"
-          rvc_infer_env/bin/gdown "15JYDWCg-K73GltOugozpHOgfhC-XuPNB" -O HMK_v2_model.zip
-          unzip -o HMK_v2_model.zip -d downloads/rvc_model
+          rvc_infer_env/bin/gdown "1FHHDHlw0abXe_4yKUd2GHPl35FCNmBY0" -O HMK_v3_model.zip
+          unzip -o HMK_v3_model.zip -d downloads/rvc_model
           ls -lh downloads/rvc_model
 
       - name: Download audio, run optional RVC HMK_v2, envelope & SFX engine
