@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Composition, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { ActorV2Keyframe, HmkActorRigV2 } from "./HmkActorRigV2";
 import { HmkBrandSignatureHook } from "./HmkBrandSignatureHook";
 import { CaptionCue, HmkCaptionTrack } from "./HmkCaptionTrack";
@@ -420,3 +420,15 @@ export const Ep18_AzarMahiBurnout: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
+
+export const Ep18AzarMahiBurnoutRoot: React.FC = () => (
+  <Composition
+    id="Ep18-AzarMahiBurnout"
+    component={Ep18_AzarMahiBurnout}
+    durationInFrames={EP18_TOTAL_FRAMES}
+    fps={EP18_FPS}
+    width={1080}
+    height={1920}
+  />
+);
