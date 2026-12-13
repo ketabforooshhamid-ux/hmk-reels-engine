@@ -94,6 +94,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Ep17-PermissionForViolence" component={Ep17_PermissionForViolence} durationInFrames={EP17_TOTAL_FRAMES} fps={EP17_FPS} width={1080} height={1920} />
       <ReelEp16DeyMahiRuminationRoot />
       <Composition id="Ep20-PerfectionismTrap" component={Ep20_PerfectionismTrap} durationInFrames={EP20_TOTAL_FRAMES} fps={EP20_FPS} width={1080} height={1920} />
+      <Composition id="Ep21-SaviorComplex" component={Ep21_SaviorComplex} durationInFrames={EP21_TOTAL_FRAMES} fps={EP21_FPS} width={1080} height={1920} />
       <Composition id="Ep18-AzarMahiBurnout" component={Ep18_AzarMahiBurnout} durationInFrames={EP18_TOTAL_FRAMES} fps={EP18_FPS} width={1080} height={1920} />
     </>
   );
