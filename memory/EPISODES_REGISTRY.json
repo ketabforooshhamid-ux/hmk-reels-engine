@@ -275,7 +275,12 @@
       "env_json": "src/ep20_perfectionism_env.json",
       "audioDriveId": "1kDz5s0I1TtZhAkYYL3jCrtWPIC-PYB8B",
       "publishType": "TRIAL_REEL",
-      "status": "rendering"
+      "status": "published_trial_reel",
+      "driveFileId": "1K4m2GMrgQZCYGPMKg2WLB75LLz0zc03e",
+      "driveUrl": "https://drive.google.com/file/d/1K4m2GMrgQZCYGPMKg2WLB75LLz0zc03e/view",
+      "igMediaId": "18124956860060087",
+      "igUrl": "https://www.instagram.com/reel/Dg5E-KiuzRF/",
+      "runId": 49118835594
     }
   ]
 }
