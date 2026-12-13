@@ -33,8 +33,12 @@ jobs:
 
       - name: Generate Raw Gemini TTS Benchmark Voices
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI || secrets.GEMINI_API_KEY }}
         run: |
+          if [ -z "${GEMINI_API_KEY}" ]; then
+            echo "ERROR: Neither secrets.GEMINI nor secrets.GEMINI_API_KEY is set." >&2
+            exit 1
+          fi
           mkdir -p out_bench
           cat << 'EOF' > out_bench/sample.txt
           یه زن ۳۵ ساله به دست داماد خونواده کشته میشه. مشکل اینه که مغز برای آرامش لحظه‌ای، خطر رو کوچیک می‌کنه.
