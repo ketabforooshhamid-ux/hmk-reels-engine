@@ -1,25 +1,17 @@
 import React from "react";
-import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
-import { ActorEmotion, ActorV2Keyframe, HmkActorRigV2 } from "./HmkActorRigV2";
+import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { ActorV2Keyframe, HmkActorRigV2 } from "./HmkActorRigV2";
 import { HmkBrandSignatureHook } from "./HmkBrandSignatureHook";
 import { CaptionCue, HmkCaptionTrack } from "./HmkCaptionTrack";
-import { DynamicEnumItem, HmkDynamicEnumeration } from "./HmkDynamicEnumeration";
-import { HMK_V2_FONT_CSS, HmkBrandBadgeV2, HmkKineticCallout } from "./HmkKineticTypeV2";
-import { HmkSceneStageV2 } from "./HmkSceneStageV2";
+import { HMK_V2_FONT, HMK_V2_FONT_CSS, HmkBrandBadgeV2, HmkKineticCallout } from "./HmkKineticTypeV2";
+import { CameraCut, HmkSceneStageV2, NARRATIVE_CAMERA } from "./HmkSceneStageV2";
 import { HmkTherapeuticRescuer } from "./HmkTherapeuticRescuer";
-import { compileStoryboardActingClips } from "./acting";
-import {
-  OverlayPlacementBox,
-  compileCinematographyBundle,
-  compileFramingToCameraCuts,
-  compileSyncManifest,
-} from "./cinematography";
 import envData from "./ep18_azarmahi_env.json";
-import { AnticipatedPopWrapper } from "./motion/MotionPrimitives";
-import { ep18AzarMahiStoryboardPlan } from "./storyboard/ep18AzarMahiStoryboard";
 
-export const EP18_FPS = ep18AzarMahiStoryboardPlan.fps;
-export const EP18_TOTAL_FRAMES = ep18AzarMahiStoryboardPlan.totalFrames;
+export const EP18_FPS = 30;
+export const EP18_TOTAL_FRAMES = 2526;
+
+const f = (sec: number) => Math.round(sec * EP18_FPS);
 
 // Exact speech-onset timestamps extracted from ep18_azarmahi_iapetus.wav
 export const EP18_CAPTION_CUES: CaptionCue[] = [
@@ -50,123 +42,136 @@ export const EP18_CAPTION_CUES: CaptionCue[] = [
   { startSec: 83.16, endSec: 84.17, text: "چون یادت نره...", emphasis: true },
 ];
 
-const EP18_ACTING_CLIPS = compileStoryboardActingClips(ep18AzarMahiStoryboardPlan);
-const EP18_BUNDLE = compileCinematographyBundle(ep18AzarMahiStoryboardPlan, EP18_CAPTION_CUES);
-const EP18_NARRATIVE_CAMERA_CUTS = compileFramingToCameraCuts(EP18_BUNDLE.framingProfiles);
-
-const f = (sec: number) => Math.round(sec * EP18_FPS);
-
-// Cue-anchored pop-up ranges (5-frame visual anticipation)
-const hookBeaconStart = Math.max(0, f(EP18_CAPTION_CUES[0].startSec));
-const hookBeaconEnd = f(EP18_CAPTION_CUES[5].endSec);
-const reframeStart = Math.max(0, f(EP18_CAPTION_CUES[6].startSec) - 5);
-const reframeEnd = f(EP18_CAPTION_CUES[9].endSec);
-const enumStart = Math.max(0, f(EP18_CAPTION_CUES[11].startSec) - 5);
-const enumEnd = f(EP18_CAPTION_CUES[16].endSec);
-const rescuerStart = Math.max(0, f(EP18_CAPTION_CUES[20].startSec) - 5);
-const rescuerEnd = f(EP18_CAPTION_CUES[22].startSec) - 6;
-
-const ENUM_ITEMS: DynamicEnumItem[] = [
-  {
-    id: "goal-switching",
-    numberFa: "۱",
-    title: "تغییرِ مداومِ هدف",
-    detail: "تا یه مسیر سخت می‌شه، یه ایدهٔ جدید جایگزینش می‌کنی.",
-    startFrame: Math.max(0, f(EP18_CAPTION_CUES[11].startSec) - 5),
-    endFrame: f(EP18_CAPTION_CUES[12].endSec),
-  },
-  {
-    id: "silence-escape",
-    numberFa: "۲",
-    title: "فرار از سکوت",
-    detail: "وقتی تنها می‌شی، مغزت سراغِ نشخوارِ شبانه می‌ره.",
-    startFrame: Math.max(0, f(EP18_CAPTION_CUES[13].startSec) - 5),
-    endFrame: f(EP18_CAPTION_CUES[14].endSec),
-  },
-  {
-    id: "silent-burnout",
-    numberFa: "۳",
-    title: "خستگیِ بعد از هیجان",
-    detail: "بیرون پرانرژی، ولی تو خلوتت کاملاً خالی و فرسوده‌ای.",
-    startFrame: Math.max(0, f(EP18_CAPTION_CUES[15].startSec) - 5),
-    endFrame: f(EP18_CAPTION_CUES[16].endSec),
-  },
+const EP18_NARRATIVE_CAMERA_CUTS: CameraCut[] = [
+  NARRATIVE_CAMERA.hookLock(0, f(19.1)),
+  NARRATIVE_CAMERA.claustrophobicPressure(f(19.1), f(35.4)),
+  NARRATIVE_CAMERA.explainingPan(f(35.4), f(63.9)),
+  NARRATIVE_CAMERA.clarityRelease(f(63.9), EP18_TOTAL_FRAMES),
 ];
 
-export const EP18_PLACEMENTS: OverlayPlacementBox[] = [
-  {
-    id: "callout-learned-industriousness",
-    label: "تلاشِ آموخته‌شده",
-    layer: "callout",
-    x: 64,
-    y: 1085,
-    width: 886,
-    height: 150,
-    startFrame: reframeStart,
-    endFrame: reframeEnd,
-  },
-  {
-    id: "dynamic-enum-signs",
-    label: "سه نشونهٔ چرخهٔ دوپامین و نشخوار",
-    layer: "enum_focus",
-    x: 70,
-    y: 200,
-    width: 890,
-    height: 460,
-    startFrame: enumStart,
-    endFrame: enumEnd,
-  },
-  {
-    id: "therapeutic-rescuer",
-    label: "سوال نجات",
-    layer: "rescuer",
-    x: 84,
-    y: 1060,
-    width: 886,
-    height: 290,
-    startFrame: rescuerStart,
-    endFrame: rescuerEnd,
-  },
+// [L-015] Actor wrapped at left=140, top=233, scale=0.78 -> dead-center x=540
+const EP18_ACTOR_KEYFRAMES: ActorV2Keyframe[] = [
+  { frame: 0, emotion: "anxious", stageX: 0, stageY: 0, facingDeg: 0, handPose: "closed" },
+  { frame: f(6.78), emotion: "anxious", stageX: 0, stageY: 0, facingDeg: -8, handPose: "closed" },
+  { frame: f(14.26), emotion: "anxious", stageX: 0, stageY: 0, facingDeg: 8, handPose: "closed" },
+  { frame: f(19.52), emotion: "explaining", stageX: 0, stageY: 0, facingDeg: 0, handPose: "open" },
+  { frame: f(35.72), emotion: "explaining", stageX: 0, stageY: 0, facingDeg: 0, handPose: "open" },
+  { frame: f(39.24), emotion: "clarity", stageX: 0, stageY: 0, facingDeg: -10, handPose: "reach" },
+  { frame: f(46.54), emotion: "clarity", stageX: 0, stageY: 0, facingDeg: -10, handPose: "reach" },
+  { frame: f(54.62), emotion: "clarity", stageX: 0, stageY: 0, facingDeg: -10, handPose: "reach" },
+  { frame: f(64.2), emotion: "clarity", stageX: 0, stageY: 0, facingDeg: 0, handPose: "reach" },
+  { frame: f(77.62), emotion: "neutral", stageX: 0, stageY: 0, facingDeg: 0, handPose: "open" },
 ];
 
-export const EP18_SYNC_MANIFEST = compileSyncManifest({
-  storyboard: ep18AzarMahiStoryboardPlan,
-  cues: EP18_CAPTION_CUES,
-  audioEnvelope: envData,
-  placements: EP18_PLACEMENTS,
-  preCueLeadFrames: 5,
-});
-
-function toActorEmotion(
-  e: "neutral" | "anxious" | "explaining" | "clarity" | "sad"
-): ActorEmotion {
-  return e === "sad" ? "depressed" : e;
+interface PopItemDef {
+  id: number;
+  badge: string;
+  title: string;
+  subtitle: string;
+  shortLabel: string;
+  popStart: number;
+  holdEnd: number;
+  dockEnd: number;
 }
 
-const EP18_ACTOR_KEYFRAMES: ActorV2Keyframe[] = ep18AzarMahiStoryboardPlan.scenes.map(
-  (scene) => ({
-    frame: f(scene.startSec),
-    emotion: toActorEmotion(scene.characterState.emotion),
-    handPose: scene.characterState.handPose,
-    stageX: scene.characterState.stageX,
-    stageY: scene.characterState.stageY,
-    facingDeg: scene.characterState.facingDeg,
-    spineBendDeg: scene.characterState.spineBendDeg,
-    heartGlow: scene.characterState.heartGlow,
-  })
-);
+const POP_ITEMS: PopItemDef[] = [
+  {
+    id: 1,
+    badge: "نشونهٔ ۱ از ۳",
+    title: "تغییرِ مداومِ هدف",
+    subtitle: "تا یه مسیر سخت می‌شه، یه ایدهٔ جدید جایگزینش می‌کنی",
+    shortLabel: "۱. تغییرِ مداومِ هدف",
+    popStart: f(39.0),
+    holdEnd: f(45.2),
+    dockEnd: f(46.2),
+  },
+  {
+    id: 2,
+    badge: "نشونهٔ ۲ از ۳",
+    title: "فرار از سکوت",
+    subtitle: "وقتی تنها می‌شی، مغزت سراغِ نشخوارِ شبانه می‌ره",
+    shortLabel: "۲. فرار از سکوت",
+    popStart: f(46.3),
+    holdEnd: f(53.2),
+    dockEnd: f(54.2),
+  },
+  {
+    id: 3,
+    badge: "نشونهٔ ۳ از ۳",
+    title: "خستگیِ بعد از هیجان",
+    subtitle: "بیرون پرانرژی، ولی تو خلوتت کاملاً خالی و فرسوده‌ای",
+    shortLabel: "۳. خستگیِ بعد از هیجان",
+    popStart: f(54.4),
+    holdEnd: f(62.8),
+    dockEnd: f(63.8),
+  },
+];
 
-/** Visual metaphor 1: 3 escalating dopamine-alarm nodes in Band 1 above actor head (0.26..18.74s) */
+function getIllusionOfLifeActorTransform(frame: number): {
+  translateX: number;
+  translateY: number;
+  scaleX: number;
+  scaleY: number;
+  rotateDeg: number;
+} {
+  let tx = 0;
+  let ty = 0;
+  let sx = 1;
+  let sy = 1;
+  let rot = 0;
+
+  for (const item of POP_ITEMS) {
+    const { popStart, holdEnd, dockEnd } = item;
+    if (frame >= popStart - 8 && frame <= dockEnd + 16) {
+      if (frame < popStart) {
+        const p = interpolate(frame, [popStart - 8, popStart], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+        const sq = Math.sin(p * Math.PI);
+        sx = 1 + 0.045 * sq;
+        sy = 1 - 0.055 * sq;
+        ty = 12 * sq;
+        rot = 2.5 * sq;
+      } else if (frame < popStart + 14) {
+        const p = interpolate(frame, [popStart, popStart + 14], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+        const ease = Easing.out(Easing.back(1.4))(p);
+        tx = interpolate(ease, [0, 1], [0, 68]);
+        sx = interpolate(p, [0, 0.45, 1], [0.96, 1.03, 1.0]);
+        sy = interpolate(p, [0, 0.45, 1], [1.05, 0.98, 1.0]);
+        rot = interpolate(ease, [0, 1], [0, -3.2]);
+      } else if (frame <= holdEnd) {
+        const breath = Math.sin((frame - popStart) * 0.14);
+        tx = 68;
+        ty = 3 * breath;
+        rot = -3.2 + 0.7 * breath;
+      } else if (frame <= dockEnd) {
+        const p = interpolate(frame, [holdEnd, dockEnd], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+        const ease = Easing.inOut(Easing.cubic)(p);
+        tx = interpolate(ease, [0, 1], [68, -22]);
+        ty = interpolate(p, [0, 0.5, 1], [0, -10, 0]);
+        rot = interpolate(ease, [0, 1], [-3.2, 2.2]);
+      } else {
+        const p = interpolate(frame, [dockEnd, dockEnd + 16], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+        const settle = Math.sin(p * Math.PI) * (1 - p * 0.5);
+        tx = interpolate(p, [0, 1], [-22, 0]);
+        sx = 1 + 0.03 * settle;
+        sy = 1 - 0.035 * settle;
+        rot = interpolate(p, [0, 1], [2.2, 0]);
+      }
+      break;
+    }
+  }
+  return { translateX: tx, translateY: ty, scaleX: sx, scaleY: sy, rotateDeg: rot };
+}
+
 const DopamineEscalationArc: React.FC<{ frame: number }> = ({ frame }) => {
-  if (frame < hookBeaconStart || frame > hookBeaconEnd) return null;
-  const opacity = interpolate(
-    frame,
-    [hookBeaconStart, hookBeaconStart + 14, hookBeaconEnd - 12, hookBeaconEnd],
-    [0, 1, 1, 0],
-    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
-  );
+  const start = f(0.26);
+  const end = f(18.74);
+  if (frame < start || frame > end) return null;
+  const opacity = interpolate(frame, [start, start + 14, end - 12, end], [0, 1, 1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
   const nodes = [
-    { cx: 700, cy: 265, start: hookBeaconStart + 10 },
+    { cx: 700, cy: 265, start: start + 10 },
     { cx: 540, cy: 235, start: f(9.08) },
     { cx: 380, cy: 265, start: f(14.26) },
   ];
@@ -186,12 +191,7 @@ const DopamineEscalationArc: React.FC<{ frame: number }> = ({ frame }) => {
           return (
             <g key={i} transform={`translate(${n.cx}, ${n.cy}) scale(${pulse})`}>
               <circle r={22} fill={active ? "rgba(239,68,68,0.22)" : "rgba(148,163,184,0.08)"} />
-              <circle
-                r={9}
-                fill={active ? "#EF4444" : "rgba(148,163,184,0.28)"}
-                stroke="#FCA5A5"
-                strokeWidth={2}
-              />
+              <circle r={9} fill={active ? "#EF4444" : "rgba(148,163,184,0.28)"} stroke="#FCA5A5" strokeWidth={2} />
             </g>
           );
         })}
@@ -200,20 +200,16 @@ const DopamineEscalationArc: React.FC<{ frame: number }> = ({ frame }) => {
   );
 };
 
-/** Visual metaphor 2: Learned industriousness & rumination ring around the golden heart (19.52..35.0s) */
 const LearnedIndustriousnessRing: React.FC<{ frame: number }> = ({ frame }) => {
-  if (frame < reframeStart || frame > reframeEnd) return null;
-  const p = interpolate(frame, [reframeStart, reframeEnd - 12], [0, 1], {
+  const start = f(19.52);
+  const end = f(35.0);
+  if (frame < start || frame > end) return null;
+  const p = interpolate(frame, [start, end - 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const radius = interpolate(p, [0, 1], [118, 52]);
+  const opacity = interpolate(frame, [start, start + 12, end - 12, end], [0, 0.9, 0.9, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const radius = interpolate(p, [0, 1], [118, 52]);
-  const opacity = interpolate(
-    frame,
-    [reframeStart, reframeStart + 12, reframeEnd - 12, reframeEnd],
-    [0, 0.9, 0.9, 0],
-    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
-  );
   return (
     <AbsoluteFill style={{ pointerEvents: "none", opacity }}>
       <svg width={1080} height={1920} viewBox="0 0 1080 1920">
@@ -230,8 +226,125 @@ const LearnedIndustriousnessRing: React.FC<{ frame: number }> = ({ frame }) => {
   );
 };
 
+const PopOutAndCornerDockChecklist: React.FC<{ frame: number; fps: number }> = ({ frame, fps }) => {
+  const boxShowStart = f(35.4);
+  const boxHideEnd = f(64.5);
+  if (frame < boxShowStart || frame > boxHideEnd) return null;
+
+  const boxOpacity = interpolate(frame, [boxShowStart, boxShowStart + 12, boxHideEnd - 12, boxHideEnd], [0, 1, 1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  const activeItem = POP_ITEMS.find((it) => frame >= it.popStart && frame <= it.dockEnd);
+  const isPopped = Boolean(activeItem);
+  const boxScale = isPopped ? 1.07 : 1.0;
+
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      {/* Corner-Docked Checklist Box above y=560 */}
+      <div
+        style={{
+          position: "absolute",
+          top: 210,
+          right: 64,
+          width: 440,
+          padding: "18px 22px",
+          borderRadius: 22,
+          background: "rgba(15, 23, 42, 0.88)",
+          border: isPopped ? "2px solid rgba(251, 191, 36, 0.85)" : "1.5px solid rgba(148, 163, 184, 0.32)",
+          boxShadow: isPopped ? "0 16px 40px rgba(251,191,36,0.24)" : "0 12px 30px rgba(0,0,0,0.45)",
+          transform: `scale(${boxScale})`,
+          transformOrigin: "top right",
+          opacity: boxOpacity,
+          direction: "rtl",
+          fontFamily: HMK_V2_FONT,
+        }}
+      >
+        <div style={{ fontSize: 22, fontWeight: 800, color: "#FBBF24", marginBottom: 10 }}>
+          سه نشونهٔ چرخهٔ دوپامین
+        </div>
+        {POP_ITEMS.map((item) => {
+          const docked = frame >= item.dockEnd;
+          const active = frame >= item.popStart && frame < item.dockEnd;
+          return (
+            <div
+              key={item.id}
+              style={{
+                fontSize: 20,
+                fontWeight: active || docked ? 700 : 500,
+                color: docked ? "#E2E8F0" : active ? "#FDE68A" : "rgba(148,163,184,0.45)",
+                padding: "5px 0",
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+              }}
+            >
+              <span>{docked ? "✓" : active ? "●" : "○"}</span>
+              <span>{item.shortLabel}</span>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Center-Stage Pop-Out Spotlight Card (below character in Band 3) */}
+      {activeItem && (() => {
+        const enter = spring({
+          frame: frame - activeItem.popStart,
+          fps,
+          config: { damping: 14, stiffness: 140 },
+        });
+        const dockP = frame > activeItem.holdEnd
+          ? interpolate(frame, [activeItem.holdEnd, activeItem.dockEnd], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+          : 0;
+        const cardScale = interpolate(dockP, [0, 1], [enter, 0.45]);
+        const cardY = interpolate(dockP, [0, 1], [1120, 260]);
+        const cardX = interpolate(dockP, [0, 1], [0, 240]);
+        const cardOpacity = interpolate(dockP, [0, 0.7, 1], [1, 0.8, 0]);
+        return (
+          <div
+            style={{
+              position: "absolute",
+              top: cardY,
+              left: 90 + cardX,
+              width: 900,
+              padding: "28px 34px",
+              borderRadius: 28,
+              background: "linear-gradient(135deg, rgba(17,24,39,0.96), rgba(30,41,59,0.94))",
+              border: "2px solid rgba(251, 191, 36, 0.78)",
+              boxShadow: "0 24px 60px rgba(0, 0, 0, 0.6)",
+              transform: `scale(${cardScale})`,
+              opacity: cardOpacity,
+              direction: "rtl",
+              textAlign: "right",
+              fontFamily: HMK_V2_FONT,
+            }}
+          >
+            <div style={{ fontSize: 22, fontWeight: 700, color: "#FBBF24", marginBottom: 8 }}>
+              {activeItem.badge}
+            </div>
+            <div style={{ fontSize: 38, fontWeight: 900, color: "#F8FAFC", marginBottom: 8 }}>
+              {activeItem.title}
+            </div>
+            <div style={{ fontSize: 27, fontWeight: 500, color: "#CBD5E1", lineHeight: 1.4 }}>
+              {activeItem.subtitle}
+            </div>
+          </div>
+        );
+      })()}
+    </AbsoluteFill>
+  );
+};
+
 export const Ep18_AzarMahiBurnout: React.FC = () => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const iol = getIllusionOfLifeActorTransform(frame);
+
+  const reframeStart = f(19.52);
+  const reframeEnd = f(35.0);
+  const rescuerStart = f(72.0);
+  const rescuerEnd = f(77.4);
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#11151D" }}>
@@ -250,61 +363,47 @@ export const Ep18_AzarMahiBurnout: React.FC = () => {
           brandTopPx={152}
         />
 
-        {/* Band 2: Centered Hero Character with unobstructed golden heart */}
+        {/* [L-015] Centered Hero Character with Illusion of Life acting */}
         <div
           style={{
             position: "absolute",
-            top: 130,
-            left: 0,
-            right: 0,
-            display: "flex",
-            justifyContent: "center",
+            left: 140,
+            top: 233,
+            transform: `translate(${iol.translateX}px, ${iol.translateY}px) scale(${0.78 * iol.scaleX}, ${0.78 * iol.scaleY}) rotate(${iol.rotateDeg}deg)`,
+            transformOrigin: "center bottom",
             pointerEvents: "none",
           }}
         >
           <HmkActorRigV2
             keyframes={EP18_ACTOR_KEYFRAMES}
-            actingClips={EP18_ACTING_CLIPS}
             audioEnvelope={envData}
-            scale={1.08}
           />
         </div>
 
         <DopamineEscalationArc frame={frame} />
         <LearnedIndustriousnessRing frame={frame} />
 
-        {/* Band 1 (grid) & Band 3 (spotlight): 3 Signs */}
-        <HmkDynamicEnumeration
-          headerTitle="سه نشونهٔ چرخهٔ دوپامین و نشخوار"
-          items={ENUM_ITEMS}
-          gridStartFrame={enumStart}
-          gridEndFrame={enumEnd}
-          topPx={200}
-          spotlightCenterY={1160}
+        {/* Band 3: Concise Callout below character */}
+        <HmkKineticCallout
+          title="تلاشِ آموخته‌شده"
+          subtitle="مغز فقط تو بحران حسِ زنده بودن داره"
+          placement="top-center"
+          accentColor="#EF4444"
+          startFrame={reframeStart}
+          endFrame={reframeEnd}
+          topPx={1085}
         />
 
-        {/* Band 3: Concise Callout below character */}
-        <AnticipatedPopWrapper startFrame={reframeStart} endFrame={reframeEnd}>
-          <HmkKineticCallout
-            title="تلاشِ آموخته‌شده"
-            subtitle="مغز فقط تو بحران حسِ زنده بودن داره"
-            placement="top-center"
-            accentColor="#EF4444"
-            startFrame={reframeStart}
-            endFrame={reframeEnd}
-            topPx={1085}
-          />
-        </AnticipatedPopWrapper>
+        {/* Pop-Out Spotlight + Corner-Dock Checklist */}
+        <PopOutAndCornerDockChecklist frame={frame} fps={fps} />
 
         {/* Band 3: 1-Question Therapeutic Rescuer below character */}
-        <AnticipatedPopWrapper startFrame={rescuerStart} endFrame={rescuerEnd}>
-          <HmkTherapeuticRescuer
-            startFrame={rescuerStart}
-            endFrame={rescuerEnd}
-            top={1060}
-            question="کجا از ترسِ روزمرگی رها کردی؟"
-          />
-        </AnticipatedPopWrapper>
+        <HmkTherapeuticRescuer
+          startFrame={rescuerStart}
+          endFrame={rescuerEnd}
+          top={1060}
+          question="کجا از ترسِ روزمرگی رها کردی؟"
+        />
 
         {/* Band 4: Short 3-6 word Captions + Brand Badge */}
         <HmkCaptionTrack
