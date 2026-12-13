@@ -435,40 +435,45 @@ const CommentBubbleProp: React.FC = () => {
 
 export const ReelEp14_BarnumForYou_60s: React.FC = () => {
   const frame = useCurrentFrame();
-  const envArr = (envData as { envelope: number[] }).envelope;
-  const mouthOpen = envArr[Math.min(frame, envArr.length - 1)] ?? 0;
   const actorTransform = getIllusionOfLifeActorTransform(frame);
 
   return (
     <AbsoluteFill style={{ backgroundColor: frame < SNAP_BREAK_FRAME ? "#140E05" : "#05070B" }}>
       <style>{HMK_V2_FONT_CSS}</style>
 
-      <HmkSceneStageV2 cuts={CAMERA_CUTS} accentColor={frame < SNAP_BREAK_FRAME ? "#FBBF24" : "#38BDF8"}>
+      <HmkSceneStageV2
+        cameraMode="gentle_drift"
+        cameraCuts={CAMERA_CUTS}
+        actorKeyframes={ACTOR_KEYFRAMES}
+      >
         <div
           style={{
             position: "absolute",
             left: 140,
             top: 233,
             width: 800,
-            height: 1120,
-            transform: `scale(0.78) ${actorTransform}`,
-            transformOrigin: "center bottom",
+            height: 1020,
+            transform: actorTransform,
+            transformOrigin: "50% 88%",
           }}
         >
-          <HmkActorRigV2 keyframes={ACTOR_KEYFRAMES} mouthOpen={mouthOpen} />
+          <HmkActorRigV2
+            keyframes={ACTOR_KEYFRAMES}
+            audioEnvelope={envData}
+            scale={0.78}
+          />
         </div>
       </HmkSceneStageV2>
 
+      <HmkBrandSignatureHook
+        brandText="HAMIDHMK.IR"
+        accentChars={5}
+        hookFrames={42}
+        outroFrames={30}
+      />
+
       <GoldenTrapAmbientProp />
       <SnapBreakFlashProp />
-
-      {frame < 250 && (
-        <HmkBrandSignatureHook
-          hookLine="این ویدیو رو رد نکن؛ دقیقاً برای توئه"
-          startFrame={0}
-          endFrame={105}
-        />
-      )}
 
       {frame >= SNAP_BREAK_FRAME && frame <= 368 && (
         <HmkKineticCallout
