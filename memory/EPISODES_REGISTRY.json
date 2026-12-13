@@ -259,6 +259,23 @@
       "driveUrl": "https://drive.google.com/file/d/1f8WLeyvK3QYZ1mA49K8vB6hkvlzVUQB7/view",
       "igMediaId": "17994856695074066",
       "igUrl": "https://www.instagram.com/reel/Dg5BB0HpLdB/"
+    },
+    {
+      "episode": "ep20",
+      "episode_number": 20,
+      "compositionId": "Ep20-PerfectionismTrap",
+      "title": "تلهٔ کمال‌گراییِ پنهان — چرا آدم‌های باهوش تو نقطه‌شروع گیر می‌کنن؟",
+      "durationSec": 71.05,
+      "frames": 2132,
+      "fps": 30,
+      "voice": "Gemini TTS Iapetus (fa-IR, Tehran colloquial + explicit diacritics) -> RVC HMK_v3 -> Studio Mic EQ -> sfx_engine",
+      "storytelling_model": "V3.2 Dark Gray Stage + Bold Central Heart Light + Actor Stage Movement Illuminating Elements + Pop-Out Checklist + 1-Question Rescuer",
+      "source_tsx": "src/Ep20_PerfectionismTrap.tsx",
+      "sfx_cues_json": "src/ep20_perfectionism_sfx_cues.json",
+      "env_json": "src/ep20_perfectionism_env.json",
+      "audioDriveId": "1kDz5s0I1TtZhAkYYL3jCrtWPIC-PYB8B",
+      "publishType": "TRIAL_REEL",
+      "status": "rendering"
     }
   ]
 }
