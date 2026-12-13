@@ -1,0 +1,283 @@
+import { StoryboardPlan } from "./schema";
+
+export const ep19FutureFakingDefStoryboardPlan: StoryboardPlan = {
+  id: "sb-ep19-future-faking-def-v3",
+  episodeRef: "ep19_future_faking_def",
+  knowledgeConceptId: "future-faking-definition",
+  fps: 30,
+  totalDurationSec: 36.86,
+  totalFrames: 1106,
+  aspectRatio: "9:16",
+  scenes: [
+    {
+      sceneId: "ep19-scene-1-mirage-promises-hook",
+      index: 0,
+      titleFa: "قلاب: وعده‌های قشنگی که هرگز نمی‌آیند",
+      titleEn: "Hook: Sweet Future Promises That Never Arrive",
+      startSec: 0.0,
+      endSec: 9.61,
+      durationSec: 9.61,
+      narrativeGoal:
+        "Hook the viewer immediately with three familiar future promises that dissolve into unfulfilled reality.",
+      knowledgeNodeIds: ["node-future-faking-hook", "node-unfulfilled-promises"],
+      metaphorIds: ["metaphor-future-mirage-arc"],
+      shotSize: "MCU",
+      cameraPosition: {
+        angle: "eye-level centered",
+        movement: "slow_drift_in",
+        focalTarget: "golden glowing heart and 3 future-promise mirage nodes",
+        zoomRange: [1.0, 1.02],
+      },
+      characterState: {
+        emotion: "anxious",
+        handPose: "temple",
+        heartColorHex: "#FBBF24",
+        heartGlow: 0.94,
+        stageX: 0,
+        stageY: 0,
+        facingDeg: 0,
+        spineBendDeg: -2,
+      },
+      primaryMotion:
+        "Three warm golden promise nodes ignite sequentially above the centered actor, then crack to crimson as reality hits.",
+      secondaryMotion:
+        "Heart glow pulses steadily in charcoal studio void.",
+      muteTestAction:
+        "Even muted, the 3 golden nodes turning dashed crimson convey broken future promises.",
+      props: ["HmkBrandSignatureHook", "FutureMirageArc"],
+      lighting: {
+        keyLightColor: "#94A3B8",
+        rimLightIntensity: 0.72,
+        ambientFilterOpacity: 0.3,
+        mood: "intimate_tension",
+      },
+      audioGoal: {
+        voiceoverIntent: "Bittersweet longing on promises, then sobering pause on reality",
+        sfxCueCategory: "brand_pulse_and_lock_click",
+        musicBedMood: "theme_intimacy_tension",
+      },
+      subtitles: {
+        captionCueIndices: [0, 1, 2, 3, 4],
+        kineticPunchTextFa: "وعده‌فروشیِ آینده",
+      },
+      entryPoint: "Brand signature compass opens into 3 future-promise nodes",
+      exitPoint: "Nodes fracture into crimson before definition reframe",
+    },
+    {
+      sceneId: "ep19-scene-2-definition-callout",
+      index: 1,
+      titleFa: "تعریف: وعده‌فروشیِ آینده (فیوچرفیکینگ)",
+      titleEn: "Definition: Future Faking in Psychology",
+      startSec: 10.05,
+      endSec: 16.32,
+      durationSec: 6.27,
+      narrativeGoal:
+        "Name the pattern clearly in Persian as وعده‌فروشیِ آینده with a single reference to Future Faking.",
+      knowledgeNodeIds: ["node-future-faking-definition"],
+      metaphorIds: ["metaphor-mirage-ring"],
+      shotSize: "MCU",
+      cameraPosition: {
+        angle: "eye-level steady",
+        movement: "subtle_hold",
+        focalTarget: "actor golden heart and amber mirage ring",
+        zoomRange: [1.0, 1.01],
+      },
+      characterState: {
+        emotion: "explaining",
+        handPose: "open",
+        heartColorHex: "#F59E0B",
+        heartGlow: 0.9,
+        stageX: 0,
+        stageY: 0,
+        facingDeg: 3,
+        spineBendDeg: 0,
+      },
+      primaryMotion:
+        "An amber mirage ring orbits the chest as the concise definition callout enters in Band 3.",
+      secondaryMotion:
+        "Cool slate ambient particles drift calmly while the golden heart stays the focal beacon.",
+      muteTestAction:
+        "Even muted, the callout clearly names وعده‌فروشیِ آینده.",
+      props: ["FutureMirageRing"],
+      lighting: {
+        keyLightColor: "#94A3B8",
+        rimLightIntensity: 0.7,
+        ambientFilterOpacity: 0.28,
+        mood: "cognitive_focus",
+      },
+      audioGoal: {
+        voiceoverIntent: "Clear analytical naming of the concept",
+        sfxCueCategory: "whoosh",
+        musicBedMood: "theme_inner_conflict",
+      },
+      subtitles: {
+        captionCueIndices: [5, 6, 7],
+        kineticPunchTextFa: "وعده‌فروشیِ آینده",
+      },
+      entryPoint: "Transition from broken hook nodes into clear definition",
+      exitPoint: "Hand opens toward 3-part mechanism enumeration",
+    },
+    {
+      sceneId: "ep19-scene-3-mechanism-enum",
+      index: 2,
+      titleFa: "مکانیزم: آیندهٔ ساختگی برای نگه‌داشتن در حال",
+      titleEn: "Mechanism: Fake Future to Control the Present",
+      startSec: 16.75,
+      endSec: 26.07,
+      durationSec: 9.32,
+      narrativeGoal:
+        "Show the 3-step mechanism: fake sweet future -> keeping you in a broken present -> not for action, just so you don't leave.",
+      knowledgeNodeIds: ["node-fake-future", "node-present-control", "node-exit-prevention"],
+      metaphorIds: ["metaphor-dynamic-enum-mechanism"],
+      shotSize: "MCU",
+      cameraPosition: {
+        angle: "eye-level analytical",
+        movement: "slow_drift_in",
+        focalTarget: "Band 1 enumeration grid and Band 3 spotlight card",
+        zoomRange: [1.0, 1.02],
+      },
+      characterState: {
+        emotion: "explaining",
+        handPose: "open",
+        heartColorHex: "#FBBF24",
+        heartGlow: 0.9,
+        stageX: 0,
+        stageY: 0,
+        facingDeg: -2,
+        spineBendDeg: 0,
+      },
+      primaryMotion:
+        "Dynamic enumeration displays 3 mechanism cards in Band 1 and spotlights each in Band 3 on exact cue onsets.",
+      secondaryMotion:
+        "Subtle hand gestures follow vocal cadence.",
+      muteTestAction:
+        "Even muted, the 3 numbered mechanism cards clearly show the trap.",
+      props: ["HmkDynamicEnumeration"],
+      lighting: {
+        keyLightColor: "#94A3B8",
+        rimLightIntensity: 0.72,
+        ambientFilterOpacity: 0.28,
+        mood: "cognitive_focus",
+      },
+      audioGoal: {
+        voiceoverIntent: "Firm, revealing cadence exposing the real motive",
+        sfxCueCategory: "ui_tick",
+        musicBedMood: "theme_inner_conflict",
+      },
+      subtitles: {
+        captionCueIndices: [8, 9, 10, 11],
+        kineticPunchTextFa: "فقط برایِ اینکه نری!",
+      },
+      entryPoint: "Enum grid reveals all 3 steps in Band 1",
+      exitPoint: "Final card resolves before 1-question therapeutic rescuer",
+    },
+    {
+      sceneId: "ep19-scene-4-therapeutic-rescuer",
+      index: 3,
+      titleFa: "سؤالِ درمانگر: با کدوم وعده موندگار شدی؟",
+      titleEn: "Therapeutic Rescuer: Which Promise Kept You Staying?",
+      startSec: 26.53,
+      endSec: 31.21,
+      durationSec: 4.68,
+      narrativeGoal:
+        "Deliver strictly one piercing clinical reflection question to anchor personal awareness.",
+      knowledgeNodeIds: ["node-personal-anchor-question"],
+      metaphorIds: ["metaphor-therapeutic-rescuer"],
+      shotSize: "MCU",
+      cameraPosition: {
+        angle: "eye-level direct",
+        movement: "subtle_hold",
+        focalTarget: "golden heart and Band 3 rescuer question card",
+        zoomRange: [1.0, 1.01],
+      },
+      characterState: {
+        emotion: "clarity",
+        handPose: "heart",
+        heartColorHex: "#FBBF24",
+        heartGlow: 0.98,
+        stageX: 0,
+        stageY: 0,
+        facingDeg: 0,
+        spineBendDeg: 0,
+      },
+      primaryMotion:
+        "Hand rests gently over the glowing golden heart as the single therapeutic question enters cleanly below.",
+      secondaryMotion:
+        "Warm golden heart glow intensifies steadily.",
+      muteTestAction:
+        "Even muted, hand-on-heart posture and single question card command reflection.",
+      props: ["HmkTherapeuticRescuer"],
+      lighting: {
+        keyLightColor: "#FDE68A",
+        rimLightIntensity: 0.78,
+        ambientFilterOpacity: 0.24,
+        mood: "clarity_gold",
+      },
+      audioGoal: {
+        voiceoverIntent: "Warm, grounded, piercing clinical question",
+        sfxCueCategory: "clarity_chime",
+        musicBedMood: "theme_clarity_release",
+      },
+      subtitles: {
+        captionCueIndices: [12, 13],
+        kineticPunchTextFa: "با کدوم وعده موندی؟",
+      },
+      entryPoint: "Clarity chime accompanies hand-on-heart transition",
+      exitPoint: "Rescuer exits cleanly before CTA seamless loop",
+    },
+    {
+      sceneId: "ep19-scene-5-cta-loop",
+      index: 4,
+      titleFa: "حلقهٔ پایانی: فالو و برگشتِ بی‌وقفه به قلاب",
+      titleEn: "Seamless Loop: Follow CTA Bridging Back to 0.0s",
+      startSec: 31.63,
+      endSec: 36.86,
+      durationSec: 5.23,
+      narrativeGoal:
+        "Deliver follow CTA and bridge seamlessly back into the opening promises at 0.0s.",
+      knowledgeNodeIds: ["node-loop-cta"],
+      metaphorIds: ["metaphor-brand-bookend"],
+      shotSize: "MCU",
+      cameraPosition: {
+        angle: "eye-level centered",
+        movement: "slow_drift_out",
+        focalTarget: "golden heart and HAMIDHMK.IR brand badge",
+        zoomRange: [1.01, 1.0],
+      },
+      characterState: {
+        emotion: "anxious",
+        handPose: "temple",
+        heartColorHex: "#FBBF24",
+        heartGlow: 0.94,
+        stageX: 0,
+        stageY: 0,
+        facingDeg: 0,
+        spineBendDeg: -1,
+      },
+      primaryMotion:
+        "Brand badge glows brightly as actor returns smoothly to opening pose for an invisible loop.",
+      secondaryMotion:
+        "Subtle breathing motion continues uninterrupted across loop boundary.",
+      muteTestAction:
+        "Even muted, glowing brand badge signals clean loop bookend.",
+      props: ["HmkBrandBadgeV2"],
+      lighting: {
+        keyLightColor: "#94A3B8",
+        rimLightIntensity: 0.72,
+        ambientFilterOpacity: 0.3,
+        mood: "intimate_tension",
+      },
+      audioGoal: {
+        voiceoverIntent: "Inviting follow CTA into cliffhanger loop bridge",
+        sfxCueCategory: "whoosh",
+        musicBedMood: "theme_intimacy_tension",
+      },
+      subtitles: {
+        captionCueIndices: [14, 15],
+        kineticPunchTextFa: "HAMIDHMK.IR",
+      },
+      entryPoint: "Brand badge illuminates",
+      exitPoint: "Seamless cut back to 0.0s promise hook",
+    },
+  ],
+};
