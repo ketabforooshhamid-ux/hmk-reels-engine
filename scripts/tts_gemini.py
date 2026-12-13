@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Free-tier Gemini TTS (Charon) client using Google AI Studio GEMINI_API_KEY.
+Free-tier Gemini TTS (Iapetus) client using Google AI Studio GEMINI_API_KEY.
 Replaces paid Google Cloud TTS so GitHub Actions runs with zero billing/card required.
 """
 import argparse
@@ -19,11 +19,11 @@ API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:gener
 
 
 def main():
-    p = argparse.ArgumentParser(description="Generate Persian TTS WAV via free Gemini API (Charon)")
+    p = argparse.ArgumentParser(description="Generate Persian TTS WAV via free Gemini API (Iapetus)")
     p.add_argument("--text", default="", help="Text to synthesize")
     p.add_argument("--text-file", default="", help="Optional UTF-8 text file to synthesize")
     p.add_argument("--output-wav", required=True, help="Output 44.1kHz mono WAV path")
-    p.add_argument("--voice", default="Charon", help="Gemini prebuilt voice name (default: Charon)")
+    p.add_argument("--voice", default="Iapetus", help="Gemini prebuilt voice name (default: Iapetus)")
     p.add_argument("--model", default="gemini-2.5-flash-preview-tts", help="Gemini TTS model ID")
     p.add_argument(
         "--style-prompt",
@@ -91,6 +91,7 @@ def main():
         if "wav" in mime.lower():
             tmp_path.write_bytes(raw_bytes)
         else:
+            # Gemini returns raw signed 16-bit little-endian PCM @ 24kHz mono
             with wave.open(str(tmp_path), "wb") as wf:
                 wf.setnchannels(1)
                 wf.setsampwidth(2)
@@ -107,7 +108,6 @@ def main():
         tmp_path.unlink(missing_ok=True)
 
     print(f"DONE: Gemini TTS ({args.voice}) -> {out_wav}")
-
 
 if __name__ == "__main__":
     main()
