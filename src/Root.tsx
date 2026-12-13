@@ -64,6 +64,8 @@ const EP14_FPS = 30;
 const EP15_TOTAL_FRAMES = 1724;
 const EP15_FPS = 30;
 
+import { ReelEp16DeyMahiRuminationRoot } from "./ReelEp16_DeyMahiRumination_60s";
+
 export const RemotionRoot: React.FC = () => {
   return (
     <>
@@ -90,6 +92,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Test-Hmk3-DynamicEnum-Pulse" component={TestPhaseB1DynamicEnum} durationInFrames={TEST_B1_TOTAL_FRAMES} fps={TEST_B1_FPS} width={1080} height={1920} />
       <Composition id="Ep16-DomesticViolenceRiskBias" component={Ep16_DomesticViolenceRiskBias} durationInFrames={EP16_TOTAL_FRAMES} fps={EP16_FPS} width={1080} height={1920} />
       <Composition id="Ep17-PermissionForViolence" component={Ep17_PermissionForViolence} durationInFrames={EP17_TOTAL_FRAMES} fps={EP17_FPS} width={1080} height={1920} />
+      <ReelEp16DeyMahiRuminationRoot />
     </>
   );
 };
