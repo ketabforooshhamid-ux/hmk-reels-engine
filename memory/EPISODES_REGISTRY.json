@@ -237,6 +237,24 @@
       "status": "published_trial_reel",
       "igMediaId": "18136501930705162",
       "igUrl": "https://www.instagram.com/reel/Dg42PAWw9kv/"
+    },
+    {
+      "episode": "ep18",
+      "episode_number": 18,
+      "compositionId": "Ep18-AzarMahiBurnout",
+      "title": "آذرماهی‌ها به تنوع‌طلبی معروفن، اما یه رازِ تلخ دارن (اعتیاد به دوپامین و نشخوار ذهنی)",
+      "durationSec": 84.2,
+      "frames": 2526,
+      "fps": 30,
+      "voice": "Gemini TTS Iapetus (fa-IR, Tehran colloquial) -> RVC HMK_v3 -> Studio Mic EQ -> sfx_engine",
+      "storytelling_model": "V3.2 Charcoal Heart 4-Band Layout + Sweeping Folk-Belief Hook + DopamineEscalationArc + Dynamic 3-Sign Enumeration + 1-Question Therapeutic Rescuer + Seamless Loop",
+      "source_tsx": "src/Ep18_AzarMahiBurnout.tsx",
+      "storyboard_ts": "src/storyboard/ep18AzarMahiStoryboard.ts",
+      "sfx_cues_json": "src/ep18_azarmahi_sfx_cues.json",
+      "env_json": "src/ep18_azarmahi_env.json",
+      "audioDriveId": "1VTx1ojiwdLuS1-DumDNX6DqRTwLPuPjN",
+      "publishType": "TRIAL_REEL",
+      "status": "rendering"
     }
   ]
 }
