@@ -26,21 +26,21 @@ if [ ! -x "${RVC_VENV}/bin/python" ]; then
   "${RVC_VENV}/bin/pip" install --no-cache-dir \
     "numpy<2" "faiss-cpu>=1.8.0" "librosa>=0.10.2,<0.11" "einops>=0.8.0" \
     "ffmpeg-python>=0.2.0" "av>=13.0.0" "scipy" "soundfile" \
-    "transformers>=4.40.0" "safetensors" "praat-parselmouth" "pyworld" "torchcrepe"
+    "transformers>=4.40.0,<4.50.0" "safetensors" "praat-parselmouth" "pyworld" "torchcrepe"
 fi
 
 echo "[3/4] Checking RVC base weights (hubert_base & rmvpe.pt)..."
 mkdir -p "${RVC_REPO}/assets/rmvpe" "${RVC_REPO}/assets/hubert_base"
 if [ ! -f "${RVC_REPO}/assets/rmvpe/rmvpe.pt" ]; then
-  curl -fsSL "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/rmvpe.pt" \
+  curl -fsSL -L "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/rmvpe.pt" \
     -o "${RVC_REPO}/assets/rmvpe/rmvpe.pt"
 fi
-if [ ! -f "${RVC_REPO}/assets/hubert_base/model.safetensors" ]; then
-  curl -fsSL "https://huggingface.co/facebook/hubert-base-ls960/resolve/main/config.json" \
+if [ ! -f "${RVC_REPO}/assets/hubert_base/pytorch_model.bin" ]; then
+  curl -fsSL -L "https://huggingface.co/facebook/hubert-base-ls960/resolve/main/config.json" \
     -o "${RVC_REPO}/assets/hubert_base/config.json"
-  curl -fsSL "https://huggingface.co/facebook/hubert-base-ls960/resolve/main/model.safetensors" \
-    -o "${RVC_REPO}/assets/hubert_base/model.safetensors"
-  curl -fsSL "https://huggingface.co/facebook/hubert-base-ls960/resolve/main/preprocessor_config.json" \
+  curl -fsSL -L "https://huggingface.co/facebook/hubert-base-ls960/resolve/main/pytorch_model.bin" \
+    -o "${RVC_REPO}/assets/hubert_base/pytorch_model.bin"
+  curl -fsSL -L "https://huggingface.co/facebook/hubert-base-ls960/resolve/main/preprocessor_config.json" \
     -o "${RVC_REPO}/assets/hubert_base/preprocessor_config.json"
 fi
 
@@ -54,8 +54,13 @@ if [ ! -f "${MODEL_DIR}/${MODEL_NAME}.pth" ]; then
       --dir "${MODEL_DIR}" \
       --clobber
   else
-    echo "ERROR: ${MODEL_DIR}/${MODEL_NAME}.pth not found and 'gh' CLI unavailable." >&2
-    exit 1
+    curl -fsSL -L \
+      -A "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)" \
+      "https://github.com/${REPO_SLUG}/releases/download/${RELEASE_TAG}/${MODEL_NAME}_model.zip" \
+      -o "${MODEL_DIR}/${MODEL_NAME}_model.zip"
+  fi
+  if [ -f "${MODEL_DIR}/${MODEL_NAME}_model.zip" ] && [ ! -f "${MODEL_DIR}/${MODEL_NAME}.pth" ]; then
+    unzip -o "${MODEL_DIR}/${MODEL_NAME}_model.zip" -d "${MODEL_DIR}"
   fi
 fi
 
