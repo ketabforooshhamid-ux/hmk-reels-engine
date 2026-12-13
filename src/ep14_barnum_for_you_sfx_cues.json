@@ -1,0 +1,52 @@
+[
+  {
+    "frame": 4,
+    "type": "sub_boom",
+    "gain": 0.45
+  },
+  {
+    "frame": 59,
+    "type": "riser",
+    "gain": 0.4
+  },
+  {
+    "frame": 170,
+    "type": "heartbeat",
+    "gain": 0.5
+  },
+  {
+    "frame": 266,
+    "type": "lock_click",
+    "gain": 0.85
+  },
+  {
+    "frame": 380,
+    "type": "whoosh",
+    "gain": 0.6
+  },
+  {
+    "frame": 515,
+    "type": "whoosh",
+    "gain": 0.6
+  },
+  {
+    "frame": 633,
+    "type": "chime",
+    "gain": 0.55
+  },
+  {
+    "frame": 850,
+    "type": "lock_click",
+    "gain": 0.6
+  },
+  {
+    "frame": 1048,
+    "type": "chime",
+    "gain": 0.65
+  },
+  {
+    "frame": 1104,
+    "type": "whoosh",
+    "gain": 0.55
+  }
+]

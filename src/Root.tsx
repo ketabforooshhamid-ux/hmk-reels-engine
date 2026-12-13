@@ -1,3 +1,4 @@
+import { ReelEp14BarnumForYouRoot } from "./ReelEp14_BarnumForYou_60s";
 import { ReelEp14_PeoplePleasing_60s, EP14_FPS, EP14_TOTAL_FRAMES } from "./ReelEp14_PeoplePleasing_60s";
 import { ReelEp13_ProtestBehavior_60s, EP13_FPS, EP13_TOTAL_FRAMES } from "./ReelEp13_ProtestBehavior_60s";
 import { ReelEp12_FaleHame_60s, EP12_FPS, EP12_TOTAL_FRAMES } from "./ReelEp12_FaleHame_60s";
@@ -40,6 +41,7 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
       />
       <ReelBreadcrumbingV22Root />
+      <ReelEp14BarnumForYouRoot />
       <ReelSabotageV2Root />
       <ReelRuminationRoot />
       <MvpStageTestRoot />
