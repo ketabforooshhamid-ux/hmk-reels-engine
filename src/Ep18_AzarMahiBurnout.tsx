@@ -52,7 +52,7 @@ export const EP18_CAPTION_CUES: CaptionCue[] = [
 
 const EP18_ACTING_CLIPS = compileStoryboardActingClips(ep18AzarMahiStoryboardPlan);
 const EP18_BUNDLE = compileCinematographyBundle(ep18AzarMahiStoryboardPlan, EP18_CAPTION_CUES);
-const EP18_CAMERA_CUTS = compileFramingToCameraCuts(EP18_BUNDLE.framingProfiles);
+const EP18_NARRATIVE_CAMERA_CUTS = compileFramingToCameraCuts(EP18_BUNDLE.framingProfiles);
 
 const f = (sec: number) => Math.round(sec * EP18_FPS);
 
@@ -238,7 +238,7 @@ export const Ep18_AzarMahiBurnout: React.FC = () => {
       <style>{HMK_V2_FONT_CSS}</style>
 
       <HmkSceneStageV2
-        cameraCuts={EP18_CAMERA_CUTS}
+        cameraCuts={EP18_NARRATIVE_CAMERA_CUTS}
         actorKeyframes={EP18_ACTOR_KEYFRAMES}
         cameraMode="gentle_drift"
         stageTheme="charcoal_heart"
