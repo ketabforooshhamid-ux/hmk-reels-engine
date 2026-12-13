@@ -1,13 +1,6 @@
-import { ReelEp13_EffortIllusion_60s, EP13_ILLUSION_FPS, EP13_ILLUSION_TOTAL_FRAMES } from "./ReelEp13_EffortIllusion_60s";
 import { ReelEp14_PeoplePleasing_60s, EP14_FPS, EP14_TOTAL_FRAMES } from "./ReelEp14_PeoplePleasing_60s";
 import { ReelEp13_ProtestBehavior_60s, EP13_FPS, EP13_TOTAL_FRAMES } from "./ReelEp13_ProtestBehavior_60s";
-import { ReelEp12_ReconditioningEffort_60s, EP12_RECONDITIONING_FPS, EP12_RECONDITIONING_TOTAL_FRAMES } from "./ReelEp12_ReconditioningEffort_60s";
 import { ReelEp12_FaleHame_60s, EP12_FPS, EP12_TOTAL_FRAMES } from "./ReelEp12_FaleHame_60s";
-import { ReelEp11_RuminationVsIndustriousness_60s, EP11_RUMINATION_FPS, EP11_RUMINATION_TOTAL_FRAMES } from "./ReelEp11_RuminationVsIndustriousness_60s";
-import { ReelEp10_MartyrdomEffect_60s, EP10_MARTYRDOM_FPS, EP10_MARTYRDOM_TOTAL_FRAMES } from "./ReelEp10_MartyrdomEffect_60s";
-import { ReelEp9_WindfallVsEarned_60s, EP9_WINDFALL_FPS, EP9_WINDFALL_TOTAL_FRAMES } from "./ReelEp9_WindfallVsEarned_60s";
-import { ReelEp8_GoodVsDumbFriction_60s, EP8_FRICTION_FPS, EP8_FRICTION_TOTAL_FRAMES } from "./ReelEp8_GoodVsDumbFriction_60s";
-import { ReelEp4_EffortParadox_60s, EP4_EFFORT_FPS, EP4_EFFORT_TOTAL_FRAMES } from "./ReelEp4_EffortParadox_60s";
 import { ReelEp11_FixerSyndrome_60s, EP11_FPS, EP11_TOTAL_FRAMES } from "./ReelEp11_FixerSyndrome_60s";
 import { ReelEp10_MindReadingLie_60s, EP10_FPS, EP10_TOTAL_FRAMES } from "./ReelEp10_MindReadingLie_60s";
 import { ReelEp9_LoveBombingDef_60s, EP9_FPS, EP9_TOTAL_FRAMES } from "./ReelEp9_LoveBombingDef_60s";
@@ -32,6 +25,8 @@ import { MvpStageTestRoot } from "./MvpStageTest12s";
 import { ReelRuminationRoot } from "./ReelRumination60s";
 import { ReelSabotageV2Root } from "./ReelSabotageV2_60s";
 import { ReelBreadcrumbingV22Root } from "./ReelBreadcrumbingV22_60s";
+
+import { ReelEp15_FortuneTelling_60s, EP15_FPS, EP15_TOTAL_FRAMES } from "./ReelEp15_FortuneTelling_60s";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -103,43 +98,11 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
       />
-      <Composition
-        id="Reel-Ep4-EffortParadox-60s"
-        component={ReelEp4_EffortParadox_60s}
-        durationInFrames={EP4_EFFORT_TOTAL_FRAMES}
-        fps={EP4_EFFORT_FPS}
-        width={1080}
-        height={1920}
-      />
-      <Composition
-        id="Reel-Ep8-GoodVsDumbFriction-60s"
-        component={ReelEp8_GoodVsDumbFriction_60s}
-        durationInFrames={EP8_FRICTION_TOTAL_FRAMES}
-        fps={EP8_FRICTION_FPS}
-        width={1080}
-        height={1920}
-      />
-      <Composition
-        id="Reel-Ep9-WindfallVsEarned-60s"
-        component={ReelEp9_WindfallVsEarned_60s}
-        durationInFrames={EP9_WINDFALL_TOTAL_FRAMES}
-        fps={EP9_FPS}
-        width={1080}
-        height={1920}
-      />
-      <Composition
-        id="Reel-Ep10-MartyrdomEffect-60s"
-        component={ReelEp10_MartyrdomEffect_60s}
-        durationInFrames={EP10_MARTYRDOM_TOTAL_FRAMES}
-        fps={EP10_MARTYRDOM_FPS}
-        width={1080}
-        height={1920}
-      />
-      <Composition
-        id="Reel-Ep11-RuminationIndustriousness-60s"
-        component={ReelEp11_RuminationVsIndustriousness_60s}
-        durationInFrames={EP11_RUMINATION_TOTAL_FRAMES}
-        fps={EP11_RUMINATION_FPS}
+            <Composition
+        id="Reel-Ep13-ProtestBehavior-60s"
+        component={ReelEp13_ProtestBehavior_60s}
+        durationInFrames={EP13_TOTAL_FRAMES}
+        fps={EP13_FPS}
         width={1080}
         height={1920}
       />
@@ -152,22 +115,6 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
       />
       <Composition
-        id="Reel-Ep12-ReconditioningEffort-60s"
-        compositionent={ReelEp12_ReconditioningEffort_60s}
-        durationInFrames={EP12_RECONDITIONING_TOTAL_FRAMES}
-        fps={EP12_RECONDITIONING_FPS}
-        width={1080}
-        height={1920}
-      />
-      <Composition
-        id="Reel-Ep13-ProtestBehavior-60s"
-        component={ReelEp13_ProtestBehavior_60s}
-        durationInFrames={EP13_TOTAL_FRAMES}
-        fps={EP13_FPS}
-        width={1080}
-        height={1920}
-      />
-      <Composition
         id="Reel-Ep14-PeoplePleasing-60s"
         component={ReelEp14_PeoplePleasing_60s}
         durationInFrames={EP14_TOTAL_FRAMES}
@@ -176,10 +123,10 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
       />
       <Composition
-        id="Reel-Ep13-EffortIllusion-60s"
-        component={ReelEp13_EffortIllusion_60s}
-        durationInFrames={EP13_ILLUSION_TOTAL_FRAMES}
-        fps={EP13_ILLUSION_FPS}
+        id="Reel-Ep15-FortuneTelling-60s"
+        component={ReelEp15_FortuneTelling_60s}
+        durationInFrames={EP15_TOTAL_FRAMES}
+        fps={EP15_FPS}
         width={1080}
         height={1920}
       />
