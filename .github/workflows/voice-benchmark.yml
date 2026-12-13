@@ -6,17 +6,20 @@ on:
       voices:
         description: "Comma-separated Gemini TTS voices to test"
         required: false
-        default: "Charon,Sadaltager,Umbriel,Achird,Orus,Iapetus"
+        default: "Iapetus"
       model:
         description: "Gemini TTS model"
         required: false
         default: "gemini-2.5-flash-preview-tts"
+      text:
+        description: "Optional Persian text to synthesize"
+        required: false
+        default: "یه زن ۳۵ ساله به دست داماد خانواده کشته می‌شه. مشکل اینه که مغز برای آرامش لحظه‌ای، خطر رو کوچیک می‌کنه."
 
 jobs:
   benchmark-voices:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -31,20 +34,18 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
 
-      - name: Generate Raw Gemini TTS Benchmark Voices
+      - name: Generate Raw Gemini TTS WAVs
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI || secrets.GEMINI_API_KEY }}
+          TTS_TEXT: ${{ inputs.text }}
         run: |
           if [ -z "${GEMINI_API_KEY}" ]; then
             echo "ERROR: Neither secrets.GEMINI nor secrets.GEMINI_API_KEY is set." >&2
             exit 1
           fi
           mkdir -p out_bench
-          cat << 'EOF' > out_bench/sample.txt
-          یه زن ۳۵ ساله به دست داماد خونواده کشته میشه. مشکل اینه که مغز برای آرامش لحظه‌ای، خطر رو کوچیک می‌کنه.
-          EOF
-
-          IFS=',' read -ra VOICE_LIST <<< "${{ inputs.voices || 'Charon,Sadaltager,Umbriel,Achird,Orus,Iapetus' }}"
+          python3 -c 'import os; from pathlib import Path; Path("out_bench/sample.txt").write_text(os.environ.get("TTS_TEXT", "").strip(), encoding="utf-8")'
+          IFS=',' read -ra VOICE_LIST <<< "${{ inputs.voices || 'Iapetus' }}"
           for RAW_V in "${VOICE_LIST[@]}"; do
             V="$(echo "$RAW_V" | xargs)"
             [ -z "$V" ] && continue
@@ -57,7 +58,7 @@ jobs:
           done
           ls -lh out_bench/
 
-      - name: Upload Raw Voice Benchmark WAVs
+      - name: Upload Raw Voice WAVs
         uses: actions/upload-artifact@v4
         with:
           name: voice-benchmark-wavs
