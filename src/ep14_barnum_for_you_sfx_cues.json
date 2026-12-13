@@ -1,52 +1,77 @@
-[
-  {
-    "frame": 4,
-    "type": "sub_boom",
-    "gain": 0.45
-  },
-  {
-    "frame": 59,
-    "type": "riser",
-    "gain": 0.4
-  },
-  {
-    "frame": 170,
-    "type": "heartbeat",
-    "gain": 0.5
-  },
-  {
-    "frame": 266,
-    "type": "lock_click",
-    "gain": 0.85
-  },
-  {
-    "frame": 380,
-    "type": "whoosh",
-    "gain": 0.6
-  },
-  {
-    "frame": 515,
-    "type": "whoosh",
-    "gain": 0.6
-  },
-  {
-    "frame": 633,
-    "type": "chime",
-    "gain": 0.55
-  },
-  {
-    "frame": 850,
-    "type": "lock_click",
-    "gain": 0.6
-  },
-  {
-    "frame": 1048,
-    "type": "chime",
-    "gain": 0.65
-  },
-  {
-    "frame": 1104,
-    "type": "whoosh",
-    "gain": 0.55
-  }
-]
+{
+  "episode": "ep14_barnum_for_you",
+  "ambient_bed_db": -31,
+  "heartbeat_segments": [],
+  "events": [
+    {
+      "cueIndex": 0,
+      "anchor": "start",
+      "offsetSec": 0.05,
+      "kind": "chime",
+      "gain_db": -22.5
+    },
+    {
+      "cueIndex": 1,
+      "anchor": "start",
+      "offsetSec": 0.0,
+      "kind": "ui_tick",
+      "gain_db": -22.5
+    },
+    {
+      "cueIndex": 3,
+      "anchor": "start",
+      "offsetSec": 0.0,
+      "kind": "ui_tick",
+      "gain_db": -22.0
+    },
+    {
+      "cueIndex": 4,
+      "anchor": "start",
+      "offsetSec": 0.0,
+      "kind": "lock_click",
+      "gain_db": -18.5
+    },
+    {
+      "cueIndex": 5,
+      "anchor": "start",
+      "offsetSec": 0.0,
+      "kind": "whoosh",
+      "gain_db": -21.5
+    },
+    {
+      "cueIndex": 6,
+      "anchor": "start",
+      "offsetSec": 0.0,
+      "kind": "whoosh",
+      "gain_db": -21.5
+    },
+    {
+      "cueIndex": 7,
+      "anchor": "start",
+      "offsetSec": 0.0,
+      "kind": "clarity_chime",
+      "gain_db": -21.5
+    },
+    {
+      "cueIndex": 9,
+      "anchor": "start",
+      "offsetSec": 0.0,
+      "kind": "ui_tick",
+      "gain_db": -22.0
+    },
+    {
+      "cueIndex": 10,
+      "anchor": "start",
+      "offsetSec": 0.0,
+      "kind": "chime",
+      "gain_db": -21.5
+    },
+    {
+      "cueIndex": 11,
+      "anchor": "start",
+      "offsetSec": 0.0,
+      "kind": "whoosh",
+      "gain_db": -22.5
+    }
+  ]
+}
