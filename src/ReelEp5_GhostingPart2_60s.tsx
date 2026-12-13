@@ -259,7 +259,7 @@ export const ReelEp5_GhostingPart2_60s: React.FC = () => {
       />
 
       <HmkCaptionTrack cues={CAPTION_CUES} audioEnvelope={ep5Envelope} />
-      <HmkBrandBadgeV2 handle="hamidhmk.ir" />
+      <HmkBrandBadgeV2 />
     </AbsoluteFill>
   );
 };

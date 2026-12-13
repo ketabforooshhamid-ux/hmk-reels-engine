@@ -78,11 +78,15 @@ const CAMERA_CUTS: CameraCut[] = [
 const ACTOR_KEYFRAMES: ActorV2Keyframe[] = [
   { frame: 0, emotion: "neutral", stageX: 0, stageY: 140, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: 0, heartGlow: 0.72 },
   { frame: 165, emotion: "neutral", stageX: -14, stageY: 142, facingDeg: 4, handPose: "reach", gazeX: 3, gazeY: 1, heartGlow: 0.62 },
+  // Act 2: Mirror Confession + Breadcrumb Shards + Distant Figure
   { frame: 300, emotion: "neutral", stageX: -58, stageY: 144, facingDeg: 14, handPose: "reach", gazeX: 10, gazeY: -2, heartGlow: 0.68 },
   { frame: 600, emotion: "neutral", stageX: -48, stageY: 146, facingDeg: 12, handPose: "closed", gazeX: 10, gazeY: 0, heartGlow: 0.54 },
+  // Act 3: Hard cut to Red Anxiety Sunk-Cost Trap
   { frame: 810, emotion: "anxious", stageX: 0, stageY: 148, facingDeg: -6, handPose: "fist", gazeX: -5, gazeY: -2, heartGlow: 0.94 },
   { frame: 1110, emotion: "anxious", stageX: -12, stageY: 150, facingDeg: 8, handPose: "temple", gazeX: 6, gazeY: 2, heartGlow: 0.98 },
+  // Act 4A: Tether Snap -> Warm Gold Explaining
   { frame: 1365, emotion: "explaining", stageX: -18, stageY: 140, facingDeg: 4, handPose: "open", gazeX: 2, gazeY: -2, heartGlow: 0.95 },
+  // Act 4B: Low-Angle Gold Clarity Release
   { frame: 1548, emotion: "clarity", stageX: 0, stageY: 132, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: -2, heartGlow: 1.0 },
   { frame: EP6_TOTAL_FRAMES, emotion: "clarity", stageX: 0, stageY: 132, facingDeg: 0, handPose: "open", gazeX: 0, gazeY: 0, heartGlow: 1.0 },
 ];
@@ -148,8 +152,10 @@ const SunkCostContrastCard: React.FC = () => {
 export const ReelEp6_BreadcrumbingPart2_60s: React.FC = () => {
   const frame = useCurrentFrame();
 
+  // Exact pixel-locked heart center on 1080x1920 stage
   const heartPos = getActorHeartPosition(frame, ACTOR_KEYFRAMES, ep6Envelope, 140, 410);
 
+  // Distant Figure appears ONLY for Act 2 breadcrumbing (295..805) and Act 4A snap moment (1310..1395)
   const ghostX = interpolate(frame, [300, 660, 805, 1310, 1395], [780, 825, 845, 845, 920], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -164,11 +170,13 @@ export const ReelEp6_BreadcrumbingPart2_60s: React.FC = () => {
   });
   const ghostOpacity = Math.max(act2Ghost, snapGhost);
 
+  // Breadcrumb shards appear strictly during Act 2 message/sticker lure (315..780)
   const crumbOpacity = interpolate(frame, [315, 355, 740, 780], [0, 0.92, 0.88, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
 
+  // Tether connects exact heart center to distant figure's cold glint when present, or snaps at 1365
   const tetherOpacity = Math.max(
     interpolate(frame, [320, 360, 765, 805], [0, 0.85, 0.82, 0], {
       extrapolateLeft: "clamp",
@@ -254,7 +262,7 @@ export const ReelEp6_BreadcrumbingPart2_60s: React.FC = () => {
       />
 
       <HmkCaptionTrack cues={CAPTION_CUES} audioEnvelope={ep6Envelope} />
-      <HmkBrandBadgeV2 handle="hamidhmk.ir" />
+      <HmkBrandBadgeV2 />
     </AbsoluteFill>
   );
 };

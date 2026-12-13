@@ -65,7 +65,7 @@ export const TestV28DyadicStage: React.FC = () => {
           <HmkActorRigV2 keyframes={KEYFRAMES} />
         </div>
       </HmkSceneStageV2>
-      <HmkBrandBadgeV2 handle="hamidhmk.ir" />
+      <HmkBrandBadgeV2 />
     </AbsoluteFill>
   );
 };

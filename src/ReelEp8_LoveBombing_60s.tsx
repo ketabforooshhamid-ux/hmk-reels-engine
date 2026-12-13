@@ -20,13 +20,13 @@ const CAMERA_CUTS: CameraCut[] = [
 ];
 
 const ACTOR_KEYFRAMES: ActorV2Keyframe[] = [
-  { frame: 0, emotion: "neutral", x: 540, y: 1030, scale: 1, facing: "front" },
-  { frame: 155, emotion: "explaining", x: 540, y: 1030, scale: 1, facing: "front", gesture: "openHands" },
-  { frame: 280, emotion: "anxious", x: 515, y: 1042, scale: 0.99, facing: "left", gesture: "clutchChest" },
-  { frame: 405, emotion: "anxious", x: 565, y: 1052, scale: 0.98, facing: "right", gesture: "reach" },
-  { frame: 552, emotion: "anxious", x: 540, y: 1056, scale: 0.98, facing: "front", gesture: "hunch" },
-  { frame: 640, emotion: "explaining", x: 540, y: 1040, scale: 1, facing: "front", gesture: "openHands" },
-  { frame: 806, emotion: "clarity", x: 540, y: 1026, scale: 1.01, facing: "front", gesture: "grounded" },
+  { frame: 0, emotion: "neutral", stageX: 0, stageY: 0, facingDeg: 0 },
+  { frame: 155, emotion: "explaining", stageX: 0, stageY: 0, facingDeg: 0, handPose: "open" },
+  { frame: 280, emotion: "anxious", stageX: -25, stageY: 12, facingDeg: -15, handPose: "closed" },
+  { frame: 405, emotion: "anxious", stageX: 25, stageY: 22, facingDeg: 15, handPose: "reach" },
+  { frame: 552, emotion: "anxious", stageX: 0, stageY: 26, facingDeg: 0, spineBendDeg: 14 },
+  { frame: 640, emotion: "explaining", stageX: 0, stageY: 10, facingDeg: 0, handPose: "open" },
+  { frame: 806, emotion: "clarity", stageX: 0, stageY: -4, facingDeg: 0, handPose: "open" },
 ];
 
 const CAPTION_CUES: CaptionCue[] = [
