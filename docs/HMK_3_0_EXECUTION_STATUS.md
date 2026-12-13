@@ -2,7 +2,7 @@
 
 - **Branch:** `feat/hmk-3.0` (branched from `main` at `7654b63068299747563dfcc9eb9c1e83615643ab`)
 - **Last Updated:** 2026-12-13
-- **Current Gate:** Phase 4 — Cinematography, Editing & Sound Narrative (**PASS**)
+- **Current Gate:** Phase 5 — Educational, Visual & Technical QA (**PASS**)
 
 ---
 
@@ -15,15 +15,6 @@
 | **Phase 1** | Global Creative Benchmark & Knowledge Engineering (`docs/GLOBAL_MOTION_BENCHMARK.md`, `docs/KNOWLEDGE_TO_VISUAL_SPEC.md`, `src/knowledge/`, `scripts/validate_knowledge.mjs`) | **PASS** | `a7f9fe7c07a846c371d0b4acd1c436c69979e61d` |
 | **Phase 2** | Storyboard Intelligence (`docs/HMK_STORYBOARD_SPEC.md`, `src/storyboard/`, `scripts/validate_storyboard.mjs`) | **PASS** | `05393a39a625c84212b361c0d5e80cd32ce6b77d` |
 | **Phase 3** | Character Acting Upgrade (`docs/HMK_CHARACTER_ACTING_SPEC.md`, `src/acting/`, `HmkActorRigV2.tsx`, `TestPhase3ActingShowcase.tsx`, `scripts/validate_acting.mjs`) | **PASS** | `40fedafebe94e4b3911fa71f8232e40ca225fdf8` |
-| **Phase 4** | Cinematography, Editing & Sound Narrative (`docs/HMK_CINEMATOGRAPHY_SOUND_SPEC.md`, `src/cinematography/`, `TestPhase4CinematographyShowcase.tsx`, `scripts/validate_phase4.mjs`) | **PASS** | Pending Phase 4 commit |
-
----
-
-## Phase 4 Verification Summary
-
-- `docs/HMK_CINEMATOGRAPHY_SOUND_SPEC.md`: **PASS**
-- `src/cinematography/` (`types.ts`, `cameraGrammar.ts`, `editingRhythm.ts`, `soundNarrative.ts`, `index.ts`): **PASS** (V3.1-safe framing profiles, `CameraCut[]` compiler, 4–6f pre-cue editorial lead, loop-bridge continuity, dynamic heartbeat BPM arc, silence drops, and `scripts/sfx_engine.py`-compatible cue-anchored sound plan).
-- `npm run build`: **PASS** (exit code `0`, `strict: true`, zero `skipLibCheck` / `any`)
-- `node scripts/validate_phase4.mjs`: **PASS** (all schema, V3.1 gentle-drift, pre-cue lead, sound-narrative `cueIndex` bounds, and `ep14StoryboardPlan` integration checks).
-- Render & Visual Inspection (`Test-Phase4-Cinematography-Showcase` frames 30, 180): **PASS**
-- Regression Render & QA (`Reel-Ep14-PeoplePleasing-60s` frame 15 + `qa_gate.py --v3`): **PASS** (`16 cues, 0 warnings`)
+| **Phase 4** | Cinematography, Editing & Sound Narrative (`docs/HMK_CINEMATOGRAPHY_SOUND_SPEC.md`, `src/cinematography/`, `TestPhase4CinematographyShowcase.tsx`, `scripts/validate_phase4.mjs`) | **PASS** | `a95bae5ede00bb535b17346daf1ebce61f966fd4` |
+| **Phase 5** | Educational, Visual & Technical QA (`docs/HMK_QUALITY_ASSURANCE_SPEC.md`, `docs/HMK_QUALITY_AUDIT_REPORT.md`, `src/qa/`, `scripts/validate_qa.mjs`) | **PASS** | Pending Phase 5 commit |
+| **Phase 6** | Pilot, Regression & Release Preparation | **READY TO START** | — |
