@@ -1,5 +1,7 @@
 import React from "react";
 import { Easing, interpolate, useCurrentFrame } from "remotion";
+import { evaluateActingState } from "./acting/behaviors";
+import { ActingTimelineClip } from "./acting/types";
 
 export type ActorEmotion =
   | "neutral"
@@ -124,7 +126,7 @@ const PRESETS: Record<ActorEmotion, PosePreset> = {
     heartRadius: 20,
     rimColor: "#FCA5A5",
     orbitSpread: 0.62, // Symbols press inward tightly
-    tremorAmp: 5.8,
+    tremorAmp: 2.3,
   },
   angry: {
     spineBendDeg: -4,
@@ -225,17 +227,6 @@ function illusionCurve(raw: number): number {
   return 1.05 - 0.05 * Easing.inOut(Easing.quad)(p);
 }
 
-function getPalpitationBounceY(frame: number, emA: ActorEmotion, emB: ActorEmotion, rawT: number): number {
-  const wA = emA === "anxious" ? 1 : emA === "angry" ? 0.7 : 0;
-  const wB = emB === "anxious" ? 1 : emB === "angry" ? 0.7 : 0;
-  const w = lerp(wA, wB, rawT);
-  if (w <= 0.01) return 0;
-  const cycle = (frame % 18) / 18;
-  const lub = Math.exp(-Math.pow((cycle - 0.14) / 0.085, 2));
-  const dub = 0.68 * Math.exp(-Math.pow((cycle - 0.36) / 0.085, 2));
-  return -w * (lub + dub) * 12.5;
-}
-
 function getTransition(
   frame: number,
   keyframes: ActorV2Keyframe[],
@@ -322,6 +313,7 @@ export interface HmkActorRigV2Props {
   audioEnvelope?: number[]; // V2.5: 30fps normalized 0..1 vocal energy
   scale?: number;
   showOrbitals?: boolean;
+  actingClips?: ActingTimelineClip[];
 }
 
 export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
@@ -329,11 +321,13 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
   audioEnvelope,
   scale = 1,
   showOrbitals = true,
+  actingClips,
 }) => {
   const frame = useCurrentFrame();
   const voiceEnergy = audioEnvelope
     ? Math.max(0, Math.min(1, audioEnvelope[frame] ?? 0))
     : 0;
+  const acting = evaluateActingState(frame, actingClips);
 
   // Overlapping action delays (Illusion of Life: Spine -> Head -> Arms -> Orbitals)
   const trBody = getTransition(frame, keyframes, 0, 26, true);
@@ -351,13 +345,15 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
   const oB = PRESETS[trOrbit.b.emotion];
 
   // Locomotion, weight transfer & stage blocking
-  const stageX = lerp(trBody.a.stageX ?? 0, trBody.b.stageX ?? 0, trBody.t);
-  const stageY = lerp(trBody.a.stageY ?? 0, trBody.b.stageY ?? 0, trBody.t);
-  const facingDeg = lerp(
-    trBody.a.facingDeg ?? 0,
-    trBody.b.facingDeg ?? 0,
-    trBody.t
-  );
+  const stageX =
+    lerp(trBody.a.stageX ?? 0, trBody.b.stageX ?? 0, trBody.t) +
+    acting.stageXOffset;
+  const stageY =
+    lerp(trBody.a.stageY ?? 0, trBody.b.stageY ?? 0, trBody.t) +
+    acting.stageYOffset;
+  const facingDeg =
+    lerp(trBody.a.facingDeg ?? 0, trBody.b.facingDeg ?? 0, trBody.t) +
+    acting.facingDegOffset;
   const weightShiftX = facingDeg * 0.42;
 
   // Subtle step bob when moving horizontally
@@ -369,12 +365,16 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
       ? 8
       : 0);
 
-  const breath = Math.sin(frame * 0.085) * (3.4 + voiceEnergy * 1.4);
-  const spineBend = lerp(
-    trBody.a.spineBendDeg ?? pA.spineBendDeg,
-    trBody.b.spineBendDeg ?? pB.spineBendDeg,
-    trBody.t
-  );
+  const breath =
+    Math.sin(frame * 0.085 * acting.breathRateMultiplier) *
+    (3.4 + voiceEnergy * 1.4) *
+    (1 - acting.freezeFactor);
+  const spineBend =
+    lerp(
+      trBody.a.spineBendDeg ?? pA.spineBendDeg,
+      trBody.b.spineBendDeg ?? pB.spineBendDeg,
+      trBody.t
+    ) + acting.spineBendOffset;
   const kneeBend = lerp(pA.kneeBendDeg, pB.kneeBendDeg, trBody.t);
   const chestDropY =
     lerp(pA.chestDropY, pB.chestDropY, trBody.t) + breath - stepBob;
@@ -398,13 +398,20 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
       trHead.a.headPitchDeg ?? hA.headPitchDeg,
       trHead.b.headPitchDeg ?? hB.headPitchDeg,
       trHead.t
-    ) + vocalHeadNod;
+    ) +
+    vocalHeadNod * (1 - acting.freezeFactor) +
+    acting.headPitchOffset;
 
-  const browTilt = lerp(hA.browTiltDeg, hB.browTiltDeg, trHead.t);
+  const browTilt =
+    lerp(hA.browTiltDeg, hB.browTiltDeg, trHead.t) + acting.browTiltOffset;
   const browLift =
-    lerp(hA.browLiftY, hB.browLiftY, trHead.t) - voiceEnergy * 1.6;
+    lerp(hA.browLiftY, hB.browLiftY, trHead.t) -
+    voiceEnergy * 1.6 +
+    acting.browLiftOffset;
   const eyeAperture =
-    lerp(hA.eyeAperture, hB.eyeAperture, trHead.t) * Math.max(0.12, blinkScale);
+    lerp(hA.eyeAperture, hB.eyeAperture, trHead.t) *
+    Math.max(0.12, blinkScale) *
+    acting.eyeApertureScale;
 
   const gazeShift =
     trHead.b.emotion === "anxious"
@@ -413,8 +420,12 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
       ? Math.sin(frame * 0.09) * 2.8
       : 0;
   const gazeX =
-    lerp(trHead.a.gazeX ?? 0, trHead.b.gazeX ?? 0, trHead.t) + gazeShift;
-  const gazeY = lerp(trHead.a.gazeY ?? 0, trHead.b.gazeY ?? 0, trHead.t);
+    lerp(trHead.a.gazeX ?? 0, trHead.b.gazeX ?? 0, trHead.t) +
+    gazeShift * (1 - acting.freezeFactor) +
+    acting.gazeXOffset;
+  const gazeY =
+    lerp(trHead.a.gazeY ?? 0, trHead.b.gazeY ?? 0, trHead.t) +
+    acting.gazeYOffset;
 
   // V2.5: Voice-reactive hand articulation (moves with speech energy, settles in silence)
   const ampScale = audioEnvelope
@@ -424,8 +435,8 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
     : trArm.b.emotion === "explaining"
     ? 14
     : 2;
-  const explainWave = Math.sin(frame * 0.18) * ampScale;
-  const explainWaveOpp = Math.cos(frame * 0.14) * (ampScale * 0.85);
+  const explainWave = Math.sin(frame * 0.18) * ampScale * (1 - acting.freezeFactor);
+  const explainWaveOpp = Math.cos(frame * 0.14) * (ampScale * 0.85) * (1 - acting.freezeFactor);
 
   const leftArmDeg =
     lerp(
@@ -433,23 +444,29 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
       trArm.b.leftArmDeg ?? aB.leftArmDeg,
       trArm.t
     ) +
-    explainWave * 0.5;
+    explainWave * 0.5 +
+    acting.leftArmOffset;
   const leftForearmDeg =
-    lerp(aA.leftForearmDeg, aB.leftForearmDeg, trArm.t) + explainWave;
+    lerp(aA.leftForearmDeg, aB.leftForearmDeg, trArm.t) +
+    explainWave +
+    acting.leftForearmOffset;
   const rightArmDeg =
     lerp(
       trArm.a.rightArmDeg ?? aA.rightArmDeg,
       trArm.b.rightArmDeg ?? aB.rightArmDeg,
       trArm.t
     ) +
-    explainWaveOpp * 0.65;
+    explainWaveOpp * 0.65 +
+    acting.rightArmOffset;
   const rightForearmDeg =
-    lerp(aA.rightForearmDeg, aB.rightForearmDeg, trArm.t) + explainWaveOpp;
+    lerp(aA.rightForearmDeg, aB.rightForearmDeg, trArm.t) +
+    explainWaveOpp +
+    acting.rightForearmOffset;
 
-  const tremorAmp = lerp(pA.tremorAmp, pB.tremorAmp, trBody.rawT);
-  const tremorX = Math.sin(frame * 2.3) * tremorAmp;
-  const palpitationBounceY = getPalpitationBounceY(frame, trBody.a.emotion, trBody.b.emotion, trBody.rawT);
-  const tremorY = Math.cos(frame * 2.7) * (tremorAmp * 0.72) + palpitationBounceY;
+  const tremorAmp =
+    lerp(pA.tremorAmp, pB.tremorAmp, trBody.rawT) * acting.tremorMultiplier;
+  const tremorX = Math.sin(frame * 1.9) * tremorAmp;
+  const tremorY = Math.cos(frame * 2.3) * (tremorAmp * 0.6);
 
   const heartColor = lerpColor(pA.heartColor, pB.heartColor, trBody.rawT);
   const isUrgent =
@@ -466,7 +483,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
       trBody.a.heartGlow ?? pA.heartGlow,
       trBody.b.heartGlow ?? pB.heartGlow,
       trBody.rawT
-    )
+    ) * acting.heartGlowMultiplier
   );
   const heartGlow = Math.max(
     0.18,
@@ -487,20 +504,8 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
     trOrbit.t
   );
   const handPose: HandPose = trArm.b.handPose ?? "open";
-
-  // Illusion of Life: Volume-preserving Squash & Stretch on anticipation, transition & breath
-  const transMove = Math.abs((trBody.b.stageX ?? 0) - (trBody.a.stageX ?? 0)) + Math.abs(pB.chestDropY - pA.chestDropY);
-  const impactSquash =
-    transMove > 8 && trBody.rawT > 0 && trBody.rawT < 1
-      ? trBody.rawT < 0.16
-        ? -0.045 * Math.sin((trBody.rawT / 0.16) * Math.PI)
-        : trBody.rawT < 0.72
-        ? 0.04 * Math.sin(((trBody.rawT - 0.16) / 0.56) * Math.PI)
-        : -0.025 * Math.sin(((trBody.rawT - 0.72) / 0.28) * Math.PI)
-      : 0;
-  const breathSquash = Math.sin(frame * 0.085) * 0.012;
-  const squashY = Math.max(0.91, Math.min(1.08, 1 + impactSquash + breathSquash));
-  const squashX = 1 / Math.sqrt(squashY);
+  const leftHandPose: HandPose = acting.leftHandPose ?? handPose;
+  const rightHandPose: HandPose = acting.rightHandPose ?? handPose;
 
   const hipX = 400 + stageX + weightShiftX + tremorX;
   const hipY = 610 + stageY + chestDropY * 0.35 + tremorY;
@@ -517,7 +522,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
       width={800}
       height={1020}
       viewBox="0 0 800 1020"
-      style={{ transform: `scale(${scale * squashX}, ${scale * squashY})`, transformOrigin: "50% 62%", overflow: "visible" }}
+      style={{ transform: `scale(${scale})`, overflow: "visible" }}
     >
       <defs>
         <radialGradient id="hmkHeartGlowV2" cx="50%" cy="50%" r="50%">
@@ -697,7 +702,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
         </g>
 
         {/* Left Slim Articulated Arm + Hand */}
-        <g transform={`translate(-44, -220) rotate(${leftArmDeg})`}>
+        <g transform={`translate(-44, ${-220 + acting.shoulderAsymmetryDeg * 0.7}) rotate(${leftArmDeg})`}>
           <path
             d="M0,0 L-10,112"
             stroke="#070B14"
@@ -724,13 +729,13 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
               opacity="0.55"
             />
             <g transform="translate(6, 105)">
-              <HandSilhouette pose={handPose} side="left" rimColor={rimColor} />
+              <HandSilhouette pose={leftHandPose} side="left" rimColor={rimColor} />
             </g>
           </g>
         </g>
 
         {/* Right Slim Articulated Arm + Hand */}
-        <g transform={`translate(44, -220) rotate(${rightArmDeg})`}>
+        <g transform={`translate(44, ${-220 - acting.shoulderAsymmetryDeg * 0.7}) rotate(${rightArmDeg})`}>
           <path
             d="M0,0 L10,112"
             stroke="#070B14"
@@ -758,7 +763,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
             />
             <g transform="translate(-6, 105)">
               <HandSilhouette
-                pose={handPose}
+                pose={rightHandPose}
                 side="right"
                 rimColor={rimColor}
               />
@@ -767,7 +772,7 @@ export const HmkActorRigV2: React.FC<HmkActorRigV2Props> = ({
         </g>
 
         {/* Neck & Sculpted Head with Luminous Brow + Interactive Gaze Pupils */}
-        <g transform={`translate(${facingDeg * 0.45}, -262) rotate(${headPitch})`}>
+        <g transform={`translate(${facingDeg * 0.45}, -262) rotate(${headPitch + acting.headRollDeg})`}>
           <rect x="-12" y="-22" width="24" height="32" rx="10" fill="#070B14" />
           <path
             d="M0,-120 C35,-120 50,-92 48,-55 C46,-24 27,2 0,4 C-27,2 -46,-24 -48,-55 C-50,-92 -35,-120 0,-120 Z"
@@ -849,18 +854,20 @@ export function getActorHeartPosition(
   keyframes: ActorV2Keyframe[],
   audioEnvelope?: number[],
   containerLeft = 140,
-  containerTop = 410
+  containerTop = 410,
+  actingClips?: ActingTimelineClip[]
 ): { x: number; y: number } {
   const voiceEnergy = audioEnvelope
     ? Math.max(0, Math.min(1, audioEnvelope[frame] ?? 0))
     : 0;
+  const acting = evaluateActingState(frame, actingClips);
   const trBody = getTransition(frame, keyframes, 0, 26, true);
   const pA = PRESETS[trBody.a.emotion];
   const pB = PRESETS[trBody.b.emotion];
 
-  const stageX = lerp(trBody.a.stageX ?? 0, trBody.b.stageX ?? 0, trBody.t);
-  const stageY = lerp(trBody.a.stageY ?? 0, trBody.b.stageY ?? 0, trBody.t);
-  const facingDeg = lerp(trBody.a.facingDeg ?? 0, trBody.b.facingDeg ?? 0, trBody.t);
+  const stageX = lerp(trBody.a.stageX ?? 0, trBody.b.stageX ?? 0, trBody.t) + acting.stageXOffset;
+  const stageY = lerp(trBody.a.stageY ?? 0, trBody.b.stageY ?? 0, trBody.t) + acting.stageYOffset;
+  const facingDeg = lerp(trBody.a.facingDeg ?? 0, trBody.b.facingDeg ?? 0, trBody.t) + acting.facingDegOffset;
   const weightShiftX = facingDeg * 0.42;
 
   const stepBob =
@@ -871,18 +878,17 @@ export function getActorHeartPosition(
       ? 8
       : 0);
 
-  const breath = Math.sin(frame * 0.085) * (3.4 + voiceEnergy * 1.4);
+  const breath = Math.sin(frame * 0.085 * acting.breathRateMultiplier) * (3.4 + voiceEnergy * 1.4) * (1 - acting.freezeFactor);
   const spineBend = lerp(
     trBody.a.spineBendDeg ?? pA.spineBendDeg,
     trBody.b.spineBendDeg ?? pB.spineBendDeg,
     trBody.t
-  );
+  ) + acting.spineBendOffset;
   const chestDropY = lerp(pA.chestDropY, pB.chestDropY, trBody.t) + breath - stepBob;
 
   const tremorAmp = lerp(pA.tremorAmp, pB.tremorAmp, trBody.rawT);
-  const tremorX = Math.sin(frame * 2.3) * tremorAmp;
-  const palpitationBounceY = getPalpitationBounceY(frame, trBody.a.emotion, trBody.b.emotion, trBody.rawT);
-  const tremorY = Math.cos(frame * 2.7) * (tremorAmp * 0.72) + palpitationBounceY;
+  const tremorX = Math.sin(frame * 1.9) * tremorAmp;
+  const tremorY = Math.cos(frame * 2.3) * (tremorAmp * 0.6);
 
   const hipX = 400 + stageX + weightShiftX + tremorX;
   const hipY = 610 + stageY + chestDropY * 0.35 + tremorY;

@@ -18,6 +18,7 @@ import {
   EP4_TOTAL_FRAMES,
 } from "./ReelGhostingV24_60s";
 import React from "react";
+import { TestPhase3ActingShowcase, PHASE3_SHOWCASE_FRAMES, PHASE3_SHOWCASE_FPS } from "./TestPhase3ActingShowcase";
 import { StyleTestCompositions } from "./StyleTestCompositions";
 import { HybridCompassRoot } from "./HybridCompassV2";
 import { ActorTestRoot } from "./ActorTest10s";
@@ -130,6 +131,7 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
       />
+      <Composition id="Test-Phase3-Acting-Showcase" component={TestPhase3ActingShowcase} durationInFrames={PHASE3_SHOWCASE_FRAMES} fps={PHASE3_SHOWCASE_FPS} width={1080} height={1920} />
     </>
   );
 };
