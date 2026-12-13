@@ -254,7 +254,11 @@
       "env_json": "src/ep18_azarmahi_env.json",
       "audioDriveId": "1VTx1ojiwdLuS1-DumDNX6DqRTwLPuPjN",
       "publishType": "TRIAL_REEL",
-      "status": "rendering"
+      "status": "published_trial_reel",
+      "driveFileId": "1f8WLeyvK3QYZ1mA49K8vB6hkvlzVUQB7",
+      "driveUrl": "https://drive.google.com/file/d/1f8WLeyvK3QYZ1mA49K8vB6hkvlzVUQB7/view",
+      "igMediaId": "17994856695074066",
+      "igUrl": "https://www.instagram.com/reel/Dg5BB0HpLdB/"
     }
   ]
 }
