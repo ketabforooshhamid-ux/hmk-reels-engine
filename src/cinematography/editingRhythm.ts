@@ -1,6 +1,23 @@
 import { StoryboardPlan, StoryboardScene } from "../storyboard/schema";
 import { EditorialBeat, PacingMode, TransitionKind } from "./types";
 
+export interface NarrativeLoopBridge {
+  /** Frame where closing bridge begins (typically last 36f = 1.2s) */
+  bridgeStartFrame: number;
+  totalFrames: number;
+  /** Audio crossfade / chime return frame */
+  sonicReturnFrame: number;
+  /** Visual state alignment back to frame 0 */
+  targetLoopState: {
+    emotion: string;
+    compassAngleDeg: number;
+    heartGlow: number;
+    brandPulseActive: boolean;
+  };
+  /** True when last scene semantically hands back to opening hook */
+  semanticLoopConnected: boolean;
+}
+
 function inferPacingMode(
   scene: StoryboardScene,
   idx: number,
@@ -53,4 +70,39 @@ export function buildEditorialBeats(plan: StoryboardPlan): EditorialBeat[] {
       loopBridgeReady: idx === total - 1,
     };
   });
+}
+
+/**
+ * Track A2 — NarrativeLoopBridge
+ * Ensures final scene smoothly returns visual (Candle-Compass Pulse, neutral/clarity pose)
+ * and sonic state back to frame 0 for seamless semantic + visual/audio looping.
+ */
+export function compileNarrativeLoopBridge(
+  plan: StoryboardPlan,
+  outroFrames = 36
+): NarrativeLoopBridge {
+  const totalFrames = plan.totalFrames;
+  const bridgeStartFrame = Math.max(0, totalFrames - outroFrames);
+  const firstScene = plan.scenes[0];
+  const lastScene = plan.scenes[plan.scenes.length - 1];
+
+  const semanticLoopConnected = Boolean(
+    lastScene &&
+      (/loop|hook|سوال|تأمّل|پرسش/i.test(lastScene.exitPoint) ||
+        /loop|hook|پرسش|بازگشت/i.test(lastScene.narrativeGoal) ||
+        /loop|cta|reflection/i.test(lastScene.sceneId))
+  );
+
+  return {
+    bridgeStartFrame,
+    totalFrames,
+    sonicReturnFrame: Math.max(bridgeStartFrame, totalFrames - 18),
+    targetLoopState: {
+      emotion: firstScene?.characterState.emotion ?? "neutral",
+      compassAngleDeg: 14,
+      heartGlow: 0.9,
+      brandPulseActive: true,
+    },
+    semanticLoopConnected,
+  };
 }

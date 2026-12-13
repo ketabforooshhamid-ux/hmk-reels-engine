@@ -9,6 +9,7 @@ export * from "./types";
 export * from "./cameraGrammar";
 export * from "./editingRhythm";
 export * from "./soundNarrative";
+export * from "./visualEvents";
 
 export function compileCinematographyBundle(
   plan: StoryboardPlan,

@@ -1,5 +1,13 @@
 import { z } from "zod";
 
+export const VoiceIdentityStatusSchema = z.enum([
+  "OWNER_VOICE",
+  "TEMPORARY_VOICE",
+  "BLOCKED",
+]);
+
+export type VoiceIdentityStatus = z.infer<typeof VoiceIdentityStatusSchema>;
+
 export const QaAxisIdSchema = z.enum([
   "scientific_accuracy",
   "educational_clarity",
@@ -29,6 +37,7 @@ export const HmkQualityAuditResultSchema = z.object({
   overallScore: z.number().min(0).max(100),
   criticalCount: z.number().int().min(0),
   nonCriticalCount: z.number().int().min(0),
+  voiceIdentityStatus: VoiceIdentityStatusSchema,
   gateStatus: z.enum(["PASS", "BLOCKED"]),
   axes: z.array(QaAxisResultSchema).length(6),
 });

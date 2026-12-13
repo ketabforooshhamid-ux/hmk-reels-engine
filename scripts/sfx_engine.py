@@ -167,6 +167,15 @@ def synth_sfx(kind: str, gain_db: float = -16.0) -> np.ndarray:
         tone = np.sin(2 * np.pi * (140.0 + 260.0 * sweep) * t) * 0.25
         return ((low_air * 1.4 + tone) * sweep * amp).astype(np.float32)
 
+    if kind == "brand_pulse":
+        n = int(0.85 * SR)
+        t = np.arange(n, dtype=np.float32) / SR
+        thump = np.sin(2 * np.pi * 62.0 * t) * np.exp(-t * 14.0) * 0.55
+        chime_t = np.maximum(0.0, t - 0.16)
+        chime_env = np.where(t >= 0.16, np.exp(-chime_t * 6.0), 0.0)
+        chime = (0.42 * np.sin(2 * np.pi * 440.0 * chime_t) + 0.25 * np.sin(2 * np.pi * 660.0 * chime_t)) * chime_env
+        return ((thump + chime) * amp).astype(np.float32)
+
     if kind == "clarity_chime":
         n = int(1.1 * SR)
         t = np.arange(n, dtype=np.float32) / SR
@@ -208,7 +217,7 @@ def main() -> None:
     p.add_argument("--voice-wav", required=True, help="Input mastered voiceover WAV")
     p.add_argument("--output-wav", required=True, help="Output mixed & mastered WAV (-12.5 LUFS)")
     p.add_argument("--envelope-json", default="", help="Optional 30fps vocal envelope JSON for smart ducking")
-    p.add_argument("--sfx-cues", default="", help="Optional sfx_cues.json to mix beats, drops & foley events")
+    p.add_argument("--sfx-cues", default="", help="Optional sfx_cues.json defining beats, drops & foley events")
     p.add_argument("--tsx-file", default="", help="Optional episode TSX to resolve cueIndex-anchored SFX events")
     p.add_argument("--fps", type=int, default=30, help="Envelope FPS (default: 30)")
     args = p.parse_args()
@@ -303,6 +312,7 @@ def main() -> None:
         sys.exit(res.returncode)
     tmp_sfx.unlink(missing_ok=True)
     print(f"DONE: V2.8 SFX & Smart-Ducked Mix (-12.5 LUFS) -> {out_path}")
+
 
 if __name__ == "__main__":
     main()

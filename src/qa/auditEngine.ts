@@ -11,6 +11,7 @@ import {
   HmkQualityAuditResult,
   HmkQualityAuditResultSchema,
   QaAxisResult,
+  VoiceIdentityStatus,
 } from "./types";
 
 export interface HmkQualityAuditInput {
@@ -25,6 +26,7 @@ export interface HmkQualityAuditInput {
     regressionPassed: boolean;
     renderInspected: boolean;
     audioLufs?: number;
+    voiceIdentityStatus?: VoiceIdentityStatus;
   };
 }
 
@@ -211,10 +213,32 @@ export function runComprehensiveQualityAudit(
     audNonCrit.push(`Audio LUFS (${lufs}) outside Instagram target -16.5..-12.5 LUFS.`);
   }
 
+  const voiceIdentityStatus: VoiceIdentityStatus =
+    technicalSignals.voiceIdentityStatus ?? "TEMPORARY_VOICE";
+
+  if (voiceIdentityStatus === "BLOCKED") {
+    audCritical.push(
+      "Voice identity is BLOCKED: no verified owner voice model or approved recording is present."
+    );
+    audRemediations.push(
+      "Provide verified owner voice samples and retrain/restore HMK_v3 RVC model; do not use fallback TTS for release."
+    );
+  } else if (voiceIdentityStatus === "TEMPORARY_VOICE") {
+    audNonCrit.push(
+      "TEMPORARY_VOICE used (NOT_FOR_PUBLIC_RELEASE): non-owner TTS cannot receive full brand voice score."
+    );
+    audRemediations.push(
+      "Replace temporary TTS with verified OWNER_VOICE model before final approval."
+    );
+  }
+
   const audEvidence: string[] = [
-    `Cues: ${cues.length}, SFX events: ${cinematography.soundPlan.events.length}, Silence drops: ${cinematography.soundPlan.silenceDrops.length}, Target LUFS: ${lufs}`,
+    `Voice: ${voiceIdentityStatus}, Cues: ${cues.length}, SFX events: ${cinematography.soundPlan.events.length}, Silence drops: ${cinematography.soundPlan.silenceDrops.length}, Target LUFS: ${lufs}`,
   ];
-  const audScore = clampScore(100 - audCritical.length * 25 - audNonCrit.length * 6);
+  let audScore = clampScore(100 - audCritical.length * 25 - audNonCrit.length * 6);
+  if (voiceIdentityStatus === "TEMPORARY_VOICE") {
+    audScore = Math.min(audScore, 50);
+  }
 
   // F. Technical QA
   const techCritical: string[] = [];
@@ -313,6 +337,7 @@ export function runComprehensiveQualityAudit(
     overallScore,
     criticalCount,
     nonCriticalCount,
+    voiceIdentityStatus,
     gateStatus: criticalCount === 0 ? "PASS" : "BLOCKED",
     axes,
   });
