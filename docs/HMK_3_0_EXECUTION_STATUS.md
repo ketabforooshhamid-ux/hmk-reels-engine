@@ -2,7 +2,7 @@
 
 - **Branch:** `feat/hmk-3.0` (branched from `main` at `7654b63068299747563dfcc9eb9c1e83615643ab`)
 - **Last Updated:** 2026-12-13
-- **Current Gate:** Phase 6 — Pilot, Regression & Release Preparation (**PASS — READY FOR OWNER MERGE REVIEW**)
+- **Current Gate:** Final Pre-Merge Audit (**PASS — AWAITING OWNER MERGE DECISION**)
 
 ---
 
@@ -17,4 +17,5 @@
 | **Phase 3** | Character Acting Upgrade (`docs/HMK_CHARACTER_ACTING_SPEC.md`, `src/acting/`, `HmkActorRigV2.tsx`, `TestPhase3ActingShowcase.tsx`, `scripts/validate_acting.mjs`) | **PASS** | `40fedafebe94e4b3911fa71f8232e40ca225fdf8` |
 | **Phase 4** | Cinematography, Editing & Sound Narrative (`docs/HMK_CINEMATOGRAPHY_SOUND_SPEC.md`, `src/cinematography/`, `TestPhase4CinematographyShowcase.tsx`, `scripts/validate_phase4.mjs`) | **PASS** | `a95bae5ede00bb535b17346daf1ebce61f966fd4` |
 | **Phase 5** | Educational, Visual & Technical QA (`docs/HMK_QUALITY_ASSURANCE_SPEC.md`, `docs/HMK_QUALITY_AUDIT_REPORT.md`, `src/qa/`, `scripts/validate_qa.mjs`) | **PASS** | `4dbd11879219b7669c17879455e49b6899b23048` |
-| **Phase 6** | Pilot, Regression & Release Preparation (`src/PilotHmk3Ep14.tsx`, `scripts/validate_pilot_regression.mjs`, `docs/HMK_3_0_RELEASE_READINESS.md`) | **PASS** | Pending Phase 6 commit |
+| **Phase 6** | Pilot, Regression & Release Preparation (`src/PilotHmk3Ep14.tsx`, `scripts/validate_pilot_regression.mjs`, `docs/HMK_3_0_RELEASE_READINESS.md`) | **PASS** | `3446ba6f539ff3f26d6351dc2d83f418ea015529` |
+| **Pre-Merge Audit** | Real build/regression/LUFS verification in `validate_pilot_regression.mjs`, audio-evidence separation, and status sync | **PASS** | Pending Pre-Merge Audit commit |
