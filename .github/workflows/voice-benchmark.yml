@@ -11,15 +11,11 @@ on:
         description: "Gemini TTS model"
         required: false
         default: "gemini-2.5-flash-preview-tts"
-      voice_model:
-        description: "RVC voice model name"
-        required: false
-        default: "HMK_v3"
 
 jobs:
   benchmark-voices:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
 
     steps:
       - name: Checkout repository
@@ -35,29 +31,9 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
 
-      - name: Cache RVC runtime & weights
-        uses: actions/cache@v4
-        with:
-          path: |
-            rvc_repo
-            rvc_infer_env
-            downloads/rvc_model
-          key: rvc-${{ runner.os }}-${{ inputs.voice_model || 'HMK_v3' }}-v1
-
-      - name: Bootstrap RVC & HMK voice model
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          HMK_MODEL_NAME: ${{ inputs.voice_model || 'HMK_v3' }}
-        run: bash scripts/bootstrap_rvc.sh
-
-      - name: Generate & Convert Benchmark Voices
+      - name: Generate Raw Gemini TTS Benchmark Voices
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          HMK_MODEL_PTH: ./downloads/rvc_model/${{ inputs.voice_model || 'HMK_v3' }}.pth
-          HMK_INDEX_FILE: ./downloads/rvc_model/${{ inputs.voice_model || 'HMK_v3' }}.index
-          HMK_INDEX_RATE: "0.55"
-          HMK_RMS_MIX_RATE: "0.72"
-          HMK_PROTECT: "0.50"
         run: |
           mkdir -p out_bench
           cat << 'EOF' > out_bench/sample.txt
@@ -68,28 +44,18 @@ jobs:
           for RAW_V in "${VOICE_LIST[@]}"; do
             V="$(echo "$RAW_V" | xargs)"
             [ -z "$V" ] && continue
-            echo "=== Testing voice: $V ==="
-            if python3 scripts/tts_gemini.py \
+            echo "=== Generating voice: $V ==="
+            python3 scripts/tts_gemini.py \
               --text-file out_bench/sample.txt \
               --voice "$V" \
               --model "${{ inputs.model || 'gemini-2.5-flash-preview-tts' }}" \
-              --output-wav "out_bench/raw_${V}.wav"; then
-              python3 scripts/voiceover_pipeline.py \
-                --input-tts "out_bench/raw_${V}.wav" \
-                --output-wav "out_bench/${V}_plus_HMK_v3.wav" \
-                --index-rate 0.55 \
-                --rms-mix-rate 0.72 \
-                --protect 0.50 || echo "RVC failed for $V"
-            else
-              echo "TTS failed for $V"
-            fi
+              --output-wav "out_bench/raw_${V}.wav" || echo "TTS failed for $V"
           done
-          rm -f out_bench/*_gated.wav out_bench/*_rvc_raw.wav out_bench/*_env.json
           ls -lh out_bench/
 
-      - name: Upload Voice Benchmark WAVs
+      - name: Upload Raw Voice Benchmark WAVs
         uses: actions/upload-artifact@v4
         with:
           name: voice-benchmark-wavs
-          path: out_bench/*.wav
+          path: out_bench/raw_*.wav
           retention-days: 7
