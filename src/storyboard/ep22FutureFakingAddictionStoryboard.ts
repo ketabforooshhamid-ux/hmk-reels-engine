@@ -1,0 +1,283 @@
+import { StoryboardPlan } from "./schema";
+
+export const ep22FutureFakingAddictionStoryboardPlan: StoryboardPlan = {
+  id: "sb-ep22-future-faking-addiction-v3",
+  episodeRef: "ep22_future_faking_addiction",
+  knowledgeConceptId: "future-faking-dopamine-addiction",
+  fps: 30,
+  totalDurationSec: 32.48,
+  totalFrames: 974,
+  aspectRatio: "9:16",
+  scenes: [
+    {
+      sceneId: "ep22-scene-1-addiction-hook",
+      index: 0,
+      titleFa: "قلاب: عاشقش نیستی؛ معتادِ انتظارشی",
+      titleEn: "Hook: Not Love, Addiction to Waiting",
+      startSec: 0.0,
+      endSec: 5.61,
+      durationSec: 5.61,
+      narrativeGoal:
+        "Break the illusion immediately: it is not love, it is addiction to waiting for promises after coldness.",
+      knowledgeNodeIds: ["node-addiction-reframe"],
+      metaphorIds: ["metaphor-dopamine-slot-arc"],
+      shotSize: "MCU",
+      cameraPosition: {
+        angle: "eye-level centered",
+        movement: "slow_drift_in",
+        focalTarget: "golden glowing heart and intermittent dopamine spark",
+        zoomRange: [1.0, 1.02],
+      },
+      characterState: {
+        emotion: "anxious",
+        handPose: "temple",
+        heartColorHex: "#FBBF24",
+        heartGlow: 0.94,
+        stageX: 0,
+        stageY: 0,
+        facingDeg: 0,
+        spineBendDeg: -2,
+      },
+      primaryMotion:
+        "Cold slate void alternates with a sudden golden promise spark above the character.",
+      secondaryMotion:
+        "Heart glow pulses steadily in charcoal studio void.",
+      muteTestAction:
+        "Even muted, the contrast between cold waiting and sudden golden spark reads clearly.",
+      props: ["HmkBrandSignatureHook", "DopamineSlotArc"],
+      lighting: {
+        keyLightColor: "#94A3B8",
+        rimLightIntensity: 0.72,
+        ambientFilterOpacity: 0.3,
+        mood: "intimate_tension",
+      },
+      audioGoal: {
+        voiceoverIntent: "Sharp cognitive reframe on love vs intermittent-reward addiction",
+        sfxCueCategory: "clarity_chime_and_lock_click",
+        musicBedMood: "theme_intimacy_tension",
+      },
+      subtitles: {
+        captionCueIndices: [0, 1, 2],
+        kineticPunchTextFa: "معتادِ انتظار",
+      },
+      entryPoint: "Brand signature compass opens into intermittent-reward arc",
+      exitPoint: "Transitions into dopamine slot mechanism",
+    },
+    {
+      sceneId: "ep22-scene-2-dopamine-slot",
+      index: 1,
+      titleFa: "مکانیزمِ دوپامینِ امید مثلِ دستگاهِ شانس",
+      titleEn: "Mechanism: Hope Dopamine Like a Slot Machine",
+      startSec: 5.77,
+      endSec: 12.84,
+      durationSec: 7.07,
+      narrativeGoal:
+        "Explain how sudden sweet promises after coldness flood the brain with hope dopamine like a slot machine.",
+      knowledgeNodeIds: ["node-dopamine-slot"],
+      metaphorIds: ["metaphor-dopamine-slot-arc"],
+      shotSize: "MCU",
+      cameraPosition: {
+        angle: "eye-level steady",
+        movement: "subtle_hold",
+        focalTarget: "Band 2 golden heart and Band 1 dopamine arc",
+        zoomRange: [1.0, 1.01],
+      },
+      characterState: {
+        emotion: "explaining",
+        handPose: "open",
+        heartColorHex: "#F59E0B",
+        heartGlow: 0.91,
+        stageX: 0,
+        stageY: 0,
+        facingDeg: 2,
+        spineBendDeg: 0,
+      },
+      primaryMotion:
+        "DopamineSlotArc pulses bright gold at the moment of promise.",
+      secondaryMotion:
+        "Analytical hand posture keeps golden heart visible in Band 2.",
+      muteTestAction:
+        "Even muted, the intermittent reward spike is visually clear.",
+      props: ["DopamineSlotArc"],
+      lighting: {
+        keyLightColor: "#94A3B8",
+        rimLightIntensity: 0.7,
+        ambientFilterOpacity: 0.28,
+        mood: "cognitive_focus",
+      },
+      audioGoal: {
+        voiceoverIntent: "Clear neurobiological explanation of intermittent reinforcement",
+        sfxCueCategory: "ui_tick",
+        musicBedMood: "theme_inner_conflict",
+      },
+      subtitles: {
+        captionCueIndices: [3, 4, 5],
+        kineticPunchTextFa: "دوپامینِ امید",
+      },
+      entryPoint: "Slot-arc spikes gold",
+      exitPoint: "Lock click introduces the 3 traps",
+    },
+    {
+      sceneId: "ep22-scene-3-three-traps",
+      index: 2,
+      titleFa: "سه تله‌ای که قفلت می‌کنن",
+      titleEn: "Three Traps That Keep You Locked",
+      startSec: 12.93,
+      endSec: 23.84,
+      durationSec: 10.91,
+      narrativeGoal:
+        "Enumerate the 3 psychological traps: drip-fed warmth after conflict, winning feeling from a simple text, and fear of missing tomorrow's change.",
+      knowledgeNodeIds: ["node-three-traps"],
+      metaphorIds: ["metaphor-dynamic-enum-traps"],
+      shotSize: "MCU",
+      cameraPosition: {
+        angle: "eye-level analytical",
+        movement: "slow_drift_in",
+        focalTarget: "Band 1 grid and Band 3 spotlight cards",
+        zoomRange: [1.01, 1.02],
+      },
+      characterState: {
+        emotion: "explaining",
+        handPose: "open",
+        heartColorHex: "#FBBF24",
+        heartGlow: 0.92,
+        stageX: 0,
+        stageY: 0,
+        facingDeg: -2,
+        spineBendDeg: -1,
+      },
+      primaryMotion:
+        "HmkDynamicEnumeration reveals each trap sequentially in Band 1 and Band 3.",
+      secondaryMotion:
+        "Measured posture holds emotional gravity.",
+      muteTestAction:
+        "Even muted, all 3 traps read clearly in Band 1 and Band 3.",
+      props: ["HmkDynamicEnumeration"],
+      lighting: {
+        keyLightColor: "#94A3B8",
+        rimLightIntensity: 0.72,
+        ambientFilterOpacity: 0.28,
+        mood: "cognitive_focus",
+      },
+      audioGoal: {
+        voiceoverIntent: "Structured, resonant breakdown of the 3 addiction traps",
+        sfxCueCategory: "ui_tick",
+        musicBedMood: "theme_inner_conflict",
+      },
+      subtitles: {
+        captionCueIndices: [6, 7, 8, 9],
+        kineticPunchTextFa: "۳ تلهٔ قفل‌کننده",
+      },
+      entryPoint: "Dynamic enum grid enters in Band 1",
+      exitPoint: "Transitions cleanly to Therapeutic Rescuer question",
+    },
+    {
+      sceneId: "ep22-scene-4-therapeutic-rescuer",
+      index: 3,
+      titleFa: "سؤالِ درمانگر: دلت برای خودش تنگ می‌شه یا اُمیدش؟",
+      titleEn: "Therapeutic Rescuer: Missing Them or the Hope?",
+      startSec: 23.9,
+      endSec: 28.71,
+      durationSec: 4.81,
+      narrativeGoal:
+        "Deliver the single piercing clinical intervention question separating the real person from the sold hope.",
+      knowledgeNodeIds: ["node-rescuer-question"],
+      metaphorIds: ["metaphor-therapeutic-rescuer"],
+      shotSize: "MCU",
+      cameraPosition: {
+        angle: "eye-level direct",
+        movement: "subtle_hold",
+        focalTarget: "golden heart and Band 3 Rescuer card",
+        zoomRange: [1.02, 1.0],
+      },
+      characterState: {
+        emotion: "clarity",
+        handPose: "heart",
+        heartColorHex: "#FBBF24",
+        heartGlow: 1.0,
+        stageX: 0,
+        stageY: 0,
+        facingDeg: 0,
+        spineBendDeg: 0,
+      },
+      primaryMotion:
+        "HmkTherapeuticRescuer enters cleanly in Band 3 as hand moves to glowing heart.",
+      secondaryMotion:
+        "Golden heart reaches full warmth and clarity.",
+      muteTestAction:
+        "Even muted, the single Rescuer question commands the climax frame.",
+      props: ["HmkTherapeuticRescuer"],
+      lighting: {
+        keyLightColor: "#CBD5E1",
+        rimLightIntensity: 0.8,
+        ambientFilterOpacity: 0.22,
+        mood: "clarity_resolve",
+      },
+      audioGoal: {
+        voiceoverIntent: "Calm, piercing clinical question",
+        sfxCueCategory: "clarity_chime",
+        musicBedMood: "theme_clarity_resolve",
+      },
+      subtitles: {
+        captionCueIndices: [10, 11],
+        kineticPunchTextFa: "خودش یا اُمیدش؟",
+      },
+      entryPoint: "Clarity chime brings Rescuer card",
+      exitPoint: "Seamless CTA and Part 4 loop setup",
+    },
+    {
+      sceneId: "ep22-scene-5-cta-seamless-loop",
+      index: 4,
+      titleFa: "دعوت به فالو و لوپِ بی‌درز به قسمتِ چهارم",
+      titleEn: "Follow CTA & Seamless Loop",
+      startSec: 28.78,
+      endSec: 32.48,
+      durationSec: 3.7,
+      narrativeGoal:
+        "Deliver mandatory follow CTA and open-loop bridge for seamless restart and Part 4 anticipation.",
+      knowledgeNodeIds: ["node-cta-loop"],
+      metaphorIds: ["metaphor-brand-signature"],
+      shotSize: "MCU",
+      cameraPosition: {
+        angle: "eye-level steady",
+        movement: "subtle_hold",
+        focalTarget: "hamidhmk.ir signature badge and golden heart",
+        zoomRange: [1.0, 1.0],
+      },
+      characterState: {
+        emotion: "neutral",
+        handPose: "relaxed",
+        heartColorHex: "#FBBF24",
+        heartGlow: 0.94,
+        stageX: 0,
+        stageY: 0,
+        facingDeg: 0,
+        spineBendDeg: 0,
+      },
+      primaryMotion:
+        "Brand badge glows gold as whoosh bridges seamlessly back to frame 0.",
+      secondaryMotion:
+        "Calm eye contact invites follow and rewatch.",
+      muteTestAction:
+        "Even muted, brand badge glow signals end-to-start loop.",
+      props: ["HmkBrandBadgeV2"],
+      lighting: {
+        keyLightColor: "#94A3B8",
+        rimLightIntensity: 0.72,
+        ambientFilterOpacity: 0.28,
+        mood: "intimate_tension",
+      },
+      audioGoal: {
+        voiceoverIntent: "Warm follow CTA + seamless loop hook",
+        sfxCueCategory: "whoosh",
+        musicBedMood: "theme_intimacy_tension",
+      },
+      subtitles: {
+        captionCueIndices: [12, 13],
+        kineticPunchTextFa: "HAMIDHMK.IR",
+      },
+      entryPoint: "Rescuer exits before CTA",
+      exitPoint: "Loops invisibly to frame 0",
+    },
+  ],
+};
