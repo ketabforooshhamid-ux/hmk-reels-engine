@@ -5,8 +5,8 @@ export const ep25OverExplainingStoryboardPlan: StoryboardPlan = {
   episodeRef: "ep25_over_explaining",
   knowledgeConceptId: "over-explaining-rejection-fear-trap",
   fps: 30,
-  totalDurationSec: 45.31,
-  totalFrames: 1359,
+  totalDurationSec: 43.29,
+  totalFrames: 1299,
   aspectRatio: "9:16",
   scenes: [
     {
@@ -177,8 +177,8 @@ export const ep25OverExplainingStoryboardPlan: StoryboardPlan = {
       titleFa: "سؤال نجات‌بخش و حلقهٔ بی‌وقفه",
       titleEn: "1-Question Therapeutic Rescuer & Seamless Loop",
       startSec: 34.8,
-      endSec: 45.31,
-      durationSec: 10.51,
+      endSec: 43.29,
+      durationSec: 8.49,
       narrativeGoal:
         "Prompt immediate comment/DM reflection with 1 piercing question, then loop seamlessly back to the opening hook.",
       knowledgeNodeIds: ["node-rescuer-question", "node-seamless-loop"],

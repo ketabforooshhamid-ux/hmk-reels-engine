@@ -20,25 +20,25 @@ import { ep25OverExplainingStoryboardPlan } from "./storyboard/ep25OverExplainin
 export const EP25_FPS = ep25OverExplainingStoryboardPlan.fps;
 export const EP25_TOTAL_FRAMES = ep25OverExplainingStoryboardPlan.totalFrames;
 
-// Exact speech-onset timestamps extracted from ep25_vo_master.wav (45.31s, 1.70 w/s, ~535ms pauses)
+// Exact speech-onset timestamps extracted from Charon + HMK_v3 ep25_vo_master.wav (43.29s)
 export const EP25_CAPTION_CUES: CaptionCue[] = [
-  { startSec: 0.0, endSec: 2.52, text: "مهربونی و شفافیت نیست؛", emphasis: true },
-  { startSec: 2.83, endSec: 5.42, text: "تلهٔ توضیح‌دادنِ بیش‌ازحدّه.", emphasis: true },
-  { startSec: 6.2, endSec: 7.7, text: "چرا وقتی «نه» می‌گی،" },
-  { startSec: 7.99, endSec: 9.28, text: "ده‌تا دلیل میاری؟", emphasis: true },
-  { startSec: 10.0, endSec: 12.79, text: "چون ترسِ پنهانت از طردشدن،" },
-  { startSec: 12.99, endSec: 15.07, text: "مجبورت می‌کنه مدافع باشی.", emphasis: true },
-  { startSec: 15.61, endSec: 17.66, text: "سه نشونه که تو این تله‌ای:", emphasis: true },
-  { startSec: 18.52, endSec: 21.19, text: "یک: قبل اینکه بپرسن،" },
-  { startSec: 21.43, endSec: 23.09, text: "پشتِ هم عذرخواهی می‌کنی." },
-  { startSec: 24.22, endSec: 27.0, text: "دو: برای مرزِ ساده‌ات هم،" },
-  { startSec: 27.36, endSec: 28.95, text: "حکمِ دادگاه می‌نویسی." },
-  { startSec: 29.98, endSec: 32.88, text: "سه: ترس داری اگه کوتاه بگی،" },
-  { startSec: 33.15, endSec: 34.14, text: "از دستش بدی." },
-  { startSec: 35.21, endSec: 37.2, text: "الان، جلوی کی برای «نه» گفتن", emphasis: true },
-  { startSec: 37.25, endSec: 39.26, text: "ده‌تا دلیل میاری؟", emphasis: true },
-  { startSec: 40.3, endSec: 41.72, text: "فالو کن گمم نکنی؛" },
-  { startSec: 42.68, endSec: 45.31, text: "راستی می‌دونی اون حسِ پنهونش چیه؟", emphasis: true },
+  { startSec: 0.0, endSec: 2.57, text: "مهربونی و شفافیت نیست؛", emphasis: true },
+  { startSec: 3.07, endSec: 5.53, text: "تلهٔ توضیح‌دادنِ بیش‌ازحدّه.", emphasis: true },
+  { startSec: 6.4, endSec: 7.85, text: "چرا وقتی «نه» می‌گی،" },
+  { startSec: 8.07, endSec: 9.39, text: "ده‌تا دلیل میاری؟", emphasis: true },
+  { startSec: 9.76, endSec: 12.6, text: "چون ترسِ پنهانت از طردشدن،" },
+  { startSec: 12.75, endSec: 15.21, text: "مجبورت می‌کنه مدافع باشی.", emphasis: true },
+  { startSec: 16.17, endSec: 18.04, text: "سه نشونه که تو این تله‌ای:", emphasis: true },
+  { startSec: 18.49, endSec: 19.86, text: "یک: قبل اینکه بپرسن،" },
+  { startSec: 20.29, endSec: 21.87, text: "پشتِ هم عذرخواهی می‌کنی." },
+  { startSec: 22.6, endSec: 25.34, text: "دو: برای مرزِ ساده‌ات هم،" },
+  { startSec: 25.64, endSec: 27.16, text: "حکمِ دادگاه می‌نویسی." },
+  { startSec: 27.89, endSec: 30.63, text: "سه: ترس داری اگه کوتاه بگی،" },
+  { startSec: 31.0, endSec: 31.94, text: "از دستش بدی." },
+  { startSec: 32.84, endSec: 35.1, text: "الان، جلوی کی برای «نه» گفتن", emphasis: true },
+  { startSec: 35.15, endSec: 36.93, text: "ده‌تا دلیل میاری؟", emphasis: true },
+  { startSec: 37.95, endSec: 39.41, text: "فالو کن گمم نکنی؛" },
+  { startSec: 40.31, endSec: 43.29, text: "راستی می‌دونی اون حسِ پنهونش چیه؟", emphasis: true },
 ];
 
 const EP25_ACTING_CLIPS = compileStoryboardActingClips(ep25OverExplainingStoryboardPlan);
@@ -48,13 +48,13 @@ const EP25_CAMERA_CUTS = compileFramingToCameraCuts(EP25_BUNDLE.framingProfiles)
 const f = (sec: number) => Math.round(sec * EP25_FPS);
 
 const hookStart = 0;
-const hookEnd = f(5.8);
-const diagnosisStart = Math.max(0, f(6.2) - 4);
-const diagnosisEnd = f(15.3);
-const enumStart = Math.max(0, f(15.61) - 4);
-const enumEnd = f(34.6);
-const rescuerStart = Math.max(0, f(35.21) - 4);
-const rescuerEnd = f(40.1);
+const hookEnd = f(6.0);
+const diagnosisStart = Math.max(0, f(6.4) - 4);
+const diagnosisEnd = f(15.6);
+const enumStart = Math.max(0, f(16.17) - 4);
+const enumEnd = f(32.3);
+const rescuerStart = Math.max(0, f(32.84) - 4);
+const rescuerEnd = f(37.6);
 
 export const EP25_PLACEMENTS: OverlayPlacementBox[] = [
   {
@@ -259,24 +259,24 @@ const THREE_SIGNS_ITEMS: DynamicEnumItem[] = [
     numberFa: "۱",
     title: "عذرخواهیِ پیش‌دستانه",
     detail: "قبل اینکه بپرسن، پشتِ هم توجیه میاری",
-    startFrame: f(18.52) - 4,
-    endFrame: f(23.5),
+    startFrame: f(18.49) - 4,
+    endFrame: f(22.2),
   },
   {
     id: "sign-2",
     numberFa: "۲",
     title: "حکمِ دادگاه برای یک مرز",
     detail: "برای یه مرزِ ساده، ده‌تا دلیل می‌نویسی",
-    startFrame: f(24.22) - 4,
-    endFrame: f(29.3),
+    startFrame: f(22.6) - 4,
+    endFrame: f(27.5),
   },
   {
     id: "sign-3",
     numberFa: "۳",
     title: "ترس از کوتاه‌گفتن",
     detail: "نگرانی اگه مختصر بگی، از دستش بدی",
-    startFrame: f(29.98) - 4,
-    endFrame: f(34.5),
+    startFrame: f(27.89) - 4,
+    endFrame: f(32.2),
   },
 ];
 
