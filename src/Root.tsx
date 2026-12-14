@@ -1,3 +1,4 @@
+import { Ep26_OverExplaining, EP26_FPS, EP26_TOTAL_FRAMES } from "./Ep26_OverExplaining";
 import { ReelEp26_HyperIndependence_60s, EP26_FPS, EP26_TOTAL_FRAMES } from "./ReelEp26_HyperIndependence_60s";
 import { Ep25_OverExplaining, EP25_FPS, EP25_TOTAL_FRAMES } from "./Ep25_OverExplaining";
 import { Composition } from "remotion";
@@ -166,6 +167,7 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
       />
+      <Composition id="Ep26-OverExplaining" component={Ep26_OverExplaining} durationInFrames={EP26_TOTAL_FRAMES} fps={EP26_FPS} width={1080} height={1920} />
     </>
   );
 };
