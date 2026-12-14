@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-V2.8 Mechanical QA & Safe-Zone Gate for hamidhmk.ir Reels Engine.
+V2.8/V3.2 Mechanical QA & Safe-Zone Gate for hamidhmk.ir Reels Engine.
 Runs in <2s before heavy Remotion render to catch stateless-bot regressions:
   1. V2.5/V2.8 wiring: audioEnvelope passed to BOTH HmkActorRigV2 & HmkCaptionTrack
   2. Typography: VazirmatnLocal / HMK_V2_FONT_CSS present (no Tahoma fallback)
@@ -8,6 +8,8 @@ Runs in <2s before heavy Remotion render to catch stateless-bot regressions:
   4. Subtitle timing: monotonic startSec < endSec, zero overlap, <=72 chars/cue, fits audio duration
   5. Optional SFX Cue Sync check: validates cueIndex bounds & timestamps against audio duration
   6. Optional Audio LUFS check: -16.5 <= LUFS <= -12.5
+  7. V3.1 Beat/Pop-up Cue-Anchoring check
+  8. V3.2 Winning Baseline Pacing & Pause Gate (1.85-2.05 w/s, 4-5 w/cue, 350-500ms pauses)
 """
 import argparse
 import json
@@ -35,7 +37,7 @@ def probe_audio(wav_path: Path) -> tuple[float, float | None]:
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="HMK Reels V2.8 Mechanical QA Gate")
+    p = argparse.ArgumentParser(description="HMK Reels V3.2 Mechanical QA Gate")
     p.add_argument("tsx_file", help="Path to episode .tsx file (e.g. src/ReelEp6_BreadcrumbingPart2_60s.tsx)")
     p.add_argument("--audio-wav", default="", help="Optional final audio WAV to verify duration & LUFS")
     p.add_argument("--sfx-cues", default="", help="Optional sfx_cues.json to validate cueIndex & timing sync")
@@ -52,7 +54,7 @@ def main() -> None:
     warnings: list[str] = []
 
     # 1. Core V2.6/V2.8 Component & Envelope Wiring
-    if "HmkSceneStageV2" not in src or "NARRATIVE_CAMERA" not in src:
+    if "HmkSceneStageV2" not in src or ("NARRATIVE_CAMERA" not in src and "compileFramingToCameraCuts" not in src):
         failures.append("Missing HmkSceneStageV2 or NARRATIVE_CAMERA narrative framing.")
     if not re.search(r"<HmkActorRigV2[^>]*audioEnvelope=", src):
         failures.append("<HmkActorRigV2 /> is missing audioEnvelope={...} prop.")
@@ -94,6 +96,8 @@ def main() -> None:
         failures.append("No CAPTION_CUES found — Persian subtitles are mandatory from frame 1.")
     else:
         prev_end = -1.0
+        gaps_ms: list[float] = []
+        total_words = 0
         for idx, (s, e, txt) in enumerate(cues, 1):
             if e <= s:
                 failures.append(f"Cue #{idx} invalid timing: startSec={s} >= endSec={e}")
@@ -101,7 +105,31 @@ def main() -> None:
                 failures.append(f"Cue #{idx} overlaps previous cue ({s}s < {prev_end}s)")
             if len(txt) > 72:
                 warnings.append(f"Cue #{idx} has {len(txt)} chars (>72) — may wrap >2 lines at 48px.")
+            if idx > 1:
+                gap_ms = (s - prev_end) * 1000.0
+                if gap_ms < 1500.0:  # exclude intentional >=1.5s dramatic blackouts
+                    gaps_ms.append(gap_ms)
+            total_words += len(txt.split())
             prev_end = e
+
+        # 8. V3.2 Winning Baseline Pacing & Pause Gate
+        total_dur = cues[-1][1]
+        speech_rate = total_words / total_dur if total_dur > 0 else 0.0
+        avg_words_per_cue = total_words / len(cues)
+        avg_gap_ms = sum(gaps_ms) / len(gaps_ms) if gaps_ms else 0.0
+
+        if speech_rate > 2.15:
+            warnings.append(
+                f"V3.2 Pacing: speech rate {speech_rate:.2f} w/s exceeds target (1.85-2.05 w/s) — trim VO or add pauses."
+            )
+        if avg_words_per_cue > 5.5:
+            warnings.append(
+                f"V3.2 Density: avg {avg_words_per_cue:.1f} words/cue (>5.5) — split into shorter 4-5 word captions."
+            )
+        if gaps_ms and avg_gap_ms < 250.0:
+            warnings.append(
+                f"V3.2 Pauses: avg inter-cue gap {avg_gap_ms:.0f}ms (<250ms) — sounds crammed; keep 350-500ms breathing pauses."
+            )
 
     # 5. Audio Duration & LUFS check
     dur = 0.0
@@ -130,7 +158,6 @@ def main() -> None:
                         failures.append(f"SFX event #{i} cueIndex={ci} out of bounds (1..{len(cues)}).")
                 elif "sec" in ev and dur > 0 and float(ev["sec"]) > dur:
                     failures.append(f"SFX event #{i} sec={ev['sec']} exceeds audio duration ({dur:.2f}s).")
-
 
     # 7. V3.1 Beat/Pop-up Cue-Anchoring & Snappy Entrance Gate
     if "BEAT_CARDS" in src:
