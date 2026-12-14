@@ -345,10 +345,18 @@ export const Ep25_EmptyNest: React.FC = () => {
     <AbsoluteFill style={{ backgroundColor: "#070B14" }}>
       <style>{HMK_V2_FONT_CSS}</style>
       <HmkSceneStageV2
-        cameraMode="narrative"
         cameraCuts={EP25_NARRATIVE_CAMERA_CUTS}
-        totalFrames={EP25_TOTAL_FRAMES}
+        actorKeyframes={EP25_ACTOR_KEYFRAMES}
+        cameraMode="gentle_drift"
+        showCompassBackdrop
       >
+        <AbsoluteFill
+          style={{
+            background:
+              "radial-gradient(circle at 50% 42%, rgba(28, 32, 40, 0.42) 0%, rgba(10, 12, 16, 0.82) 72%, rgba(6, 7, 10, 0.94) 100%)",
+            pointerEvents: "none",
+          }}
+        />
         <AbsoluteFill
           style={{
             background: `radial-gradient(circle 460px at ${heartX}px ${heartY}px, rgba(${pos.color}, 0.28) 0%, rgba(${pos.color}, 0.10) 42%, rgba(0, 0, 0, 0) 78%)`,
