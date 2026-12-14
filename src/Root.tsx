@@ -1,6 +1,6 @@
-import { Ep25_EmptyNest, EP25_FPS, EP25_TOTAL_FRAMES } from "./Ep25_EmptyNest";
+import { ReelEp26_HyperIndependence_60s, EP26_FPS, EP26_TOTAL_FRAMES } from "./ReelEp26_HyperIndependence_60s";
+import { Ep25_OverExplaining, EP25_FPS, EP25_TOTAL_FRAMES } from "./Ep25_OverExplaining";
 import { Composition } from "remotion";
-import { Ep23_47SecondTrap, EP23_TOTAL_FRAMES, EP23_FPS } from "./Ep23_47SecondTrap";
 import { ReelGhostingV24_60s } from "./ReelGhostingV24_60s";
 import { ReelBreadcrumbingV22_60s } from "./ReelBreadcrumbingV22_60s";
 import { ReelSabotageV2_60s } from "./ReelSabotageV2_60s";
@@ -44,6 +44,31 @@ import {
   EP17_TOTAL_FRAMES,
   EP17_FPS,
 } from "./Ep17_PermissionForViolence";
+import {
+  Ep19_FutureFakingDef,
+  EP19_TOTAL_FRAMES,
+  EP19_FPS,
+} from "./Ep19_FutureFakingDef";
+import {
+  Ep21_FutureFakingSigns,
+  EP21_TOTAL_FRAMES,
+  EP21_FPS,
+} from "./Ep21_FutureFakingSigns";
+import {
+  Ep22_FutureFakingAddiction,
+  EP22_TOTAL_FRAMES,
+  EP22_FPS,
+} from "./Ep22_FutureFakingAddiction";
+import {
+  Ep23_FutureFakingExit,
+  EP23_TOTAL_FRAMES,
+  EP23_FPS,
+} from "./Ep23_FutureFakingExit";
+import {
+  Ep24_BeforeBuyingHeater,
+  EP24_TOTAL_FRAMES,
+  EP24_FPS,
+} from "./Ep24_BeforeBuyingHeater";
 
 const EP5_TOTAL_FRAMES = 1860;
 const EP5_FPS = 30;
@@ -65,8 +90,6 @@ const EP14_TOTAL_FRAMES = 1465;
 const EP14_FPS = 30;
 const EP15_TOTAL_FRAMES = 1724;
 const EP15_FPS = 30;
-
-import { ReelEp16DeyMahiRuminationRoot } from "./ReelEp16_DeyMahiRumination_60s";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -94,13 +117,55 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Test-Hmk3-DynamicEnum-Pulse" component={TestPhaseB1DynamicEnum} durationInFrames={TEST_B1_TOTAL_FRAMES} fps={TEST_B1_FPS} width={1080} height={1920} />
       <Composition id="Ep16-DomesticViolenceRiskBias" component={Ep16_DomesticViolenceRiskBias} durationInFrames={EP16_TOTAL_FRAMES} fps={EP16_FPS} width={1080} height={1920} />
       <Composition id="Ep17-PermissionForViolence" component={Ep17_PermissionForViolence} durationInFrames={EP17_TOTAL_FRAMES} fps={EP17_FPS} width={1080} height={1920} />
-      <ReelEp16DeyMahiRuminationRoot />
-      <Composition id="Ep20-PerfectionismTrap" component={Ep20_PerfectionismTrap} durationInFrames={EP20_TOTAL_FRAMES} fps={EP20_FPS} width={1080} height={1920} />
-      <Composition id="Ep21-SaviorComplex" component={Ep21_SaviorComplex} durationInFrames={EP21_TOTAL_FRAMES} fps={EP21_FPS} width={1080} height={1920} />
-      <Composition id="Ep22-SilentSuppression" component={Ep22_SilentSuppression} durationInFrames={EP22_TOTAL_FRAMES} fps={EP22_FPS} width={1080} height={1920} />
-      <Composition id="Ep18-AzarMahiBurnout" component={Ep18_AzarMahiBurnout} durationInFrames={EP18_TOTAL_FRAMES} fps={EP18_FPS} width={1080} height={1920} />
-          <Composition id="Ep23-47SecondTrap" component={Ep23_47SecondTrap} durationInFrames={EP23_TOTAL_FRAMES} fps={EP23_FPS} width={1080} height={1920} />
-      <Composition id="Ep25-EmptyNest" component={Ep25_EmptyNest} durationInFrames={EP25_TOTAL_FRAMES} fps={EP25_FPS} width={1080} height={1920} />
+      <Composition id="Ep19-FutureFakingDef" component={Ep19_FutureFakingDef} durationInFrames={EP19_TOTAL_FRAMES} fps={EP19_FPS} width={1080} height={1920} />
+      <Composition
+        id="Ep21-FutureFakingSigns"
+        component={Ep21_FutureFakingSigns}
+        durationInFrames={EP21_TOTAL_FRAMES}
+        fps={EP21_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Ep22-FutureFakingAddiction"
+        component={Ep22_FutureFakingAddiction}
+        durationInFrames={EP22_TOTAL_FRAMES}
+        fps={EP22_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Ep25-OverExplaining"
+        component={Ep25_OverExplaining}
+        durationInFrames={EP25_TOTAL_FRAMES}
+        fps={EP25_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Ep24-BeforeBuyingHeater"
+        component={Ep24_BeforeBuyingHeater}
+        durationInFrames={EP24_TOTAL_FRAMES}
+        fps={EP24_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Ep23-FutureFakingExit"
+        component={Ep23_FutureFakingExit}
+        durationInFrames={EP23_TOTAL_FRAMES}
+        fps={EP23_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Reel-Ep26-HyperIndependence-60s"
+        component={ReelEp26_HyperIndependence_60s}
+        durationInFrames={EP26_TOTAL_FRAMES}
+        fps={EP26_FPS}
+        width={1080}
+        height={1920}
+      />
     </>
   );
 };
