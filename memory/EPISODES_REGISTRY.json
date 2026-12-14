@@ -307,7 +307,12 @@
       "audioDriveId": "1ynuX2K74QUWt899XOp2LrLklJxDdOaWN",
       "durationSec": 78.79,
       "frames": 2364,
-      "status": "rendering"
+      "status": "published_trial_reel",
+      "driveFileId": "1s3GllLcfajkYz7ORJPQScI771GAQWJ9d",
+      "driveUrl": "https://drive.google.com/file/d/1s3GllLcfajkYz7ORJPQScI771GAQWJ9d/view",
+      "igMediaId": "17970216923984995",
+      "igUrl": "https://www.instagram.com/reel/Dg6ibnMBnBB/",
+      "runId": 49206686109
     }
   ]
 }
