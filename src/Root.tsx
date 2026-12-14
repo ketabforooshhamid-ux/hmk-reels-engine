@@ -1,3 +1,4 @@
+import { Ep25_EmptyNest, EP25_FPS, EP25_TOTAL_FRAMES } from "./Ep25_EmptyNest";
 import { Composition } from "remotion";
 import { Ep23_47SecondTrap, EP23_TOTAL_FRAMES, EP23_FPS } from "./Ep23_47SecondTrap";
 import { ReelGhostingV24_60s } from "./ReelGhostingV24_60s";
@@ -99,6 +100,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Ep22-SilentSuppression" component={Ep22_SilentSuppression} durationInFrames={EP22_TOTAL_FRAMES} fps={EP22_FPS} width={1080} height={1920} />
       <Composition id="Ep18-AzarMahiBurnout" component={Ep18_AzarMahiBurnout} durationInFrames={EP18_TOTAL_FRAMES} fps={EP18_FPS} width={1080} height={1920} />
           <Composition id="Ep23-47SecondTrap" component={Ep23_47SecondTrap} durationInFrames={EP23_TOTAL_FRAMES} fps={EP23_FPS} width={1080} height={1920} />
+      <Composition id="Ep25-EmptyNest" component={Ep25_EmptyNest} durationInFrames={EP25_TOTAL_FRAMES} fps={EP25_FPS} width={1080} height={1920} />
     </>
   );
 };
