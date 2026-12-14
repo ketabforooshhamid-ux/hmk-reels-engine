@@ -26,11 +26,17 @@ def main():
     p.add_argument("--voice", default="Iapetus", help="Gemini prebuilt voice name (default: Iapetus)")
     p.add_argument("--model", default="gemini-2.5-flash-preview-tts", help="Gemini TTS model ID")
     p.add_argument(
+        "--tempo",
+        type=float,
+        default=1.05,
+        help="Pitch-preserving playback speed multiplier via ffmpeg atempo (default: 1.05)",
+    )
+    p.add_argument(
         "--style-prompt",
         default=(
-            "با فارسی محاوره‌ای تهرانی، طبیعی، گرم، صمیمی و با فراز و فرود احساسی بخوان. "
-            "ریتم گفتار آرام و شمرده باشد، مکث‌های طبیعی بین جمله‌ها را رعایت کن و "
-            "بدون لهجه کتابی یا شتاب‌زدگی ادا کن:\n"
+            "با فارسی محاوره‌ای تهرانی، طبیعی، گرم، روان و صمیمی و با فراز و فرود احساسی بخوان. "
+            "ریتم گفتار روان، پیوسته و کمی پرانرژی‌تر باشد (نه کُند و تکه‌تکه و نه شتاب‌زده)، "
+            "مکث‌های طبیعی بین جمله‌ها را رعایت کن و بدون لهجه کتابی ادا کن:\n"
         ),
         help="Optional delivery instruction prefix",
     )
@@ -98,8 +104,13 @@ def main():
                 wf.setframerate(24000)
                 wf.writeframes(raw_bytes)
 
+        cmd = ["ffmpeg", "-y", "-i", str(tmp_path)]
+        if abs(args.tempo - 1.0) > 1e-3:
+            cmd.extend(["-af", f"atempo={args.tempo:.3f}"])
+        cmd.extend(["-ar", "44100", "-ac", "1", str(out_wav)])
+
         subprocess.run(
-            ["ffmpeg", "-y", "-i", str(tmp_path), "-ar", "44100", "-ac", "1", str(out_wav)],
+            cmd,
             check=True,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
@@ -107,7 +118,7 @@ def main():
     finally:
         tmp_path.unlink(missing_ok=True)
 
-    print(f"DONE: Gemini TTS ({args.voice}) -> {out_wav}")
+    print(f"DONE: Gemini TTS ({args.voice}, tempo={args.tempo}) -> {out_wav}")
 
 
 if __name__ == "__main__":
