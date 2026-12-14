@@ -7,6 +7,7 @@ import argparse
 import base64
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -14,6 +15,25 @@ import urllib.error
 import urllib.request
 import wave
 from pathlib import Path
+
+
+HARAKAT_RE = re.compile(r"[\u064B-\u065F\u0670]")
+DEFAULT_PRONUNCIATION_MAP = Path(__file__).with_name("pronunciation_map.json")
+
+
+def normalize_persian_tts_text(text: str, map_path: Path | None, keep_raw_diacritics: bool = False) -> tuple[str, int]:
+    cleaned = text if keep_raw_diacritics else HARAKAT_RE.sub("", text)
+    if not map_path or not map_path.exists():
+        return cleaned, 0
+    pmap = json.loads(map_path.read_text(encoding="utf-8"))
+    count = 0
+    # Longer keys first to avoid partial overlap
+    for raw_word in sorted(pmap.keys(), key=len, reverse=True):
+        target = pmap[raw_word]
+        pattern = re.compile(rf"(?<![\u0600-\u06FF\u200c]){re.escape(raw_word)}(?![\u0600-\u06FF\u200c])")
+        cleaned, n = pattern.subn(target, cleaned)
+        count += n
+    return cleaned, count
 
 API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
 
@@ -25,6 +45,9 @@ def main():
     p.add_argument("--output-wav", required=True, help="Output 44.1kHz mono WAV path")
     p.add_argument("--voice", default="Iapetus", help="Gemini prebuilt voice name (default: Iapetus)")
     p.add_argument("--model", default="gemini-2.5-flash-preview-tts", help="Gemini TTS model ID")
+    p.add_argument("--pronunciation-map", default=str(DEFAULT_PRONUNCIATION_MAP), help="JSON map of ambiguous Persian words to verified vocalized forms")
+    p.add_argument("--no-pronunciation-map", action="store_true", help="Disable pronunciation_map.json normalization")
+    p.add_argument("--keep-raw-diacritics", action="store_true", help="Keep manual harakat in input text instead of stripping them")
     p.add_argument(
         "--tempo",
         type=float,
@@ -51,6 +74,10 @@ def main():
         text = Path(args.text_file).read_text(encoding="utf-8").strip()
     if not text:
         sys.exit("ERROR: Provide --text or --text-file.")
+
+    map_path = None if args.no_pronunciation_map else Path(args.pronunciation_map)
+    text, n_rep = normalize_persian_tts_text(text, map_path, keep_raw_diacritics=args.keep_raw_diacritics)
+    print(f"TTS text normalized: {n_rep} pronunciation_map replacements applied (raw_diacritics_kept={args.keep_raw_diacritics})")
 
     payload = {
         "contents": [{"parts": [{"text": f"{args.style_prompt}{text}"}]}],
