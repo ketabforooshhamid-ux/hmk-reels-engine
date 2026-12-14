@@ -9,73 +9,72 @@ import { HmkTherapeuticRescuer } from "./HmkTherapeuticRescuer";
 import envData from "./ep23_47sec_env.json";
 
 export const EP23_FPS = 30;
-export const EP23_TOTAL_FRAMES = 2402;
+export const EP23_TOTAL_FRAMES = 2562;
 
 const f = (sec: number) => Math.round(sec * EP23_FPS);
 
 export const EP23_CAPTION_CUES: CaptionCue[] = [
-  { startSec: 0.2, endSec: 1.42, text: "تو تنبلی، خیلی‌ام تنبلی،", emphasis: true },
-  { startSec: 1.76, endSec: 2.82, text: "تو تنبلی نکردن!", emphasis: true },
-  { startSec: 3.29, endSec: 4.61, text: "خیلی ترسناکه که", emphasis: true },
-  { startSec: 5.12, endSec: 6.86, text: "تمرکزت این‌قدر پایین اومده.", emphasis: true },
-  { startSec: 7.05, endSec: 7.6, text: "اون یه لحظه‌ای که" },
-  { startSec: 8.5, endSec: 10.03, text: "تو سرت می‌گی بذا گوشیمو چک کنم،", emphasis: true },
-  { startSec: 10.32, endSec: 11.52, text: "همون یه لحظه" },
-  { startSec: 11.84, endSec: 16.08, text: "۲۰ دقیقه از زندگیتو با افت تمرکز شدید روبه‌رو می‌کنه؛", emphasis: true },
-  { startSec: 16.97, endSec: 18.01, text: "و این بهایی‌ه که" },
-  { startSec: 18.27, endSec: 20.75, text: "مدام با چک‌کردنِ گوشیت شارژش می‌کنی!", emphasis: true },
-  { startSec: 21.46, endSec: 22.7, text: "آمار اسوریون می‌گه" },
-  { startSec: 22.96, endSec: 25.5, text: "روزی ۹۶ بار گوشیمونو چک می‌کنیم.", emphasis: true },
-  { startSec: 25.98, endSec: 28.51, text: "گلوریا مارک تو دانشگاه کالیفرنیا نشون داد" },
-  { startSec: 28.79, endSec: 29.99, text: "تمرکز رو صفحه" },
-  { startSec: 30.25, endSec: 33.22, text: "از ۲ دقیقه و نیم افتاده به ۴۷ ثانیه!", emphasis: true },
-  { startSec: 33.8, endSec: 35.29, text: "دانشگاه چیچستر هم می‌گه" },
-  { startSec: 35.54, endSec: 38.28, text: "۱ میلیارد نفر روزی ۳ تا ۴ ساعت دوپامین‌اسکرول می‌کنن.", emphasis: true },
-  { startSec: 38.54, endSec: 39.75, text: "ببین بهاش چیه:" },
-  { startSec: 40.22, endSec: 40.52, text: "اول،", emphasis: true },
-  { startSec: 40.73, endSec: 41.41, text: "رسوب توجه؛", emphasis: true },
-  { startSec: 41.99, endSec: 42.36, text: "سوفی لروی" },
-  { startSec: 42.6, endSec: 43.6, text: "تو دانشگاه واشینگتن" },
-  { startSec: 44.02, endSec: 46.17, text: "می‌گه مغزت ۲۳ دقیقه طول می‌کشه", emphasis: true },
-  { startSec: 46.44, endSec: 49.45, text: "برگرده سر کار.", emphasis: true },
-  { startSec: 49.98, endSec: 50.35, text: "دوم،", emphasis: true },
-  { startSec: 50.54, endSec: 51.48, text: "سوزن دوپامین؛", emphasis: true },
-  { startSec: 51.9, endSec: 53.96, text: "دکتر آنا لمبکه تو استنفورد می‌گه" },
-  { startSec: 54.23, endSec: 56.59, text: "گوشی دوپامینتو میاره زیر خط پایه", emphasis: true },
-  { startSec: 56.86, endSec: 58.9, text: "و ریستش تا ۳۰ روز وقت می‌خواد.", emphasis: true },
-  { startSec: 59.45, endSec: 59.89, text: "سوم،", emphasis: true },
-  { startSec: 60.11, endSec: 62.31, text: "کاتینا باجاج از دانشگاه کلمبیا می‌گه" },
-  { startSec: 62.61, endSec: 65.03, text: "فقط اصطکاک خوب و حوصله‌سربری", emphasis: true },
-  { startSec: 65.26, endSec: 66.85, text: "مسیر عصبی جدید می‌سازه.", emphasis: true },
-  { startSec: 67.23, endSec: 68.26, text: "دانشگاه دوک می‌گه" },
-  { startSec: 68.51, endSec: 70.05, text: "خاموش‌کردن نوتیفیکیشنا،" },
-  { startSec: 70.29, endSec: 72.13, text: "چک‌کردنو ۲۰ درصد کم می‌کنه!", emphasis: true },
-  { startSec: 72.81, endSec: 73.94, text: "بفرست واسه اونی که", emphasis: true },
-  { startSec: 74.2, endSec: 75.46, text: "می‌گه «یه لحظه گوشیمو چک کنم»!", emphasis: true },
-  { startSec: 75.98, endSec: 77.06, text: "فالو کن گمم نکنی،" },
-  { startSec: 77.33, endSec: 78.21, text: "چون هر چی باشه" },
-  { startSec: 78.5, endSec: 79.94, text: "الان نتیجه گرفتیم که...", emphasis: true }
+  { startSec: 0.73, endSec: 1.35, text: "تو تنبلی،", emphasis: true },
+  { startSec: 1.85, endSec: 2.92, text: "خیلی‌ام تنبلی...", emphasis: true },
+  { startSec: 3.53, endSec: 4.96, text: "تو تنبلی نکردن!", emphasis: true },
+  { startSec: 5.67, endSec: 8.76, text: "خیلی ترسناکه که تمرکزت این‌قدر پایین اومده.", emphasis: true },
+  { startSec: 9.58, endSec: 11.58, text: "اون یه لحظه‌ای که تو سرت می‌گی" },
+  { startSec: 11.85, endSec: 12.99, text: "بذا گوشیمو چک کنم...", emphasis: true },
+  { startSec: 13.46, endSec: 14.54, text: "همون یه لحظه" },
+  { startSec: 14.91, endSec: 19.0, text: "۲۰ دقیقه از زندگیتو با افت تمرکز شدید روبه‌رو می‌کنه؛", emphasis: true },
+  { startSec: 19.65, endSec: 22.81, text: "و این بهایی‌ه که مدام با چک‌کردنِ گوشیت" },
+  { startSec: 23.14, endSec: 24.01, text: "شارژش می‌کنی!", emphasis: true },
+  { startSec: 24.95, endSec: 25.74, text: "آمارها می‌گه..." },
+  { startSec: 26.08, endSec: 28.79, text: "روزی ۹۶ بار گوشیمونو چک می‌کنیم.", emphasis: true },
+  { startSec: 29.3, endSec: 31.05, text: "دانشگاه کالیفرنیا نشون داد..." },
+  { startSec: 31.36, endSec: 32.88, text: "تمرکزِ ما رو صفحه،" },
+  { startSec: 33.2, endSec: 36.58, text: "از ۲ دقیقه و نیم افتاده به فقط ۴۷ ثانیه!", emphasis: true },
+  { startSec: 37.45, endSec: 39.9, text: "و بیش از ۱ میلیارد نفر تو دنیا..." },
+  { startSec: 40.23, endSec: 42.92, text: "روزی ۳ تا ۴ ساعت تو گوشی غرقن.", emphasis: true },
+  { startSec: 43.49, endSec: 44.4, text: "ببین بهاش چیه:" },
+  { startSec: 44.91, endSec: 45.38, text: "اول،", emphasis: true },
+  { startSec: 45.61, endSec: 46.67, text: "رسوبِ توجه...", emphasis: true },
+  { startSec: 47.07, endSec: 48.5, text: "دانشگاه واشینگتن می‌گه" },
+  { startSec: 48.79, endSec: 52.18, text: "۲۳ دقیقه طول می‌کشه تا مغزت برگرده سر کار.", emphasis: true },
+  { startSec: 52.75, endSec: 53.22, text: "دوم،", emphasis: true },
+  { startSec: 53.48, endSec: 54.45, text: "سوزنِ دوپامین...", emphasis: true },
+  { startSec: 54.91, endSec: 56.44, text: "دانشگاه استنفورد می‌گه" },
+  { startSec: 56.73, endSec: 59.47, text: "گوشی دوپامینتو میاره زیر خط پایه", emphasis: true },
+  { startSec: 59.77, endSec: 61.91, text: "و ریستش تا ۳۰ روز وقت می‌خواد.", emphasis: true },
+  { startSec: 62.46, endSec: 63.0, text: "سوم،", emphasis: true },
+  { startSec: 63.28, endSec: 64.61, text: "گریز از بی‌حوصلگی...", emphasis: true },
+  { startSec: 65.02, endSec: 66.43, text: "دانشگاه کلمبیا می‌گه" },
+  { startSec: 66.82, endSec: 70.01, text: "فقط حوصله‌سربری مسیر عصبی جدید می‌سازه.", emphasis: true },
+  { startSec: 70.56, endSec: 71.82, text: "دانشگاه دوک می‌گه" },
+  { startSec: 72.16, endSec: 73.88, text: "خاموش‌کردنِ اعلان‌ها..." },
+  { startSec: 74.2, endSec: 76.75, text: "چک‌کردنِ گوشی رو ۲۰ درصد کم می‌کنه!", emphasis: true },
+  { startSec: 77.36, endSec: 78.63, text: "بفرست واسه اونی که", emphasis: true },
+  { startSec: 78.86, endSec: 80.23, text: "می‌گه یه لحظه گوشیمو چک کنم!", emphasis: true },
+  { startSec: 80.7, endSec: 81.24, text: "فالو کن" },
+  { startSec: 81.47, endSec: 82.08, text: "گمم نکنی..." },
+  { startSec: 82.52, endSec: 83.51, text: "چون هر چی باشه" },
+  { startSec: 83.81, endSec: 85.2, text: "الان نتیجه گرفتیم که...", emphasis: true }
 ];
 
 const EP23_NARRATIVE_CAMERA_CUTS: CameraCut[] = [
-  NARRATIVE_CAMERA.hookLock(0, f(21.3)),
-  NARRATIVE_CAMERA.claustrophobicPressure(f(21.3), f(38.5)),
-  NARRATIVE_CAMERA.explainingPan(f(38.5), f(67.2)),
-  NARRATIVE_CAMERA.clarityRelease(f(67.2), EP23_TOTAL_FRAMES),
+  NARRATIVE_CAMERA.hookLock(0, f(24.5)),
+  NARRATIVE_CAMERA.claustrophobicPressure(f(24.5), f(43.2)),
+  NARRATIVE_CAMERA.explainingPan(f(43.2), f(70.4)),
+  NARRATIVE_CAMERA.clarityRelease(f(70.4), EP23_TOTAL_FRAMES),
 ];
 
 const EP23_ACTOR_KEYFRAMES: ActorV2Keyframe[] = [
   { frame: 0, emotion: "anxious", stageX: 0, stageY: 0, facingDeg: 0, handPose: "closed", heartGlow: 1.0 },
-  { frame: f(7.05), emotion: "anxious", stageX: 0, stageY: 0, facingDeg: -8, handPose: "temple", heartGlow: 1.0 },
-  { frame: f(21.4), emotion: "explaining", stageX: -140, stageY: -6, facingDeg: 14, handPose: "open", heartGlow: 1.0 },
-  { frame: f(25.9), emotion: "explaining", stageX: 145, stageY: -6, facingDeg: -14, handPose: "open", heartGlow: 1.0 },
-  { frame: f(33.8), emotion: "explaining", stageX: -140, stageY: 0, facingDeg: 14, handPose: "open", heartGlow: 1.0 },
-  { frame: f(38.5), emotion: "explaining", stageX: 0, stageY: 0, facingDeg: 0, handPose: "open", heartGlow: 0.96 },
-  { frame: f(40.2), emotion: "clarity", stageX: 150, stageY: 0, facingDeg: -14, handPose: "reach", heartGlow: 1.0 },
-  { frame: f(49.9), emotion: "clarity", stageX: -150, stageY: 0, facingDeg: 14, handPose: "reach", heartGlow: 1.0 },
-  { frame: f(59.4), emotion: "clarity", stageX: 150, stageY: 0, facingDeg: -14, handPose: "reach", heartGlow: 1.0 },
-  { frame: f(67.2), emotion: "clarity", stageX: 0, stageY: 0, facingDeg: 0, handPose: "reach", heartGlow: 1.0 },
-  { frame: f(75.9), emotion: "neutral", stageX: 0, stageY: 0, facingDeg: 0, handPose: "open", heartGlow: 0.95 },
+  { frame: f(9.5), emotion: "anxious", stageX: 0, stageY: 0, facingDeg: -8, handPose: "temple", heartGlow: 1.0 },
+  { frame: f(24.8), emotion: "explaining", stageX: -120, stageY: -6, facingDeg: 14, handPose: "open", heartGlow: 1.0 },
+  { frame: f(29.2), emotion: "explaining", stageX: 125, stageY: -6, facingDeg: -14, handPose: "open", heartGlow: 1.0 },
+  { frame: f(37.4), emotion: "explaining", stageX: -120, stageY: 0, facingDeg: 14, handPose: "open", heartGlow: 1.0 },
+  { frame: f(43.4), emotion: "explaining", stageX: 0, stageY: 0, facingDeg: 0, handPose: "open", heartGlow: 0.96 },
+  { frame: f(44.9), emotion: "clarity", stageX: 130, stageY: 0, facingDeg: -14, handPose: "reach", heartGlow: 1.0 },
+  { frame: f(52.7), emotion: "clarity", stageX: -130, stageY: 0, facingDeg: 14, handPose: "reach", heartGlow: 1.0 },
+  { frame: f(62.4), emotion: "clarity", stageX: 130, stageY: 0, facingDeg: -14, handPose: "reach", heartGlow: 1.0 },
+  { frame: f(70.5), emotion: "clarity", stageX: 0, stageY: 0, facingDeg: 0, handPose: "reach", heartGlow: 1.0 },
+  { frame: f(80.5), emotion: "neutral", stageX: 0, stageY: 0, facingDeg: 0, handPose: "open", heartGlow: 0.95 },
 ];
 
 function getInterpolatedStagePos(frame: number): { x: number; y: number; color: string } {
@@ -95,19 +94,19 @@ function getInterpolatedStagePos(frame: number): { x: number; y: number; color: 
       break;
     }
   }
-  const color = frame < f(21.3) ? "239, 68, 68" : frame < f(40.0) ? "245, 158, 11" : "251, 191, 36";
+  const color = frame < f(24.5) ? "239, 68, 68" : frame < f(44.5) ? "245, 158, 11" : "251, 191, 36";
   return { x, y, color };
 }
 
 const FocusDrainHookChart: React.FC<{ frame: number }> = ({ frame }) => {
-  const start = f(0.2);
-  const end = f(21.3);
+  const start = f(0.5);
+  const end = f(24.5);
   if (frame < start || frame > end) return null;
   const opacity = interpolate(frame, [start, start + 10, end - 10, end], [0, 1, 1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const prog = interpolate(frame, [f(7.0), f(18.5)], [0, 1], {
+  const prog = interpolate(frame, [f(9.5), f(22.0)], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -118,7 +117,7 @@ const FocusDrainHookChart: React.FC<{ frame: number }> = ({ frame }) => {
     <div
       style={{
         position: "absolute",
-        top: 215,
+        top: 185,
         left: 70,
         width: 940,
         padding: "20px 26px",
@@ -171,8 +170,8 @@ const FocusDrainHookChart: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const DailyCheckTableAndDonut: React.FC<{ frame: number }> = ({ frame }) => {
-  const start = f(21.3);
-  const end = f(25.8);
+  const start = f(24.5);
+  const end = f(29.1);
   if (frame < start || frame > end) return null;
   const opacity = interpolate(frame, [start, start + 8, end - 8, end], [0, 1, 1, 0], {
     extrapolateLeft: "clamp",
@@ -189,7 +188,7 @@ const DailyCheckTableAndDonut: React.FC<{ frame: number }> = ({ frame }) => {
     <div
       style={{
         position: "absolute",
-        top: 215,
+        top: 185,
         left: 70,
         width: 940,
         padding: "20px 26px",
@@ -243,16 +242,16 @@ const DailyCheckTableAndDonut: React.FC<{ frame: number }> = ({ frame }) => {
 };
 
 const AttentionCollapseChartAndTable: React.FC<{ frame: number }> = ({ frame }) => {
-  const start = f(25.8);
-  const end = f(33.6);
+  const start = f(29.1);
+  const end = f(37.2);
   if (frame < start || frame > end) return null;
   const opacity = interpolate(frame, [start, start + 8, end - 8, end], [0, 1, 1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const p1 = interpolate(frame, [f(29.0), f(30.5)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const p2 = interpolate(frame, [f(30.5), f(32.0)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const p3 = interpolate(frame, [f(32.0), f(33.4)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const p1 = interpolate(frame, [f(31.3), f(33.2)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const p2 = interpolate(frame, [f(33.2), f(34.8)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  const p3 = interpolate(frame, [f(34.8), f(36.5)], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
   const rows = [
     { year: "۲۰۰۴", val: "۱۵۰ ثانیه (۲.۵m)", h: 120 * p1, color: "#22C55E" },
@@ -264,7 +263,7 @@ const AttentionCollapseChartAndTable: React.FC<{ frame: number }> = ({ frame }) 
     <div
       style={{
         position: "absolute",
-        top: 215,
+        top: 185,
         left: 70,
         width: 940,
         padding: "20px 26px",
@@ -302,7 +301,7 @@ const AttentionCollapseChartAndTable: React.FC<{ frame: number }> = ({ frame }) 
             </div>
           ))}
         </div>
-        <div style={{ width: 320, height: 145, display: "flex", alignItems: "flex-end", justifyContent: "space-around", borderBottom: "2px solid rgba(148,163,184,0.3)", paddingBottom: 6 }}>
+        <div style={{ width: 320, height: 112, display: "flex", alignItems: "flex-end", justifyContent: "space-around", borderBottom: "2px solid rgba(148,163,184,0.3)", paddingBottom: 6 }}>
           {rows.map((r) => (
             <div key={r.year} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4 }}>
               <div style={{ width: 58, height: Math.max(4, r.h), background: r.color, borderRadius: "8px 8px 0 0" }} />
@@ -316,14 +315,14 @@ const AttentionCollapseChartAndTable: React.FC<{ frame: number }> = ({ frame }) 
 };
 
 const GlobalScrollBars: React.FC<{ frame: number }> = ({ frame }) => {
-  const start = f(33.6);
-  const end = f(38.5);
+  const start = f(37.2);
+  const end = f(43.2);
   if (frame < start || frame > end) return null;
   const opacity = interpolate(frame, [start, start + 8, end - 8, end], [0, 1, 1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const prog = interpolate(frame, [f(35.0), f(38.0)], [0, 1], {
+  const prog = interpolate(frame, [f(39.0), f(42.5)], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -332,7 +331,7 @@ const GlobalScrollBars: React.FC<{ frame: number }> = ({ frame }) => {
     <div
       style={{
         position: "absolute",
-        top: 215,
+        top: 185,
         left: 70,
         width: 940,
         padding: "20px 26px",
@@ -389,9 +388,9 @@ const POP_ITEMS: PopItemDef[] = [
     title: "باجِ ۲۳ دقیقه‌ایِ «رسوب توجه»",
     subtitle: "هر چک گوشی ۲۳ دقیقه تمرکز رو می‌دزده تا مغز برگرده",
     shortLabel: "۱. ۲۳ دقیقه رسوب توجه",
-    popStart: f(40.1),
-    holdEnd: f(49.2),
-    dockEnd: f(49.8),
+    popStart: f(44.8),
+    holdEnd: f(52.0),
+    dockEnd: f(52.6),
   },
   {
     id: 2,
@@ -399,9 +398,9 @@ const POP_ITEMS: PopItemDef[] = [
     title: "سقوطِ دوپامین به زیرِ خطِ پایه",
     subtitle: "پوچی بعد از گوشی؛ ریست مسیر پاداش تا ۳۰ روز زمان می‌خواد",
     shortLabel: "۲. سقوط خط پایه دوپامین",
-    popStart: f(49.9),
-    holdEnd: f(58.7),
-    dockEnd: f(59.3),
+    popStart: f(52.7),
+    holdEnd: f(61.8),
+    dockEnd: f(62.4),
   },
   {
     id: 3,
@@ -409,15 +408,15 @@ const POP_ITEMS: PopItemDef[] = [
     title: "تنبلیِ مفید = تراکمِ عصبیِ بیشتر",
     subtitle: "اصطکاک خوب و حوصله‌سربری مسیرهای عصبی جدید می‌سازه",
     shortLabel: "۳. اصطکاک خوب و تراکم مغز",
-    popStart: f(59.4),
-    holdEnd: f(66.5),
-    dockEnd: f(67.1),
+    popStart: f(62.4),
+    holdEnd: f(69.8),
+    dockEnd: f(70.4),
   },
 ];
 
 const PopOutAndCornerDockChecklist: React.FC<{ frame: number; fps: number }> = ({ frame, fps }) => {
-  const boxShowStart = f(38.5);
-  const boxHideEnd = f(67.2);
+  const boxShowStart = f(43.2);
+  const boxHideEnd = f(70.5);
   if (frame < boxShowStart || frame > boxHideEnd) return null;
 
   const boxOpacity = interpolate(frame, [boxShowStart, boxShowStart + 10, boxHideEnd - 10, boxHideEnd], [0, 1, 1, 0], {
@@ -433,7 +432,7 @@ const PopOutAndCornerDockChecklist: React.FC<{ frame: number; fps: number }> = (
       <div
         style={{
           position: "absolute",
-          top: 205,
+          top: 425,
           right: 56,
           width: 440,
           padding: "16px 20px",
@@ -484,8 +483,8 @@ const PopOutAndCornerDockChecklist: React.FC<{ frame: number; fps: number }> = (
           ? interpolate(frame, [activeItem.holdEnd, activeItem.dockEnd], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
           : 0;
         const cardScale = interpolate(dockP, [0, 1], [enter, 0.45]);
-        const cardY = interpolate(dockP, [0, 1], [1085, 250]);
-        const cardX = interpolate(dockP, [0, 1], [0, 240]);
+        const cardY = interpolate(dockP, [0, 1], [200, 195]);
+        const cardX = interpolate(dockP, [0, 1], [0, 80]);
         const cardOpacity = interpolate(dockP, [0, 0.7, 1], [1, 0.8, 0]);
         return (
           <div
@@ -523,10 +522,10 @@ const PopOutAndCornerDockChecklist: React.FC<{ frame: number; fps: number }> = (
 };
 
 const DukeAndShareBanner: React.FC<{ frame: number }> = ({ frame }) => {
-  const dukeStart = f(67.2);
-  const dukeEnd = f(72.4);
-  const shareStart = f(72.6);
-  const shareEnd = f(75.8);
+  const dukeStart = f(70.5);
+  const dukeEnd = f(77.0);
+  const shareStart = f(77.2);
+  const shareEnd = f(80.6);
 
   if (frame >= dukeStart && frame <= dukeEnd) {
     const op = interpolate(frame, [dukeStart, dukeStart + 8, dukeEnd - 8, dukeEnd], [0, 1, 1, 0], {
@@ -537,7 +536,7 @@ const DukeAndShareBanner: React.FC<{ frame: number }> = ({ frame }) => {
       <div
         style={{
           position: "absolute",
-          top: 215,
+          top: 185,
           left: 85,
           width: 910,
           padding: "20px 26px",
@@ -568,7 +567,7 @@ const DukeAndShareBanner: React.FC<{ frame: number }> = ({ frame }) => {
       <div
         style={{
           position: "absolute",
-          top: 215,
+          top: 185,
           left: 85,
           width: 910,
           padding: "18px 26px",
@@ -598,10 +597,10 @@ export const Ep23_47SecondTrap: React.FC = () => {
   const { fps } = useVideoConfig();
   const pos = getInterpolatedStagePos(frame);
   const heartX = 540 + pos.x;
-  const heartY = 760 + pos.y;
+  const heartY = 770 + pos.y;
 
-  const rescuerStart = f(72.5);
-  const rescuerEnd = f(72.6);
+  const rescuerStart = f(77.0);
+  const rescuerEnd = f(77.1);
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#080A0F" }}>
@@ -630,15 +629,15 @@ export const Ep23_47SecondTrap: React.FC = () => {
 
         <HmkBrandSignatureHook
           heartCenterX={540}
-          heartCenterY={760}
-          brandTopPx={152}
+          heartCenterY={770}
+          brandTopPx={118}
         />
 
         <div
           style={{
             position: "absolute",
-            left: 140,
-            top: 233,
+            left: 228,
+            top: 415,
             transform: "scale(0.78)",
             transformOrigin: "top left",
             pointerEvents: "none",
@@ -680,7 +679,7 @@ export const Ep23_47SecondTrap: React.FC = () => {
         <HmkCaptionTrack
           cues={EP23_CAPTION_CUES}
           audioEnvelope={envData}
-          bottomOffsetPx={370}
+          bottomOffsetPx={350}
         />
 
         <HmkBrandBadgeV2
