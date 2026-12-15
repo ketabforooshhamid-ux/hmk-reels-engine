@@ -37,6 +37,7 @@ def main():
     p.add_argument("--mp4", required=True, help="Path to IG-ready MP4 (<7MB recommended)")
     p.add_argument("--caption", default="", help="Reel caption text")
     p.add_argument("--caption-file", default="", help="Optional UTF-8 caption file")
+    p.add_argument("--trial", action="store_true", help="Publish as Instagram Trial Reel (graduation_strategy=MANUAL)")
     p.add_argument("--dry-run", action="store_true", help="Validate inputs without calling Meta API")
     args = p.parse_args()
 
@@ -62,16 +63,20 @@ def main():
 
     # 1. Initialize Resumable Upload Container
     init_url = f"https://graph.facebook.com/{GRAPH_VERSION}/{ig_user_id}/media"
+    init_params = {
+        "media_type": "REELS",
+        "upload_type": "resumable",
+        "caption": caption,
+        "access_token": token,
+    }
+    if args.trial:
+        init_params["trial_params"] = json.dumps({"graduation_strategy": "MANUAL"})
+    else:
+        init_params["share_to_feed"] = "true"
     init_res = http_json(
         init_url,
         method="POST",
-        params={
-            "media_type": "REELS",
-            "upload_type": "resumable",
-            "caption": caption,
-            "share_to_feed": "true",
-            "access_token": token,
-        },
+        params=init_params,
     )
     container_id = init_res.get("id")
     upload_uri = init_res.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{GRAPH_VERSION}/{container_id}"
