@@ -14,6 +14,7 @@ export interface HmkBrandSignatureHookProps {
   heartCenterX?: number;
   /** Center Y of character heart anchor (default: 465) */
   heartCenterY?: number;
+  theme?: "dark" | "v34_editorial";
 }
 
 const TICKS = Array.from({ length: 60 }, (_, i) => i);
@@ -30,6 +31,7 @@ export const HmkBrandSignatureHook: React.FC<HmkBrandSignatureHookProps> = ({
   outroFrames = 36,
   heartCenterX = 540,
   heartCenterY = 465,
+  theme = "dark",
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
@@ -139,8 +141,8 @@ export const HmkBrandSignatureHook: React.FC<HmkBrandSignatureHookProps> = ({
             textShadow: "0 4px 28px rgba(245, 158, 11, 0.36)",
           }}
         >
-          <span style={{ color: "#FBBF24" }}>{accentPart}</span>
-          <span style={{ color: "#F8FAFC" }}>{restPart}</span>
+          <span style={{ color: theme === "v34_editorial" ? "#C86D51" : "#FBBF24" }}>{accentPart}</span>
+          <span style={{ color: theme === "v34_editorial" ? "#231A16" : "#F8FAFC" }}>{restPart}</span>
         </div>
       </div>
 
