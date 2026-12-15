@@ -7,15 +7,40 @@ export type V4ShotSize =
   | "COUCH_CONVERSATION"
   | "CAR_INTERIOR_EVENING";
 
-export type V4MouthShape = "closed" | "soft_smile" | "tense" | "speaking_open";
+export type V4MouthState = "closed" | "soft_smile" | "speaking_open" | "tense";
 
 export type V4HandGesture =
   | "mug_hold"
   | "lap_rest"
+  | "subtle_reach"
   | "open_calm"
   | "phone_check"
-  | "subtle_reach"
   | "arms_crossed";
+
+export interface V4PaletteConfig {
+  sunlitOchre: string;
+  warmHoney: string;
+  goldenCream: string;
+  amberShadow: string;
+  espressoInk: string;
+  terracotta: string;
+  sageSlate: string;
+  paperBase: string;
+}
+
+export interface V4CharacterVoiceConfig {
+  characterId: string;
+  displayNameFa: string;
+  displayNameEn: string;
+  role: "narrator" | "character";
+  /** For narrator: owner_recording; for characters: gemini_tts */
+  sourceType: "owner_recording" | "gemini_tts";
+  /** Verified Gemini TTS model (e.g. gemini-3.8-flash-tts or gemini-2.5-flash-preview-tts) */
+  geminiModel?: string;
+  /** Prebuilt Gemini voiceName (e.g. Kore, Fenrir, Charon, Aoede, Zephyr) */
+  geminiVoiceName?: string;
+  stylePrompt?: string;
+}
 
 export interface V4CharacterPose {
   x: number;
@@ -25,21 +50,28 @@ export interface V4CharacterPose {
   spineLeanDeg: number;
   gazeX: number;
   gazeY: number;
-  eyeOpen: number;
-  browRaise: number;
-  mouth: V4MouthShape;
+  eyeOpen: number; // 0..1
+  browRaise: number; // -1..1
+  mouth: V4MouthState;
   handGesture: V4HandGesture;
-  warmthGlow: number;
+  warmthGlow: number; // 0..1
 }
 
-export interface V4PaletteConfig {
-  goldenCream: string;
-  warmHoney: string;
-  sunlitOchre: string;
-  amberShadow: string;
-  sageSlate: string;
-  terracotta: string;
-  espressoInk: string;
+export interface V4DialogueLine {
+  id: string;
+  speakerId: "narrator" | "mina" | "arash";
+  startSec: number;
+  endSec: number;
+  textFa: string;
+  emotionHint: string;
+}
+
+export interface V4CaptionCue {
+  startSec: number;
+  endSec: number;
+  speaker: "narrator" | "mina" | "arash";
+  text: string;
+  emphasis?: boolean;
 }
 
 export interface V4SceneCamera {
@@ -51,19 +83,17 @@ export interface V4SceneCamera {
   panYTo: number;
 }
 
-export interface V4SceneBeat {
+export interface V4SceneConfig {
   id: string;
+  index: number;
+  titleEn: string;
+  titleFa: string;
+  shotSize: V4ShotSize;
   startFrame: number;
   endFrame: number;
-  shotSize: V4ShotSize;
+  dominantBgHex: string;
+  accentHex: string;
+  sunbeamOpacity: number;
   camera: V4SceneCamera;
-}
-
-export interface V4CaptionLine {
-  id: string;
-  startSec: number;
-  endSec: number;
-  text: string;
-  speaker?: "narrator" | "mina" | "arash";
-  emphasisWords?: string[];
+  motionGraphicTextFa?: string;
 }
