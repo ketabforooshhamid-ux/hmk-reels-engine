@@ -4,6 +4,8 @@ import { HmkV4Ep01 } from "./episodes/ep01/HmkV4Ep01";
 import { V4_EP01_FPS, V4_EP01_TOTAL_FRAMES } from "./episodes/ep01/config";
 import { HmkV4Ep02 } from "./episodes/ep02/HmkV4Ep02";
 import { V4_EP02_FPS, V4_EP02_TOTAL_FRAMES } from "./episodes/ep02/config";
+import { HmkV4Ep03 } from "./episodes/ep03/HmkV4Ep03";
+import { V4_EP03_FPS, V4_EP03_TOTAL_FRAMES } from "./episodes/ep03/config";
 
 export const RootV4: React.FC = () => {
   return (
@@ -21,6 +23,14 @@ export const RootV4: React.FC = () => {
         component={HmkV4Ep02}
         durationInFrames={V4_EP02_TOTAL_FRAMES}
         fps={V4_EP02_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="HmkV4-Ep03-SaviorComplex"
+        component={HmkV4Ep03}
+        durationInFrames={V4_EP03_TOTAL_FRAMES}
+        fps={V4_EP03_FPS}
         width={1080}
         height={1920}
       />
