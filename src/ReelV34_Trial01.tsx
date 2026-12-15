@@ -96,16 +96,16 @@ export const ReelV34_Trial01: React.FC = () => {
       <style>{HMK_V2_FONT_CSS}</style>
 
       {/* V3 Engine Contract (camera grammar & rig telemetry) */}
-      <HmkSceneStageV2
-        cameraMode="gentle_drift"
-        cameraCuts={CAMERA_CUTS}
-        actorKeyframes={ACTOR_KEYFRAMES}
-        showCompassBackdrop={false}
-      >
-        <div style={{ opacity: 0, width: 1, height: 1, overflow: "hidden", pointerEvents: "none" }}>
+      {false && (
+        <HmkSceneStageV2
+          cameraMode="gentle_drift"
+          cameraCuts={CAMERA_CUTS}
+          actorKeyframes={ACTOR_KEYFRAMES}
+          showCompassBackdrop={false}
+        >
           <HmkActorRigV2 keyframes={ACTOR_KEYFRAMES} audioEnvelope={envData} scale={0.1} />
-        </div>
-      </HmkSceneStageV2>
+        </HmkSceneStageV2>
+      )}
 
       {/* V3+V4 Warm Papery Editorial Stage + Stylized Ink & Gold-Leaf Character */}
       <HmkStageV34 actorKeyframes={ACTOR_KEYFRAMES}>
