@@ -1,0 +1,90 @@
+name: HMK V4 Cloud Studio — Gated Candidate
+on:
+  workflow_dispatch:
+    inputs:
+      output_name:
+        description: Candidate artifact name
+        required: true
+        default: hmk-v4-cloud-studio-candidate
+permissions:
+  contents: read
+concurrency:
+  group: hmk-v4-cloud-studio-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  candidate:
+    if: github.ref == 'refs/heads/feat/hmk-v4-quality-gated'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Prepare fonts and output directories
+        run: |
+          set -euo pipefail
+          mkdir -p public/fonts public/audio out/v4
+          for weight in Regular Bold ExtraBold; do
+            curl --fail --silent --show-error --location "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/Vazirmatn-$weight.woff2" -o "public/fonts/Vazirmatn-$weight.woff2"
+            test -s "public/fonts/Vazirmatn-$weight.woff2"
+          done
+      - name: Hard preflight — owner voice and Gemini key
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -s public/audio/v4_ep01_owner_narration.wav || { echo "::error::Owner narration missing; silent placeholders forbidden."; exit 1; }
+          test -n "$GEMINI_API_KEY" || { echo "::error::Gemini key missing; silent character placeholders forbidden."; exit 1; }
+          python3 -m py_compile scripts/v4_audio_pipeline.py scripts/tts_gemini.py scripts/v4/strict_audio_pipeline.py scripts/v4/qa_gate.py
+      - name: Strict multi-track audio generation
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 scripts/v4/strict_audio_pipeline.py --manifest src/v4/episodes/ep01/audio_manifest.json --out-dir public/audio --owner-narration public/audio/v4_ep01_owner_narration.wav
+      - name: V4-only TypeScript validation
+        run: |
+          npx tsc --noEmit --skipLibCheck --jsx react-jsx --target ES2022 --module commonjs --moduleResolution node --esModuleInterop --strict src/types/remotion-timer.d.ts src/v4/index.ts
+      - name: Ensure Remotion browser
+        run: |
+          npx remotion browser ensure
+          npx remotion versions
+      - name: Render picture master
+        env:
+          OUT_NAME: ${{ inputs.output_name }}
+        run: |
+          npx remotion render src/v4/index.ts HmkV4-Ep01-Prototype "out/v4/$OUT_NAME-picture.mp4" --codec=h264 --crf=18 --concurrency=2
+      - name: Mux verified audio
+        env:
+          OUT_NAME: ${{ inputs.output_name }}
+        run: |
+          ffmpeg -y -i "out/v4/$OUT_NAME-picture.mp4" -i public/audio/v4_ep01_mix.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -t 36 -movflags +faststart "out/v4/$OUT_NAME.mp4"
+      - name: Final technical QA — fail closed
+        env:
+          OUT_NAME: ${{ inputs.output_name }}
+        run: |
+          python3 scripts/v4/qa_gate.py --video "out/v4/$OUT_NAME.mp4" --expected-duration 36 --report "out/v4/$OUT_NAME-qa.json"
+      - name: Contact sheet for human review
+        env:
+          OUT_NAME: ${{ inputs.output_name }}
+        run: |
+          ffmpeg -y -i "out/v4/$OUT_NAME.mp4" -vf "fps=1/3,scale=270:480,tile=4x3" -frames:v 1 "out/v4/$OUT_NAME-contact-sheet.png"
+      - name: Upload candidate only — never publish
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.output_name }}-${{ github.run_number }}-REVIEW-ONLY
+          path: out/v4/
+          if-no-files-found: error
+          retention-days: 14
