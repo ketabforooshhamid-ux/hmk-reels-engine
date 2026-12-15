@@ -1,36 +1,36 @@
-name: HMK V4 Render Prototype
+name: Bartarmotion Visual Preview (No Publish)
 
 on:
   push:
     branches:
-      - feat/hmk-v4-studio-pipeline
+      - studio/bartarmotion-preview
     paths:
       - "src/v4/**"
       - ".github/workflows/render-v4.yml"
   workflow_dispatch:
     inputs:
       output_name:
-        description: "Output MP4 artifact name (without extension)"
+        description: "Preview artifact name (without extension)"
         required: true
-        default: "hmk-v4-ep01-prototype"
+        default: "bartarmotion-ep01-visual-preview-silent"
 
 permissions:
   contents: read
 
 concurrency:
-  group: hmk-v4-render-${{ github.ref }}
+  group: bartarmotion-preview-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  render-v4:
-    if: startsWith(github.ref, 'refs/heads/feat/hmk-v4-studio-pipeline')
+  render-preview:
+    if: github.ref == 'refs/heads/studio/bartarmotion-preview'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Checkout V4 branch
+      - name: Checkout Bartarmotion preview branch only
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
+          ref: studio/bartarmotion-preview
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -38,70 +38,109 @@ jobs:
           node-version: "20"
           cache: npm
 
-      - name: Install system rendering dependencies
+      - name: Install FFmpeg
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
 
-      - name: Install locked project dependencies
+      - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
 
-      - name: Fetch Vazirmatn fonts for V4
+      - name: Fetch and verify Persian fonts
         run: |
+          set -euo pipefail
           mkdir -p public/fonts
           for weight in Regular Bold ExtraBold; do
-            curl -sL "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/Vazirmatn-${weight}.woff2" -o "public/fonts/Vazirmatn-${weight}.woff2"
+            curl -fsSL "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/Vazirmatn-${weight}.woff2" -o "public/fonts/Vazirmatn-${weight}.woff2"
             test -s "public/fonts/Vazirmatn-${weight}.woff2"
           done
 
-      - name: Install and verify Remotion browser
+      - name: Install Remotion browser
         run: |
           npx remotion browser ensure
           npx remotion versions
 
-      - name: Validate V4 entry and required source files
-        shell: bash
+      - name: Preflight source validation
         run: |
           set -euo pipefail
-          test -f src/v4/index.ts
-          test -f src/v4/RootV4.tsx
-          test -f src/v4/episodes/ep01/HmkV4Ep01.tsx
-          test -f src/v4/episodes/ep01/config.ts
+          test -s src/v4/index.ts
+          test -s src/v4/RootV4.tsx
+          test -s src/v4/episodes/ep01/HmkV4Ep01.tsx
+          test -s src/v4/episodes/ep01/config.ts
+          test -s src/v4/episodes/ep01/audio_manifest.json
           npx tsc --noEmit --skipLibCheck --jsx react-jsx --target ES2022 --module commonjs --moduleResolution node --esModuleInterop --strict src/types/remotion-timer.d.ts src/v4/index.ts
-          echo "V4 entry and episode files verified."
 
-      - name: Render V4 prototype
+      - name: Render visual-only preview (audio intentionally not synthesized)
         env:
-          OUT_NAME: ${{ inputs.output_name || 'hmk-v4-ep01-prototype' }}
-        run: |
-          mkdir -p out/v4
-          npx remotion render src/v4/index.ts HmkV4-Ep01-Prototype "out/v4/${OUT_NAME}.mp4" --codec=h264 --crf=18 --concurrency=2
-
-      - name: Extract review frames
-        env:
-          OUT_NAME: ${{ inputs.output_name || 'hmk-v4-ep01-prototype' }}
+          OUT_NAME: ${{ github.event.inputs.output_name || 'bartarmotion-ep01-visual-preview-silent' }}
         run: |
           set -euo pipefail
-          VIDEO="out/v4/${OUT_NAME}.mp4"
-          test -s "$VIDEO"
-          DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$VIDEO")
-          python3 - "$DURATION" <<'PY'
-          import sys
-          d = float(sys.argv[1])
-          if d <= 0: raise SystemExit("Invalid video duration")
-          print("Duration:", d)
-          PY
-          mkdir -p out/v4/qa
-          for t in 1 5 10 20 30; do
-            ffmpeg -y -ss "$t" -i "$VIDEO" -frames:v 1 "out/v4/qa/frame-${t}s.png" -loglevel error || true
-          done
-          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration,size -of json "$VIDEO" > out/v4/qa/video-metadata.json
-          test -s out/v4/qa/video-metadata.json
+          mkdir -p out/bartarmotion/qa
+          npx remotion render src/v4/index.ts HmkV4-Ep01-Prototype "out/bartarmotion/${OUT_NAME}.mp4" --codec=h264 --crf=18 --concurrency=2
+          test -s "out/bartarmotion/${OUT_NAME}.mp4"
 
-      - name: Upload V4 MP4 and QA evidence
+      - name: Fail-closed technical QA and contact sheet
+        env:
+          OUT_NAME: ${{ github.event.inputs.output_name || 'bartarmotion-ep01-visual-preview-silent' }}
+        run: |
+          set -euo pipefail
+          VIDEO="out/bartarmotion/${OUT_NAME}.mp4"
+          QA="out/bartarmotion/qa"
+          META="${QA}/video-metadata.json"
+          mkdir -p "${QA}"
+
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate,channels -show_entries format=duration,size -of json "$VIDEO" > "$META"
+          python3 - "$META" <<'PY'
+          import json, sys
+          from pathlib import Path
+          data = json.loads(Path(sys.argv[1]).read_text())
+          streams = data.get("streams", [])
+          video = [s for s in streams if s.get("codec_type") == "video"]
+          audio = [s for s in streams if s.get("codec_type") == "audio"]
+          if len(video) != 1:
+              raise SystemExit(f"Expected exactly one video stream; found {len(video)}")
+          v = video[0]
+          if (v.get("width"), v.get("height")) != (1080, 1920):
+              raise SystemExit(f"Wrong dimensions: {v.get('width')}x{v.get('height')}")
+          if v.get("r_frame_rate") != "30/1":
+              raise SystemExit(f"Expected 30fps; got {v.get('r_frame_rate')}")
+          duration = float(data.get("format", {}).get("duration", 0))
+          if not 35.8 <= duration <= 36.2:
+              raise SystemExit(f"Unexpected duration: {duration}")
+          if audio:
+              raise SystemExit("This artifact is explicitly a silent visual preview; unexpected audio stream found.")
+          if int(data.get("format", {}).get("size", 0)) <= 100_000:
+              raise SystemExit("Rendered file is suspiciously small.")
+          print(json.dumps({
+              "status": "PASS_TECHNICAL_VISUAL_PREVIEW_ONLY",
+              "width": v["width"], "height": v["height"],
+              "fps": v["r_frame_rate"], "duration_sec": duration,
+              "audio_streams": 0,
+              "warning": "Silent visual preview only; not release-ready and not creative approval."
+          }, indent=2))
+          PY
+
+          for t in 1 5 10 15 20 25 30 35; do
+            ffmpeg -y -ss "$t" -i "$VIDEO" -frames:v 1 -update 1 "${QA}/frame-${t}s.png" -loglevel error
+            test -s "${QA}/frame-${t}s.png"
+          done
+
+          ffmpeg -y -i "$VIDEO" -vf "fps=1/3,scale=360:640,tile=4x3" -frames:v 1 "${QA}/contact-sheet.png" -loglevel error
+          test -s "${QA}/contact-sheet.png"
+
+          cat > "${QA}/PREVIEW-LIMITATIONS.txt" <<'TXT'
+          BARTARMOTION — VISUAL-ONLY PREVIEW
+          This render is intentionally silent.
+          The current episode source has no Remotion Audio component.
+          The owner narration recording and Gemini character dialogue have not been verified as available inputs for this run.
+          This technical QA pass does not certify creative quality, acting, lip-sync, sound, or release readiness.
+          No publishing step exists in this workflow.
+          TXT
+
+      - name: Upload preview MP4 and QA evidence
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.output_name || 'hmk-v4-ep01-prototype' }}-${{ github.run_number }}
-          path: out/v4/
+          name: bartarmotion-visual-preview-silent-${{ github.run_number }}
+          path: out/bartarmotion/
           if-no-files-found: error
           retention-days: 14
