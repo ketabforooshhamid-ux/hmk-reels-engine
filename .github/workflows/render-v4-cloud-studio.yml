@@ -1,5 +1,14 @@
 name: HMK V4 Cloud Studio — Gated Candidate
 on:
+  push:
+    branches:
+      - feat/hmk-v4-quality-gated
+    paths:
+      - 'src/v4/**'
+      - 'scripts/v4/**'
+      - 'scripts/v4_audio_pipeline.py'
+      - 'scripts/tts_gemini.py'
+      - '.github/workflows/render-v4-cloud-studio.yml'
   workflow_dispatch:
     inputs:
       output_name:
