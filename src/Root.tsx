@@ -1,5 +1,6 @@
 import { Ep27_HyperIndependence, EP27_FPS, EP27_TOTAL_FRAMES } from "./Ep27_HyperIndependence";
 import { Ep26_OverExplaining, EP26_FPS, EP26_TOTAL_FRAMES } from "./Ep26_OverExplaining";
+import { ReelEp28_HyperIndependenceV2_60s, EP28_FPS, EP28_TOTAL_FRAMES } from "./ReelEp28_HyperIndependenceV2_60s";
 import { ReelEp27_Stonewalling_60s, EP27_FPS, EP27_TOTAL_FRAMES } from "./ReelEp27_Stonewalling_60s";
 import { ReelEp26_HyperIndependence_60s, EP26_FPS, EP26_TOTAL_FRAMES } from "./ReelEp26_HyperIndependence_60s";
 import { Ep25_OverExplaining, EP25_FPS, EP25_TOTAL_FRAMES } from "./Ep25_OverExplaining";
@@ -174,6 +175,14 @@ export const RemotionRoot: React.FC = () => {
         component={ReelEp27_Stonewalling_60s}
         durationInFrames={EP27_TOTAL_FRAMES}
         fps={EP27_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Reel-Ep28-HyperIndependenceV2-60s"
+        component={ReelEp28_HyperIndependenceV2_60s}
+        durationInFrames={EP28_TOTAL_FRAMES}
+        fps={EP28_FPS}
         width={1080}
         height={1920}
       />
