@@ -1,6 +1,12 @@
 name: HMK V4 Render Prototype
 
 on:
+  push:
+    branches:
+      - feat/hmk-v4-studio-pipeline
+    paths:
+      - "src/v4/**"
+      - ".github/workflows/render-v4.yml"
   workflow_dispatch:
     inputs:
       output_name:
@@ -65,14 +71,18 @@ jobs:
           echo "V4 entry and episode files verified."
 
       - name: Render V4 prototype
+        env:
+          OUT_NAME: ${{ inputs.output_name || 'hmk-v4-ep01-prototype' }}
         run: |
           mkdir -p out/v4
-          npx remotion render src/v4/index.ts HmkV4-Ep01-Prototype "out/v4/${{ inputs.output_name }}.mp4" --codec=h264 --crf=18 --concurrency=2
+          npx remotion render src/v4/index.ts HmkV4-Ep01-Prototype "out/v4/${OUT_NAME}.mp4" --codec=h264 --crf=18 --concurrency=2
 
       - name: Extract review frames
+        env:
+          OUT_NAME: ${{ inputs.output_name || 'hmk-v4-ep01-prototype' }}
         run: |
           set -euo pipefail
-          VIDEO="out/v4/${{ inputs.output_name }}.mp4"
+          VIDEO="out/v4/${OUT_NAME}.mp4"
           test -s "$VIDEO"
           DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$VIDEO")
           python3 - "$DURATION" <<'PY'
@@ -91,7 +101,7 @@ jobs:
       - name: Upload V4 MP4 and QA evidence
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.output_name }}-${{ github.run_number }}
+          name: ${{ inputs.output_name || 'hmk-v4-ep01-prototype' }}-${{ github.run_number }}
           path: |
             out/v4/${{ inputs.output_name }}.mp4
             out/v4/qa/
