@@ -115,7 +115,16 @@ jobs:
             ENV_JSON="public/audio/${EP_ID}_env.json"
             CUES_JSON="public/audio/${EP_ID}_silences.json"
 
-            python3 scripts/tts_gemini.py --text-file "${TTS_FILE}" --output-wav "${RAW_TTS}"
+            if [ -n "${GEMINI_API_KEY}" ]; then
+              python3 scripts/tts_gemini.py --text-file "${TTS_FILE}" --output-wav "${RAW_TTS}"
+            else
+              echo "GEMINI_API_KEY not set; using Edge TTS (fa-IR-FaridNeural)..."
+              pip install -q edge-tts
+              mkdir -p public/audio
+              edge-tts --voice fa-IR-FaridNeural --file "${TTS_FILE}" --write-media /tmp/tts_raw.mp3
+              ffmpeg -y -i /tmp/tts_raw.mp3 -ar 44100 -ac 1 "${RAW_TTS}" -loglevel error
+            fi
+
             python3 scripts/voiceover_pipeline.py \
               --input-tts "${RAW_TTS}" \
               --output-wav "${VOICE_WAV}" \
