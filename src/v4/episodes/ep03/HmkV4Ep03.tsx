@@ -90,7 +90,16 @@ export const HmkV4Ep03: React.FC = () => {
     (currentSec >= 10.62 && currentSec <= 18.88) ||
     (currentSec >= 49.51 && currentSec <= 53.29);
   const arashSpeaking = currentSec >= 19.26 && currentSec <= 27.43;
-  const audioEnergy = getAudioEnergyAtFrame(audioEnvelope, frame);
+  const minaAudioEnergy = getAudioEnergyAtFrame(
+    audioEnvelope.envelope,
+    frame,
+    minaSpeaking
+  );
+  const arashAudioEnergy = getAudioEnergyAtFrame(
+    audioEnvelope.envelope,
+    frame,
+    arashSpeaking
+  );
 
   const isNight = activeScene.shotSize === "NIGHT_PHONE_ROOM";
 
@@ -228,14 +237,14 @@ export const HmkV4Ep03: React.FC = () => {
               opacity={0.98}
               palette={palette}
               isSpeaking={arashSpeaking}
-              audioEnergy={audioEnergy}
+              audioEnergy={arashAudioEnergy}
             />
           )}
 
           <V4CharacterMina
             pose={minaPose}
             palette={palette}
-            audioEnergy={audioEnergy}
+            audioEnergy={minaAudioEnergy}
           />
         </svg>
 
