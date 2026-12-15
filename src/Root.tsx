@@ -21,6 +21,7 @@ import React from "react";
 import { TestPhase3ActingShowcase, PHASE3_SHOWCASE_FRAMES, PHASE3_SHOWCASE_FPS } from "./TestPhase3ActingShowcase";
 import { TestPhase4CinematographyShowcase, PHASE4_SHOWCASE_FRAMES, PHASE4_SHOWCASE_FPS } from "./TestPhase4CinematographyShowcase";
 import { PilotHmk3Ep14, PILOT_EP14_FPS, PILOT_EP14_TOTAL_FRAMES } from "./PilotHmk3Ep14";
+import { ReelV34_Trial01, V34_FPS, V34_TOTAL_FRAMES } from "./ReelV34_Trial01";
 import { StyleTestCompositions } from "./StyleTestCompositions";
 import { HybridCompassRoot } from "./HybridCompassV2";
 import { ActorTestRoot } from "./ActorTest10s";
@@ -136,6 +137,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Test-Phase3-Acting-Showcase" component={TestPhase3ActingShowcase} durationInFrames={PHASE3_SHOWCASE_FRAMES} fps={PHASE3_SHOWCASE_FPS} width={1080} height={1920} />
       <Composition id="Test-Phase4-Cinematography-Showcase" component={TestPhase4CinematographyShowcase} durationInFrames={PHASE4_SHOWCASE_FRAMES} fps={PHASE4_SHOWCASE_FPS} width={1080} height={1920} />
       <Composition id="Pilot-Hmk3-Ep14" component={PilotHmk3Ep14} durationInFrames={PILOT_EP14_TOTAL_FRAMES} fps={PILOT_EP14_FPS} width={1080} height={1920} />
+      <Composition id="Reel-V34-Trial01" component={ReelV34_Trial01} durationInFrames={V34_TOTAL_FRAMES} fps={V34_FPS} width={1080} height={1920} />
     </>
   );
 };
