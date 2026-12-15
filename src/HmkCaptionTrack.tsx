@@ -15,6 +15,7 @@ interface HmkCaptionTrackProps {
   audioEnvelope?: number[];
   fontFamily?: string;
   bottomOffsetPx?: number;
+  theme?: "dark" | "v34_editorial";
 }
 
 export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
@@ -22,6 +23,7 @@ export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
   audioEnvelope,
   fontFamily = "'VazirmatnLocal', 'Vazirmatn', sans-serif",
   bottomOffsetPx = 445,
+  theme = "dark",
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -89,16 +91,16 @@ export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
           fontWeight: 800,
           lineHeight: 1.45,
           textAlign: 'center',
-          background: 'rgba(7, 10, 18, 0.90)',
-          border: activeCue.emphasis
-            ? '1.5px solid rgba(251, 191, 36, 0.52)'
-            : '1px solid rgba(148, 163, 184, 0.24)',
-          borderRight: activeCue.emphasis
-            ? '5px solid #FBBF24'
-            : '4px solid rgba(251, 191, 36, 0.65)',
+          background: theme === "v34_editorial" ? 'rgba(35, 26, 22, 0.94)' : 'rgba(7, 10, 18, 0.90)',
+          border: theme === "v34_editorial"
+            ? (activeCue.emphasis ? '2px solid #F6C453' : '1.5px solid rgba(251, 225, 146, 0.42)')
+            : (activeCue.emphasis ? '1.5px solid rgba(251, 191, 36, 0.52)' : '1px solid rgba(148, 163, 184, 0.24)'),
+          borderRight: theme === "v34_editorial"
+            ? (activeCue.emphasis ? '6px solid #F6C453' : '5px solid #C86D51')
+            : (activeCue.emphasis ? '5px solid #FBBF24' : '4px solid rgba(251, 191, 36, 0.65)'),
           borderRadius: 20,
           padding: '14px 26px',
-          boxShadow: '0 14px 30px rgba(0, 0, 0, 0.72)',
+          boxShadow: theme === "v34_editorial" ? '0 14px 32px rgba(35, 26, 22, 0.35)' : '0 14px 30px rgba(0, 0, 0, 0.72)',
           opacity,
           transform: `translateY(${translateY}px) scale(${scale})`,
           maxWidth: '96%',
