@@ -16,11 +16,6 @@ on:
         description: "RVC voice model name in GitHub Releases (e.g. HMK_v2 or HMK_v3)"
         required: false
         default: "HMK_v3"
-      trial:
-        description: "Publish as Instagram Trial Reel (graduation_strategy=MANUAL)"
-        required: false
-        type: boolean
-        default: false
   schedule:
     # Runs every Monday & Thursday at 15:30 UTC (19:00 Tehran time)
     - cron: "30 15 * * 1,4"
@@ -113,6 +108,7 @@ jobs:
               fh.write(f"sfx_cues={sfx_cues}\n")
               fh.write(f"tts_text_file={tts_text_file}\n")
               fh.write(f"caption_file={caption_file}\n")
+              fh.write(f"trial_reel={str(bool(ep.get('trial_reel', False))).lower()}\n")
           print(f"Selected episode: {ep['id']} -> {comp_id} ({tsx_file})")
           PY
 
@@ -222,7 +218,7 @@ SYNC_PY
           IG_MP4="artifacts/file_generation/ttl=63d/output/${{ steps.select_ep.outputs.out_name }}_ig.mp4"
           CAP_FILE="${{ steps.select_ep.outputs.caption_file }}"
           TRIAL_FLAG=""
-          if [ "${{ inputs.trial }}" = "true" ]; then
+          if [ "${{ steps.select_ep.outputs.trial_reel }}" = "true" ]; then
             TRIAL_FLAG="--trial"
           fi
           if [ -n "${CAP_FILE}" ] && [ -f "${CAP_FILE}" ]; then
