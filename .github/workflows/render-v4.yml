@@ -9,10 +9,14 @@ on:
       - ".github/workflows/render-v4.yml"
   workflow_dispatch:
     inputs:
+      composition_id:
+        description: "Remotion V4 Composition ID"
+        required: true
+        default: "HmkV4-Ep02-Attachment"
       output_name:
         description: "Output MP4 artifact name (without extension)"
         required: true
-        default: "hmk-v4-ep01-prototype"
+        default: "hmk-v4-ep02-attachment"
 
 permissions:
   contents: read
@@ -66,20 +70,21 @@ jobs:
           test -f src/v4/index.ts
           test -f src/v4/RootV4.tsx
           test -f src/v4/episodes/ep01/HmkV4Ep01.tsx
-          test -f src/v4/episodes/ep01/config.ts
+          test -f src/v4/episodes/ep02/HmkV4Ep02.tsx
           npx tsc --noEmit --skipLibCheck --jsx react-jsx --target ES2022 --module commonjs --moduleResolution node --esModuleInterop --strict src/types/remotion-timer.d.ts src/v4/index.ts
           echo "V4 entry and episode files verified."
 
       - name: Render V4 prototype
         env:
-          OUT_NAME: ${{ inputs.output_name || 'hmk-v4-ep01-prototype' }}
+          COMP_ID: ${{ inputs.composition_id || 'HmkV4-Ep02-Attachment' }}
+          OUT_NAME: ${{ inputs.output_name || 'hmk-v4-ep02-attachment' }}
         run: |
           mkdir -p out/v4
-          npx remotion render src/v4/index.ts HmkV4-Ep01-Prototype "out/v4/${OUT_NAME}.mp4" --codec=h264 --crf=18 --concurrency=2
+          npx remotion render src/v4/index.ts "${COMP_ID}" "out/v4/${OUT_NAME}.mp4" --codec=h264 --crf=18 --concurrency=2
 
       - name: Extract review frames
         env:
-          OUT_NAME: ${{ inputs.output_name || 'hmk-v4-ep01-prototype' }}
+          OUT_NAME: ${{ inputs.output_name || 'hmk-v4-ep02-attachment' }}
         run: |
           set -euo pipefail
           VIDEO="out/v4/${OUT_NAME}.mp4"
@@ -101,7 +106,7 @@ jobs:
       - name: Upload V4 MP4 and QA evidence
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.output_name || 'hmk-v4-ep01-prototype' }}-${{ github.run_number }}
+          name: ${{ inputs.output_name || 'hmk-v4-ep02-attachment' }}-${{ github.run_number }}
           path: out/v4/
           if-no-files-found: error
           retention-days: 14
