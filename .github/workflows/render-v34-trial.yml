@@ -60,12 +60,12 @@ jobs:
             rvc_repo
             rvc_infer_env
             downloads/rvc_model
-          key: rvc-${{ runner.os }}-${{ inputs.voice_model || 'HMK_v3' }}-v1
+          key: rvc-${{ runner.os }}-HMK_v3-v1
 
       - name: Bootstrap RVC & HMK voice model
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          HMK_MODEL_NAME: ${{ inputs.voice_model || 'HMK_v3' }}
+          HMK_MODEL_NAME: HMK_v3
         run: bash scripts/bootstrap_rvc.sh
 
       - name: Select target episode from EPISODES_REGISTRY.json
@@ -116,8 +116,8 @@ jobs:
         if: steps.select_ep.outputs.skip == 'false'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          HMK_MODEL_PTH: ./downloads/rvc_model/${{ inputs.voice_model || 'HMK_v3' }}.pth
-          HMK_INDEX_FILE: ./downloads/rvc_model/${{ inputs.voice_model || 'HMK_v3' }}.index
+          HMK_MODEL_PTH: ./downloads/rvc_model/HMK_v3.pth
+          HMK_INDEX_FILE: ./downloads/rvc_model/HMK_v3.index
         run: |
           MIX_WAV="${{ steps.select_ep.outputs.mix_wav }}"
           TTS_FILE="${{ steps.select_ep.outputs.tts_text_file }}"
