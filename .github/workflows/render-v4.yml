@@ -40,6 +40,14 @@ jobs:
       - name: Install locked project dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Fetch Vazirmatn fonts for V4
+        run: |
+          mkdir -p public/fonts
+          for weight in Regular Bold ExtraBold; do
+            curl -sL "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/Vazirmatn-${weight}.woff2" -o "public/fonts/Vazirmatn-${weight}.woff2"
+            test -s "public/fonts/Vazirmatn-${weight}.woff2"
+          done
+
       - name: Install and verify Remotion browser
         run: |
           npx remotion browser ensure
@@ -53,7 +61,8 @@ jobs:
           test -f src/v4/RootV4.tsx
           test -f src/v4/episodes/ep01/HmkV4Ep01.tsx
           test -f src/v4/episodes/ep01/config.ts
-          echo "V4 entry and episode files exist."
+          npx tsc --noEmit --skipLibCheck --jsx react-jsx --target ES2022 --module commonjs --moduleResolution node --esModuleInterop --strict src/types/remotion-timer.d.ts src/v4/index.ts
+          echo "V4 entry and episode files verified."
 
       - name: Render V4 prototype
         run: |

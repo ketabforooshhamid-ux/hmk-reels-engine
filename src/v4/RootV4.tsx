@@ -8,7 +8,7 @@ export const RootV4: React.FC = () => {
     <>
       <Composition
         id="HmkV4-Ep01-Prototype"
-        component={HmkV4Ep01=
+        component={HmkV4Ep01}
         durationInFrames={V4_EP01_TOTAL_FRAMES}
         fps={V4_EP01_FPS}
         width={1080}

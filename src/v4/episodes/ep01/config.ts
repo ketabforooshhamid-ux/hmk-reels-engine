@@ -1,9 +1,4 @@
 import {
-  V4_EP01_CAPTIONS,
-  V4_EP01_PALETTE,
-  V4_EP01_SCENES,
-} from "./config";
-import {
   V4CaptionCue,
   V4CharacterVoiceConfig,
   V4DialogueLine,
@@ -22,7 +17,7 @@ export const V4_EP01_PALETTE: V4PaletteConfig = {
   sunlitOchre: "#F6C453",
   warmHoney: "#FBE192",
   goldenCream: "#FFF6DC",
-  amberShadow: "#DQ8A2B",
+  amberShadow: "#D98A2B",
   espressoInk: "#231A16",
   terracotta: "#C86D51",
   sageSlate: "#4E6166",
@@ -44,7 +39,7 @@ export const V4_EP01_VOICES: Record<string, V4CharacterVoiceConfig> = {
   },
   mina: {
     characterId: "mina",
-    displayNameFa: "مٛ�نا",
+    displayNameFa: "مینا",
     displayNameEn: "Mina",
     role: "character",
     sourceType: "gemini_tts",
@@ -71,7 +66,7 @@ export const V4_EP01_SCENES: V4SceneConfig[] = [
     id: "scene-1-cafe-window",
     index: 0,
     titleEn: "The Sunlit Café Window",
-    titleFa: "صندلیِ خالیِ ندارِ پنجر؇",
+    titleFa: "صندلیِ خالیِ کنارِ پنجره",
     shotSize: "WIDE_ASYMMETRIC",
     startFrame: 0,
     endFrame: 240, // 0s - 8s
@@ -86,13 +81,13 @@ export const V4_EP01_SCENES: V4SceneConfig[] = [
       panYFrom: 0,
       panYTo: -6,
     },
-    motionGraphicTextFa: "صندلیِ خالیِ کنارِ پنجر؇",
+    motionGraphicTextFa: "صندلیِ خالیِ کنارِ پنجره",
   },
   {
     id: "scene-2-invisible-shrinking",
     index: 1,
     titleEn: "The Invisible Shrinking",
-    titleFa: "کمی شدنِ بی‌صدا",
+    titleFa: "کوچک شدنِ بی‌صدا",
     shotSize: "OTS_SPLIT_DEPTH",
     startFrame: 240,
     endFrame: 540, // 8s - 18s

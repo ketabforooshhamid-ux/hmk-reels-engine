@@ -2,7 +2,6 @@ import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
 import { V4PaletteConfig, V4ShotSize } from "../types";
 
-import from "react";
 interface V4BackgroundProps {
   shotSize: V4ShotSize;
   palette: V4PaletteConfig;
@@ -136,7 +135,7 @@ export const V4Backgrounds: React.FC<V4BackgroundProps> = ({
             points="360,1180 1080,1120 1080,1450 320,1490"
             fill={palette.sageSlate}
             opacity="0.28"
-          />
+           />
           <polygon
             points="0,840 420,805 390,1010 0,1045"
             fill={palette.terracotta}
@@ -144,7 +143,7 @@ export const V4Backgrounds: React.FC<V4BackgroundProps> = ({
           />
         </g>
 
-        {/* Subtle Graphic Crosshair / Focus Lines around Asymmetric ECU */}
+        {/* Subtle Grphic Crosshair / Focus Lines around Asymmetric ECU */}
         <line x1="410" y1="260" x2="410" y2="1240" stroke={ink} strokeWidth="1.5" opacity="0.14" strokeDasharray="6 10" />
         <line x1="120" y1="680" x2="940" y2="680" stroke={ink} strokeWidth="1.5" opacity="0.14" strokeDasharray="6 10" />
       </svg>
