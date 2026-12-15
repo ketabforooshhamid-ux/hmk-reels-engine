@@ -365,14 +365,21 @@
       "file": "src/Ep28_PriceTagTrap.tsx",
       "brief": "docs/briefs/ep28_PriceTagTrap_Brief.md",
       "title": "تلهٔ برچسبِ قیمت — وقتی قیمت یخچال می‌شه حکمِ ارزشِ تو",
-      "status": "scaffolded_ready_for_vo",
+      "status": "ready_to_render",
       "duration_sec": 37.5,
       "props_created": [
         "src/components/FutureRoomBubble.tsx",
         "src/components/PriceTagScaleProp.tsx",
         "src/components/ControlCircleCard.tsx"
       ],
-      "notes": "Scaffolded from brief; pending Gemini TTS (Iapetus) + RVC (HMK_v3) + render_and_qa.sh + Trial Reel publish (spaced 4-6h after ep24/ep27)."
+      "notes": "Scaffolded from brief; pending Gemini TTS (Iapetus) + RVC (HMK_v3) + render_and_qa.sh + Trial Reel publish (spaced 4-6h after ep24/ep27).",
+      "composition_id": "Ep28-PriceTagTrap",
+      "source_tsx": "src/Ep28_PriceTagTrap.tsx",
+      "slug": "price_tag_trap",
+      "tts_text_file": "docs/scripts/ep28_price_tag_trap_tts.txt",
+      "caption_file": "docs/scripts/ep28_price_tag_trap_caption.txt",
+      "sfx_cues_json": "src/ep28_price_tag_trap_sfx_cues.json",
+      "audio_mix_wav": "public/audio/ep28_mix.wav"
     }
   ]
 }

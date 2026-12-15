@@ -1,0 +1,33 @@
+{
+  "bed": {
+    "type": "dark_void",
+    "gain_db": -29
+  },
+  "heartbeat": {
+    "bpm_start": 90,
+    "bpm_end": 60
+  },
+  "cues": [
+    {
+      "cueIndex": 0,
+      "sfx": "ui_tick"
+    },
+    {
+      "cueIndex": 3,
+      "sfx": "clarity_chime"
+    },
+    {
+      "cueIndex": 7,
+      "sfx": "lock_click"
+    },
+    {
+      "cueIndex": 8,
+      "sfx": "clarity_chime"
+    },
+    {
+      "cueIndex": 12,
+      "sfx": "silence_drop",
+      "offsetSec": -0.4
+    }
+  ]
+}
