@@ -198,7 +198,8 @@
       "tts_text_file": "docs/scripts/ep_v34_trial_tts.txt",
       "caption_file": "docs/scripts/ep_v34_trial_caption.txt",
       "sfx_cues_json": "src/ep_v34_trial_sfx_cues.json",
-      "notes": "V3+V4 prototype on isolated branch feat/hmk-v3-plus-v4."
+      "notes": "V3+V4 prototype on isolated branch feat/hmk-v3-plus-v4.",
+      "trial_reel": true
     }
   ]
 }
