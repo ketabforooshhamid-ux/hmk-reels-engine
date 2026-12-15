@@ -12,11 +12,11 @@ on:
       composition_id:
         description: "Remotion V4 Composition ID"
         required: true
-        default: "HmkV4-Ep02-Attachment"
+        default: "HmkV4-Ep03-SaviorComplex"
       output_name:
         description: "Output MP4 artifact name (without extension)"
         required: true
-        default: "hmk-v4-ep02-attachment"
+        default: "hmk-v4-ep03-savior"
 
 permissions:
   contents: read
@@ -71,20 +71,21 @@ jobs:
           test -f src/v4/RootV4.tsx
           test -f src/v4/episodes/ep01/HmkV4Ep01.tsx
           test -f src/v4/episodes/ep02/HmkV4Ep02.tsx
-          npx tsc --noEmit --skipLibCheck --jsx react-jsx --target ES2022 --module commonjs --moduleResolution node --esModuleInterop --strict src/types/remotion-timer.d.ts src/v4/index.ts
+          test -f src/v4/episodes/ep03/HmkV4Ep03.tsx
+          npx tsc --noEmit --skipLibCheck --jsx react-jsx --target ES2022 --module commonjs --moduleResolution node --esModuleInterop --strict --resolveJsonModule src/types/remotion-timer.d.ts src/v4/index.ts
           echo "V4 entry and episode files verified."
 
       - name: Render V4 prototype
         env:
-          COMP_ID: ${{ inputs.composition_id || 'HmkV4-Ep02-Attachment' }}
-          OUT_NAME: ${{ inputs.output_name || 'hmk-v4-ep02-attachment' }}
+          COMP_ID: ${{ inputs.composition_id || 'HmkV4-Ep03-SaviorComplex' }}
+          OUT_NAME: ${{ inputs.output_name || 'hmk-v4-ep03-savior' }}
         run: |
           mkdir -p out/v4
           npx remotion render src/v4/index.ts "${COMP_ID}" "out/v4/${OUT_NAME}.mp4" --codec=h264 --crf=18 --concurrency=2
 
       - name: Extract review frames
         env:
-          OUT_NAME: ${{ inputs.output_name || 'hmk-v4-ep02-attachment' }}
+          OUT_NAME: ${{ inputs.output_name || 'hmk-v4-ep03-savior' }}
         run: |
           set -euo pipefail
           VIDEO="out/v4/${OUT_NAME}.mp4"
@@ -97,7 +98,7 @@ jobs:
           print("Duration:", d)
           PY
           mkdir -p out/v4/qa
-          for t in 1 5 10 20 30; do
+          for t in 1 12 22 40 55; do
             ffmpeg -y -ss "$t" -i "$VIDEO" -frames:v 1 "out/v4/qa/frame-${t}s.png" -loglevel error || true
           done
           ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration,size -of json "$VIDEO" > out/v4/qa/video-metadata.json
@@ -106,7 +107,7 @@ jobs:
       - name: Upload V4 MP4 and QA evidence
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.output_name || 'hmk-v4-ep02-attachment' }}-${{ github.run_number }}
+          name: ${{ inputs.output_name || 'hmk-v4-ep03-savior' }}-${{ github.run_number }}
           path: out/v4/
           if-no-files-found: error
           retention-days: 14
