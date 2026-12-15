@@ -9,6 +9,7 @@ export interface HmkTherapeuticRescuerProps {
   /** Optional subtle label above question */
   badgeLabel?: string;
   top?: number;
+  theme?: "dark" | "v34_editorial";
 }
 
 export const HmkTherapeuticRescuer: React.FC<HmkTherapeuticRescuerProps> = ({
@@ -17,6 +18,7 @@ export const HmkTherapeuticRescuer: React.FC<HmkTherapeuticRescuerProps> = ({
   endFrame,
   badgeLabel = "سوالِ نجات",
   top = 890,
+  theme = "dark",
 }) => {
   const frame = useCurrentFrame();
   if (frame < startFrame || frame > endFrame) return null;
@@ -107,10 +109,9 @@ export const HmkTherapeuticRescuer: React.FC<HmkTherapeuticRescuerProps> = ({
             width: "100%",
             padding: "24px 30px",
             borderRadius: 24,
-            background: "rgba(15, 23, 42, 0.88)",
-            border: "1.5px solid rgba(251, 191, 36, 0.58)",
-            boxShadow:
-              "0 20px 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(251, 191, 36, 0.16)",
+            background: theme === "v34_editorial" ? "rgba(255, 253, 246, 0.96)" : "rgba(15, 23, 42, 0.88)",
+            border: theme === "v34_editorial" ? "2.5px solid #231A16" : "1.5px solid rgba(251, 191, 36, 0.58)",
+            boxShadow: theme === "v34_editorial" ? "7px 7px 0px #231A16" : "0 20px 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(251, 191, 36, 0.16)",
             display: "flex",
             flexDirection: "row-reverse",
             alignItems: "center",
@@ -142,7 +143,7 @@ export const HmkTherapeuticRescuer: React.FC<HmkTherapeuticRescuerProps> = ({
                 fontFamily: "VazirmatnLocal, system-ui, sans-serif",
                 fontSize: 22,
                 fontWeight: 700,
-                color: "#FBBF24",
+                color: theme === "v34_editorial" ? "#C86D51" : "#FBBF24",
                 marginBottom: 6,
               }}
             >
@@ -154,7 +155,7 @@ export const HmkTherapeuticRescuer: React.FC<HmkTherapeuticRescuerProps> = ({
                 fontSize: 33,
                 fontWeight: 700,
                 lineHeight: 1.5,
-                color: "#F8FAFC",
+                color: theme === "v34_editorial" ? "#231A16" : "#F8FAFC",
               }}
             >
               {question}
