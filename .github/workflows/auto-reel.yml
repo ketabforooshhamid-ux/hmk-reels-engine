@@ -16,6 +16,11 @@ on:
         description: "RVC voice model name in GitHub Releases (e.g. HMK_v2 or HMK_v3)"
         required: false
         default: "HMK_v3"
+      trial:
+        description: "Publish as Instagram Trial Reel (graduation_strategy=MANUAL)"
+        required: false
+        type: boolean
+        default: false
   schedule:
     # Runs every Monday & Thursday at 15:30 UTC (19:00 Tehran time)
     - cron: "30 15 * * 1,4"
@@ -141,6 +146,41 @@ jobs:
               --cues-json "${CUES_JSON}" \
               --envelope-json "${ENV_JSON}"
 
+            if [ -f "${TSX_FILE}" ] && grep -q "AUTO_SYNC_CUES_TO_AUDIO" "${TSX_FILE}"; then
+              python3 - << 'SYNC_PY' "${TSX_FILE}" "${VOICE_WAV}" "${ENV_JSON}" "${SFX_CUES}"
+import json, re, shutil, sys, wave
+from pathlib import Path
+
+tsx_path, wav_path, env_path, sfx_path = [Path(p) for p in sys.argv[1:5]]
+with wave.open(str(wav_path), "rb") as w:
+    dur = w.getnframes() / float(w.getframerate())
+
+txt = tsx_path.read_text(encoding="utf-8")
+cues = re.findall(r"startSec:\s*([0-9.]+),\s*endSec:\s*([0-9.]+)", txt)
+if cues:
+    orig_end = max(float(e) for _, e in cues)
+    scale = max(0.2, (dur - 0.12) / max(0.5, orig_end))
+    def _scale_pair(m):
+        s = round(float(m.group(1)) * scale, 2)
+        e = round(float(m.group(2)) * scale, 2)
+        return f"startSec: {s}, endSec: {e}"
+    txt = re.sub(r"startSec:\s*([0-9.]+),\s*endSec:\s*([0-9.]+)", _scale_pair, txt)
+    txt = re.sub(r"(TOTAL_FRAMES\s*=\s*)\d+", f"\\g<1>{max(30, int(round(dur * 30)))}", txt)
+    tsx_path.write_text(txt, encoding="utf-8")
+
+env_target = tsx_path.parent / f"{tsx_path.stem.replace('ReelV34_Trial01', 'ep_v34_trial_env')}.json"
+if "ep_v34_trial_env.json" in txt and env_path.exists():
+    shutil.copy2(env_path, tsx_path.parent / "ep_v34_trial_env.json")
+
+if sfx_path.exists():
+    sfx = json.loads(sfx_path.read_text(encoding="utf-8"))
+    if sfx.get("heartbeat"):
+        sfx["heartbeat"][-1]["end_sec"] = round(dur, 2)
+        sfx_path.write_text(json.dumps(sfx, ensure_ascii=False, indent=2), encoding="utf-8")
+print(f"Auto-synced {tsx_path} to audio duration {dur:.2f}s")
+SYNC_PY
+            fi
+
             if [ -n "${SFX_CUES}" ] && [ -f "${SFX_CUES}" ]; then
               python3 scripts/sfx_engine.py \
                 --voice-wav "${VOICE_WAV}" \
@@ -181,8 +221,12 @@ jobs:
         run: |
           IG_MP4="artifacts/file_generation/ttl=63d/output/${{ steps.select_ep.outputs.out_name }}_ig.mp4"
           CAP_FILE="${{ steps.select_ep.outputs.caption_file }}"
+          TRIAL_FLAG=""
+          if [ "${{ inputs.trial }}" = "true" ]; then
+            TRIAL_FLAG="--trial"
+          fi
           if [ -n "${CAP_FILE}" ] && [ -f "${CAP_FILE}" ]; then
-            python3 scripts/ig_publish.py --mp4 "${IG_MP4}" --caption-file "${CAP_FILE}"
+            python3 scripts/ig_publish.py --mp4 "${IG_MP4}" --caption-file "${CAP_FILE}" ${TRIAL_FLAG}
           else
-            python3 scripts/ig_publish.py --mp4 "${IG_MP4}" --caption "تست انتشار خودکار"
+            python3 scripts/ig_publish.py --mp4 "${IG_MP4}" --caption "تست انتشار خودکار" ${TRIAL_FLAG}
           fi
