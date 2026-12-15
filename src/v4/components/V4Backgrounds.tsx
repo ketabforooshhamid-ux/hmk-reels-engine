@@ -44,8 +44,8 @@ export const V4Backgrounds: React.FC<V4BackgroundProps> = ({
           <circle cx="270" cy="190" r="82" fill={palette.amberShadow} opacity="0.28" />
         </g>
 
-        {/* Empty Chair on Left Third (in soft shadow) */}
-        <g transform="translate(260, 995)" opacity="0.88">
+        {/* Empty Chair on Left Third (clear of tabletop) */}
+        <g transform="translate(210, 995)" opacity="0.88">
           <path d="M -55 -165 L -45 60 M 55 -165 L 45 60" stroke={ink} strokeWidth="7" strokeLinecap="round" />
           <rect x="-58" y="-170" width="116" height="44" rx="8" fill={palette.sageSlate} stroke={ink} strokeWidth="3" />
           <rect x="-66" y="40" width="132" height="22" rx="6" fill={palette.sageSlate} stroke={ink} strokeWidth="3" />
@@ -53,9 +53,17 @@ export const V4Backgrounds: React.FC<V4BackgroundProps> = ({
           <line x1="50" y1="62" x2="58" y2="215" stroke={ink} strokeWidth="6" strokeLinecap="round" />
         </g>
 
-        {/* Wooden Café Table Spanning Right-Center */}
-        <rect x="280" y="1085" width="760" height="28" rx="8" fill="#8C5327" stroke={ink} strokeWidth="3.5" />
-        <rect x="640" y="1113" width="24" height="250" fill="#6F3F1B" stroke={ink} strokeWidth="3" />
+        {/* Mina's Chair Back (anchors seated pose on right) */}
+        <g transform="translate(725, 1005)" opacity="0.9">
+          <rect x="-66" y="-155" width="132" height="46" rx="8" fill={palette.sageSlate} stroke={ink} strokeWidth="3" />
+          <line x1="-52" y1="-109" x2="-46" y2="210" stroke={ink} strokeWidth="7" strokeLinecap="round" />
+          <line x1="52" y1="-109" x2="46" y2="210" stroke={ink} strokeWidth="7" strokeLinecap="round" />
+        </g>
+
+        {/* Wooden Café Table Spanning Right-Center (two side legs so Mina isn't impaled on a center pole) */}
+        <rect x="315" y="1098" width="720" height="28" rx="8" fill="#8C5327" stroke={ink} strokeWidth="3.5" />
+        <rect x="405" y="1126" width="22" height="260" fill="#6F3F1B" stroke={ink} strokeWidth="3" />
+        <rect x="920" y="1126" width="22" height="260" fill="#6F3F1B" stroke={ink} strokeWidth="3" />
 
         {/* Subtle Rising Steam from Mina's Mug */}
         <path
@@ -125,7 +133,7 @@ export const V4Backgrounds: React.FC<V4BackgroundProps> = ({
         {/* Layered Torn-Paper Collage Strips (Asymmetric) */}
         <g transform={`translate(${-stripSlide}, 0)`}>
           <polygon
-            points="0,210 740,165 695,430 0,465"
+            points="0,235 810,195 775,445 0,475"
             fill={palette.goldenCream}
             stroke={ink}
             strokeWidth="2"
@@ -135,7 +143,7 @@ export const V4Backgrounds: React.FC<V4BackgroundProps> = ({
             points="360,1180 1080,1120 1080,1450 320,1490"
             fill={palette.sageSlate}
             opacity="0.28"
-           />
+          />
           <polygon
             points="0,840 420,805 390,1010 0,1045"
             fill={palette.terracotta}
@@ -143,7 +151,7 @@ export const V4Backgrounds: React.FC<V4BackgroundProps> = ({
           />
         </g>
 
-        {/* Subtle Grphic Crosshair / Focus Lines around Asymmetric ECU */}
+        {/* Subtle Graphic Crosshair / Focus Lines around Asymmetric ECU */}
         <line x1="410" y1="260" x2="410" y2="1240" stroke={ink} strokeWidth="1.5" opacity="0.14" strokeDasharray="6 10" />
         <line x1="120" y1="680" x2="940" y2="680" stroke={ink} strokeWidth="1.5" opacity="0.14" strokeDasharray="6 10" />
       </svg>

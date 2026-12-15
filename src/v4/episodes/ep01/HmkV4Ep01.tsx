@@ -202,9 +202,8 @@ export const HmkV4Ep01: React.FC = () => {
             dir="rtl"
             style={{
               position: "absolute",
-              top: activeScene.shotSize === "ECU_COLLAGE" ? 260 : 230,
-              right: activeScene.shotSize === "WIDE_ASYMMETRIC" ? 95 : 130,
-              left: activeScene.shotSize === "ECU_COLLAGE" ? 360 : undefined,
+              top: activeScene.shotSize === "ECU_COLLAGE" ? 275 : 230,
+              right: activeScene.shotSize === "WIDE_ASYMMETRIC" ? 95 : 90,
               fontFamily: "'VazirmatnLocal', 'Vazirmatn', sans-serif",
               fontSize: activeScene.shotSize === "WIDE_ASYMMETRIC" ? 42 : 34,
               fontWeight: 800,
@@ -260,11 +259,11 @@ export const HmkV4Ep01: React.FC = () => {
         )}
       </AbsoluteFill>
 
-      {/* Subtle Studio Watermark (Top Safe Zone) */}
+      {/* Subtle Studio Watermark (Top Safe Zone, clear of Scene 1 window & Scene 3 collage) */}
       <div
         style={{
           position: "absolute",
-          top: 205,
+          top: 120,
           left: 72,
           fontFamily: "'VazirmatnLocal', sans-serif",
           fontSize: 22,

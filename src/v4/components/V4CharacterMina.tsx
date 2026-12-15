@@ -61,14 +61,24 @@ export const V4CharacterMina: React.FC<V4CharacterMinaProps> = ({
         strokeWidth="3"
       />
 
-      {/* Torso / Warm Ochre Coat */}
+      {/* Torso / Warm Ochre Coat (extended cleanly to anchor lower frame & seated pose) */}
       <g>
         <path
-          d="M -88 122 C -106 165, -116 260, -114 345 L 114 345 C 116 260, 106 165, 86 122 C 58 98, -58 98, -88 122 Z"
+          d="M -88 122 C -106 165, -120 310, -124 520 L 124 520 C 120 310, 106 165, 86 122 C 58 98, -58 98, -88 122 Z"
           fill={coat}
           stroke={ink}
           strokeWidth="3.5"
           strokeLinejoin="round"
+        />
+        {/* Subtle Coat Center Seam */}
+        <line
+          x1="0"
+          y1="185"
+          x2="0"
+          y2="520"
+          stroke={coatShadow}
+          strokeWidth="2.2"
+          opacity="0.6"
         />
         {/* Coat lapel & shadow fold */}
         <path
@@ -214,7 +224,7 @@ export const V4CharacterMina: React.FC<V4CharacterMinaProps> = ({
           />
         )}
 
-        {/* Front Bangs & Stray Lock */}
+        {/* Front Bangs & Stray Lock (frames outer left temple cleanly, never crosses eye) */}
         <path
           d="M -60 -36 C -58 -84, 58 -84, 60 -36 C 42 -58, 12 -64, -4 -44 C -18 -62, -44 -56, -60 -36 Z"
           fill={hair}
@@ -222,7 +232,7 @@ export const V4CharacterMina: React.FC<V4CharacterMinaProps> = ({
           strokeWidth="3"
         />
         <path
-          d={`M -16 -56 Q ${-30 + hairSway} -24, ${-42 + hairSway * 1.4} 8`}
+          d={`M -48 -44 Q ${-64 + hairSway} -12, ${-66 + hairSway * 1.2} 30`}
           fill="none"
           stroke={hairHighlight}
           strokeWidth="4.5"
@@ -230,7 +240,7 @@ export const V4CharacterMina: React.FC<V4CharacterMinaProps> = ({
         />
       </g>
 
-      {/* Arms / Hand Gestures */}
+      {/* Arms / Hand Gestures (with crisp ink sleeve outlines) */}
       {pose.handGesture === "mug_hold" && (
         <g>
           {/* Ceramic Mug */}
@@ -250,19 +260,34 @@ export const V4CharacterMina: React.FC<V4CharacterMinaProps> = ({
             stroke={ink}
             strokeWidth="3"
           />
-          {/* Forearms wrapping mug */}
+          {/* Left Forearm */}
           <path
             d="M -86 155 C -96 225, -52 246, -18 242"
             fill="none"
-            stroke={coat}
-            strokeWidth="28"
+            stroke={ink}
+            strokeWidth="33"
             strokeLinecap="round"
           />
           <path
             d="M -86 155 C -96 225, -52 246, -18 242"
             fill="none"
+            stroke={coat}
+            strokeWidth="26"
+            strokeLinecap="round"
+          />
+          {/* Right Forearm */}
+          <path
+            d="M 86 155 C 96 225, 52 246, 18 242"
+            fill="none"
             stroke={ink}
-            strokeWidth="3"
+            strokeWidth="33"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 86 155 C 96 225, 52 246, 18 242"
+            fill="none"
+            stroke={coat}
+            strokeWidth="26"
             strokeLinecap="round"
           />
           <circle cx="-18" cy="242" r="11" fill={skin} stroke={ink} strokeWidth="2.5" />
@@ -273,20 +298,35 @@ export const V4CharacterMina: React.FC<V4CharacterMinaProps> = ({
       {pose.handGesture === "lap_rest" && (
         <g>
           <path
-            d="M -86 155 C -92 230, -56 276, -16 286"
+            d="M -86 155 C -94 230, -56 276, -18 286"
             fill="none"
-            stroke={coat}
-            strokeWidth="26"
+            stroke={ink}
+            strokeWidth="32"
             strokeLinecap="round"
           />
           <path
-            d="M 86 155 C 92 230, 56 276, 16 286"
+            d="M -86 155 C -94 230, -56 276, -18 286"
             fill="none"
-            stroke={coat}
-            strokeWidth="26"
+            stroke={coatShadow}
+            strokeWidth="25"
             strokeLinecap="round"
           />
-          <ellipse cx="0" cy="288" rx="22" ry="12" fill={skin} stroke={ink} strokeWidth="2.5" />
+          <path
+            d="M 86 155 C 94 230, 56 276, 18 286"
+            fill="none"
+            stroke={ink}
+            strokeWidth="32"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 86 155 C 94 230, 56 276, 18 286"
+            fill="none"
+            stroke={coatShadow}
+            strokeWidth="25"
+            strokeLinecap="round"
+          />
+          <ellipse cx="-6" cy="288" rx="16" ry="11" fill={skin} stroke={ink} strokeWidth="2.5" />
+          <ellipse cx="8" cy="288" rx="16" ry="11" fill={skin} stroke={ink} strokeWidth="2.5" />
         </g>
       )}
 
@@ -295,15 +335,29 @@ export const V4CharacterMina: React.FC<V4CharacterMinaProps> = ({
           <path
             d="M -86 155 C -104 220, -78 266, -48 258"
             fill="none"
-            stroke={coat}
-            strokeWidth="26"
+            stroke={ink}
+            strokeWidth="32"
+            strokeLinecap="round"
+          />
+          <path
+            d="M -86 155 C -104 220, -78 266, -48 258"
+            fill="none"
+            stroke={coatShadow}
+            strokeWidth="25"
             strokeLinecap="round"
           />
           <path
             d="M 86 155 C 108 212, 86 254, 52 238"
             fill="none"
-            stroke={coat}
-            strokeWidth="26"
+            stroke={ink}
+            strokeWidth="32"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 86 155 C 108 212, 86 254, 52 238"
+            fill="none"
+            stroke={coatShadow}
+            strokeWidth="25"
             strokeLinecap="round"
           />
           <circle cx="-46" cy="258" r="11" fill={skin} stroke={ink} strokeWidth="2.5" />
