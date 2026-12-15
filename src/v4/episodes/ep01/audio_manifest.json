@@ -1,0 +1,50 @@
+{
+  "episode_id": "v4_ep01",
+  "duration_sec": 36.0,
+  "fps": 30,
+  "sample_rate": 44100,
+  "narrator": {
+    "speaker_id": "narrator",
+    "source_type": "owner_recording",
+    "required_file": "public/audio/v4_ep01_owner_narration.wav",
+    "note": "Owner-provided recording ONLY. Never substitute with generic TTS."
+  },
+  "characters": {
+    "mina": {
+      "display_name": "Mina",
+      "gemini_model": "gemini-3.8-flash-tts",
+      "gemini_voice": "Kore",
+      "style_prompt": "با صدای گرم، طبیعی و کمی مرددِ یک زن جوانِ تهرانی بخوان. لحن آرام و واقعی باشد:\n"
+    },
+    "arash": {
+      "display_name": "Arash",
+      "gemini_model": "gemini-3.8-flash-tts",
+      "gemini_voice": "Fenrir",
+      "style_prompt": "با لحن معمولی، کمی شتاب‌زده و حواس‌پرتِ یک مردِ تهرانی بخوان:\n"
+    }
+  },
+  "dialogue_lines": [
+    {
+      "id": "line_03_arash",
+      "speaker_id": "arash",
+      "start_sec": 8.6,
+      "end_sec": 11.8,
+      "text_fa": "مینا، من فقط ده دقیقه وقت دارم؛ زود بگو چی شده، بعداً مفصل حرف می‌زنیم."
+    },
+    {
+      "id": "line_04_mina",
+      "speaker_id": "mina",
+      "start_sec": 12.3,
+      "end_sec": 15.2,
+      "text_fa": "نه، چیزِ مهمی نیست... فقط می‌خواستم مطمئن شم حالت خوبه."
+    },
+    {
+      "id": "line_07_mina",
+      "speaker_id": "mina",
+      "start_sec": 27.6,
+      "end_sec": 30.8,
+      "text_fa": "راستش... این بار برایِ من مهمه. می‌خوام سرِ فرصت حرف بزنیم."
+    }
+  ],
+  "scene_transitions_sec": [8.0, 18.0, 27.0]
+}
