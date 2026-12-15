@@ -360,18 +360,19 @@
       "driveUrl": "https://drive.google.com/file/d/1Ua4s1lAlPg2wVS68tZJf7NOPrdIkZr4a/view"
     },
     {
-      "id": "ep27",
-      "compId": "Ep27-HyperIndependence",
-      "title": "تله‌یِ همیشه‌قوی‌بودن — خودکفایی افراطی (Hyper-Independence)",
-      "status": "published_trial_reel",
-      "durationSec": 30.246,
-      "frames": 907,
-      "voice": "Iapetus (tempo=1.10, pronunciation_map) + HMK_v3",
-      "renderRunId": 49514757631,
-      "igMediaId": "18114370300923051",
-      "igPermalink": "https://www.instagram.com/reel/Dg9zAuBhTT2/",
-      "publishedAt": "2026-12-15T10:39:36+0000",
-      "driveUrl": "https://drive.google.com/file/d/1SCiY-Z_Pr8wxai0EjQAWYWAy_ZEBXrrl/view"
+      "id": "ep28",
+      "composition": "Ep28-PriceTagTrap",
+      "file": "src/Ep28_PriceTagTrap.tsx",
+      "brief": "docs/briefs/ep28_PriceTagTrap_Brief.md",
+      "title": "تلهٔ برچسبِ قیمت — وقتی قیمت یخچال می‌شه حکمِ ارزشِ تو",
+      "status": "scaffolded_ready_for_vo",
+      "duration_sec": 37.5,
+      "props_created": [
+        "src/components/FutureRoomBubble.tsx",
+        "src/components/PriceTagScaleProp.tsx",
+        "src/components/ControlCircleCard.tsx"
+      ],
+      "notes": "Scaffolded from brief; pending Gemini TTS (Iapetus) + RVC (HMK_v3) + render_and_qa.sh + Trial Reel publish (spaced 4-6h after ep24/ep27)."
     }
   ]
 }

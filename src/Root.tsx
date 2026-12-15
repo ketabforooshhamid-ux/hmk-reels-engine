@@ -1,3 +1,4 @@
+import { Ep28_PriceTagTrap, EP28_PRICE_TAG_FPS, EP28_PRICE_TAG_TOTAL_FRAMES } from "./Ep28_PriceTagTrap";
 import { Ep27_HyperIndependence, EP27_FPS, EP27_TOTAL_FRAMES } from "./Ep27_HyperIndependence";
 import { Ep26_OverExplaining, EP26_FPS, EP26_TOTAL_FRAMES } from "./Ep26_OverExplaining";
 import { ReelEp28_HyperIndependenceV2_60s, EP28_FPS, EP28_TOTAL_FRAMES } from "./ReelEp28_HyperIndependenceV2_60s";
@@ -188,6 +189,7 @@ export const RemotionRoot: React.FC = () => {
       />
       <Composition id="Ep26-OverExplaining" component={Ep26_OverExplaining} durationInFrames={EP26_TOTAL_FRAMES} fps={EP26_FPS} width={1080} height={1920} />
       <Composition id="Ep27-HyperIndependence" component={Ep27_HyperIndependence} durationInFrames={EP27_TOTAL_FRAMES} fps={EP27_FPS} width={1080} height={1920} />
+      <Composition id="Ep28-PriceTagTrap" component={Ep28_PriceTagTrap} durationInFrames={EP28_PRICE_TAG_TOTAL_FRAMES} fps={EP28_PRICE_TAG_FPS} width={1080} height={1920} />
     </>
   );
 };
