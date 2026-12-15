@@ -1,0 +1,52 @@
+{
+  "heartbeat_segments": [
+    {
+      "startSec": 0.0,
+      "endSec": 14.32,
+      "bpm": 62,
+      "intensity": 0.65
+    },
+    {
+      "startSec": 14.32,
+      "endSec": 26.3,
+      "bpm": 98,
+      "intensity": 0.85
+    },
+    {
+      "startSec": 26.3,
+      "endSec": 34.86,
+      "bpm": 64,
+      "intensity": 0.7
+    }
+  ],
+  "events": [
+    {
+      "cueIndex": 1,
+      "anchor": "start",
+      "offsetSec": 0.0,
+      "type": "clarity_chime",
+      "gain_db": -19
+    },
+    {
+      "cueIndex": 8,
+      "anchor": "start",
+      "offsetSec": -0.1,
+      "type": "ui_tick",
+      "gain_db": -16
+    },
+    {
+      "cueIndex": 13,
+      "anchor": "start",
+      "offsetSec": -0.1,
+      "type": "clarity_chime",
+      "gain_db": -18
+    },
+    {
+      "cueIndex": 16,
+      "anchor": "end",
+      "offsetSec": -0.05,
+      "type": "silence_drop",
+      "duration": 0.25
+    }
+  ]
+}

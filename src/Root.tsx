@@ -1,4 +1,5 @@
 import { Ep26_OverExplaining, EP26_FPS, EP26_TOTAL_FRAMES } from "./Ep26_OverExplaining";
+import { ReelEp27_Stonewalling_60s, EP27_FPS, EP27_TOTAL_FRAMES } from "./ReelEp27_Stonewalling_60s";
 import { ReelEp26_HyperIndependence_60s, EP26_FPS, EP26_TOTAL_FRAMES } from "./ReelEp26_HyperIndependence_60s";
 import { Ep25_OverExplaining, EP25_FPS, EP25_TOTAL_FRAMES } from "./Ep25_OverExplaining";
 import { Composition } from "remotion";
@@ -164,6 +165,14 @@ export const RemotionRoot: React.FC = () => {
         component={ReelEp26_HyperIndependence_60s}
         durationInFrames={EP26_TOTAL_FRAMES}
         fps={EP26_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Reel-Ep27-Stonewalling-60s"
+        component={ReelEp27_Stonewalling_60s}
+        durationInFrames={EP27_TOTAL_FRAMES}
+        fps={EP27_FPS}
         width={1080}
         height={1920}
       />
