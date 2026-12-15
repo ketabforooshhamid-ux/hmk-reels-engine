@@ -1,0 +1,90 @@
+name: HMK V4 Render Prototype
+
+on:
+  workflow_dispatch:
+    inputs:
+      output_name:
+        description: "Output MP4 artifact name (without extension)"
+        required: true
+        default: "hmk-v4-ep01-prototype"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hmk-v4-render-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render-v4:
+    if: startsWith(github.ref, 'refs/heads/feat/hmk-v4-studio-pipeline')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout V4 branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install system rendering dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install locked project dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install and verify Remotion browser
+        run: |
+          npx remotion browser ensure
+          npx remotion versions
+
+      - name: Validate V4 entry and required source files
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f src/v4/index.ts
+          test -f src/v4/RootV4.tsx
+          test -f src/v4/episodes/ep01/HmkV4Ep01.tsx
+          test -f src/v4/episodes/ep01/config.ts
+          echo "V4 entry and episode files exist."
+
+      - name: Render V4 prototype
+        run: |
+          mkdir -p out/v4
+          npx remotion render src/v4/index.ts HmkV4-Ep01-Prototype "out/v4/${{ inputs.output_name }}.mp4" --codec=h264 --crf=18 --concurrency=2
+
+      - name: Extract review frames
+        run: |
+          set -euo pipefail
+          VIDEO="out/v4/${{ inputs.output_name }}.mp4"
+          test -s "$VIDEO"
+          DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$VIDEO")
+          python3 - "$DURATION" <<'PY'
+          import sys
+          d=float(sys.argv[1])
+          if d <= 0: raise SystemExit("Invalid video duration")
+          print("Duration:", d)
+          PY
+          mkdir -p out/v4/qa
+          for t in 1 5 10 20 30; do
+            ffmpeg -y -ss "$t" -i "$VIDEO" -frames:v 1 "out/v4/qa/frame-${t}s.png" -loglevel error || true
+          done
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration,size -of json "$VIDEO" > out/v4/qa/video-metadata.json
+          test -s out/v4/qa/video-metadata.json
+
+      - name: Upload V4 MP4 and QA evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.output_name }}-${{ github.run_number }}
+          path: |
+            out/v4/${{ inputs.output_name }}.mp4
+            out/v4/qa/
+          if-no-files-found: error
+          retention-days: 14
