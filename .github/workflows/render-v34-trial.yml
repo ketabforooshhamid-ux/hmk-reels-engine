@@ -1,0 +1,228 @@
+name: Render & Publish V3+V4 Trial Reel
+
+on:
+  workflow_dispatch:
+    inputs:
+      episode_id:
+        description: "Episode ID from memory/EPISODES_REGISTRY.json (leave blank to pick next ready_to_publish)"
+        required: false
+        default: ""
+      publish:
+        description: "Publish directly to Instagram (@hamidhmk.ir)"
+        type: boolean
+        required: false
+        default: false
+      voice_model:
+        description: "RVC voice model name in GitHub Releases (e.g. HMK_v2 or HMK_v3)"
+        required: false
+        default: "HMK_v3"
+  schedule:
+    # Runs every Monday & Thursday at 15:30 UTC (19:00 Tehran time)
+    - cron: "30 15 * * 1,4"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install system ffmpeg & Remotion dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64
+
+      - name: Install npm dependencies & Remotion Chromium
+        run: |
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+
+      - name: Cache RVC runtime & weights
+        uses: actions/cache@v4
+        with:
+          path: |
+            rvc_repo
+            rvc_infer_env
+            downloads/rvc_model
+          key: rvc-${{ runner.os }}-${{ inputs.voice_model || 'HMK_v3' }}-v1
+
+      - name: Bootstrap RVC & HMK voice model
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HMK_MODEL_NAME: ${{ inputs.voice_model || 'HMK_v3' }}
+        run: bash scripts/bootstrap_rvc.sh
+
+      - name: Select target episode from EPISODES_REGISTRY.json
+        id: select_ep
+        run: |
+          python3 - << 'PY'
+          import json, os, sys
+          from pathlib import Path
+
+          reg = json.loads(Path("memory/EPISODES_REGISTRY.json").read_text(encoding="utf-8"))
+          req_id = "trial_v34"
+          ep = None
+          if req_id:
+              ep = next((e for e in reg.get("episodes", []) if e.get("id") == req_id), None)
+              if not ep:
+                  sys.exit(f"ERROR: Episode '{req_id}' not found in EPISODES_REGISTRY.json")
+          else:
+              ep = next((e for e in reg.get("episodes", []) if e.get("status") == "ready_to_publish"), None)
+              if not ep:
+                  print("NO_READY_EPISODE=true")
+                  with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+                      fh.write("skip=true\n")
+                  sys.exit(0)
+
+          comp_id = ep.get("composition_id") or ep.get("composition")
+          tsx_file = ep.get("source_tsx") or ep.get("tsx_file") or ep.get("file")
+          slug = ep.get("slug") or ep.get("id")
+          mix_wav = ep.get("audio_mix_wav") or f"public/audio/{ep['id']}_mix.wav"
+          sfx_cues = ep.get("sfx_cues_json") or ""
+          tts_text_file = ep.get("tts_text_file") or ""
+          caption_file = ep.get("caption_file") or ""
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+              fh.write("skip=false\n")
+              fh.write(f"ep_id={ep['id']}\n")
+              fh.write(f"comp_id={comp_id}\n")
+              fh.write(f"tsx_file={tsx_file}\n")
+              fh.write(f"out_name={ep['id']}_{slug.lower()}\n")
+              fh.write(f"mix_wav={mix_wav}\n")
+              fh.write(f"sfx_cues={sfx_cues}\n")
+              fh.write(f"tts_text_file={tts_text_file}\n")
+              fh.write(f"caption_file={caption_file}\n")
+              fh.write(f"trial_reel={str(bool(ep.get('trial_reel', False))).lower()}\n")
+          print(f"Selected episode: {ep['id']} -> {comp_id} ({tsx_file})")
+          PY
+
+      - name: Generate Voiceover + RVC + SFX if audio mix missing
+        if: steps.select_ep.outputs.skip == 'false'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          HMK_MODEL_PTH: ./downloads/rvc_model/${{ inputs.voice_model || 'HMK_v3' }}.pth
+          HMK_INDEX_FILE: ./downloads/rvc_model/${{ inputs.voice_model || 'HMK_v3' }}.index
+        run: |
+          MIX_WAV="${{ steps.select_ep.outputs.mix_wav }}"
+          TTS_FILE="${{ steps.select_ep.outputs.tts_text_file }}"
+          SFX_CUES="${{ steps.select_ep.outputs.sfx_cues }}"
+          TSX_FILE="${{ steps.select_ep.outputs.tsx_file }}"
+          EP_ID="${{ steps.select_ep.outputs.ep_id }}"
+
+          if [ ! -f "${MIX_WAV}" ]; then
+            if [ -z "${TTS_FILE}" ] || [ ! -f "${TTS_FILE}" ]; then
+              echo "ERROR: Neither ${MIX_WAV} nor tts_text_file (${TTS_FILE}) exists." >&2
+              exit 1
+            fi
+            RAW_TTS="public/audio/${EP_ID}_tts_raw.wav"
+            VOICE_WAV="public/audio/${EP_ID}_voice.wav"
+            ENV_JSON="public/audio/${EP_ID}_env.json"
+            CUES_JSON="public/audio/${EP_ID}_silences.json"
+
+            python3 scripts/tts_gemini.py --text-file "${TTS_FILE}" --output-wav "${RAW_TTS}"
+            python3 scripts/voiceover_pipeline.py \
+              --input-tts "${RAW_TTS}" \
+              --output-wav "${VOICE_WAV}" \
+              --cues-json "${CUES_JSON}" \
+              --envelope-json "${ENV_JSON}"
+
+            if [ -f "${TSX_FILE}" ] && grep -q "AUTO_SYNC_CUES_TO_AUDIO" "${TSX_FILE}"; then
+              python3 - << 'SYNC_PY' "${TSX_FILE}" "${VOICE_WAV}" "${ENV_JSON}" "${SFX_CUES}"
+import json, re, shutil, sys, wave
+from pathlib import Path
+
+tsx_path, wav_path, env_path, sfx_path = [Path(p) for p in sys.argv[1:5]]
+with wave.open(str(wav_path), "rb") as w:
+    dur = w.getnframes() / float(w.getframerate())
+
+txt = tsx_path.read_text(encoding="utf-8")
+cues = re.findall(r"startSec:\s*([0-9.]+),\s*endSec:\s*([0-9.]+)", txt)
+if cues:
+    orig_end = max(float(e) for _, e in cues)
+    scale = max(0.2, (dur - 0.12) / max(0.5, orig_end))
+    def _scale_pair(m):
+        s = round(float(m.group(1)) * scale, 2)
+        e = round(float(m.group(2)) * scale, 2)
+        return f"startSec: {s}, endSec: {e}"
+    txt = re.sub(r"startSec:\s*([0-9.]+),\s*endSec:\s*([0-9.]+)", _scale_pair, txt)
+    txt = re.sub(r"(TOTAL_FRAMES\s*=\s*)\d+", f"\\g<1>{max(30, int(round(dur * 30)))}", txt)
+    tsx_path.write_text(txt, encoding="utf-8")
+
+env_target = tsx_path.parent / f"{tsx_path.stem.replace('ReelV34_Trial01', 'ep_v34_trial_env')}.json"
+if "ep_v34_trial_env.json" in txt and env_path.exists():
+    shutil.copy2(env_path, tsx_path.parent / "ep_v34_trial_env.json")
+
+if sfx_path.exists():
+    sfx = json.loads(sfx_path.read_text(encoding="utf-8"))
+    if sfx.get("heartbeat"):
+        sfx["heartbeat"][-1]["end_sec"] = round(dur, 2)
+        sfx_path.write_text(json.dumps(sfx, ensure_ascii=False, indent=2), encoding="utf-8")
+print(f"Auto-synced {tsx_path} to audio duration {dur:.2f}s")
+SYNC_PY
+            fi
+
+            if [ -n "${SFX_CUES}" ] && [ -f "${SFX_CUES}" ]; then
+              python3 scripts/sfx_engine.py \
+                --voice-wav "${VOICE_WAV}" \
+                --envelope-json "${ENV_JSON}" \
+                --sfx-cues "${SFX_CUES}" \
+                --tsx-file "${TSX_FILE}" \
+                --output-wav "${MIX_WAV}"
+            else
+              cp "${VOICE_WAV}" "${MIX_WAV}"
+            fi
+          fi
+
+      - name: Render & Run Mechanical QA Gate
+        if: steps.select_ep.outputs.skip == 'false'
+        run: |
+          bash scripts/render_and_qa.sh \
+            "${{ steps.select_ep.outputs.comp_id }}" \
+            "${{ steps.select_ep.outputs.mix_wav }}" \
+            "${{ steps.select_ep.outputs.out_name }}" \
+            "${{ steps.select_ep.outputs.tsx_file }}" \
+            "${{ steps.select_ep.outputs.sfx_cues }}"
+
+      - name: Upload Rendered Reel & QA Frames
+        if: steps.select_ep.outputs.skip == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-${{ steps.select_ep.outputs.ep_id }}
+          path: |
+            artifacts/file_generation/ttl=63d/output/${{ steps.select_ep.outputs.out_name }}_ig.mp4
+            artifacts/file_generation/ttl=63d/output/qa_${{ steps.select_ep.outputs.out_name }}/*.png
+          retention-days: 14
+
+      - name: Publish to Instagram (@hamidhmk.ir)
+        if: steps.select_ep.outputs.skip == 'false'
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: |
+          IG_MP4="artifacts/file_generation/ttl=63d/output/${{ steps.select_ep.outputs.out_name }}_ig.mp4"
+          CAP_FILE="${{ steps.select_ep.outputs.caption_file }}"
+          TRIAL_FLAG=""
+          if [ "${{ steps.select_ep.outputs.trial_reel }}" = "true" ]; then
+            TRIAL_FLAG="--trial"
+          fi
+          if [ -n "${CAP_FILE}" ] && [ -f "${CAP_FILE}" ]; then
+            python3 scripts/ig_publish.py --mp4 "${IG_MP4}" --caption-file "${CAP_FILE}" ${TRIAL_FLAG}
+          else
+            python3 scripts/ig_publish.py --mp4 "${IG_MP4}" --caption "تست انتشار خودکار" ${TRIAL_FLAG}
+          fi
