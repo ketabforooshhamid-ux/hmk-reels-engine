@@ -9,12 +9,13 @@ interface V4CharacterArashProps {
   opacity?: number;
   palette: V4PaletteConfig;
   isSpeaking?: boolean;
+  audioEnergy?: number;
   foregroundBlurPx?: number;
 }
 
 /**
  * Secondary 2D-illustrated character: Arash (آرش)
- * Studio-grade 3/4 profile with both eyes, articulated arm/hand, and tailored overshirt.
+ * Studio-grade 3/4 profile with both eyes, articulated arm/hand, tailored overshirt, and audioEnergy lip-sync.
  */
 export const V4CharacterArash: React.FC<V4CharacterArashProps> = ({
   x,
@@ -23,6 +24,7 @@ export const V4CharacterArash: React.FC<V4CharacterArashProps> = ({
   opacity = 1,
   palette,
   isSpeaking = false,
+  audioEnergy = 0,
   foregroundBlurPx = 0,
 }) => {
   const frame = useCurrentFrame();
@@ -32,6 +34,8 @@ export const V4CharacterArash: React.FC<V4CharacterArashProps> = ({
   // Natural blink cycle
   const blinkCycle = frame % 150;
   const eyeScaleY = blinkCycle >= 145 && blinkCycle <= 149 ? 0.14 : 1;
+
+  const speakingOpen = isSpeaking ? 3.2 + Math.min(6.5, audioEnergy * 7.5) : 0;
 
   const ink = palette.espressoInk;
   const shirt = palette.sageSlate;
@@ -150,7 +154,6 @@ export const V4CharacterArash: React.FC<V4CharacterArashProps> = ({
         />
 
         {/* Both Eyes in 3/4 Perspective (Far Eye + Near Eye) */}
-        {/* Left/Far Eye (on bridge side, slightly narrower) */}
         <g transform="translate(-8, -3)">
           <ellipse
             cx="0"
@@ -169,7 +172,6 @@ export const V4CharacterArash: React.FC<V4CharacterArashProps> = ({
           )}
         </g>
 
-        {/* Right/Near Eye */}
         <g transform="translate(24, -3)">
           <ellipse
             cx="0"
@@ -215,7 +217,15 @@ export const V4CharacterArash: React.FC<V4CharacterArashProps> = ({
 
         {/* Mouth */}
         {isSpeaking ? (
-          <ellipse cx="14" cy="43" rx="7.5" ry="4.5" fill="#5A2A24" stroke={ink} strokeWidth="2.2" />
+          <ellipse
+            cx="14"
+            cy="43"
+            rx="7.5"
+            ry={Math.max(2.6, speakingOpen * 0.68)}
+            fill="#5A2A24"
+            stroke={ink}
+            strokeWidth="2.2"
+          />
         ) : (
           <path d="M 4 43 Q 14 44, 24 41" fill="none" stroke={ink} strokeWidth="2.6" strokeLinecap="round" />
         )}
@@ -236,7 +246,6 @@ export const V4CharacterArash: React.FC<V4CharacterArashProps> = ({
         strokeWidth="27"
         strokeLinecap="round"
       />
-      {/* Sleeve Cuff */}
       <rect
         x="76"
         y="228"
