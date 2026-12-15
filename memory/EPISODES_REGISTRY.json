@@ -181,6 +181,24 @@
       "drive_id": "1TfZSN797OR01Xa4W9XereUjZaRh4shAC",
       "ig_media_id": "17926685643461334",
       "ig_permalink": "https://www.instagram.com/reel/Dg1mVtxsfoG/"
+    },
+    {
+      "id": "trial_v34",
+      "episode_number": 99,
+      "slug": "V34OverexplainingTrial",
+      "title_fa": "تلهٔ توضیحِ اضافه — چرا «نه» گفتنِ کوتاه انقدر سخته؟",
+      "composition_id": "Reel-V34-Trial01",
+      "keyword": "نه",
+      "mood": "anxious",
+      "duration_sec": 42.0,
+      "status": "draft_trial_v34",
+      "storytelling_model": "V3+V4 Warm Papery Editorial + Ink & Gold-Leaf Stylized Actor + Trial Reel (graduation_strategy=MANUAL)",
+      "voice": "Gemini TTS Charon (fa-IR, Tehran colloquial) -> RVC HMK_v3 -> Studio Mic EQ -> sfx_engine (-14 LUFS)",
+      "source_tsx": "src/ReelV34_Trial01.tsx",
+      "tts_text_file": "docs/scripts/ep_v34_trial_tts.txt",
+      "caption_file": "docs/scripts/ep_v34_trial_caption.txt",
+      "sfx_cues_json": "src/ep_v34_trial_sfx_cues.json",
+      "notes": "V3+V4 prototype on isolated branch feat/hmk-v3-plus-v4."
     }
   ]
 }
