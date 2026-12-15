@@ -373,6 +373,29 @@
         "src/components/ControlCircleCard.tsx"
       ],
       "notes": "Scaffolded from brief; pending Gemini TTS (Iapetus) + RVC (HMK_v3) + render_and_qa.sh + Trial Reel publish (spaced 4-6h after ep24/ep27)."
+    },
+    {
+      "id": "ep29",
+      "episode_number": 29,
+      "branch": "v4-obsidian-cinematic",
+      "compId": "Ep29-InternalizedShame",
+      "title": "احساس شرم درونی شده (Internalized Shame)",
+      "style": "V4 Obsidian Cinematic Illustration (Tier 3)",
+      "status": "published_trial_reel",
+      "publishType": "TRIAL_REEL",
+      "durationSec": 36.91,
+      "frames": 1107,
+      "fps": 30,
+      "voice": "Charon (fa-IR, plain text) + RVC HMK_v3 (-14 LUFS)",
+      "source_tsx": "src/Ep29_InternalizedShame.tsx",
+      "env_json": "src/ep29_internalized_shame_env.json",
+      "audioDriveId": "1wApd5sH0s0aCebePctySEl4D0V5hdubQ",
+      "renderRunId": 49608171013,
+      "driveFileId": "1fj0Dg2Y3nZSYnnVDjpTLJNAfKnlxV2zi",
+      "driveUrl": "https://drive.google.com/file/d/1fj0Dg2Y3nZSYnnVDjpTLJNAfKnlxV2zi/view?usp=drivesdk",
+      "igMediaId": "18085858892767095",
+      "igUrl": "https://www.instagram.com/reel/Dg-obn2BZcC/",
+      "publishedAt": "2026-12-15T18:05:56+0000"
     }
   ]
 }
