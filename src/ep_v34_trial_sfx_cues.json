@@ -1,0 +1,68 @@
+{
+  "episode": "trial_v34_overexplaining",
+  "ambient_bed_db": -30,
+  "heartbeat": [
+    {
+      "start_sec": 0.0,
+      "end_sec": 10.5,
+      "bpm": 66,
+      "intensity": 0.3
+    },
+    {
+      "start_sec": 10.5,
+      "end_sec": 29.0,
+      "bpm": 92,
+      "intensity": 0.68
+    },
+    {
+      "start_sec": 29.0,
+      "end_sec": 42.0,
+      "bpm": 62,
+      "intensity": 0.28
+    }
+  ],
+  "events": [
+    {
+      "cueIndex": 1,
+      "offset_sec": 0.0,
+      "kind": "chime",
+      "gain_db": -16
+    },
+    {
+      "cueIndex": 3,
+      "offset_sec": -0.1,
+      "kind": "whoosh",
+      "gain_db": -16
+    },
+    {
+      "cueIndex": 5,
+      "offset_sec": -0.1,
+      "kind": "whoosh",
+      "gain_db": -16
+    },
+    {
+      "cueIndex": 7,
+      "offset_sec": -0.1,
+      "kind": "rise",
+      "gain_db": -16
+    },
+    {
+      "cueIndex": 9,
+      "offset_sec": -0.1,
+      "kind": "hit",
+      "gain_db": -14
+    },
+    {
+      "cueIndex": 12,
+      "offset_sec": -0.1,
+      "kind": "bell",
+      "gain_db": -14
+    },
+    {
+      "cueIndex": 14,
+      "offset_sec": 0.0,
+      "kind": "chime",
+      "gain_db": -16
+    }
+  ]
+}
