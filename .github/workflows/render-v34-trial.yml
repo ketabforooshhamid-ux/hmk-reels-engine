@@ -105,6 +105,8 @@ jobs:
           TSX_FILE="${{ steps.select_ep.outputs.tsx_file }}"
           EP_ID="${{ steps.select_ep.outputs.ep_id }}"
 
+          pip install -q edge-tts numpy
+
           if [ ! -f "${MIX_WAV}" ]; then
             if [ -z "${TTS_FILE}" ] || [ ! -f "${TTS_FILE}" ]; then
               echo "ERROR: Neither ${MIX_WAV} nor tts_text_file (${TTS_FILE}) exists." >&2
@@ -118,10 +120,9 @@ jobs:
             if [ -n "${GEMINI_API_KEY}" ]; then
               python3 scripts/tts_gemini.py --text-file "${TTS_FILE}" --output-wav "${RAW_TTS}"
             else
-              echo "GEMINI_API_KEY not set; using Edge TTS (fa-IR-FaridNeural)..."
-              pip install -q edge-tts
+              echo "GEMINI_API_KEY not set; using Edge TTS (fa-IR-FaridNeural @ +18%)..."
               mkdir -p public/audio
-              edge-tts --voice fa-IR-FaridNeural --file "${TTS_FILE}" --write-media /tmp/tts_raw.mp3
+              edge-tts --voice fa-IR-FaridNeural --rate="+18%" --file "${TTS_FILE}" --write-media /tmp/tts_raw.mp3
               ffmpeg -y -i /tmp/tts_raw.mp3 -ar 44100 -ac 1 "${RAW_TTS}" -loglevel error
             fi
 
@@ -150,6 +151,7 @@ jobs:
                   e = round(float(m.group(2)) * scale, 2)
                   return f"startSec: {s}, endSec: {e}"
               txt = re.sub(r"startSec:\s*([0-9.]+),\s*endSec:\s*([0-9.]+)", _scale_pair, txt)
+              txt = re.sub(r"\{\s*frame:\s*(\d+),", lambda m: f"{{ frame: {int(round(int(m.group(1)) * scale))},", txt)
               txt = re.sub(r"(TOTAL_FRAMES\s*=\s*)\d+", f"\\g<1>{max(30, int(round(dur * 30)))}", txt)
               tsx_path.write_text(txt, encoding="utf-8")
 
