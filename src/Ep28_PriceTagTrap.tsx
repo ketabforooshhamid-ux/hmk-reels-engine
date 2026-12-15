@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { ActorV2Keyframe, HmkActorRigV2 } from "./HmkActorRigV2";
 import { HmkBrandSignatureHook } from "./HmkBrandSignatureHook";
 import { CaptionCue, HmkCaptionTrack } from "./HmkCaptionTrack";
@@ -99,6 +99,69 @@ const PunchChip: React.FC<{
         }}
       >
         {text}
+      </div>
+    </div>
+  );
+};
+
+const TrapNameCard: React.FC<{ startFrame: number; endFrame: number }> = ({
+  startFrame,
+  endFrame,
+}) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  if (frame < startFrame || frame > endFrame) return null;
+
+  const enter = spring({ frame: frame - startFrame, fps, config: { damping: 15, stiffness: 170 } });
+  const exit = interpolate(frame, [endFrame - 6, endFrame], [1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: 215,
+        left: 84,
+        right: 84,
+        opacity: enter * exit,
+        transform: `translateY(${(1 - enter) * -12}px)`,
+        direction: "rtl",
+        pointerEvents: "none",
+      }}
+    >
+      <div
+        style={{
+          background: "rgba(15, 23, 42, 0.90)",
+          border: "1.5px solid rgba(251, 191, 36, 0.55)",
+          borderRadius: 22,
+          padding: "14px 24px",
+          textAlign: "center",
+          boxShadow: "0 14px 36px rgba(0, 0, 0, 0.45)",
+        }}
+      >
+        <div
+          style={{
+            fontFamily: HMK_V2_FONT,
+            fontSize: 32,
+            fontWeight: 900,
+            color: "#FDE68A",
+          }}
+        >
+          تلهٔ برچسبِ قیمت
+        </div>
+        <div
+          style={{
+            fontFamily: HMK_V2_FONT,
+            fontSize: 20,
+            fontWeight: 700,
+            color: "#CBD5E1",
+            marginTop: 4,
+          }}
+        >
+          معنا دست منه — نه قیمت بازار
+        </div>
       </div>
     </div>
   );
@@ -230,17 +293,19 @@ export const Ep28_PriceTagTrap: React.FC = () => {
         endFrame={scaleEnd}
       />
 
+      <TrapNameCard startFrame={controlStart} endFrame={controlEnd} />
+
       <ControlCircleCard
         startFrame={controlStart}
         endFrame={controlEnd}
         rows={controlRows}
+        topPx={995}
       />
 
       <PunchChip startFrame={0} endFrame={cueEnd(1)} text="۰۲:۰۰ — عقبم؟" accent="#EF4444" />
       <PunchChip startFrame={roomStart} endFrame={roomEnd} text="وقتی بخرم ← شروع" accent="#F59E0B" />
       <PunchChip startFrame={scaleStart} endFrame={cueEnd(7)} text="قیمت = حکم" accent="#EF4444" />
-      <PunchChip startFrame={controlStart} endFrame={controlEnd} text="معنا دست منه" accent="#FBBF24" />
-      <PunchChip startFrame={cueStart(11)} endFrame={cueEnd(12)} text="قیمت ≠ ارزش" accent="#FDE68A" />
+      <PunchChip startFrame={cueStart(11)} endFrame={cueEnd(12)} text="این عدد ≠ ارزشِ تو" accent="#FDE68A" />
 
       <HmkTherapeuticRescuer
         startFrame={rescuerStart}
