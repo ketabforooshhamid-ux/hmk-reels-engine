@@ -123,6 +123,7 @@ jobs:
 
       - name: Run Voiceover Pipeline (RVC + Mastering)
         if: steps.select_ep.outputs.skip == 'false'
+        timeout-minutes: 6
         env:
           HMK_MODEL_PATH: ./downloads/rvc_model/HMK_v3.pth
           HMK_INDEX_FILE: ./downloads/rvc_model/HMK_v3.index
