@@ -94,6 +94,13 @@ jobs:
             test -s "public/fonts/${f}"
           done
 
+      - name: Syntax and regression preflight
+        run: |
+          python3 -m py_compile scripts/auto_produce.py scripts/voiceover_pipeline.py scripts/story_audio_pipeline.py scripts/validate_generated_episode.py
+          node --check scripts/validate_generated_knowledge.mjs
+          node scripts/validate_knowledge.mjs
+          node scripts/validate_qa.mjs
+
       - name: Run Autonomous Dual-Track Planner & Audio Synthesis
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI || secrets.Gemini || secrets.GEMINI_API_KEY }}
