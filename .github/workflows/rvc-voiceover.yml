@@ -74,42 +74,44 @@ jobs:
           fi
           ls -lh "${MODEL_DIR}"
 
-      - name: Download & concat TTS parts
+      - name: Download TTS parts & run chunked RVC HMK_v3 + Mastering
+        env:
+          HMK_MODEL_PATH: ./downloads/rvc_model/HMK_v3.pth
+          HMK_INDEX_FILE: ./downloads/rvc_model/HMK_v3.index
         run: |
           set -euo pipefail
-          mkdir -p out_rvc
+          mkdir -p out_rvc/segs out_rvc/rvc
           ffmpeg -y -f lavfi -i anullsrc=r=44100:cl=mono -t 0.45 out_rvc/sil.wav
           IFS=',' read -ra IDS <<< "${{ inputs.drive_ids }}"
-          INPUTS=()
+          CONCAT_INPUTS=()
+          N_INPUTS=0
           IDX=0
           for FID in "${IDS[@]}"; do
             IDX=$((IDX+1))
             FID="$(echo "$FID" | xargs)"
             MP3="out_rvc/part_${IDX}.mp3"
             curl -fsSL -L "https://drive.google.com/uc?export=download&id=${FID}" -o "${MP3}"
-            file "${MP3}"
             if [ $IDX -gt 1 ]; then
-              INPUTS+=("-i" "out_rvc/sil.wav")
+              CONCAT_INPUTS+=("-i" "out_rvc/sil.wav")
+              N_INPUTS=$((N_INPUTS+1))
             fi
-            INPUTS+=("-i" "${MP3}")
+            rm -f out_rvc/segs/p${IDX}_*.wav
+            ffmpeg -y -i "${MP3}" -ar 44100 -ac 1 -f segment -segment_time 120 "out_rvc/segs/p${IDX}_%02d.wav"
+            for SEG in out_rvc/segs/p${IDX}_*.wav; do
+              BASE="$(basename "${SEG}" .wav)"
+              OUT_WAV="out_rvc/rvc/${BASE}_rvc.wav"
+              echo "=== Processing ${SEG} -> ${OUT_WAV} ==="
+              python3 scripts/voiceover_pipeline.py --input-tts "${SEG}" --output-wav "${OUT_WAV}"
+              CONCAT_INPUTS+=("-i" "${OUT_WAV}")
+              N_INPUTS=$((N_INPUTS+1))
+            done
           done
-          N=$((IDX * 2 - 1))
-          FC=""
-          for ((i=0; i<N; i++)); do FC="${FC}[${i}:a]"; done
-          FC="${FC}concat=n=${N}:v=0:a=1[out]"
-          ffmpeg -y "${INPUTS[@]}" -filter_complex "${FC}" -map "[out]" -ar 44100 -ac 1 out_rvc/tts_raw.wav
-          ls -lh out_rvc/tts_raw.wav
 
-      - name: Run RVC HMK_v3 + Mastering
-        env:
-          HMK_MODEL_PATH: ./downloads/rvc_model/HMK_v3.pth
-          HMK_INDEX_FILE: ./downloads/rvc_model/HMK_v3.index
-        run: |
-          python3 scripts/voiceover_pipeline.py \
-            --input-tts out_rvc/tts_raw.wav \
-            --output-wav "out_rvc/${{ inputs.output_name }}.wav"
-          ffmpeg -y -i "out_rvc/${{ inputs.output_name }}.wav" -ar 44100 -ac 1 -b:a 192k "out_rvc/${{ inputs.output_name }}.mp3"
-          ls -lh out_rvc/
+          FC=""
+          for ((i=0; i<N_INPUTS; i++)); do FC="${FC}[${i}:a]"; done
+          FC="${FC}concat=n=${N_INPUTS}:v=0:a=1,loudnorm=I=-13:TP=-1.0:LRA=9[out]"
+          ffmpeg -y "${CONCAT_INPUTS[@]}" -filter_complex "${FC}" -map "[out]" -ar 44100 -ac 1 -b:a 192k "out_rvc/${{ inputs.output_name }}.mp3"
+          ls -lh "out_rvc/${{ inputs.output_name }}.mp3"
 
       - name: Upload RVC Voiceover Artifact
         uses: actions/upload-artifact@v4
