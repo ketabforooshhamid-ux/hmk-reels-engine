@@ -55,7 +55,7 @@ def planner_prompt(item, cast_keys):
 6) برای آدمک ۱۰ تا ۱۶ cue زیرنویس کوتاه بساز. هر cue حداکثر ۱۲ کلمه باشد، به ترتیب گفتار باشد و عبارت واقعی همان متن گفتار را بازتاب دهد.
 7) برای هر cue، signIndex را برابر 0 یا 1 یا 2 قرار بده اگر گفتار درباره نشانه اول/دوم/سوم است؛ برای قلاب و CTA مقدار null بگذار. هر سه نشانه باید حداقل دو cue داشته باشند و اولین cueهای هر نشانه به ترتیب 0، 1، 2 باشند.
 8) مقدار emotion در cueها فقط یکی از این گزینه‌ها باشد: neutral, depressed, numb, anxious, angry, explaining, clarity. هیچ برچسب هیجانی دیگری نساز.
-9) برای حالت both یا bartermotion دقیقاً دو ویدیوی مکمل BarterMotion بساز. هر ویدیو فقط روی یکی از سه نشانه آدمک متمرکز باشد؛ برای هر story مقدار sign_index برابر 0، 1 یا 2 بده و دو story باید sign_index متفاوت داشته باشند. هر داستان ۴ تا ۸ خط دیالوگ و دقیقاً دو کاراکتر متمایز به‌علاوه راوی narrator داشته باشد؛ هر دو کاراکتر حداقل یک دیالوگ داشته باشند. خط اول راوی یک سوال قلاب‌دار باشد. خط آخر راوی باید عبارت «پیجمو فالو کن که گم نکنی» و یک سوال باز برای لوپ به شروع داشته باشد. مقدار emotion در تمام خطوط فقط یکی از این گزینه‌ها باشد: neutral, depressed, numb, anxious, angry, explaining, clarity. کاراکترها فقط از این شناسه‌ها انتخاب شوند: {cast}.
+9) برای حالت both یا bartermotion دقیقاً دو ویدیوی مکمل BarterMotion بساز و part_number آن‌ها به‌ترتیب 1 و 2 باشد. هر ویدیو فقط روی یکی از سه نشانه آدمک متمرکز باشد؛ برای هر story مقدار sign_index برابر 0، 1 یا 2 بده و دو story باید sign_index متفاوت داشته باشند. هر داستان ۴ تا ۸ خط دیالوگ و دقیقاً دو کاراکتر متمایز به‌علاوه راوی narrator داشته باشد؛ هر دو کاراکتر حداقل یک دیالوگ داشته باشند. خط اول راوی یک سوال قلاب‌دار باشد. خط آخر راوی باید عبارت «پیجمو فالو کن که گم نکنی» و یک سوال باز برای لوپ به شروع داشته باشد. مقدار emotion در تمام خطوط فقط یکی از این گزینه‌ها باشد: neutral, depressed, numb, anxious, angry, explaining, clarity. کاراکترها فقط از این شناسه‌ها انتخاب شوند: {cast}.
 10) اگر mode=adamak است، stories را آرایه خالی بده. اگر mode=bartermotion است، دو story بساز و خروجی solo را هم برای ساختار JSON نگه دار اما آن ویدیو ساخته نمی‌شود.
 11) هیچ مورد علمی قطعی، تشخیص بالینی یا ادعای درمان تضمینی نساز.
 
@@ -272,6 +272,8 @@ def validate_plan(plan, item, cast):
                 raise ValueError("Empty dialogue line in BarterMotion story.")
     if mode in ("both", "bartermotion") and len(set(story_sign_indices)) != 2:
         raise ValueError("The two BarterMotion videos must cover two different Adamak signs.")
+    if mode in ("both", "bartermotion") and sorted(int(story.get("part_number", 0)) for story in stories) != [1, 2]:
+        raise ValueError("BarterMotion story part_number values must be exactly 1 and 2.")
     return mode
 
 
