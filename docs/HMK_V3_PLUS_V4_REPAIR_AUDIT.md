@@ -9,9 +9,9 @@
 ## 1. Verified baseline defects
 
 ### 1.1 Adamak visual track was routed to the wrong actor system
-The inspected V4 trial artifact from the prior `render-v34-trial` workflow showed the illustrated V4 human actor, while the required Adamak contract is the original V3 silhouette actor. The active `SoloV34Template` also used `HmkStylizedActorV34` rather than the preserved V3 rig.
+The inspected V4 trial artifact from the prior `render-v34-trial` workflow showed the illustrated V4 human actor, while the required Adamak contract is the original V3 silhouette actor. The active `SoloV34Template` also used `HmkStylizedActorV34` rather than the preserved V3 rig. The dynamic Story template separately used only a circle and a speaker initial, not acting characters.
 
-**Correction:** `SoloV34Template` now composes `HmkActorRigV2` inside `HmkStageV34`. V3 actor geometry, heart, compass and acting remain the actor layer; the V4 Studio stage, palette, typography and editorial cards are the surrounding visual layer. The Solo template has one `<Audio>` stream only.
+**Correction:** `SoloV34Template` now composes `HmkActorRigV2` inside `HmkStageV34`. V3 actor geometry, heart, compass and acting remain the actor layer; the V4 Studio stage, palette, typography and editorial cards are the surrounding visual layer. The Solo template has one `<Audio>` stream only. `StoryV4Template` now renders two `HmkStylizedActorV34` actors with separate character accents, active-speaker emphasis and per-character audio envelopes; the narrator remains voiceover.
 
 ### 1.2 Actual V3 voice chain was present, but the new queue did not enforce it completely
 The earlier successful workflow logs explicitly showed Gemini Charon synthesis, the HMK_v3 model and retrieval index, and the locked RVC parameters:
@@ -62,9 +62,9 @@ The command mapping is stored in `AGENTS.md`, `.github/copilot-instructions.md`,
 |---|---|---|---|
 | #10 / `49758381435` | `7ae5296b1b616c16fbad4bb4e94b11144ff5ee32` | FAIL at render | Planner, Charon/RVC synthesis, asset checks and TypeScript passed; render exposed an unregistered actor emotion in the V4 atmosphere map. |
 | #11 / `49760719624` | `43030e042b6a4ee0f555e7b9c56aa86db02a94e3` | BLOCKED at boot gate | The boot validator compared the word Trial case-sensitively; corrected to case-insensitive routing validation. |
-| #12 / `49761049676` | `b34d585dcdde1863c6ba22cb3f709303272aa62e` | IN PROGRESS at audit write time | Includes the boot-gate correction and the knowledge/DOI gate. Final outcome must be recorded after completion. |
+| #12 / `49761049676` | `b34d585dcdde1863c6ba22cb3f709303272aa62e` | FAIL at syntax/regression preflight | Boot, RVC model/index, Gemini Charon preflight and fonts passed. `validate_knowledge.mjs` passed. `validate_qa.mjs` failed because its positive fixture omitted `voiceIdentityStatus`, so the correct fail-closed default `TEMPORARY_VOICE` capped Audio & Captions at 50. |
 
-A failure is recorded as a failure; no failed run is described as PASS.
+A failure is recorded as a failure; no failed run is described as PASS. The QA engine was corrected so any axis below 85 blocks release; the positive unit fixture now explicitly supplies `OWNER_VOICE`, and a negative test verifies that `TEMPORARY_VOICE` is capped at 50 and blocks release.
 
 ## 4. Branch protection and preservation
 
