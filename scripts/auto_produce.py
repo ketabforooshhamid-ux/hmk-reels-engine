@@ -181,10 +181,22 @@ def validate_plan(plan, item, cast):
     cues = solo.get("cues", [])
     if not 10 <= len(cues) <= 16:
         raise ValueError("Adamak gate: 10-16 caption cues are required.")
+    def normalize_fa(value):
+        value = str(value).replace("\\u200c", " ").replace("\\u200f", " ").lower()
+        value = re.sub(r"[^\\w\\s]", " ", value)
+        return " ".join(value.split())
+
+    normalized_narration = normalize_fa(narration)
+    last_position = -1
     for index, cue in enumerate(cues):
         words = str(cue.get("text", "")).split()
+        normalized_cue = normalize_fa(cue.get("text", ""))
         if not words or len(words) > 12:
             raise ValueError("Caption cue {} is empty or exceeds 12 words.".format(index + 1))
+        position = normalized_narration.find(normalized_cue)
+        if position < 0 or position <= last_position:
+            raise ValueError("Caption cue {} is not an exact ordered phrase from the narrator script.".format(index + 1))
+        last_position = position
     stories = plan.get("stories", [])
     if mode in ("both", "bartermotion") and len(stories) != 2:
         raise ValueError("BarterMotion gate: exactly two story videos are required.")
