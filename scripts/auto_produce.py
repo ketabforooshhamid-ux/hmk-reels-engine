@@ -175,7 +175,7 @@ def main():
     Path("content/episodes").mkdir(parents=True, exist_ok=True)
 
     for item in pending:
-        plan = call_gemini_planner(api_key, item, list(cast_data.keys()))
+        plan = call_gemini_planner(api_key, item, ["narrator", "mina", "arash"])
         topic_key = re.sub(r"[^a-z0-9_]+", "_", plan.get("topic_key", "topic").lower()).strip("_")
         comp_slug = topic_key.replace("_", "-")
         date_slug = item.get("date", "2026-12-16").replace("-", "")
@@ -232,8 +232,8 @@ def main():
         total_stories = len(plan.get("stories", []))
         for st in plan.get("stories", []):
             pnum = int(st.get("part_number", 1))
-            st_id = f"story_{date_slug}_{topic_key}_p{pnum}"
-            st_comp = f"Story-V4-{date_slug}-{comp_slug}-P{pnum}"
+            st_id = f"v4studio_{date_slug}_{topic_key}_p{pnum}"
+            st_comp = f"V4Studio-{date_slug}-{comp_slug}-P{pnum}"
             story_ids.append(st_id)
 
             dlg_path = Path(f"docs/scripts/{st_id}_dialogue.json")
@@ -257,7 +257,7 @@ def main():
 
             st_spec = {
                 "id": st_id,
-                "track": "story",
+                "track": "v4_studio",
                 "topicKey": topic_key,
                 "companionSoloId": solo_id,
                 "partNumber": pnum,
@@ -274,11 +274,11 @@ def main():
                 "audioEnvelope": st_env,
             }
             Path(f"content/episodes/{st_id}.json").write_text(json.dumps(st_spec, ensure_ascii=False, indent=2), encoding="utf-8")
-            index_data["story"] = [e for e in index_data.get("story", []) if e.get("id") != st_id] + [st_spec]
+            index_data.setdefault("v4_studio", []) = [e for e in index_data.get("v4_studio", []) if e.get("id") != st_id] + [st_spec]
 
             reg_data["episodes"].append({
                 "id": st_id,
-                "track": "story",
+                "track": "v4_studio",
                 "topic_key": topic_key,
                 "companion_episode_id": solo_id,
                 "title_fa": st["title_fa"],
@@ -287,7 +287,7 @@ def main():
                 "trial_reel": True,
                 "caption_file": str(st_cap_txt),
             })
-            jobs.append({"id": st_id, "track": "story", "composition_id": st_comp, "caption_file": str(st_cap_txt)})
+            jobs.append({"id": st_id, "track": "v4_studio", "composition_id": st_comp, "caption_file": str(st_cap_txt)})
 
         reg_data["episodes"].append({
             "id": solo_id,
