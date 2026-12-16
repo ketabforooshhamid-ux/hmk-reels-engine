@@ -47,6 +47,9 @@ jobs:
           npm ci --no-audit --no-fund
           npx remotion browser ensure
 
+      - name: Validate stateless agent boot and production contracts
+        run: python3 scripts/validate_boot_contract.py
+
       - name: Cache RVC runtime & weights
         uses: actions/cache@v4
         with:
@@ -96,7 +99,7 @@ jobs:
 
       - name: Syntax and regression preflight
         run: |
-          python3 -m py_compile scripts/auto_produce.py scripts/voiceover_pipeline.py scripts/story_audio_pipeline.py scripts/validate_generated_episode.py
+          python3 -m py_compile scripts/auto_produce.py scripts/voiceover_pipeline.py scripts/story_audio_pipeline.py scripts/validate_generated_episode.py scripts/validate_boot_contract.py
           node --check scripts/validate_generated_knowledge.mjs
           node scripts/validate_knowledge.mjs
           node scripts/validate_qa.mjs
