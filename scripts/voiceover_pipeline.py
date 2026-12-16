@@ -95,6 +95,40 @@ def extract_audio_envelope(wav_path: Path, fps: int = 30) -> list:
     return smoothed
 
 
+
+def _wav_duration(wav_path: Path) -> float:
+    with wave.open(str(wav_path), "rb") as wf:
+        return wf.getnframes() / float(wf.getframerate())
+
+
+def _compute_split_points(gated_wav: Path, target_chunk_sec: float = 18.0) -> list[float]:
+    dur = _wav_duration(gated_wav)
+    if dur <= 22.0:
+        return [0.0, dur]
+    raw_silences = extract_silences(gated_wav)
+    midpoints = []
+    cur_start = None
+    for item in raw_silences:
+        if "start" in item:
+            cur_start = item["start"]
+        elif "end" in item and cur_start is not None:
+            midpoints.append((cur_start + item["end"]) / 2.0)
+            cur_start = None
+    cuts = [0.0]
+    t = 0.0
+    while dur - t > 22.0:
+        ideal = t + target_chunk_sec
+        candidates = [m for m in midpoints if t + 10.0 <= m <= t + 22.0]
+        if candidates:
+            nxt = min(candidates, key=lambda m: abs(m - ideal))
+        else:
+            nxt = ideal
+        cuts.append(round(nxt, 3))
+        t = nxt
+    cuts.append(round(dur, 3))
+    return cuts
+
+
 def main():
     p = argparse.ArgumentParser(description="HMK_v3 RVC + Post-Gate/EQ/-16 LUFS Voiceover Pipeline (V2.8)")
     p.add_argument("--input-tts", help="Path to raw Google TTS (Charon) WAV")
@@ -154,31 +188,59 @@ def main():
                 "-ar", "44100", "-ac", "1", str(gated_wav),
             ])
 
-            # 2. Mandatory RVC HMK_v3 inference
+            # 2. Mandatory RVC HMK_v3 inference (chunked at silences if >22s to avoid runner OOM)
             env = os.environ.copy()
             env["PYTHONPATH"] = str(rvc_repo)
-            cmd = [
-                str(rvc_py), "infer/cli.py",
-                "--model", str(model_pth),
-                "--input", str(gated_wav),
-                "--output", str(rvc_raw),
-                "--pitch", "0",
-                "--f0-method", "rmvpe",
-                "--index-rate", str(args.index_rate),
-                "--rms-mix-rate", str(args.rms_mix_rate),
-                "--protect", str(args.protect),
-                "--format", "wav",
-                "--overwrite",
-            ]
-            if index_file.exists():
-                cmd.extend(["--index", str(index_file)])
+            cuts = _compute_split_points(gated_wav, target_chunk_sec=18.0)
+            if len(cuts) <= 2:
+                chunk_pairs = [(gated_wav, rvc_raw)]
+            else:
+                print(f"Chunking {cuts[-1]:.2f}s audio into {len(cuts) - 1} segments for RVC HMK_v3: {cuts}")
+                chunk_pairs = []
+                for idx in range(len(cuts) - 1):
+                    c_in = out_wav.with_name(f"{out_wav.stem}_chunk_{idx:02d}.wav")
+                    c_out = out_wav.with_name(f"{out_wav.stem}_rvc_chunk_{idx:02d}.wav")
+                    run([
+                        "ffmpeg", "-y", "-i", str(gated_wav),
+                        "-ss", str(cuts[idx]), "-to", str(cuts[idx + 1]),
+                        "-ar", "44100", "-ac", "1", str(c_in),
+                    ])
+                    chunk_pairs.append((c_in, c_out))
 
-            print("+", " ".join(cmd))
-            res = subprocess.run(cmd, cwd=str(rvc_repo), env=env, text=True, capture_output=True)
-            if res.returncode != 0:
-                print(res.stdout)
-                print(res.stderr, file=sys.stderr)
-                sys.exit(res.returncode)
+            for c_in, c_out in chunk_pairs:
+                cmd = [
+                    str(rvc_py), "infer/cli.py",
+                    "--model", str(model_pth),
+                    "--input", str(c_in),
+                    "--output", str(c_out),
+                    "--pitch", "0",
+                    "--f0-method", "rmvpe",
+                    "--index-rate", str(args.index_rate),
+                    "--rms-mix-rate", str(args.rms_mix_rate),
+                    "--protect", str(args.protect),
+                    "--format", "wav",
+                    "--overwrite",
+                ]
+                if index_file.exists():
+                    cmd.extend(["--index", str(index_file)])
+
+                print("+", " ".join(cmd))
+                res = subprocess.run(cmd, cwd=str(rvc_repo), env=env, text=True, capture_output=True)
+                if res.returncode != 0:
+                    print(res.stdout)
+                    print(res.stderr, file=sys.stderr)
+                    sys.exit(res.returncode)
+
+            if len(chunk_pairs) > 1:
+                concat_txt = out_wav.with_name(f"{out_wav.stem}_rvc_concat.txt")
+                concat_txt.write_text(
+                    "".join(f"file '{c_out.resolve()}'\n" for _, c_out in chunk_pairs),
+                    encoding="utf-8",
+                )
+                run([
+                    "ffmpeg", "-y", "-f", "concat", "-safe", "0",
+                    "-i", str(concat_txt), "-ar", "44100", "-ac", "1", str(rvc_raw),
+                ])
 
         # 3. Post-gate (-40dB) + Spectral Cleanup (85Hz-12kHz) + Master to -16 LUFS
         run([
