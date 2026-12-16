@@ -2,6 +2,8 @@
 """Fail-closed validation of generated episode assets before Remotion rendering."""
 import argparse
 import json
+import re
+import subprocess
 import sys
 import wave
 from pathlib import Path
@@ -15,12 +17,27 @@ def wav_info(path):
     if not path.is_file() or path.stat().st_size < 100_000:
         fail("Audio file missing or too small: {}".format(path))
     with wave.open(str(path), "rb") as wav:
-        return {
+        info = {
             "duration": wav.getnframes() / float(wav.getframerate()),
             "rate": wav.getframerate(),
             "channels": wav.getnchannels(),
             "sample_width": wav.getsampwidth(),
         }
+    measured = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-filter_complex", "ebur128=peak=true", "-f", "null", "-"],
+        text=True, capture_output=True, check=True
+    ).stderr
+    integrated = re.findall(r"I:\s*(-?\d+(?:\.\d+)?)\s*LUFS", measured)
+    peaks = re.findall(r"Peak:\s*(-?\d+(?:\.\d+)?)\s*dBFS", measured)
+    if not integrated or not peaks:
+        fail("Could not read actual ebur128 loudness/true-peak measurements for {}".format(path))
+    info["integrated_lufs"] = float(integrated[-1])
+    info["true_peak_dbfs"] = float(peaks[-1])
+    if abs(info["integrated_lufs"] - (-13.0)) > 1.5:
+        fail("{} integrated loudness is outside -13 LUFS ±1.5: {}".format(path, info["integrated_lufs"]))
+    if info["true_peak_dbfs"] > -0.3:
+        fail("{} true peak exceeds -0.3 dBFS: {}".format(path, info["true_peak_dbfs"]))
+    return info
 
 
 def main():
@@ -88,6 +105,7 @@ def main():
         info = wav_info(audio_path)
         if info["rate"] != 44100 or info["channels"] != 1 or info["sample_width"] != 2:
             fail("{} audio must be 44.1kHz mono PCM16; got {}.".format(episode_id, info))
+        print("PASS_AUDIO_EBUR128:", episode_id, "I={:.1f} LUFS".format(info["integrated_lufs"]), "TP={:.1f} dBFS".format(info["true_peak_dbfs"]))
         if abs(info["duration"] - float(spec.get("durationSec", 0))) > 0.15:
             fail("{} spec/audio duration mismatch: {} vs {}".format(episode_id, spec.get("durationSec"), info["duration"]))
         envelope = spec.get("audioEnvelope", [])
