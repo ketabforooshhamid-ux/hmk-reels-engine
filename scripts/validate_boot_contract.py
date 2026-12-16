@@ -37,8 +37,8 @@ queue = read("scripts/auto_produce.py")
 workflow = read(".github/workflows/auto-queue-produce.yml")
 
 for label, text in (("AGENTS.md", agents), ("BOOT_AND_HANDOFF.md", boot), ("DIRECTOR_PROTOCOL.md", director)):
-    for token in ("ادمک", "برتر", "adamak", "bartermotion", "Trial"):
-        if token not in text:
+    for token in ("ادمک", "برتر", "adamak", "bartermotion", "trial"):
+        if token not in text.lower():
             raise SystemExit("BLOCKED: {} is missing required routing token {}".format(label, token))
 
 if "HmkActorRigV2" not in solo or "HmkStageV34" not in solo or "HmkStylizedActorV34" in solo:
