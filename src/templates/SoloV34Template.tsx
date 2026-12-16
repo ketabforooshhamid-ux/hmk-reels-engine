@@ -79,6 +79,7 @@ export const SoloV34Template: React.FC<{ spec: SoloEpisodeSpec }> = ({ spec }) =
         <HmkBrandSignatureHook
           brandText={HMK_CHARACTER_DNA.identity.brandHandle}
           theme="v34_editorial"
+          heartCenterY={827}
           hookFrames={42}
           outroFrames={36}
         />
