@@ -220,12 +220,15 @@
       "sfx_cues_json": "src/ep12_deservingness_sfx_cues.json",
       "env_json": "src/ep12_deservingness_env.json",
       "trial_reel": true,
-      "renderRunId": 49804673680,
-      "driveFileId": "1CmeB_hGilZgrvWvGBUE9lDm3aiqeeDYN",
-      "driveUrl": "https://drive.google.com/file/d/1CmeB_hGilZgrvWvGBUE9lDm3aiqeeDYN/view?usp=drivesdk",
-      "igMediaId": "18142615459712083",
-      "igUrl": "https://www.instagram.com/reel/DhAskdzAoxY/",
-      "publishedAt": "2026-12-16T13:20:45+0000"
+      "renderRunId": 49809949247,
+      "driveFileId": "1YZAABqdJFFb9PEv3YM1cae1HL3zaAeh2",
+      "driveUrl": "https://drive.google.com/file/d/1YZAABqdJFFb9PEv3YM1cae1HL3zaAeh2/view",
+      "igMediaId": "17937525624428344",
+      "igUrl": "https://www.instagram.com/reel/DhAwHJuAMHz/",
+      "publishedAt": "2026-12-16T13:51:57+0000",
+      "voiceDriveFileId": "1kSEwd-lt2pNAuyMXZPbuDEBKjrazh6RY",
+      "mixDriveFileId": "1h1FGREzY8GW5JpUsVk45uAUhlLElLfuG",
+      "notes": "Fixed RVC ContentVec (lj1995/VoiceConversionWebUI hubert_base) + bumped cache key rvc-Linux-HMK_v3-v2-contentvec; audio verified clear before publishing."
     },
     {
       "id": "story_20261216_schema_punishment_p1",
