@@ -147,7 +147,7 @@ def validate_plan(plan, item, cast):
     if mode in ("both", "bartermotion") and len(stories) != 2:
         raise ValueError("BarterMotion gate: exactly two story videos are required.")
     valid_speakers = set(cast.keys())
-    for story in stories if mode in ("both", "bartermotion") else []:
+    for story in (stories if mode in ("both", "bartermotion") else []):
         lines = story.get("lines", [])
         if not 4 <= len(lines) <= 8:
             raise ValueError("Each BarterMotion story must have 4-8 dialogue lines.")
