@@ -52,7 +52,7 @@ def main():
         "--tempo",
         type=float,
         default=1.10,
-        help="Pitch-preserving playback speed multiplier via ffmpeg atempo (default: 1.05)",
+        help="Pitch-preserving playback speed multiplier via ffmpeg atempo (default: 1.10)",
     )
     p.add_argument(
         "--style-prompt",
