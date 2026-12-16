@@ -39,9 +39,8 @@ export const SoloV34Template: React.FC<{ spec: SoloEpisodeSpec }> = ({ spec }) =
     <HmkStageV34 actorKeyframes={keyframes}>
       {spec.audioFile ? <Audio src={staticFile(spec.audioFile)} /> : null}
       <HmkBrandSignatureHook
-        brandHandle={HMK_CHARACTER_DNA.identity.brandHandle}
-        accentColor={HMK_BRAND_PALETTE.clarityGold}
-        textColor={HMK_BRAND_PALETTE.espressoInk}
+        brandText={HMK_CHARACTER_DNA.identity.brandHandle}
+        theme="v34_editorial"
       />
 
       {/* Band 1: Top Editorial Headline */}
