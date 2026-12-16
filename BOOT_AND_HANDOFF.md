@@ -1,6 +1,6 @@
 # BOOT_AND_HANDOFF.md — Stateless Agent Entrypoint (`fix/hmk-v3-plus-v4-verified-pipeline`)
 
-> **STOP & READ THIS FIRST:** If you are a new chat/agent with zero memory, read this file, `docs/AUDIO_PROTOCOL.md`, and `docs/ARCHITECTURE_5555_DUAL_ENGINE.md` BEFORE making any edit.
+> **STOP & READ THIS FIRST:** If you are a new chat/agent with zero memory, read `AGENTS.md`, this file, `DIRECTOR_PROTOCOL.md`, `docs/AUDIO_PROTOCOL.md`, and `docs/ARCHITECTURE_5555_DUAL_ENGINE.md` BEFORE making any edit. GitHub Copilot must also load `.github/copilot-instructions.md`.
 
 ## 0. Mandatory agent boot and user command contract
 
