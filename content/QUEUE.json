@@ -17,8 +17,18 @@
       "topic": "طرحواره تنبیه",
       "notes": "چرا با خودمون و دیگران بی‌رحم و سرزنشگر می‌شیم و ریشه طرحواره تنبیه چیه",
       "story_parts": "auto",
-      "status": "pending",
+      "status": "planned",
       "cta_keyword": "تنبیه"
+    },
+    {
+      "id": "q_20261216_entitlement_v4",
+      "date": "2026-12-16",
+      "topic": "طرحواره استحقاق",
+      "notes": "تفاوت استحقاق سالم و طرحواره استحقاق در رابطه بین مینا و آرش (یک قسمت برترموشن V4 Studio)",
+      "story_parts": "1",
+      "v4_parts": 1,
+      "status": "pending",
+      "cta_keyword": "استحقاق"
     }
   ]
 }
