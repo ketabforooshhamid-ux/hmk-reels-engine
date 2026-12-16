@@ -6,6 +6,13 @@ import {
   EP12_FPS,
   EP12_TOTAL_FRAMES,
 } from "./ReelV34_Ep12_Deservingness";
+import { SoloV34Template } from "./templates/SoloV34Template";
+import { StoryV4Template } from "./templates/StoryV4Template";
+import { SoloEpisodeSpec, StoryEpisodeSpec } from "./templates/types";
+import episodesIndex from "../content/episodes_index.json";
+
+const dynamicSolo = (episodesIndex as { solo: SoloEpisodeSpec[] }).solo ?? [];
+const dynamicStory = (episodesIndex as { story: StoryEpisodeSpec[] }).story ?? [];
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -26,6 +33,30 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
       />
+      {dynamicSolo.map((spec) => (
+        <Composition
+          key={spec.compositionId}
+          id={spec.compositionId}
+          component={SoloV34Template}
+          defaultProps={{ spec }}
+          durationInFrames={Math.max(90, Math.round(spec.durationSec * (spec.fps ?? 30)))}
+          fps={spec.fps ?? 30}
+          width={1080}
+          height={1920}
+        />
+      ))}
+      {dynamicStory.map((spec) => (
+        <Composition
+          key={spec.compositionId}
+          id={spec.compositionId}
+          component={StoryV4Template}
+          defaultProps={{ spec }}
+          durationInFrames={Math.max(90, Math.round(spec.durationSec * (spec.fps ?? 30)))}
+          fps={spec.fps ?? 30}
+          width={1080}
+          height={1920}
+        />
+      ))}
     </>
   );
 };
