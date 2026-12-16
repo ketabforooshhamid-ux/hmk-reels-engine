@@ -219,7 +219,6 @@
       "caption_file": "docs/scripts/ep12_deservingness_caption.txt",
       "sfx_cues_json": "src/ep12_deservingness_sfx_cues.json",
       "env_json": "src/ep12_deservingness_env.json",
-      "audio_raw_mp3": "public/audio/ep12_charon_raw.mp3",
       "trial_reel": true,
       "renderRunId": 49717061197,
       "driveFileId": "1Y6Anpu_mgaIMRIBcnBb5ucSjgGgZfF2G",
