@@ -307,6 +307,7 @@ def main():
                 "caption_file": str(caption_path),
                 "audio_file": str(voice_wav),
                 "template": "src/templates/SoloV34Template.tsx",
+                "trial_reel": True,
             })
 
         if mode in ("bartermotion", "both"):
@@ -370,6 +371,7 @@ def main():
                     "caption_file": str(story_caption_path),
                     "audio_file": str(story_wav),
                     "template": "src/templates/StoryV4Template.tsx",
+                    "trial_reel": True,
                 })
 
         if mode == "both":
