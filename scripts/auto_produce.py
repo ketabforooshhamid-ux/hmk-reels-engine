@@ -340,6 +340,8 @@ def main():
             index_data["solo"].append(solo_spec)
             registry["episodes"].append({
                 "id": solo_id,
+                "queue_item_id": item["id"],
+                "style_mode": mode,
                 "track": "adamak_v3_plus_v4",
                 "topic_key": topic_key,
                 "companion_episode_ids": [],
@@ -405,6 +407,8 @@ def main():
                 index_data["story"].append(story_spec)
                 registry["episodes"].append({
                     "id": story_id,
+                    "queue_item_id": item["id"],
+                    "style_mode": mode,
                     "track": "bartermotion_v4",
                     "topic_key": topic_key,
                     "companion_episode_id": solo_id if mode == "both" else None,
