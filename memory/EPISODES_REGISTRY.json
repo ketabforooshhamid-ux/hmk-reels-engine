@@ -200,6 +200,27 @@
       "sfx_cues_json": "src/ep_v34_trial_sfx_cues.json",
       "notes": "V3+V4 prototype on isolated branch feat/hmk-v3-plus-v4.",
       "trial_reel": true
+    },
+    {
+      "id": "ep12",
+      "episode_number": 12,
+      "slug": "Deservingness",
+      "title_fa": "حس استحقاق",
+      "composition_id": "Reel-V34-Ep12-Deservingness",
+      "style": "v34",
+      "keyword": "استحقاق",
+      "mood": "anxious",
+      "duration_sec": 39.73,
+      "status": "ready_to_publish",
+      "storytelling_model": "V3+V4 Adamak Editorial + V34EditorialPropsStage + Trial Reel (MANUAL)",
+      "voice": "Gemini TTS Iapetus (fa-IR, unvocalized) -> RVC HMK_v3 -> sfx_engine (-14 LUFS)",
+      "source_tsx": "src/ReelV34_Ep12_Deservingness.tsx",
+      "tts_text_file": "docs/scripts/ep12_deservingness_tts.txt",
+      "caption_file": "docs/scripts/ep12_deservingness_caption.txt",
+      "sfx_cues_json": "src/ep12_deservingness_sfx_cues.json",
+      "env_json": "src/ep12_deservingness_env.json",
+      "audio_raw_mp3": "public/audio/ep12_charon_raw.mp3",
+      "trial_reel": true
     }
   ]
 }
