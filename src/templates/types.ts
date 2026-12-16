@@ -12,6 +12,7 @@ export interface CueBeat {
 export interface SoloEpisodeSpec {
   id: string;
   track: "solo";
+  styleVersion?: "adamak_v3_plus_v4";
   topicKey: string;
   titleFa: string;
   compositionId: string;
@@ -41,6 +42,7 @@ export interface StoryDialogueLine {
 export interface StoryEpisodeSpec {
   id: string;
   track: "story";
+  styleVersion?: "bartermotion_v4";
   topicKey: string;
   companionSoloId: string;
   partNumber: number;
