@@ -80,6 +80,8 @@ const audit = runComprehensiveQualityAudit({
     regressionPassed: true,
     renderInspected: true,
     audioLufs: -14.0,
+    // Test fixture isolates the passing path; real production must prove the HMK_v3 chain separately.
+    voiceIdentityStatus: "OWNER_VOICE",
   },
 });
 
@@ -89,6 +91,27 @@ assert.equal(audit.axes.length, 6);
 for (const axis of audit.axes) {
   assert.ok(axis.score >= 85, `Axis ${axis.axis} scored ${axis.score} < 85`);
 }
+
+// Negative voice test: a temporary TTS signal must cap Audio & Captions at 50 and BLOCK release.
+const temporaryVoiceAudit = runComprehensiveQualityAudit({
+  episodeRef: "ep14_temporary_voice_test",
+  knowledge: ep14PeoplePleasingKnowledge,
+  storyboard: ep14StoryboardPlan,
+  actingClips,
+  cinematography,
+  cues: ep14Cues,
+  technicalSignals: {
+    tscStrictPassed: true,
+    regressionPassed: true,
+    renderInspected: true,
+    audioLufs: -14.0,
+    voiceIdentityStatus: "TEMPORARY_VOICE",
+  },
+});
+const temporaryVoiceAxis = temporaryVoiceAudit.axes.find((axis) => axis.axis === "audio_captions");
+assert.equal(temporaryVoiceAxis?.score, 50);
+assert.equal(temporaryVoiceAxis?.passed, false);
+assert.equal(temporaryVoiceAudit.gateStatus, "BLOCKED");
 
 // 2. Negative test: critical scientific over-certainty must BLOCK even if other axes pass
 const badKnowledge = {
