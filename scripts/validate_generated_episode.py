@@ -153,6 +153,11 @@ def main():
             if spec.get("track") != "story" or spec.get("styleVersion") != "bartermotion_v4":
                 fail("{} must be a BarterMotion story episode.".format(episode_id))
             lines = spec.get("lines", [])
+            public_text = [spec.get("titleFa", ""), spec.get("sceneSettingFa", ""), spec.get("bridgeBackFa", "")]
+            public_text.extend(line.get("text", "") for line in lines)
+            forbidden_labels = ("bridgebackfa", "prompt", "schema", "speaker", "narrator", "charon", "rvc", "gemini", "صدای راوی", "متن پرامپت", "برچسب داخلی")
+            if any(label in str(value).lower() for value in public_text for label in forbidden_labels):
+                fail("{} contains internal prompt or production labels in visible story text.".format(episode_id))
             if not 4 <= len(lines) <= 8:
                 fail("{} must have 4-8 dialogue lines.".format(episode_id))
             if not any(line.get("speaker") == "narrator" for line in lines):
