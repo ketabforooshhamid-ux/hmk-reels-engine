@@ -13,6 +13,7 @@ import json
 import subprocess
 import sys
 import tempfile
+import time
 import wave
 from pathlib import Path
 
@@ -103,6 +104,8 @@ def main():
             ]
             if style_prompt:
                 cmd_tts.extend(["--style-prompt", style_prompt])
+            if idx > 0:
+                time.sleep(3)
             run(cmd_tts)
 
             if use_rvc:
