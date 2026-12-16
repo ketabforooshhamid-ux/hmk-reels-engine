@@ -167,8 +167,9 @@ def main():
                 fail("{} must have 4-8 dialogue lines.".format(episode_id))
             if not any(line.get("speaker") == "narrator" for line in lines):
                 fail("{} is missing the narrator.".format(episode_id))
-            if not any(line.get("speaker") != "narrator" for line in lines):
-                fail("{} is missing an acting character.".format(episode_id))
+            character_speakers = {line.get("speaker") for line in lines if line.get("speaker") != "narrator"}
+            if len(character_speakers) != 2:
+                fail("{} must contain exactly two distinct acting characters.".format(episode_id))
             for line in lines:
                 if line.get("emotion", "explaining") not in allowed_emotions:
                     fail("{} contains unsupported BarterMotion actor emotion: {}".format(episode_id, line.get("emotion")))
