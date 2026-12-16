@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { ActorEmotion, ActorV2Keyframe } from "../HmkActorRigV2";
+import { HMK_CHARACTER_DNA } from "../shared/characterDNA";
 import { V34_EMOTION_ATMOSPHERE, V34_PALETTE } from "./styleV34";
 
 interface HmkStageV34Props {
@@ -34,7 +35,8 @@ export const HmkStageV34: React.FC<HmkStageV34Props> = ({
   const frame = useCurrentFrame();
   const emotion = getActiveEmotion(frame, actorKeyframes);
   const atmo = V34_EMOTION_ATMOSPHERE[emotion];
-  const compassRot = frame * 0.05;
+  const { compass } = HMK_CHARACTER_DNA;
+  const compassRot = frame * compass.rotationPerFrame;
   const sunPulse = 0.58 + 0.08 * Math.sin(frame * 0.06);
 
   return (
@@ -69,9 +71,9 @@ export const HmkStageV34: React.FC<HmkStageV34Props> = ({
         </g>
 
         <line
-          x1={540}
+          x1={compass.centerX}
           y1={120}
-          x2={540}
+          x2={compass.centerX}
           y2={1780}
           stroke="rgba(35, 26, 22, 0.06)"
           strokeWidth={1.5}
@@ -86,12 +88,12 @@ export const HmkStageV34: React.FC<HmkStageV34Props> = ({
           strokeWidth={1.5}
         />
 
-        <g transform={`translate(540, 740) rotate(${compassRot})`}>
-          <circle cx={0} cy={0} r={340} fill="none" stroke={atmo.ringStroke} strokeWidth={1.6} />
+        <g transform={`translate(${compass.centerX}, ${compass.centerY}) rotate(${compassRot})`}>
+          <circle cx={0} cy={0} r={compass.outerRadiusPx} fill="none" stroke={atmo.ringStroke} strokeWidth={1.6} />
           <circle
             cx={0}
             cy={0}
-            r={285}
+            r={compass.innerRadiusPx}
             fill="none"
             stroke="rgba(35, 26, 22, 0.1)"
             strokeWidth={1.2}
@@ -100,8 +102,8 @@ export const HmkStageV34: React.FC<HmkStageV34Props> = ({
           {Array.from({ length: 24 }, (_, idx) => {
             const ang = (idx * 15 * Math.PI) / 180;
             const isMajor = idx % 6 === 0;
-            const r1 = isMajor ? 268 : 280;
-            const r2 = isMajor ? 356 : 340;
+            const r1 = isMajor ? compass.innerRadiusPx - 17 : compass.innerRadiusPx - 5;
+            const r2 = isMajor ? compass.outerRadiusPx + 16 : compass.outerRadiusPx;
             return (
               <line
                 key={idx}
@@ -116,9 +118,9 @@ export const HmkStageV34: React.FC<HmkStageV34Props> = ({
           })}
         </g>
 
-        <ellipse cx={540} cy={1125} rx={300} ry={58} fill="url(#v34FloorGlow)" />
+        <ellipse cx={compass.centerX} cy={1125} rx={300} ry={58} fill="url(#v34FloorGlow)" />
         <ellipse
-          cx={540}
+          cx={compass.centerX}
           cy={1125}
           rx={245}
           ry={38}
