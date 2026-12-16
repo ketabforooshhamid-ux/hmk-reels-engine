@@ -35,6 +35,9 @@ export const HmkStageV34: React.FC<HmkStageV34Props> = ({
   const frame = useCurrentFrame();
   const emotion = getActiveEmotion(frame, actorKeyframes);
   const atmo = V34_EMOTION_ATMOSPHERE[emotion];
+  if (!atmo) {
+    throw new Error("V4 Studio atmosphere is not registered for actor emotion: " + String(emotion));
+  }
   const { compass } = HMK_CHARACTER_DNA;
   const compassRot = frame * compass.rotationPerFrame;
   const sunPulse = 0.58 + 0.08 * Math.sin(frame * 0.06);
