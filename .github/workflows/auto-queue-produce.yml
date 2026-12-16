@@ -1,4 +1,4 @@
-name: Auto Queue Dual-Track Produce & Trial Publish
+name: Auto Queue Solo Produce & Trial Publish
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: "Publish planned Solo & Story reels as Instagram Trial Reels"
+        description: "Publish planned Solo reels as Instagram Trial Reels"
         type: boolean
         required: false
         default: false
@@ -93,7 +93,7 @@ jobs:
             test -s "public/fonts/${f}"
           done
 
-      - name: Run Autonomous Dual-Track Planner & Audio Synthesis
+      - name: Run Autonomous Solo Planner & Audio Synthesis
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI || secrets.Gemini || secrets.GEMINI_API_KEY }}
           GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS || secrets.GEMINI_KEYS }}
