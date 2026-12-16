@@ -1,0 +1,26 @@
+[
+  {
+    "speaker": "mina",
+    "emotion": "anxious",
+    "text": "وای چای ریخت روی فرش! من واقعاً یک آدم دست‌وپاچلفتی و بی‌عرضه‌ام!",
+    "pause_after_ms": 220
+  },
+  {
+    "speaker": "partner",
+    "emotion": "neutral",
+    "text": "چیزی نشده مینا جان، یه دستمال می‌کشیم پاک می‌شه دیگه.",
+    "pause_after_ms": 220
+  },
+  {
+    "speaker": "mina",
+    "emotion": "frustrated",
+    "text": "نه! من باید حواسم رو جمع می‌کردم، حقمه کل روز حالم بد باشه!",
+    "pause_after_ms": 220
+  },
+  {
+    "speaker": "narrator",
+    "emotion": "explaining",
+    "text": "این برخورد شدید با خودت، نشونه شفاف طرحواره تنبیهه.",
+    "pause_after_ms": 250
+  }
+]

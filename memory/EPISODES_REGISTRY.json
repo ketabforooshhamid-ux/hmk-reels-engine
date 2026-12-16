@@ -277,6 +277,42 @@
       "igMediaId": "18200156317395976",
       "igUrl": "https://www.instagram.com/reel/DhAI8ztBoUT/",
       "publishedAt": "2026-12-16T08:09:19+0000"
+    },
+    {
+      "id": "story_20261216_punishment_schema_p1",
+      "track": "story",
+      "topic_key": "punishment_schema",
+      "companion_episode_id": "solo_20261216_punishment_schema",
+      "title_fa": "وقتی لیوان آب می‌ریزه",
+      "composition_id": "Story-V4-20261216-punishment-schema-P1",
+      "status": "planned_from_queue",
+      "trial_reel": true,
+      "caption_file": "docs/scripts/story_20261216_punishment_schema_p1_caption.txt"
+    },
+    {
+      "id": "story_20261216_punishment_schema_p2",
+      "track": "story",
+      "topic_key": "punishment_schema",
+      "companion_episode_id": "solo_20261216_punishment_schema",
+      "title_fa": "تاخیر در ارسال فایل",
+      "composition_id": "Story-V4-20261216-punishment-schema-P2",
+      "status": "planned_from_queue",
+      "trial_reel": true,
+      "caption_file": "docs/scripts/story_20261216_punishment_schema_p2_caption.txt"
+    },
+    {
+      "id": "solo_20261216_punishment_schema",
+      "track": "solo",
+      "topic_key": "punishment_schema",
+      "companion_episode_ids": [
+        "story_20261216_punishment_schema_p1",
+        "story_20261216_punishment_schema_p2"
+      ],
+      "title_fa": "چرا انقدر با خودت بی‌رحمی؟",
+      "composition_id": "Solo-V34-20261216-punishment-schema",
+      "status": "planned_from_queue",
+      "trial_reel": true,
+      "caption_file": "docs/scripts/solo_20261216_punishment_schema_caption.txt"
     }
   ]
 }

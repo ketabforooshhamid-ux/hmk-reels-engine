@@ -1,0 +1,26 @@
+[
+  {
+    "speaker": "arash",
+    "emotion": "anxious",
+    "text": "مینا ببخشید، فایل گزارش نیم ساعت تاخیر داشت، سیستمم هنگ کرد.",
+    "pause_after_ms": 220
+  },
+  {
+    "speaker": "mina",
+    "emotion": "frustrated",
+    "text": "عذرخواهی قبول نیست! باید تاوان این بی‌مسئولیتیت رو بدی!",
+    "pause_after_ms": 220
+  },
+  {
+    "speaker": "arash",
+    "emotion": "neutral",
+    "text": "خب پیش میاد، چرا انقدر بی‌رحمانه رفتار می‌کنی؟",
+    "pause_after_ms": 220
+  },
+  {
+    "speaker": "narrator",
+    "emotion": "clarity",
+    "text": "طرحواره تنبیه حتی اجازه بخشیدن دیگران رو هم بهت نمیده.",
+    "pause_after_ms": 250
+  }
+]
