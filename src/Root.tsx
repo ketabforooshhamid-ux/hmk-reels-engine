@@ -7,12 +7,13 @@ import {
   EP12_TOTAL_FRAMES,
 } from "./ReelV34_Ep12_Deservingness";
 import { SoloV34Template } from "./templates/SoloV34Template";
-import { StoryV4Template } from "./templates/StoryV4Template";
-import { SoloEpisodeSpec, StoryEpisodeSpec } from "./templates/types";
+import { V4StudioTemplate } from "./templates/V4StudioTemplate";
+import { SoloEpisodeSpec, V4StudioEpisodeSpec } from "./templates/types";
 import episodesIndex from "../content/episodes_index.json";
 
-const dynamicSolo = (episodesIndex as { solo: SoloEpisodeSpec[] }).solo ?? [];
-const dynamicStory = (episodesIndex as { story: StoryEpisodeSpec[] }).story ?? [];
+const dynamicSolo = (episodesIndex as { solo?: SoloEpisodeSpec[] }).solo ?? [];
+const dynamicV4Studio =
+  (episodesIndex as { v4_studio?: V4StudioEpisodeSpec[] }).v4_studio ?? [];
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -45,11 +46,11 @@ export const RemotionRoot: React.FC = () => {
           height={1920}
         />
       ))}
-      {dynamicStory.map((spec) => (
+      {dynamicV4Studio.map((spec) => (
         <Composition
           key={spec.compositionId}
           id={spec.compositionId}
-          component={StoryV4Template}
+          component={V4StudioTemplate}
           defaultProps={{ spec }}
           durationInFrames={Math.max(90, Math.round(spec.durationSec * (spec.fps ?? 30)))}
           fps={spec.fps ?? 30}
