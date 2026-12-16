@@ -1,0 +1,120 @@
+name: Auto Queue Dual-Track Produce & Trial Publish
+
+on:
+  push:
+    branches:
+      - feat/hmk-v3-plus-v4
+    paths:
+      - "content/QUEUE.json"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish planned Solo & Story reels as Instagram Trial Reels"
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  produce-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg & Remotion deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64
+
+      - name: Install npm deps & Remotion browser
+        run: |
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+
+      - name: Cache RVC runtime & weights
+        uses: actions/cache@v4
+        with:
+          path: |
+            rvc_repo
+            rvc_infer_env
+            downloads/rvc_model
+          key: rvc-${{ runner.os }}-HMK_v3-v1
+
+      - name: Bootstrap RVC & HMK_v3 voice model
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HMK_MODEL_NAME: HMK_v3
+        run: bash scripts/bootstrap_rvc.sh
+
+      - name: Run Autonomous Dual-Track Planner & Audio Synthesis
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI || secrets.GEMINI_API_KEY }}
+        run: |
+          pip install -q numpy
+          python3 scripts/auto_produce.py --queue-file content/QUEUE.json --manifest-out content/build_manifest.json
+
+      - name: TypeScript Build Check (Isolated V34+Templates)
+        run: npx tsc -p tsconfig.v34.json --noEmit
+
+      - name: Render & Publish Planned Solo + Story Reels
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          SHOULD_PUBLISH: ${{ github.event_name != 'workflow_dispatch' || inputs.publish == true }}
+        run: |
+          python3 - << 'PY'
+          import json, os, subprocess, sys
+          from pathlib import Path
+
+          manifest = json.loads(Path("content/build_manifest.json").read_text(encoding="utf-8"))
+          jobs = manifest.get("jobs", [])
+          if not jobs:
+              print("No pending jobs in queue. Exiting cleanly.")
+              sys.exit(0)
+
+          out_dir = Path("artifacts/file_generation/ttl=63d/output")
+          out_dir.mkdir(parents=True, exist_ok=True)
+          should_pub = os.environ.get("SHOULD_PUBLISH", "true").lower() == "true"
+
+          for job in jobs:
+              jid = job["id"]
+              comp = job["composition_id"]
+              raw_mp4 = out_dir / f"{jid}_raw.mp4"
+              ig_mp4 = out_dir / f"{jid}_ig.mp4"
+              subprocess.run(["npx", "remotion", "render", "src/index.ts", comp, str(raw_mp4), "--codec=h264"], check=True)
+              subprocess.run([
+                  "ffmpeg", "-y", "-i", str(raw_mp4),
+                  "-c:v", "libx264", "-preset", "medium", "-crf", "23",
+                  "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k",
+                  "-movflags", "+faststart", str(ig_mp4)
+              ], check=True)
+              if should_pub:
+                  subprocess.run([
+                      sys.executable, "scripts/ig_publish.py",
+                      "--mp4", str(ig_mp4),
+                      "--caption-file", job["caption_file"],
+                      "--trial"
+                  ], check=True)
+          PY
+
+      - name: Commit Queue & Registry State
+        run: |
+          git config user.name "hmk-auto-producer"
+          git config user.email "actions@users.noreply.github.com"
+          git add content/QUEUE.json content/episodes_index.json content/episodes memory/EPISODES_REGISTRY.json docs/scripts
+          git diff --cached --quiet || (git commit -m "chore(queue): update planned episodes & registry state" && git push)
