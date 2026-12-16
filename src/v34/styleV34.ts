@@ -1,16 +1,7 @@
 import { ActorEmotion } from "../HmkActorRigV2";
+import { HMK_BRAND_PALETTE } from "../shared/brandTokens";
 
-export const V34_PALETTE = {
-  goldenCream: "#FFF6DC",
-  warmHoney: "#FBE192",
-  sunlitOchre: "#F6C453",
-  espressoInk: "#231A16",
-  espressoSoft: "#3B2D26",
-  terracotta: "#C86D51",
-  sageSlate: "#4E6166",
-  paperEdge: "#E7D5AE",
-  warmWhite: "#FFFDF6",
-} as const;
+export const V34_PALETTE = HMK_BRAND_PALETTE;
 
 export const V34_EMOTION_ATMOSPHERE: Record<
   ActorEmotion,
@@ -37,7 +28,7 @@ export const V34_EMOTION_ATMOSPHERE: Record<
   angry: {
     washRgb: "185, 72, 52",
     washOpacity: 0.26,
-    accent: "#B94834",
+    accent: V34_PALETTE.dangerRust,
     ringStroke: "rgba(185, 72, 52, 0.48)",
   },
   depressed: {
