@@ -148,6 +148,11 @@ def main():
                 fail("{} does not satisfy the opening/closing narrative loop.".format(episode_id))
             if spec.get("lines") or spec.get("speakers"):
                 fail("{} Solo Adamak must not contain multi-speaker dialogue.".format(episode_id))
+            public_text = [spec.get("titleFa", ""), spec.get("hookHeadline", ""), spec.get("rescuerQuestion", "")]
+            public_text.extend(sign.get("title", "") + " " + sign.get("detail", "") for sign in spec.get("signs", []))
+            forbidden_labels = ("prompt", "schema", "speaker", "narrator", "charon", "rvc", "gemini", "صدای راوی", "متن پرامپت", "برچسب داخلی")
+            if any(label in str(value).lower() for value in public_text for label in forbidden_labels):
+                fail("{} contains internal production labels in visible Adamak text.".format(episode_id))
         elif track == "bartermotion_v4":
             group["bartermotion"] += 1
             if spec.get("track") != "story" or spec.get("styleVersion") != "bartermotion_v4":
