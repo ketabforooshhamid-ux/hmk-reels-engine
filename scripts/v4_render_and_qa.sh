@@ -14,6 +14,11 @@ AUDIO_DIR="${OUT_DIR}/audio"
 QA_DIR="${OUT_DIR}/qa"
 mkdir -p "${OUT_DIR}" "${AUDIO_DIR}" "${QA_DIR}" public/fonts
 
+PY_BIN="python3"
+if [ -x "./rvc_infer_env/bin/python" ]; then
+  PY_BIN="./rvc_infer_env/bin/python"
+fi
+
 echo "=== [1/6] Ensuring Vazirmatn Fonts in public/fonts ==="
 for weight in Regular Bold ExtraBold; do
   if [ ! -s "public/fonts/Vazirmatn-${weight}.woff2" ]; then
@@ -27,7 +32,7 @@ MANIFEST_PATH="src/v4/episodes/${EP_DIR}/audio_manifest.json"
 CONFIG_PATH="src/v4/episodes/${EP_DIR}/config.ts"
 ENVELOPE_PATH="src/v4/episodes/${EP_DIR}/audio_envelope.json"
 if [ -f "${MANIFEST_PATH}" ]; then
-  python3 scripts/v4_audio_pipeline.py \
+  "${PY_BIN}" scripts/v4_audio_pipeline.py \
     --manifest "${MANIFEST_PATH}" \
     --out-dir "${AUDIO_DIR}" \
     --lock-timeline \
