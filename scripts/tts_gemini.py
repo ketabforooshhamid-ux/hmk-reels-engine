@@ -108,6 +108,8 @@ def main():
                 break
         except urllib.error.HTTPError as e:
             body = e.read().decode("utf-8", errors="replace")
+            if e.code == 429 and ("free_tier_requests" in body or "PerDay" in body or "limit: 10" in body):
+                sys.exit(f"ERROR: Gemini TTS daily free-tier quota (10 req/day) exhausted. Enable billing in Google AI Studio or retry after quota reset.\n{body[:400]}")
             if e.code in (429, 503) and attempt < len(backoff_secs):
                 wait_s = backoff_secs[attempt]
                 print(f"Gemini TTS HTTP {e.code} rate-limited (attempt {attempt + 1}); sleeping {wait_s}s...", flush=True)
