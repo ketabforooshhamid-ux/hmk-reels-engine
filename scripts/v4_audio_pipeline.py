@@ -293,7 +293,7 @@ def main() -> None:
     tts_script = Path(__file__).with_name("tts_gemini.py")
 
     rvc_repo = Path(args.rvc_repo).resolve()
-    rvc_python = Path(args.rvc_python).resolve()
+    rvc_python = Path(os.path.abspath(args.rvc_python))
     rvc_model_dir = Path(args.rvc_model_dir).resolve()
     model_pth = rvc_model_dir / "HMK_v3.pth"
     model_index = rvc_model_dir / "HMK_v3.index"
