@@ -6,6 +6,7 @@ import { HmkStageV34 } from "../v34/HmkStageV34";
 import { HmkStylizedActorV34 } from "../v34/HmkStylizedActorV34";
 import { HMK_BRAND_PALETTE, HMK_SAFE_ZONES } from "../shared/brandTokens";
 import { HMK_CHARACTER_DNA } from "../shared/characterDNA";
+import { HmkUnifiedCover } from "../shared/HmkUnifiedCover";
 import { SoloEpisodeSpec } from "./types";
 
 const FPS = HMK_SAFE_ZONES.fps;
@@ -37,6 +38,7 @@ export const SoloV34Template: React.FC<{ spec: SoloEpisodeSpec }> = ({ spec }) =
 
   return (
     <HmkStageV34 actorKeyframes={keyframes}>
+      <HmkUnifiedCover titleFa={spec.titleFa} trackLabelFa="تحلیل سولو • قطب‌نمای روان" subtitleFa={spec.hookHeadline} />
       {spec.audioFile ? <Audio src={staticFile(spec.audioFile)} /> : null}
       <HmkBrandSignatureHook
         brandText={HMK_CHARACTER_DNA.identity.brandHandle}
