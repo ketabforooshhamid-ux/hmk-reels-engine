@@ -124,6 +124,8 @@ def main():
         track = job.get("track")
         if track == "adamak_v3_plus_v4":
             group["adamak"] += 1
+            if spec.get("voiceIdentityStatus") != "OWNER_VOICE":
+                fail("{} is not marked as verified OWNER_VOICE after RVC conversion.".format(episode_id))
             if spec.get("track") != "solo" or spec.get("styleVersion") != "adamak_v3_plus_v4" or len(spec.get("signs", [])) != 3:
                 fail("{} must be one Solo Adamak episode with exactly three signs.".format(episode_id))
             cues = spec.get("cues", [])
@@ -155,6 +157,8 @@ def main():
                 fail("{} contains internal production labels in visible Adamak text.".format(episode_id))
         elif track == "bartermotion_v4":
             group["bartermotion"] += 1
+            if spec.get("voiceIdentityStatus") != "OWNER_VOICE":
+                fail("{} narrator is not marked as verified OWNER_VOICE after RVC conversion.".format(episode_id))
             if spec.get("track") != "story" or spec.get("styleVersion") != "bartermotion_v4":
                 fail("{} must be a BarterMotion story episode.".format(episode_id))
             lines = spec.get("lines", [])
