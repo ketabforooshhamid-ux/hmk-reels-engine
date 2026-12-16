@@ -12,7 +12,7 @@ on:
         description: "Publish planned Solo & Story reels as Instagram Trial Reels"
         type: boolean
         required: false
-        default: true
+        default: false
 
 permissions:
   contents: write
@@ -81,7 +81,7 @@ jobs:
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-          SHOULD_PUBLISH: ${{ github.event_name != 'workflow_dispatch' || inputs.publish == true }}
+          SHOULD_PUBLISH: "false"
         run: |
           python3 - << 'PY'
           import json, os, subprocess, sys
