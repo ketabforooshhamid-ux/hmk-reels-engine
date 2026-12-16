@@ -90,6 +90,10 @@ def main():
             fail("{} audio must be 44.1kHz mono PCM16; got {}.".format(episode_id, info))
         if abs(info["duration"] - float(spec.get("durationSec", 0))) > 0.15:
             fail("{} spec/audio duration mismatch: {} vs {}".format(episode_id, spec.get("durationSec"), info["duration"]))
+        envelope = spec.get("audioEnvelope", [])
+        expected_frames = round(info["duration"] * 30)
+        if abs(len(envelope) - expected_frames) > 1:
+            fail("{} audio envelope is not aligned to 30fps: {} frames vs expected {}".format(episode_id, len(envelope), expected_frames))
 
         queue_id = job.get("queue_item_id")
         style_mode = job.get("style_mode")
@@ -110,9 +114,11 @@ def main():
             for cue in cues:
                 start = float(cue.get("startSec", -1))
                 end = float(cue.get("endSec", -1))
-                if start < previous_end - 0.02 or end <= start or not str(cue.get("text", "")).strip():
-                    fail("{} has invalid or overlapping caption timing.".format(episode_id))
+                if abs(start - previous_end) > 0.03 or end <= start or end > info["duration"] + 0.03 or not str(cue.get("text", "")).strip():
+                    fail("{} has invalid, gapped, or overlapping caption timing.".format(episode_id))
                 previous_end = end
+            if abs(previous_end - info["duration"]) > 0.15:
+                fail("{} captions do not cover the full narrator WAV.".format(episode_id))
             tts_text = Path("docs/scripts/{}_tts.txt".format(episode_id))
             if not tts_text.is_file():
                 fail("{} narrator script is missing.".format(episode_id))
@@ -132,6 +138,14 @@ def main():
                 fail("{} is missing the narrator.".format(episode_id))
             if not any(line.get("speaker") != "narrator" for line in lines):
                 fail("{} is missing an acting character.".format(episode_id))
+            for line in lines:
+                if line.get("speaker") == "narrator" and line.get("use_rvc") is not True:
+                    fail("{} narrator line is not marked for RVC HMK_v3.".format(episode_id))
+                if line.get("speaker") != "narrator" and line.get("use_rvc") is not False:
+                    fail("{} character line must remain native Gemini voice.".format(episode_id))
+            ordered_lines = sorted(lines, key=lambda line: float(line.get("startSec", -1)))
+            if abs(float(ordered_lines[0].get("startSec", -1))) > 0.05 or abs(float(ordered_lines[-1].get("endSec", -1)) - info["duration"]) > 0.15:
+                fail("{} dialogue timeline does not cover the combined WAV.".format(episode_id))
         else:
             fail("Unknown production track {}.".format(track))
 
