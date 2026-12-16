@@ -211,12 +211,14 @@ def validate_plan(plan, item, cast):
     last_position = -1
     sign_cue_counts = {0: 0, 1: 0, 2: 0}
     first_sign_positions = {}
+    sign_index_sequence = []
     for index, cue in enumerate(cues):
         sign_index = cue.get("signIndex")
         if sign_index is not None:
             if sign_index not in sign_cue_counts:
                 raise ValueError("Cue {} has invalid signIndex; only 0, 1, 2 or null are allowed.".format(index + 1))
             sign_cue_counts[sign_index] += 1
+            sign_index_sequence.append(sign_index)
             first_sign_positions.setdefault(sign_index, index)
         words = str(cue.get("text", "")).split()
         normalized_cue = normalize_fa(cue.get("text", ""))
