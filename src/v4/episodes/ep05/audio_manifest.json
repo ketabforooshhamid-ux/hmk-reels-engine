@@ -1,0 +1,104 @@
+{
+  "episode_id": "ep05",
+  "style_id": "v4-sunlit-studio",
+  "composition_id": "HmkV4-Ep05-DampeningJoyPart1",
+  "duration_sec": 61.5,
+  "narrator": {
+    "speaker_id": "narrator",
+    "mode": "rvc_hmk_v3",
+    "gemini_model": "gemini-2.5-flash-preview-tts",
+    "gemini_voice": "Iapetus",
+    "style_prompt": "با لحن صمیمی، گرم، مطمئن و ریتم روان و طبیعی تهرانی روایت کن:"
+  },
+  "characters": {
+    "mina": {
+      "gemini_model": "gemini-2.5-flash-preview-tts",
+      "gemini_voice": "Kore",
+      "style_prompt": "با صدای گرم، پرانرژی و صمیمی یک زن جوان تهرانی صحبت کن:"
+    },
+    "arash": {
+      "gemini_model": "gemini-2.5-flash-preview-tts",
+      "gemini_voice": "Fenrir",
+      "style_prompt": "با لحن سرد، بی‌تفاوت و توذوق‌زننده یک مرد جوان تهرانی صحبت کن:"
+    }
+  },
+  "scene_transitions_sec": [
+    11.0,
+    28.5,
+    48.5
+  ],
+  "dialogue_lines": [
+    {
+      "id": "line_01_narrator",
+      "speaker_id": "narrator",
+      "scene_index": 0,
+      "start_sec": 0.5,
+      "end_sec": 5.4,
+      "text_fa": "وقتی با ذوق یه خبری رو می‌دی و طرف مقابل تو ذوقت می‌زنه، دقیقا تو وجود هر دوتاتون چی می‌گذره؟"
+    },
+    {
+      "id": "line_02_narrator",
+      "speaker_id": "narrator",
+      "scene_index": 0,
+      "start_sec": 5.8,
+      "end_sec": 10.7,
+      "text_fa": "این فقط یه بی‌حوصلگی ساده نیست؛ یه زنجیره روانی دوطرفه‌ست که تو قسمت اول بازش می‌کنیم."
+    },
+    {
+      "id": "line_03_mina",
+      "speaker_id": "mina",
+      "scene_index": 1,
+      "start_sec": 11.2,
+      "end_sec": 16.5,
+      "text_fa": "آرش ببین! بالاخره اون پروژه‌ای که ماه‌ها براش زحمت کشیدم قبول شد!"
+    },
+    {
+      "id": "line_04_arash",
+      "speaker_id": "arash",
+      "scene_index": 1,
+      "start_sec": 16.9,
+      "end_sec": 22.3,
+      "text_fa": "خب که چی؟ حالا مگه چقدر حقوق می‌دن؟ الکی جوگیر نشو، هنوز که اولشه."
+    },
+    {
+      "id": "line_05_mina",
+      "speaker_id": "mina",
+      "scene_index": 1,
+      "start_sec": 22.7,
+      "end_sec": 28.0,
+      "text_fa": "هیچی... فقط خواستم باهات خوشحال شم. انگار همیشه اشتباه می‌کنم میام پیشت."
+    },
+    {
+      "id": "line_06_narrator",
+      "speaker_id": "narrator",
+      "scene_index": 2,
+      "start_sec": 28.5,
+      "end_sec": 38.2,
+      "text_fa": "طرفی که ذوقش خورده می‌شه، اول یه افت ناگهانی انرژی و خجالت رو تجربه می‌کنه؛ انگار اشتیاقش زیادی یا مسخره بوده و باید جمعش کنه."
+    },
+    {
+      "id": "line_07_narrator",
+      "speaker_id": "narrator",
+      "scene_index": 2,
+      "start_sec": 38.6,
+      "end_sec": 48.0,
+      "text_fa": "اما طرف مقابل چی؟ اون معمولا از حسادت پنهان، ترس از کم آوردن یا ناتوانی در همراهی، با سردی و منطق‌بازی دفاع می‌کنه تا کنترل رو نگه داره."
+    },
+    {
+      "id": "line_08_mina",
+      "speaker_id": "mina",
+      "scene_index": 3,
+      "start_sec": 48.5,
+      "end_sec": 52.8,
+      "text_fa": "دلم می‌خواست فقط یه لحظه کنارم خوشحال باشی، نه اینکه قضاوتم کنی."
+    },
+    {
+      "id": "line_09_narrator",
+      "speaker_id": "narrator",
+      "scene_index": 3,
+      "start_sec": 53.2,
+      "end_sec": 60.8,
+      "text_fa": "تو قسمت دوم می‌گیم ریشه این واکنش چیه و چطور باید باهاش برخورد کرد. تا حالا شده ذوقتو کور کنن؟ برام بنویس."
+    }
+  ]
+}
