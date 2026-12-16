@@ -12,7 +12,7 @@ on:
       - "docs/scripts/ep_v34_trial_tts.txt"
       - "src/HmkTherapeuticRescuer.tsx"
       - "src/ep_v34_trial_sfx_cues.json"
-      - "public/audio/trial_v34_voice_raw.mp3"
+      - "public/audio/trial_v34_charon_raw.mp3"
 
 permissions:
   contents: write
@@ -117,13 +117,13 @@ jobs:
           TTS_FILE="${{ steps.select_ep.outputs.tts_text_file }}"
           EP_ID="${{ steps.select_ep.outputs.ep_id }}"
           pip install -q edge-tts numpy
-          if [ ! -f "${MIX_WAV}" ] && [ ! -f "public/audio/${EP_ID}_voice_raw.mp3" ]; then
-            if [ -z "${TTS_FILE}" ] || [ ! -f "${TTS_FILE}" ]; then
-              echo "ERROR: Neither ${MIX_WAV} nor tts_text_file (${TTS_FILE}) exists." >&2
-              exit 1
-            fi
+          if [ ! -f "${MIX_WAV}" ]; then
             RAW_TTS="public/audio/${EP_ID}_tts_raw.wav"
-            if [ -n "${GEMINI_API_KEY}" ]; then
+            CHARON_MP3="public/audio/${EP_ID}_charon_raw.mp3"
+            if [ -f "${CHARON_MP3}" ]; then
+              echo "Using Google Charon TTS (${CHARON_MP3}) -> converting to 44.1kHz mono WAV for RVC HMK_v3..."
+              ffmpeg -y -i "${CHARON_MP3}" -ar 44100 -ac 1 "${RAW_TTS}" -loglevel error
+            elif [ -n "${GEMINI_API_KEY}" ]; then
               python3 scripts/tts_gemini.py --text-file "${TTS_FILE}" --output-wav "${RAW_TTS}"
             else
               echo "GEMINI_API_KEY not set; using Edge TTS (fa-IR-FaridNeural @ +18%)..."
@@ -145,28 +145,15 @@ jobs:
           MIX_WAV="${{ steps.select_ep.outputs.mix_wav }}"
           EP_ID="${{ steps.select_ep.outputs.ep_id }}"
           if [ ! -f "${MIX_WAV}" ]; then
-            RAW_FISH="public/audio/${EP_ID}_voice_raw.mp3"
             RAW_TTS="public/audio/${EP_ID}_tts_raw.wav"
             VOICE_WAV="public/audio/${EP_ID}_voice.wav"
             ENV_JSON="public/audio/${EP_ID}_env.json"
             CUES_JSON="public/audio/${EP_ID}_silences.json"
-            if [ -f "${RAW_FISH}" ]; then
-              echo "Using pre-synthesized Fish Audio HMK voiceover (${RAW_FISH}); applying POST_MASTER_AF..."
-              ffmpeg -y -i "${RAW_FISH}" \
-                -af "agate=threshold=-40dB:ratio=8:attack=5:release=60,highpass=f=75,lowpass=f=14500,equalizer=f=180:width_type=o:width=1.2:g=2.5,equalizer=f=420:width_type=o:width=1.0:g=-1.5,equalizer=f=3200:width_type=o:width=1.2:g=2.0,acompressor=threshold=-18dB:ratio=3:attack=8:release=80:makeup=3,loudnorm=I=-13:TP=-1.0:LRA=9" \
-                -ar 44100 -ac 1 "${VOICE_WAV}"
-              python3 scripts/voiceover_pipeline.py \
-                --analyze-only \
-                --output-wav "${VOICE_WAV}" \
-                --cues-json "${CUES_JSON}" \
-                --envelope-json "${ENV_JSON}"
-            else
-              python3 scripts/voiceover_pipeline.py \
-                --input-tts "${RAW_TTS}" \
-                --output-wav "${VOICE_WAV}" \
-                --cues-json "${CUES_JSON}" \
-                --envelope-json "${ENV_JSON}"
-            fi
+            python3 scripts/voiceover_pipeline.py \
+              --input-tts "${RAW_TTS}" \
+              --output-wav "${VOICE_WAV}" \
+              --cues-json "${CUES_JSON}" \
+              --envelope-json "${ENV_JSON}"
             ls -lh "${VOICE_WAV}" "${ENV_JSON}"
           fi
 
