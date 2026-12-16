@@ -1,0 +1,26 @@
+[
+  {
+    "speaker": "narrator",
+    "emotion": "explaining",
+    "text": "اشتباه کردن جرم نیست، اما برای بعضی‌ها حکم حبس ابد رو داره.",
+    "pause_after_ms": 220
+  },
+  {
+    "speaker": "mina",
+    "emotion": "anxious",
+    "text": "من واقعا خنگم! چطور تونستم این ایمیل کاری رو غلط بفرستم؟",
+    "pause_after_ms": 220
+  },
+  {
+    "speaker": "arash",
+    "emotion": "neutral",
+    "text": "مینا آروم باش، یه اشتباه تایپی ساده‌ست، همه درستش می‌کنن.",
+    "pause_after_ms": 250
+  },
+  {
+    "speaker": "narrator",
+    "emotion": "clarity",
+    "text": "این صدای قاضی درونته که منتظر یه بهانه‌ست تا سرزنشات کنه.",
+    "pause_after_ms": 200
+  }
+]

@@ -1,0 +1,26 @@
+[
+  {
+    "speaker": "narrator",
+    "emotion": "explaining",
+    "text": "وقتی با خودت بی‌رحمی، با بقیه هم ناخودآگاه همینطور می‌شی.",
+    "pause_after_ms": 220
+  },
+  {
+    "speaker": "sara",
+    "emotion": "anxious",
+    "text": "چون دیر رسیدم، همسرم کلا قهر کرد و باهام حرف نمی‌زنه.",
+    "pause_after_ms": 220
+  },
+  {
+    "speaker": "critic",
+    "emotion": "neutral",
+    "text": "حقشه، باید تنبیه بشه تا یاد بگیره وقت‌شناس باشه.",
+    "pause_after_ms": 250
+  },
+  {
+    "speaker": "narrator",
+    "emotion": "clarity",
+    "text": "این دقیقاً همون طرحواره تنبیهه که داره روابطمون رو نابود می‌کنه.",
+    "pause_after_ms": 200
+  }
+]

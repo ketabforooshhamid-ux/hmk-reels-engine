@@ -226,6 +226,42 @@
       "igMediaId": "18176162353462906",
       "igUrl": "https://www.instagram.com/reel/Dg_vkiEpkCv/",
       "publishedAt": "2026-12-16T04:27:32+0000"
+    },
+    {
+      "id": "story_20261216_schema_punishment_p1",
+      "track": "story",
+      "topic_key": "schema_punishment",
+      "companion_episode_id": "solo_20261216_schema_punishment",
+      "title_fa": "سرزنش بعد از یک اشتباه ساده",
+      "composition_id": "Story-V4-20261216-schema-punishment-P1",
+      "status": "planned_from_queue",
+      "trial_reel": true,
+      "caption_file": "docs/scripts/story_20261216_schema_punishment_p1_caption.txt"
+    },
+    {
+      "id": "story_20261216_schema_punishment_p2",
+      "track": "story",
+      "topic_key": "schema_punishment",
+      "companion_episode_id": "solo_20261216_schema_punishment",
+      "title_fa": "وقتی خطای دیگران رو هم نمی‌بخشم",
+      "composition_id": "Story-V4-20261216-schema-punishment-P2",
+      "status": "planned_from_queue",
+      "trial_reel": true,
+      "caption_file": "docs/scripts/story_20261216_schema_punishment_p2_caption.txt"
+    },
+    {
+      "id": "solo_20261216_schema_punishment",
+      "track": "solo",
+      "topic_key": "schema_punishment",
+      "companion_episode_ids": [
+        "story_20261216_schema_punishment_p1",
+        "story_20261216_schema_punishment_p2"
+      ],
+      "title_fa": "چرا با خودمون بی‌رحمیم؟",
+      "composition_id": "Solo-V34-20261216-schema-punishment",
+      "status": "planned_from_queue",
+      "trial_reel": true,
+      "caption_file": "docs/scripts/solo_20261216_schema_punishment_caption.txt"
     }
   ]
 }
