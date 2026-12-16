@@ -177,9 +177,10 @@ def main():
     for item in pending:
         plan = call_gemini_planner(api_key, item, list(cast_data.keys()))
         topic_key = re.sub(r"[^a-z0-9_]+", "_", plan.get("topic_key", "topic").lower()).strip("_")
+        comp_slug = topic_key.replace("_", "-")
         date_slug = item.get("date", "2026-12-16").replace("-", "")
         solo_id = f"solo_{date_slug}_{topic_key}"
-        solo_comp = f"Solo-V34-{date_slug}-{topic_key}"
+        solo_comp = f"Solo-V34-{date_slug}-{comp_slug}"
 
         # 1. Solo TTS + RVC HMK_v3
         solo_tts_txt = Path(f"docs/scripts/{solo_id}_tts.txt")
@@ -232,7 +233,7 @@ def main():
         for st in plan.get("stories", []):
             pnum = int(st.get("part_number", 1))
             st_id = f"story_{date_slug}_{topic_key}_p{pnum}"
-            st_comp = f"Story-V4-{date_slug}-{topic_key}-P{pnum}"
+            st_comp = f"Story-V4-{date_slug}-{comp_slug}-P{pnum}"
             story_ids.append(st_id)
 
             dlg_path = Path(f"docs/scripts/{st_id}_dialogue.json")
