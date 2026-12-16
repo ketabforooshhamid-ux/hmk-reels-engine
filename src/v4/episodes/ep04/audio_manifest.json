@@ -1,0 +1,100 @@
+{
+  "episode_id": "ep04",
+  "style_id": "v4-sunlit-studio",
+  "composition_id": "HmkV4-Ep04-Entitlement",
+  "duration_sec": 62.5,
+  "narrator": {
+    "speaker_id": "narrator",
+    "mode": "rvc_hmk_v3",
+    "gemini_model": "gemini-2.5-flash-preview-tts",
+    "gemini_voice": "Iapetus",
+    "style_prompt": "با لحن صمیمی، گرم، مطمئن و ریتم روان و طبیعی تهرانی روایت کن:"
+  },
+  "characters": {
+    "mina": {
+      "gemini_model": "gemini-2.5-flash-preview-tts",
+      "gemini_voice": "Kore",
+      "style_prompt": "با صدای گرم، خسته و صمیمی یک زن جوان تهرانی صحبت کن:"
+    },
+    "arash": {
+      "gemini_model": "gemini-2.5-flash-preview-tts",
+      "gemini_voice": "Fenrir",
+      "style_prompt": "با لحن طلبکار، بی‌حوصله و توقع‌محور یک مرد جوان تهرانی صحبت کن:"
+    }
+  },
+  "scene_transitions_sec": [10.8, 30.2, 49.5],
+  "dialogue_lines": [
+    {
+      "id": "line_01_narrator",
+      "speaker_id": "narrator",
+      "scene_index": 0,
+      "start_sec": 0.5,
+      "end_sec": 5.3,
+      "text_fa": "تا حالا با کسی بودی که انگار دنیا و همه آدما بهش بدهکارن؟"
+    },
+    {
+      "id": "line_02_narrator",
+      "speaker_id": "narrator",
+      "scene_index": 0,
+      "start_sec": 5.68,
+      "end_sec": 10.6,
+      "text_fa": "انتظار داره بدون اینکه مرزهای تو رو ببینه، همه‌چی فقط مطابق میل خودش بچرخه."
+    },
+    {
+      "id": "line_03_arash",
+      "speaker_id": "arash",
+      "scene_index": 1,
+      "start_sec": 11.15,
+      "end_sec": 18.2,
+      "text_fa": "مینا ببین، من الان حوصله بهونه ندارم؛ مهم نیست چقدر خسته‌ای، وقتی من می‌خوام باید وقت بذاری دیگه!"
+    },
+    {
+      "id": "line_04_mina",
+      "speaker_id": "mina",
+      "scene_index": 1,
+      "start_sec": 18.58,
+      "end_sec": 24.8,
+      "text_fa": "آرش من کل روز سر کار بودم، الان واقعا توان ندارم؛ چرا هروقت نه می‌گم انگار بهت برمی‌خوره؟"
+    },
+    {
+      "id": "line_05_arash",
+      "speaker_id": "arash",
+      "scene_index": 1,
+      "start_sec": 25.18,
+      "end_sec": 29.8,
+      "text_fa": "چون تو رابطه نباید رو حرف من نه بیاری؛ این کمترین حق منه!"
+    },
+    {
+      "id": "line_06_narrator",
+      "speaker_id": "narrator",
+      "scene_index": 2,
+      "start_sec": 30.35,
+      "end_sec": 39.6,
+      "text_fa": "این اسمش عزت‌نفس نیست؛ طرحواره استحقاقه. عزت‌نفس حق تو رو با احترام به مرز بقیه می‌بینه، اما استحقاق ناسالم نیاز طرف مقابل رو کلا حذف می‌کنه."
+    },
+    {
+      "id": "line_07_narrator",
+      "speaker_id": "narrator",
+      "scene_index": 2,
+      "start_sec": 39.98,
+      "end_sec": 49.0,
+      "text_fa": "سه تا نشانه واضح داره: نه شنیدن براش غیرقابل تحمله، قوانین رو برای خودش استثنا می‌کنه، و محبت تو رو وظیفه قطعی می‌دونه نه لطف."
+    },
+    {
+      "id": "line_08_mina",
+      "speaker_id": "mina",
+      "scene_index": 3,
+      "start_sec": 49.55,
+      "end_sec": 53.7,
+      "text_fa": "رابطه‌ای که توش نه گفتن جرم باشه، عشق نیست؛ اجباره."
+    },
+    {
+      "id": "line_09_narrator",
+      "speaker_id": "narrator",
+      "scene_index": 3,
+      "start_sec": 54.08,
+      "end_sec": 61.8,
+      "text_fa": "عشق سالم جایی شروع می‌شه که خواسته‌های تو، مرزهای دیگری رو له نکنه. تو کجا بیشتر از همه جلوی توقع یک‌طرفه کوتاه اومدی؟ برام بنویس."
+    }
+  ]
+}

@@ -6,6 +6,8 @@ import { HmkV4Ep02 } from "./episodes/ep02/HmkV4Ep02";
 import { V4_EP02_FPS, V4_EP02_TOTAL_FRAMES } from "./episodes/ep02/config";
 import { HmkV4Ep03 } from "./episodes/ep03/HmkV4Ep03";
 import { V4_EP03_FPS, V4_EP03_TOTAL_FRAMES } from "./episodes/ep03/config";
+import { HmkV4Ep04 } from "./episodes/ep04/HmkV4Ep04";
+import { V4_EP04_FPS, V4_EP04_TOTAL_FRAMES } from "./episodes/ep04/config";
 
 export const RootV4: React.FC = () => {
   return (
@@ -31,6 +33,14 @@ export const RootV4: React.FC = () => {
         component={HmkV4Ep03}
         durationInFrames={V4_EP03_TOTAL_FRAMES}
         fps={V4_EP03_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="HmkV4-Ep04-Entitlement"
+        component={HmkV4Ep04}
+        durationInFrames={V4_EP04_TOTAL_FRAMES}
+        fps={V4_EP04_FPS}
         width={1080}
         height={1920}
       />
