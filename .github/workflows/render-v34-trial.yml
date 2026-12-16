@@ -1,18 +1,30 @@
 name: Render & Publish V3+V4 Trial Reel
 
 on:
+  workflow_dispatch:
+    inputs:
+      episode_id:
+        description: "Episode ID from memory/EPISODES_REGISTRY.json (leave blank for latest ready_to_publish v34 episode, or trial_v34)"
+        required: false
+        default: ""
+      publish:
+        description: "Publish rendered reel to Instagram (@hamidhmk.ir) as Trial Reel"
+        type: boolean
+        required: false
+        default: true
   push:
     branches:
       - feat/hmk-v3-plus-v4
     paths:
       - ".github/workflows/render-v34-trial.yml"
-      - "src/ReelV34_Trial01.tsx"
-      - "src/Root.tsx"
       - "src/v34/**"
-      - "docs/scripts/ep_v34_trial_tts.txt"
-      - "src/HmkTherapeuticRescuer.tsx"
-      - "src/ep_v34_trial_sfx_cues.json"
-      - "public/audio/trial_v34_charon_raw.mp3"
+      - "src/Reel*.tsx"
+      - "src/Root.tsx"
+      - "src/*_sfx_cues.json"
+      - "src/*_env.json"
+      - "public/audio/**"
+      - "docs/scripts/**"
+      - "memory/EPISODES_REGISTRY.json"
 
 permissions:
   contents: write
@@ -62,7 +74,7 @@ jobs:
           HMK_MODEL_NAME: HMK_v3
         run: bash scripts/bootstrap_rvc.sh
 
-      - name: Select target episode from EPISODES_REGISTRY.json
+      - name: Select target V3+V4 episode from EPISODES_REGISTRY.json
         id: select_ep
         run: |
           python3 - << 'PY'
@@ -70,10 +82,30 @@ jobs:
           from pathlib import Path
 
           reg = json.loads(Path("memory/EPISODES_REGISTRY.json").read_text(encoding="utf-8"))
-          req_id = "trial_v34"
-          ep = next((e for e in reg.get("episodes", []) if e.get("id") == req_id), None)
+          episodes = reg.get("episodes", [])
+          req_id = "${{ inputs.episode_id }}".strip()
+
+          ep = None
+          if req_id:
+              ep = next((e for e in episodes if e.get("id") == req_id), None)
+              if not ep:
+                  sys.exit(f"ERROR: Episode '{req_id}' not found in EPISODES_REGISTRY.json")
+          else:
+              v34_ready = [
+                  e for e in episodes
+                  if (e.get("style") == "v34" or str(e.get("id", "")).endswith("v34") or "V34" in str(e.get("composition_id") or e.get("composition") or ""))
+                  and e.get("status") in ("ready_to_publish", "draft_v34")
+              ]
+              if v34_ready:
+                  ep = v34_ready[-1]
+              else:
+                  ep = next((e for e in episodes if e.get("id") == "trial_v34"), None)
+
           if not ep:
-              sys.exit(f"ERROR: Episode '{req_id}' not found in EPISODES_REGISTRY.json")
+              print("NO_V34_EPISODE=true")
+              with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+                  fh.write("skip=true\n")
+              sys.exit(0)
 
           comp_id = ep.get("composition_id") or ep.get("composition")
           tsx_file = ep.get("source_tsx") or ep.get("tsx_file") or ep.get("file")
@@ -93,11 +125,12 @@ jobs:
               fh.write(f"sfx_cues={sfx_cues}\n")
               fh.write(f"tts_text_file={tts_text_file}\n")
               fh.write(f"caption_file={caption_file}\n")
-              fh.write(f"trial_reel={str(bool(ep.get('trial_reel', False))).lower()}\n")
-          print(f"Selected episode: {ep['id']} -> {comp_id} ({tsx_file})")
+              fh.write(f"trial_reel={str(bool(ep.get('trial_reel', True))).lower()}\n")
+          print(f"Selected V3+V4 episode: {ep['id']} -> {comp_id} ({tsx_file})")
           PY
 
       - name: Ensure Vazirmatn Standard Fonts
+        if: steps.select_ep.outputs.skip == 'false'
         run: |
           mkdir -p public/fonts
           for f in Vazirmatn-Regular.woff2 Vazirmatn-Bold.woff2 Vazirmatn-ExtraBold.woff2; do
@@ -121,15 +154,18 @@ jobs:
             RAW_TTS="public/audio/${EP_ID}_tts_raw.wav"
             CHARON_MP3="public/audio/${EP_ID}_charon_raw.mp3"
             if [ -f "${CHARON_MP3}" ]; then
-              echo "Using Google Charon TTS (${CHARON_MP3}) -> converting to 44.1kHz mono WAV for RVC HMK_v3..."
+              echo "Using pre-generated TTS (${CHARON_MP3}) -> converting to 44.1kHz mono WAV for RVC HMK_v3..."
               ffmpeg -y -i "${CHARON_MP3}" -ar 44100 -ac 1 "${RAW_TTS}" -loglevel error
-            elif [ -n "${GEMINI_API_KEY}" ]; then
+            elif [ -n "${GEMINI_API_KEY}" ] && [ -n "${TTS_FILE}" ] && [ -f "${TTS_FILE}" ]; then
               python3 scripts/tts_gemini.py --text-file "${TTS_FILE}" --output-wav "${RAW_TTS}"
-            else
+            elif [ -n "${TTS_FILE}" ] && [ -f "${TTS_FILE}" ]; then
               echo "GEMINI_API_KEY not set; using Edge TTS (fa-IR-FaridNeural @ +18%)..."
               mkdir -p public/audio
               edge-tts --voice fa-IR-FaridNeural --rate="+18%" --file "${TTS_FILE}" --write-media /tmp/tts_raw.mp3
               ffmpeg -y -i /tmp/tts_raw.mp3 -ar 44100 -ac 1 "${RAW_TTS}" -loglevel error
+            else
+              echo "ERROR: Neither ${MIX_WAV}, ${CHARON_MP3}, nor ${TTS_FILE} exists." >&2
+              exit 1
             fi
             ls -lh "${RAW_TTS}"
           fi
@@ -192,8 +228,10 @@ jobs:
               txt = re.sub(r"(TOTAL_FRAMES\s*=\s*)\d+", f"\\g<1>{max(30, int(round(dur * 30)))}", txt)
               tsx_path.write_text(txt, encoding="utf-8")
 
-          if "ep_v34_trial_env.json" in txt and env_path.exists():
-              shutil.copy2(env_path, tsx_path.parent / "ep_v34_trial_env.json")
+          env_match = re.search(r'from\s+["\'](\./[^"\']*_env\.json)["\']', txt)
+          if env_match and env_path.exists():
+              target_env = (tsx_path.parent / env_match.group(1)).resolve()
+              shutil.copy2(env_path, target_env)
 
           if sfx_path.exists():
               sfx = json.loads(sfx_path.read_text(encoding="utf-8"))
@@ -216,6 +254,10 @@ jobs:
             fi
           fi
 
+      - name: TypeScript Build Check
+        if: steps.select_ep.outputs.skip == 'false'
+        run: npm run build
+
       - name: Render & Run Mechanical QA Gate
         if: steps.select_ep.outputs.skip == 'false'
         run: |
@@ -237,7 +279,7 @@ jobs:
           retention-days: 14
 
       - name: Publish to Instagram (@hamidhmk.ir)
-        if: steps.select_ep.outputs.skip == 'false'
+        if: steps.select_ep.outputs.skip == 'false' && (github.event_name != 'workflow_dispatch' || inputs.publish == true)
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
@@ -253,4 +295,3 @@ jobs:
           else
             python3 scripts/ig_publish.py --mp4 "${IG_MP4}" --caption "تست نسخه آزمایشی V3+V4" ${TRIAL_FLAG}
           fi
-# trigger-chunked-rvc

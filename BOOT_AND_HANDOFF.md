@@ -1,55 +1,49 @@
-# Boot & Handoff Guide (`hamidhmk.ir` Reels Engine — V2.8)
+# Boot & Handoff Guide (`hamidhmk.ir` Reels Engine — V3+V4 `feat/hmk-v3-plus-v4`)
 
-> **Purpose:** GitHub (`ketabforooshhamid-ux/hmk-reels-engine`, branch `main`) is the **Single Source of Truth**. Every agent entering this repo MUST follow the **Fast Boot + One Locked Pipeline** below so quality stays identical across any AI session without stalling.
+> **Single Source of Truth:** On branch `feat/hmk-v3-plus-v4`, the default production style is **Adamak V3+V4 (`v34`)** defined in `STYLE_PROFILE_V34.md`, `styles/HMK_STYLE_REGISTRY.json`, and `src/v34/`. Any stateless agent entering this branch can scaffold, generate voice, QA, render, and trigger CI without prior chat memory by following this guide.
 
----
+## 1. Fast Boot Sequence (Stateless Agent Entry)
 
-## 1. Fast Boot Sequence (DO NOT Fetch 9 Files One-by-One via API!)
-
-**Mandatory Fast Boot (2 Steps Only):**
-1. **Clone & Bootstrap in 1 Command:**
+1. **Clone the V3+V4 branch:**
    ```sh
-   git clone --depth 1 https://github.com/ketabforooshhamid-ux/hmk-reels-engine.git && cd hmk-reels-engine && sh scripts/preflight_check.sh
+   git clone --depth 1 -b feat/hmk-v3-plus-v4 https://github.com/ketabforooshhamid-ux/hmk-reels-engine.git && cd hmk-reels-engine && sh scripts/preflight_check.sh
    ```
-2. **Read ONLY These 2 Files Before Planning:**
-   - `BOOT_AND_HANDOFF.md` (this file — contains all locked rules, palette, camera grammar, and pipeline commands)
-   - `memory/EPISODES_REGISTRY.json` (status of all episodes)
-   *(Only read `src/` files if modifying the core engine; for new episodes, scaffold with `scripts/scaffold_episode.py`.)*
+2. **Read ONLY These 3 Files Before Planning:**
+   - `BOOT_AND_HANDOFF.md` (this file)
+   - `STYLE_PROFILE_V34.md` (locked `V34_PALETTE`, `src/v34/` components, `v34_editorial` HUD theme)
+   - `memory/EPISODES_REGISTRY.json` (existing episode IDs, slugs, and status)
 
-> **Memory Sync Rule:** Never leave decisions, state changes, or lessons only in chat memory. Always commit updates back to `memory/SELF_LEARNING.md`, `memory/EPISODES_REGISTRY.json`, and `BOOT_AND_HANDOFF.md`.
+## 2. Locked V3+V4 Episode Pipeline
 
----
+1. **Scaffold a New `v34` Episode (1 Command):**
+   ```sh
+   python3 scripts/scaffold_episode.py --ep 29 --slug <Slug> --title "<Persian Title>" --keyword "<kw>" --mood anxious --style v34
+   ```
+   This automatically creates:
+   - `src/ReelV34_Ep29_<Slug>.tsx` (wired to `HmkStageV34`, `HmkStylizedActorV34`, `V34EditorialPropsStage`, `HmkBrandSignatureHook`, `HmkTherapeuticRescuer`, `HmkCaptionTrack`, and `// AUTO_SYNC_CUES_TO_AUDIO`)
+   - `src/ep29_<slug_snake>_env.json` (initial empty envelope so `tsc --noEmit` passes immediately)
+   - `src/ep29_<slug_snake>_sfx_cues.json`
+   - `docs/scripts/ep29_<slug_snake>_tts.txt` & `docs/scripts/ep29_<slug_snake>_caption.txt`
+   - Registers the composition in `src/Root.tsx` and adds an entry with `"style": "v34"` in `memory/EPISODES_REGISTRY.json`.
 
-## 2. The One Locked Pipeline (Mandatory Execution Order)
+2. **Author Script & Captions:**
+   - Write natural **unvocalized Tehrani Persian** (strictly zero Arabic/Persian diacritics) in `docs/scripts/ep29_<slug_snake>_tts.txt`.
+   - Keep `CAPTION_CUES` concise (`1.85–2.25` words/sec) and `BEAT_CARDS` cue-anchored.
 
-1. **Time-Boxed `5-5-5 + 3` Reasoning Gate + V2.8 Storytelling Matrix + 10-Second Scaffold:**
-   - Keep Stage A (3 concepts) and Stage B (winner selection + beat sheet) **crisp and structured**.
-   - Combine `Illusion of Story` with 1–2 complementary models from `DIRECTOR_PROTOCOL.md` (`Mirror Confession`, `Sunk Cost Trap`, `Fundamental Attribution Error`, `Peak-End Rule + Inversion`).
-   - Generate the episode skeleton in 1 command:
-     ```sh
-     python3 scripts/scaffold_episode.py --ep 6 --slug <Slug> --title "<Persian Title>" --keyword 6 --mood anxious
-     ```
-   - Choreography MUST pass the **90% Zero-Word Mute Test** using `facingDeg`, `gazeX/Y`, `handPose`, `orbitSpread`, and V2.8 physical props (`HmkGhostSilhouette`, `TactileHeartTether`, `TactileBreadcrumbPool`).
-2. **Narrative Cinematography & Brand Hook Signature (`HmkSceneStageV2.tsx`):**
-   - `0–2.5s` automatically runs the **V2.8 Brand Hook Signature** (compass iris alignment + soft shimmer) while keeping the Candle-Yellow heart clean.
-   - Use story-driven camera presets: `hookLock`, `overShoulderProp`, `downcastWeight`, `claustrophobicPressure`, `explainingPan`, `clarityRelease`, `lowAngleRelease`.
-   - Always mount HUD overlays (`HmkCaptionTrack`, `HmkBrandBadgeV2`, `HmkKineticCallout`, cutaways) **outside** `<HmkSceneStageV2>` so camera zoom/pan never crops them.
-3. **Voiceover + Vocal Envelope + Procedural SFX (`voiceover_pipeline.py` & `sfx_engine.py`):**
-   - Generate raw TTS **exclusively** with Google TTS (`Charon` Persian) — **NEVER** use `gTTS`, `edge-tts`, or un-converted TTS.
-   - Keep `silenceremove` natural pauses untouched; explicitly verify TTS/RVC articulation of sensitive words like **«بود»** (`bud`) so they never rush/slur into adjacent words.
-   - Run `voiceover_pipeline.py` (`HMK_v2` RVC -> 30fps `audio_envelope.json` -> `sfx_engine.py` `-14 LUFS` smart-ducked mix) and wire `audioEnvelope` into both `<HmkActorRigV2 />` and `<HmkCaptionTrack />`.
-4. **Mechanical QA Gate + Render + 5-Frame Visual QA (`scripts/render_and_qa.sh`):**
-   - Run `sh scripts/render_and_qa.sh <CompId> <mix_sfx.wav> <output_name>` — automatically runs `scripts/qa_gate.py`, renders, muxes, and extracts 5 QA frames (`1.5s`, `8s`, `20s`, `35s`, `52s`).
-   - Inspect all 5 QA frames via `view_file` before uploading (keep IG/Drive copy `< 7 MB`).
-5. **Register & Commit:** Update `memory/EPISODES_REGISTRY.json` + `memory/SELF_LEARNING.md`.
+3. **Audio & Voice Pipeline (`HMK_v3`):**
+   ```sh
+   python3 scripts/tts_gemini.py --text-file docs/scripts/ep29_<slug_snake>_tts.txt --output-wav public/audio/ep29_tts_raw.wav
+   python3 scripts/voiceover_pipeline.py --input-tts public/audio/ep29_tts_raw.wav --output-wav public/audio/ep29_voice.wav --cues-json public/audio/ep29_silences.json --envelope-json src/ep29_<slug_snake>_env.json
+   python3 scripts/sfx_engine.py --voice-wav public/audio/ep29_voice.wav --envelope-json src/ep29_<slug_snake>_env.json --sfx-cues src/ep29_<slug_snake>_sfx_cues.json --tsx-file src/ReelV34_Ep29_<Slug>.tsx --output-wav public/audio/ep29_mix.wav
+   ```
 
----
+4. **Render & Mechanical QA:**
+   ```sh
+   npm run build
+   bash scripts/render_and_qa.sh Reel-V34-Ep29-<Slug> public/audio/ep29_mix.wav ep29_<slug_snake> src/ReelV34_Ep29_<Slug>.tsx src/ep29_<slug_snake>_sfx_cues.json
+   ```
+   Output MP4 (`< 7 MB`, `1080x1920`, `30fps`) and 5 dynamic QA frames are saved under `artifacts/file_generation/ttl=63d/output/`.
 
-## 3. Non-Negotiable Visual & Actor Rules (Locked Palette — V2.8)
-
-- **`neutral` (Default):** Empty dark cosmic void (`#05070B` + V1 3D compass + spotlight), cool slate rim (`#64748B`), and a **Warm Candle-Yellow Heart (`#F59E0B` / `#FEF08A` core)** with organic multi-wave **candle flicker (`کم‌سو و پر‌سو شدن شمعی`)** + amber floor-pool reflection — **NEVER flat white/silver**.
-- **`depressed` / `numb` (ONLY when genuine depression is depicted):** **Deep Blue (`#2563EB` / `#60A5FA`, core `#93C5FD`)**, deep spine slump (`28deg`), bowed head (`34deg`).
-- **`anxious`:** **Red (`#EF4444` / `#FCA5A5` core)**, tight contracting orbital symbols (`orbitSpread: 0.62`), tremor, breathing crimson vignette.
-- **`angry`:** **Deep Red (`#DC2626` / `#F87171`)**.
-- **`explaining` / `clarity`:** **Yellow / Warm Gold (`#FBBF24` / `#FDE68A`)**, live voice-reactive conversational hand gestures, expanded orbital space (`orbitSpread: 1.34`).
-- **Dyadic Ghost Silhouette (`HmkGhostSilhouette.tsx`):** Faceless, low-luminance (`opacity <= 0.65`) secondary presence so the primary actor's heart stays the #1 focal anchor.
+5. **CI Render & Trial Reel Publishing (`.github/workflows/render-v34-trial.yml`):**
+   - Trigger via `workflow_dispatch` with `episode_id` (e.g. `ep29`) and `publish: true/false`, OR push changes to `feat/hmk-v3-plus-v4` with `"style": "v34"` and `"status": "ready_to_publish"` in `memory/EPISODES_REGISTRY.json`.
+   - The workflow automatically selects the requested `episode_id` (or latest `ready_to_publish` `v34` episode), syncs cues/envelope, renders, runs QA, uploads artifacts, and publishes as a `MANUAL` Instagram Trial Reel when enabled.

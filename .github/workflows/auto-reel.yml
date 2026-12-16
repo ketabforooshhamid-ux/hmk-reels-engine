@@ -25,6 +25,7 @@ permissions:
 
 jobs:
   build-and-publish:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 35
 
@@ -116,7 +117,7 @@ jobs:
         if: steps.select_ep.outputs.skip == 'false'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          HMK_MODEL_PTH: ./downloads/rvc_model/${{ inputs.voice_model || 'HMK_v3' }}.pth
+          HMK_MODEL_PATH: ./downloads/rvc_model/${{ inputs.voice_model || 'HMK_v3' }}.pth
           HMK_INDEX_FILE: ./downloads/rvc_model/${{ inputs.voice_model || 'HMK_v3' }}.index
         run: |
           MIX_WAV="${{ steps.select_ep.outputs.mix_wav }}"
@@ -144,37 +145,33 @@ jobs:
 
             if [ -f "${TSX_FILE}" ] && grep -q "AUTO_SYNC_CUES_TO_AUDIO" "${TSX_FILE}"; then
               python3 - << 'SYNC_PY' "${TSX_FILE}" "${VOICE_WAV}" "${ENV_JSON}" "${SFX_CUES}"
-import json, re, shutil, sys, wave
-from pathlib import Path
+          import json, re, shutil, sys, wave
+          from pathlib import Path
 
-tsx_path, wav_path, env_path, sfx_path = [Path(p) for p in sys.argv[1:5]]
-with wave.open(str(wav_path), "rb") as w:
-    dur = w.getnframes() / float(w.getframerate())
+          tsx_path, wav_path, env_path, sfx_path = [Path(p) for p in sys.argv[1:5]]
+          with wave.open(str(wav_path), "rb") as w:
+              dur = w.getnframes() / float(w.getframerate())
 
-txt = tsx_path.read_text(encoding="utf-8")
-cues = re.findall(r"startSec:\s*([0-9.]+),\s*endSec:\s*([0-9.]+)", txt)
-if cues:
-    orig_end = max(float(e) for _, e in cues)
-    scale = max(0.2, (dur - 0.12) / max(0.5, orig_end))
-    def _scale_pair(m):
-        s = round(float(m.group(1)) * scale, 2)
-        e = round(float(m.group(2)) * scale, 2)
-        return f"startSec: {s}, endSec: {e}"
-    txt = re.sub(r"startSec:\s*([0-9.]+),\s*endSec:\s*([0-9.]+)", _scale_pair, txt)
-    txt = re.sub(r"(TOTAL_FRAMES\s*=\s*)\d+", f"\\g<1>{max(30, int(round(dur * 30)))}", txt)
-    tsx_path.write_text(txt, encoding="utf-8")
+          txt = tsx_path.read_text(encoding="utf-8")
+          cues = re.findall(r"startSec:\s*([0-9.]+),\s*endSec:\s*([0-9.]+)", txt)
+          if cues:
+              orig_end = max(float(e) for _, e in cues)
+              scale = max(0.2, (dur - 0.12) / max(0.5, orig_end))
+              def _scale_pair(m):
+                  s = round(float(m.group(1)) * scale, 2)
+                  e = round(float(m.group(2)) * scale, 2)
+                  return f"startSec: {s}, endSec: {e}"
+              txt = re.sub(r"startSec:\s*([0-9.]+),\s*endSec:\s*([0-9.]+)", _scale_pair, txt)
+              txt = re.sub(r"(TOTAL_FRAMES\s*=\s*)\d+", f"\\g<1>{max(30, int(round(dur * 30)))}", txt)
+              tsx_path.write_text(txt, encoding="utf-8")
 
-env_target = tsx_path.parent / f"{tsx_path.stem.replace('ReelV34_Trial01', 'ep_v34_trial_env')}.json"
-if "ep_v34_trial_env.json" in txt and env_path.exists():
-    shutil.copy2(env_path, tsx_path.parent / "ep_v34_trial_env.json")
-
-if sfx_path.exists():
-    sfx = json.loads(sfx_path.read_text(encoding="utf-8"))
-    if sfx.get("heartbeat"):
-        sfx["heartbeat"][-1]["end_sec"] = round(dur, 2)
-        sfx_path.write_text(json.dumps(sfx, ensure_ascii=False, indent=2), encoding="utf-8")
-print(f"Auto-synced {tsx_path} to audio duration {dur:.2f}s")
-SYNC_PY
+          if sfx_path.exists():
+              sfx = json.loads(sfx_path.read_text(encoding="utf-8"))
+              if sfx.get("heartbeat"):
+                  sfx["heartbeat"][-1]["end_sec"] = round(dur, 2)
+                  sfx_path.write_text(json.dumps(sfx, ensure_ascii=False, indent=2), encoding="utf-8")
+          print(f"Auto-synced {tsx_path} to audio duration {dur:.2f}s")
+          SYNC_PY
             fi
 
             if [ -n "${SFX_CUES}" ] && [ -f "${SFX_CUES}" ]; then

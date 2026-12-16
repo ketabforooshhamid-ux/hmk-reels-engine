@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.1.0",
+  "registry_status": "active_v34_branch",
+  "default_style": "adamak-v3-v4",
+  "selection_rule": "On branch feat/hmk-v3-plus-v4, default to adamak-v3-v4 (--style v34) using src/v34/ and STYLE_PROFILE_V34.md.",
+  "styles": [
+    {
+      "id": "adamak-v3-v4",
+      "cli_flag": "v34",
+      "display_name": "Adamak V3+V4",
+      "aliases": [
+        "آدمک",
+        "Adamak",
+        "V3+V4",
+        "v34"
+      ],
+      "status": "active_branch_default",
+      "version": "V3+V4",
+      "source": {
+        "branch": "feat/hmk-v3-plus-v4",
+        "entrypoint": "src/v34/",
+        "style_profile": "STYLE_PROFILE_V34.md",
+        "workflow": ".github/workflows/render-v34-trial.yml",
+        "scaffold_command": "python3 scripts/scaffold_episode.py --ep <N> --slug <Slug> --title \"<Title>\" --keyword \"<kw>\" --mood anxious --style v34"
+      },
+      "identity": "Warm papery editorial stage (#FFF6DC) paired with the stylized Espresso Ink & Gold-Leaf Adamak actor, V3+V4 emotion atmosphere, and v34_editorial HUD components."
+    },
+    {
+      "id": "bartarmotion-v4-studio",
+      "cli_flag": "v4",
+      "display_name": "Bartarmotion V4 Studio",
+      "aliases": [
+        "برترموشن",
+        "Bartarmotion",
+        "V4 Studio"
+      ],
+      "status": "separate_branch",
+      "version": "V4 Studio",
+      "source": {
+        "branch": "feat/hmk-v4-studio-pipeline",
+        "entrypoint": "src/v4/"
+      }
+    },
+    {
+      "id": "legacy-adamak-original",
+      "cli_flag": "v29",
+      "display_name": "Legacy Adamak Original",
+      "aliases": [
+        "نسخه قدیمی آدمک",
+        "Legacy Adamak",
+        "V3.2"
+      ],
+      "status": "archived_reference_only",
+      "version": "V3.2",
+      "source": {
+        "branch": "main",
+        "entrypoint": "src/HmkActorRigV2.tsx"
+      }
+    }
+  ]
+}

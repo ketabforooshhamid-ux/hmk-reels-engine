@@ -37,7 +37,7 @@ PY
 fi
 
 if [ -n "${TSX_FILE}" ] && [ -f "scripts/qa_gate.py" ]; then
-  echo "[0/4] Running V2.9 Mechanical QA Gate on ${TSX_FILE}..."
+  echo "[0/4] Running Mechanical QA Gate on ${TSX_FILE}..."
   if [ -n "${SFX_CUES}" ] && [ -f "${SFX_CUES}" ]; then
     python3 scripts/qa_gate.py "${TSX_FILE}" --audio-wav "${AUDIO_WAV}" --sfx-cues "${SFX_CUES}"
   else
@@ -54,8 +54,26 @@ ffmpeg -y -i "${RAW_MP4}" -i "${AUDIO_WAV}" -map 0:v:0 -map 1:a:0 -c:v copy -c:a
 echo "[3/4] Transcoding IG-ready MP4 (<7MB for Drive/IG upload, faststart)..."
 ffmpeg -y -i "${FINAL_MP4}" -c:v libx264 -preset fast -crf 31 -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart "${IG_MP4}"
 
-echo "[4/4] Extracting 5 MANDATORY Visual QA frames..."
-for t in 1.5 8 20 35 52; do
+echo "[4/4] Extracting 5 dynamic Visual QA frames..."
+QA_TIMESTAMPS=$(python3 - << 'PY' "${IG_MP4}"
+import subprocess, sys
+mp4 = sys.argv[1]
+out = subprocess.check_output([
+    "ffprobe", "-v", "error", "-show_entries", "format=duration",
+    "-of", "default=noprint_wrappers=1:nokey=1", mp4
+], text=True).strip()
+dur = max(4.0, float(out or 30.0))
+pts = [
+    min(1.5, dur * 0.1),
+    round(dur * 0.25, 2),
+    round(dur * 0.50, 2),
+    round(dur * 0.75, 2),
+    round(max(0.5, dur - 1.5), 2),
+]
+print(" ".join(str(p) for p in pts))
+PY
+)
+for t in ${QA_TIMESTAMPS}; do
   ffmpeg -y -ss "${t}" -i "${IG_MP4}" -frames:v 1 "${QA_DIR}/qa_${t}s.png" -loglevel error
 done
 
