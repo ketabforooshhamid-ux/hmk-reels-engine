@@ -1,5 +1,6 @@
 import React from "react";
 import { Easing, interpolate, useCurrentFrame } from "remotion";
+import { HMK_V2_FONT } from "./HmkKineticTypeV2";
 
 export interface HmkTherapeuticRescuerProps {
   /** Strictly ONE clinical intervention question in RTL Persian */
@@ -132,7 +133,7 @@ export const HmkTherapeuticRescuer: React.FC<HmkTherapeuticRescuerProps> = ({
               color: "#FBBF24",
               fontSize: 34,
               fontWeight: 800,
-              fontFamily: "VazirmatnLocal, system-ui, sans-serif",
+              fontFamily: HMK_V2_FONT,
             }}
           >
             ؟
@@ -140,7 +141,7 @@ export const HmkTherapeuticRescuer: React.FC<HmkTherapeuticRescuerProps> = ({
           <div style={{ flex: 1 }}>
             <div
               style={{
-                fontFamily: "VazirmatnLocal, system-ui, sans-serif",
+                fontFamily: HMK_V2_FONT,
                 fontSize: 22,
                 fontWeight: 700,
                 color: theme === "v34_editorial" ? "#C86D51" : "#FBBF24",
@@ -151,7 +152,7 @@ export const HmkTherapeuticRescuer: React.FC<HmkTherapeuticRescuerProps> = ({
             </div>
             <div
               style={{
-                fontFamily: "VazirmatnLocal, system-ui, sans-serif",
+                fontFamily: HMK_V2_FONT,
                 fontSize: 33,
                 fontWeight: 700,
                 lineHeight: 1.5,
