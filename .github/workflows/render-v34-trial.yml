@@ -259,7 +259,7 @@ jobs:
 
       - name: TypeScript Build Check
         if: steps.select_ep.outputs.skip == 'false'
-        run: npm run build
+        run: npx tsc -p tsconfig.v34.json --noEmit
 
       - name: Render & Run Mechanical QA Gate
         if: steps.select_ep.outputs.skip == 'false'
