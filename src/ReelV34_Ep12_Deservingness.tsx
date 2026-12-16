@@ -13,6 +13,10 @@ import { V34BeatCardSpec, V34EditorialPropsStage } from "./v34/PropsV34";
 import { V34_PALETTE } from "./v34/styleV34";
 import envData from "./ep12_deservingness_env.json";
 
+const AUDIO_ENVELOPE: number[] = Array.isArray(envData)
+  ? envData
+  : ((envData as { rms?: number[] }).rms ?? []);
+
 export const EP12_FPS = 30;
 export const EP12_TOTAL_FRAMES = 1192;
 const LEAD_FRAMES = 5;
@@ -113,7 +117,7 @@ export const ReelV34_Ep12_Deservingness: React.FC = () => {
           actorKeyframes={ACTOR_KEYFRAMES}
           showCompassBackdrop={false}
         >
-          <HmkActorRigV2 keyframes={ACTOR_KEYFRAMES} audioEnvelope={envData.rms} scale={0.1} />
+          <HmkActorRigV2 keyframes={ACTOR_KEYFRAMES} audioEnvelope={AUDIO_ENVELOPE} scale={0.1} />
         </HmkSceneStageV2>
       )}
 
@@ -130,7 +134,7 @@ export const ReelV34_Ep12_Deservingness: React.FC = () => {
         >
           <HmkStylizedActorV34
             keyframes={ACTOR_KEYFRAMES}
-            audioEnvelope={envData.rms}
+            audioEnvelope={AUDIO_ENVELOPE}
             scale={0.78}
           />
         </div>
@@ -162,7 +166,7 @@ export const ReelV34_Ep12_Deservingness: React.FC = () => {
 
       <HmkCaptionTrack
         cues={CAPTION_CUES}
-        audioEnvelope={envData.rms}
+        audioEnvelope={AUDIO_ENVELOPE}
         theme="v34_editorial"
       />
 
