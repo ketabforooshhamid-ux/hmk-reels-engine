@@ -1,5 +1,6 @@
 import React from "react";
 import { Easing, interpolate, useCurrentFrame } from "remotion";
+import { HMK_V2_FONT } from "../HmkKineticTypeV2";
 import { V34_PALETTE } from "./styleV34";
 
 export interface V34BeatCardSpec {
@@ -70,7 +71,7 @@ export const V34EditorialPropsStage: React.FC<V34EditorialPropsStageProps> = ({
           background: V34_PALETTE.warmWhite,
           border: `2.5px solid ${V34_PALETTE.espressoInk}`,
           boxShadow: `7px 7px 0px ${V34_PALETTE.espressoInk}`,
-          fontFamily: "VazirmatnLocal, system-ui, sans-serif",
+          fontFamily: HMK_V2_FONT,
         }}
       >
         <div
@@ -91,7 +92,7 @@ export const V34EditorialPropsStage: React.FC<V34EditorialPropsStageProps> = ({
         <div
           style={{
             fontSize: 32,
-            fontWeight: 900,
+            fontWeight: 800,
             color: V34_PALETTE.espressoInk,
             lineHeight: 1.35,
             marginBottom: 6,
@@ -102,7 +103,7 @@ export const V34EditorialPropsStage: React.FC<V34EditorialPropsStageProps> = ({
         <div
           style={{
             fontSize: 24,
-            fontWeight: 600,
+            fontWeight: 400,
             color: V34_PALETTE.espressoSoft,
             lineHeight: 1.45,
           }}
@@ -125,7 +126,7 @@ export const V34EditorialPropsStage: React.FC<V34EditorialPropsStageProps> = ({
             boxShadow: `4px 4px 0px ${V34_PALETTE.espressoInk}`,
             transform: "rotate(-3deg)",
             color: V34_PALETTE.espressoInk,
-            fontFamily: "VazirmatnLocal, system-ui, sans-serif",
+            fontFamily: HMK_V2_FONT,
             fontSize: 22,
             fontWeight: 800,
           }}
@@ -148,7 +149,7 @@ export const V34EditorialPropsStage: React.FC<V34EditorialPropsStageProps> = ({
             boxShadow: `4px 4px 0px ${V34_PALETTE.espressoInk}`,
             transform: "rotate(2.5deg)",
             color: V34_PALETTE.warmWhite,
-            fontFamily: "VazirmatnLocal, system-ui, sans-serif",
+            fontFamily: HMK_V2_FONT,
             fontSize: 22,
             fontWeight: 800,
           }}
