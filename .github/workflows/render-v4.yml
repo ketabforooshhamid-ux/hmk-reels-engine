@@ -12,15 +12,15 @@ on:
       ep_dir:
         description: "Episode directory under src/v4/episodes (e.g. ep04)"
         required: true
-        default: "ep04"
+        default: "ep05"
       composition_id:
         description: "Remotion V4 Composition ID"
         required: true
-        default: "HmkV4-Ep04-Entitlement"
+        default: "HmkV4-Ep05-DampeningJoyPart1"
       output_name:
         description: "Output MP4 artifact name (without extension)"
         required: true
-        default: "hmk-v4-ep04-entitlement"
+        default: "hmk-v4-ep05-dampening-joy-p1"
 
 permissions:
   contents: read
@@ -71,7 +71,7 @@ jobs:
             rvc_repo
             rvc_infer_env
             downloads/rvc_model
-          key: rvc-${{ runner.os }}-HMK_v3-v1
+          key: rvc-${{ runner.os }}-HMK_v3-v2-contentvec
 
       - name: Bootstrap RVC & HMK_v3 voice model
         env:
@@ -94,9 +94,9 @@ jobs:
       - name: Run V4 Audio-First RVC Pipeline, Render & QA
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI || secrets.GEMINI_API_KEY }}
-          EP_DIR: ${{ inputs.ep_dir || 'ep04' }}
-          COMP_ID: ${{ inputs.composition_id || 'HmkV4-Ep04-Entitlement' }}
-          OUT_NAME: ${{ inputs.output_name || 'hmk-v4-ep04-entitlement' }}
+          EP_DIR: ${{ inputs.ep_dir || 'ep05' }}
+          COMP_ID: ${{ inputs.composition_id || 'HmkV4-Ep05-DampeningJoyPart1' }}
+          OUT_NAME: ${{ inputs.output_name || 'hmk-v4-ep05-dampening-joy-p1' }}
         run: |
           bash scripts/v4_render_and_qa.sh "${EP_DIR}" "${COMP_ID}" "${OUT_NAME}"
           IG_MP4="out/v4/${EP_DIR}/${OUT_NAME}_ig.mp4"
@@ -112,7 +112,7 @@ jobs:
       - name: Upload V4 MP4 and QA evidence
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.output_name || 'hmk-v4-ep04-entitlement' }}-${{ github.run_number }}
-          path: out/v4/${{ inputs.ep_dir || 'ep04' }}/
+          name: ${{ inputs.output_name || 'hmk-v4-ep05-dampening-joy-p1' }}-${{ github.run_number }}
+          path: out/v4/${{ inputs.ep_dir || 'ep05' }}/
           if-no-files-found: error
           retention-days: 14
