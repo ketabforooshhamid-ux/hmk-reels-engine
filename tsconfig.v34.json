@@ -3,9 +3,12 @@
   "include": [
     "src/shared/**/*.ts",
     "src/shared/**/*.tsx",
+    "src/templates/**/*.ts",
+    "src/templates/**/*.tsx",
     "src/v34/**/*.ts",
     "src/v34/**/*.tsx",
     "src/ReelV34_*.tsx",
+    "src/Root.tsx",
     "src/HmkActorRigV2.tsx",
     "src/HmkBrandSignatureHook.tsx",
     "src/HmkCaptionTrack.tsx",
