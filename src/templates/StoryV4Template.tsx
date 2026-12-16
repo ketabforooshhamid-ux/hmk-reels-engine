@@ -34,10 +34,11 @@ export const StoryV4Template: React.FC<{ spec: StoryEpisodeSpec }> = ({ spec }) 
   const keyframesFor = (characterId: string, side: "left" | "right"): ActorV2Keyframe[] => {
     const frames = spec.lines.map((line) => {
       const speaking = line.speaker === characterId;
-      const listenerEmotion = line.speaker === "narrator" ? "neutral" : "neutral";
+      const lineEmotion = line.emotion ?? "explaining";
+      const listenerEmotion = "neutral";
       return {
         frame: line.startFrame,
-        emotion: speaking ? line.emotion : listenerEmotion,
+        emotion: speaking ? lineEmotion : listenerEmotion,
         handPose: speaking ? (line.emotion === "anxious" ? "reach" : "open") : "closed",
         heartGlow: speaking ? 0.94 : 0.56,
         facingDeg: side === "left" ? 8 : -8,
@@ -67,7 +68,7 @@ export const StoryV4Template: React.FC<{ spec: StoryEpisodeSpec }> = ({ spec }) 
   const rightFrames = keyframesFor(rightId, "right");
   const stageFrames: ActorV2Keyframe[] = spec.lines.map((line) => ({
     frame: line.startFrame,
-    emotion: line.speaker === "narrator" ? "explaining" : line.emotion,
+    emotion: line.speaker === "narrator" ? "explaining" : (line.emotion ?? "explaining"),
     handPose: line.speaker === "narrator" ? "open" : line.emotion === "anxious" ? "reach" : "open",
     heartGlow: 0.8,
   }));
