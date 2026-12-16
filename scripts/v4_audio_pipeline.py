@@ -312,7 +312,8 @@ def main() -> None:
     narr_path = out_dir / f"{ep_id}_track_01_narration.wav"
 
     line_samples: dict[str, np.ndarray] = {}
-    rvc_ready = bool(gemini_key and model_pth.exists() and (rvc_repo / "infer" / "cli.py").exists() and rvc_python.exists())
+    raw_tts_dir = manifest_path.parent / "raw_tts"
+    rvc_ready = bool((gemini_key or raw_tts_dir.exists()) and model_pth.exists() and (rvc_repo / "infer" / "cli.py").exists() and rvc_python.exists())
 
     if args.narrator_mode != "rvc" and owner_wav and Path(owner_wav).exists():
         narr_mode_used = "owner"
@@ -331,23 +332,31 @@ def main() -> None:
             raw_wav = out_dir / f"tmp_{line['id']}_raw.wav"
             rvc_out = out_dir / f"tmp_{line['id']}_hmk_v3.wav"
             trm_wav = out_dir / f"tmp_{line['id']}_trm.wav"
-            subprocess.run(
-                [
-                    sys.executable,
-                    str(tts_script),
-                    "--text",
-                    line["text_fa"],
-                    "--output-wav",
-                    str(raw_wav),
-                    "--voice",
-                    narr_voice,
-                    "--model",
-                    narr_model,
-                    "--style-prompt",
-                    narr_style,
-                ],
-                check=True,
-            )
+            prebuilt_wav = raw_tts_dir / f"{line['id']}.wav"
+            if prebuilt_wav.exists():
+                subprocess.run(
+                    ["ffmpeg", "-y", "-i", str(prebuilt_wav), "-ar", str(SR), "-ac", "1", str(raw_wav)],
+                    check=True,
+                    capture_output=True,
+                )
+            else:
+                subprocess.run(
+                    [
+                        sys.executable,
+                        str(tts_script),
+                        "--text",
+                        line["text_fa"],
+                        "--output-wav",
+                        str(raw_wav),
+                        "--voice",
+                        narr_voice,
+                        "--model",
+                        narr_model,
+                        "--style-prompt",
+                        narr_style,
+                    ],
+                    check=True,
+                )
             convert_line_to_hmk_rvc(
                 raw_tts_wav=raw_wav,
                 out_wav=rvc_out,
@@ -367,7 +376,7 @@ def main() -> None:
             "Owner narration not found and RVC HMK_v3 / GEMINI_API_KEY not bootstrapped; run scripts/bootstrap_rvc.sh. Raw TTS substitution is forbidden."
         )
 
-    if not gemini_key:
+    if not gemini_key and not raw_tts_dir.exists():
         report["blockers"].append(
             "GEMINI_API_KEY not set in environment; character dialogue stems emitted as silent placeholders."
         )
@@ -378,23 +387,31 @@ def main() -> None:
                     continue
                 line_wav = out_dir / f"tmp_{line['id']}.wav"
                 trm_wav = out_dir / f"tmp_{line['id']}_trm.wav"
-                subprocess.run(
-                    [
-                        sys.executable,
-                        str(tts_script),
-                        "--text",
-                        line["text_fa"],
-                        "--output-wav",
-                        str(line_wav),
-                        "--voice",
-                        ccfg["gemini_voice"],
-                        "--model",
-                        ccfg["gemini_model"],
-                        "--style-prompt",
-                        ccfg["style_prompt"],
-                    ],
-                    check=True,
-                )
+                prebuilt_wav = raw_tts_dir / f"{line['id']}.wav"
+                if prebuilt_wav.exists():
+                    subprocess.run(
+                        ["ffmpeg", "-y", "-i", str(prebuilt_wav), "-ar", str(SR), "-ac", "1", str(line_wav)],
+                        check=True,
+                        capture_output=True,
+                    )
+                else:
+                    subprocess.run(
+                        [
+                            sys.executable,
+                            str(tts_script),
+                            "--text",
+                            line["text_fa"],
+                            "--output-wav",
+                            str(line_wav),
+                            "--voice",
+                            ccfg["gemini_voice"],
+                            "--model",
+                            ccfg["gemini_model"],
+                            "--style-prompt",
+                            ccfg["style_prompt"],
+                        ],
+                        check=True,
+                    )
                 line_samples[line["id"]] = trim_silence_wav(line_wav, trm_wav) if args.lock_timeline else read_wav_mono(line_wav)
                 line_wav.unlink(missing_ok=True)
                 trm_wav.unlink(missing_ok=True)
