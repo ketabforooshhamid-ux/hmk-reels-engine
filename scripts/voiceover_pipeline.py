@@ -19,12 +19,12 @@ from pathlib import Path
 
 POST_MASTER_AF = (
     "agate=threshold=-40dB:ratio=8:attack=5:release=60,"
-    "highpass=f=75,lowpass=f=14500,"
-    "equalizer=f=180:width_type=o:width=1.2:g=2.5,"
-    "equalizer=f=420:width_type=o:width=1.0:g=-1.5,"
-    "equalizer=f=3200:width_type=o:width=1.2:g=2.0,"
-    "acompressor=threshold=-18dB:ratio=3:attack=8:release=80:makeup=3,"
-    "loudnorm=I=-13:TP=-1.0:LRA=9"
+    "highpass=f=80,lowpass=f=13500,"
+    "equalizer=f=180:width_type=o:width=1.2:g=1.4,"
+    "equalizer=f=420:width_type=o:width=1.0:g=-1.2,"
+    "equalizer=f=3200:width_type=o:width=1.2:g=1.0,"
+    "acompressor=threshold=-18dB:ratio=2.5:attack=10:release=85:makeup=2,"
+    "loudnorm=I=-13.5:TP=-1.0:LRA=9"
 )
 
 
