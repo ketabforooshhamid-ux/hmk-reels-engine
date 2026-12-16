@@ -53,6 +53,7 @@ jobs:
             rvc_repo
             rvc_infer_env
             downloads/rvc_model
+            public/audio/cache
           key: rvc-${{ runner.os }}-HMK_v3-v1
 
       - name: Bootstrap RVC & HMK_v3 voice model
