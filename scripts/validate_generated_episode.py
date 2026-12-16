@@ -170,6 +170,8 @@ def main():
             if not any(line.get("speaker") != "narrator" for line in lines):
                 fail("{} is missing an acting character.".format(episode_id))
             for line in lines:
+                if line.get("emotion", "explaining") not in allowed_emotions:
+                    fail("{} contains unsupported BarterMotion actor emotion: {}".format(episode_id, line.get("emotion")))
                 if line.get("speaker") == "narrator" and line.get("use_rvc") is not True:
                     fail("{} narrator line is not marked for RVC HMK_v3.".format(episode_id))
                 if line.get("speaker") != "narrator" and line.get("use_rvc") is not False:
