@@ -111,7 +111,10 @@ def main():
             if not 10 <= len(cues) <= 16:
                 fail("{} must have 10-16 caption cues.".format(episode_id))
             previous_end = 0.0
+            allowed_emotions = {"neutral", "depressed", "numb", "anxious", "angry", "explaining", "clarity"}
             for cue in cues:
+                if cue.get("emotion", "explaining") not in allowed_emotions:
+                    fail("{} contains unsupported actor emotion: {}".format(episode_id, cue.get("emotion")))
                 start = float(cue.get("startSec", -1))
                 end = float(cue.get("endSec", -1))
                 if abs(start - previous_end) > 0.03 or end <= start or end > info["duration"] + 0.03 or not str(cue.get("text", "")).strip():
