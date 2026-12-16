@@ -154,20 +154,19 @@ jobs:
           MIX_WAV="${{ steps.select_ep.outputs.mix_wav }}"
           TTS_FILE="${{ steps.select_ep.outputs.tts_text_file }}"
           EP_ID="${{ steps.select_ep.outputs.ep_id }}"
-          pip install -q edge-tts numpy
+          pip install -q numpy
           if [ ! -f "${MIX_WAV}" ]; then
             RAW_TTS="public/audio/${EP_ID}_tts_raw.wav"
-            IAPETUS_MP3="public/audio/${EP_ID}_iapetus_raw.mp3"
-            if [ -n "${GEMINI_API_KEY}" ] && [ -n "${TTS_FILE}" ] && [ -f "${TTS_FILE}" ]; then
-              echo "Generating fresh Google Gemini TTS (Iapetus, unvocalized)..."
-              python3 scripts/tts_gemini.py --voice Charon --text-file "${TTS_FILE}" --output-wav "${RAW_TTS}"
-            elif [ -f "${IAPETUS_MP3}" ]; then
-              echo "Using pre-generated Iapetus TTS (${IAPETUS_MP3}) -> converting to 44.1kHz mono WAV for RVC HMK_v3..."
-              ffmpeg -y -i "${IAPETUS_MP3}" -ar 44100 -ac 1 "${RAW_TTS}" -loglevel error
-            else
-              echo "ERROR: GEMINI_API_KEY secret is missing/empty and no pre-generated Gemini TTS (${IAPETUS_MP3}) exists. Refusing to fall back to robotic edge-tts." >&2
+            if [ -z "${GEMINI_API_KEY}" ]; then
+              echo "BLOCKED: Gemini API secret is missing; no voice substitution is allowed." >&2
               exit 1
             fi
+            if [ -z "${TTS_FILE}" ] || [ ! -s "${TTS_FILE}" ]; then
+              echo "BLOCKED: episode TTS source text is missing; no stale Iapetus/MP3 fallback is allowed." >&2
+              exit 1
+            fi
+            python3 scripts/tts_gemini.py --voice Charon --tempo 1.10 --text-file "${TTS_FILE}" --output-wav "${RAW_TTS}"
+            test -s "${RAW_TTS}"
             ls -lh "${RAW_TTS}"
           fi
 
