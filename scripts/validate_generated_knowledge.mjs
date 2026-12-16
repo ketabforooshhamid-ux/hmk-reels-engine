@@ -59,7 +59,8 @@ for (const file of files) {
     const years = [
       ...(metadata["published-print"]?.["date-parts"] || []),
       ...(metadata["published-online"]?.["date-parts"] || []),
-      ...(metadata.created?.["date-parts"] || []),
+      ...(metadata.published?.["date-parts"] || []),
+      ...(metadata.issued?.["date-parts"] || []),
     ].map((parts) => Number(parts[0]));
     if (!years.includes(Number(source.year))) {
       throw new Error("BLOCKED: year mismatch for DOI " + doi + "; supplied=" + source.year + ", Crossref=" + years.join(","));
