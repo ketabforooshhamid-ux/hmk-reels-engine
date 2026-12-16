@@ -152,19 +152,19 @@ jobs:
           pip install -q edge-tts numpy
           if [ ! -f "${MIX_WAV}" ]; then
             RAW_TTS="public/audio/${EP_ID}_tts_raw.wav"
+            IAPETUS_MP3="public/audio/${EP_ID}_iapetus_raw.mp3"
             CHARON_MP3="public/audio/${EP_ID}_charon_raw.mp3"
-            if [ -f "${CHARON_MP3}" ]; then
-              echo "Using pre-generated TTS (${CHARON_MP3}) -> converting to 44.1kHz mono WAV for RVC HMK_v3..."
+            if [ -n "${GEMINI_API_KEY}" ] && [ -n "${TTS_FILE}" ] && [ -f "${TTS_FILE}" ]; then
+              echo "Generating fresh Google Gemini TTS (Iapetus, unvocalized)..."
+              python3 scripts/tts_gemini.py --voice Iapetus --text-file "${TTS_FILE}" --output-wav "${RAW_TTS}"
+            elif [ -f "${IAPETUS_MP3}" ]; then
+              echo "Using pre-generated Iapetus TTS (${IAPETUS_MP3}) -> converting to 44.1kHz mono WAV for RVC HMK_v3..."
+              ffmpeg -y -i "${IAPETUS_MP3}" -ar 44100 -ac 1 "${RAW_TTS}" -loglevel error
+            elif [ -f "${CHARON_MP3}" ]; then
+              echo "WARNING: GEMINI_API_KEY not set; falling back to pre-generated ${CHARON_MP3}..."
               ffmpeg -y -i "${CHARON_MP3}" -ar 44100 -ac 1 "${RAW_TTS}" -loglevel error
-            elif [ -n "${GEMINI_API_KEY}" ] && [ -n "${TTS_FILE}" ] && [ -f "${TTS_FILE}" ]; then
-              python3 scripts/tts_gemini.py --text-file "${TTS_FILE}" --output-wav "${RAW_TTS}"
-            elif [ -n "${TTS_FILE}" ] && [ -f "${TTS_FILE}" ]; then
-              echo "GEMINI_API_KEY not set; using Edge TTS (fa-IR-FaridNeural @ +18%)..."
-              mkdir -p public/audio
-              edge-tts --voice fa-IR-FaridNeural --rate="+18%" --file "${TTS_FILE}" --write-media /tmp/tts_raw.mp3
-              ffmpeg -y -i /tmp/tts_raw.mp3 -ar 44100 -ac 1 "${RAW_TTS}" -loglevel error
             else
-              echo "ERROR: Neither ${MIX_WAV}, ${CHARON_MP3}, nor ${TTS_FILE} exists." >&2
+              echo "ERROR: GEMINI_API_KEY secret is missing/empty and no pre-generated Gemini TTS (${IAPETUS_MP3}) exists. Refusing to fall back to robotic edge-tts." >&2
               exit 1
             fi
             ls -lh "${RAW_TTS}"
@@ -176,6 +176,9 @@ jobs:
         env:
           HMK_MODEL_PATH: ./downloads/rvc_model/HMK_v3.pth
           HMK_INDEX_FILE: ./downloads/rvc_model/HMK_v3.index
+          HMK_INDEX_RATE: "0.55"
+          HMK_RMS_MIX_RATE: "0.72"
+          HMK_PROTECT: "0.50"
           PYTHONUNBUFFERED: "1"
         run: |
           MIX_WAV="${{ steps.select_ep.outputs.mix_wav }}"
