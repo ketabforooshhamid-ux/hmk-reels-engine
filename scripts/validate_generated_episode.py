@@ -134,6 +134,7 @@ def main():
             previous_end = 0.0
             sign_cue_counts = {0: 0, 1: 0, 2: 0}
             first_sign_positions = {}
+            sign_index_sequence = []
             for cue_index, cue in enumerate(cues):
                 if cue.get("emotion", "explaining") not in allowed_emotions:
                     fail("{} contains unsupported actor emotion: {}".format(episode_id, cue.get("emotion")))
@@ -142,6 +143,7 @@ def main():
                     if sign_index not in sign_cue_counts:
                         fail("{} has invalid signIndex {}.".format(episode_id, sign_index))
                     sign_cue_counts[sign_index] += 1
+                    sign_index_sequence.append(sign_index)
                     first_sign_positions.setdefault(sign_index, cue_index)
                 start = float(cue.get("startSec", -1))
                 end = float(cue.get("endSec", -1))
@@ -153,8 +155,8 @@ def main():
             if any(count < 2 for count in sign_cue_counts.values()):
                 fail("{} must link each of the three signs to at least two spoken cues.".format(episode_id))
             sign_positions = [first_sign_positions.get(index, -1) for index in range(3)]
-            if sign_positions != sorted(sign_positions):
-                fail("{} sign cue order must be 0, then 1, then 2.".format(episode_id))
+            if sign_positions != sorted(sign_positions) or sign_index_sequence != sorted(sign_index_sequence):
+                fail("{} sign cue order must be sequential 0, then 1, then 2, without interleaving.".format(episode_id))
             tts_text = Path("docs/scripts/{}_tts.txt".format(episode_id))
             if not tts_text.is_file():
                 fail("{} narrator script is missing.".format(episode_id))
