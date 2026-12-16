@@ -7,7 +7,7 @@
   "cast": {
     "narrator": {
       "id": "narrator",
-      "display_fa": "حمید (راوی)",
+      "display_fa": "حمید",
       "tts_provider": "gemini",
       "gemini_voice": "Charon",
       "use_rvc": true,
