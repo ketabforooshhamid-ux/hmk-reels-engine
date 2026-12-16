@@ -234,9 +234,13 @@
       "companion_episode_id": "solo_20261216_schema_punishment",
       "title_fa": "سرزنش بعد از یک اشتباه ساده",
       "composition_id": "Story-V4-20261216-schema-punishment-P1",
-      "status": "planned_from_queue",
+      "status": "published",
       "trial_reel": true,
-      "caption_file": "docs/scripts/story_20261216_schema_punishment_p1_caption.txt"
+      "caption_file": "docs/scripts/story_20261216_schema_punishment_p1_caption.txt",
+      "renderRunId": 49745169218,
+      "igMediaId": "18136724644785170",
+      "igUrl": "https://www.instagram.com/reel/DhAI7EaBtEl/",
+      "publishedAt": "2026-12-16T08:09:36+0000"
     },
     {
       "id": "story_20261216_schema_punishment_p2",
@@ -245,9 +249,13 @@
       "companion_episode_id": "solo_20261216_schema_punishment",
       "title_fa": "وقتی خطای دیگران رو هم نمی‌بخشم",
       "composition_id": "Story-V4-20261216-schema-punishment-P2",
-      "status": "planned_from_queue",
+      "status": "published",
       "trial_reel": true,
-      "caption_file": "docs/scripts/story_20261216_schema_punishment_p2_caption.txt"
+      "caption_file": "docs/scripts/story_20261216_schema_punishment_p2_caption.txt",
+      "renderRunId": 49745169218,
+      "igMediaId": "17897081313621835",
+      "igUrl": "https://www.instagram.com/reel/DhAJAsruDYc/",
+      "publishedAt": "2026-12-16T08:09:48+0000"
     },
     {
       "id": "solo_20261216_schema_punishment",
@@ -259,9 +267,13 @@
       ],
       "title_fa": "چرا با خودمون بی‌رحمیم؟",
       "composition_id": "Solo-V34-20261216-schema-punishment",
-      "status": "planned_from_queue",
+      "status": "published",
       "trial_reel": true,
-      "caption_file": "docs/scripts/solo_20261216_schema_punishment_caption.txt"
+      "caption_file": "docs/scripts/solo_20261216_schema_punishment_caption.txt",
+      "renderRunId": 49745169218,
+      "igMediaId": "18200156317395976",
+      "igUrl": "https://www.instagram.com/reel/DhAI8ztBoUT/",
+      "publishedAt": "2026-12-16T08:09:19+0000"
     }
   ]
 }
