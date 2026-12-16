@@ -54,7 +54,7 @@ def planner_prompt(item, cast_keys):
 6) برای آدمک ۱۰ تا ۱۶ cue زیرنویس کوتاه بساز. هر cue حداکثر ۱۲ کلمه باشد، به ترتیب گفتار باشد و عبارت واقعی همان متن گفتار را بازتاب دهد.
 7) برای هر cue، signIndex را برابر 0 یا 1 یا 2 قرار بده اگر گفتار درباره نشانه اول/دوم/سوم است؛ برای قلاب و CTA مقدار null بگذار. هر سه نشانه باید حداقل دو cue داشته باشند و اولین cueهای هر نشانه به ترتیب 0، 1، 2 باشند.
 8) مقدار emotion در cueها فقط یکی از این گزینه‌ها باشد: neutral, depressed, numb, anxious, angry, explaining, clarity. هیچ برچسب هیجانی دیگری نساز.
-9) برای حالت both یا bartermotion دقیقاً دو ویدیوی مکمل BarterMotion بساز. هر ویدیو یک موقعیت داستانی واقعی برای یکی از نشانه‌های آدمک باشد؛ ۴ تا ۸ خط دیالوگ. راوی فقط narrator است؛ کاراکترها فقط از این شناسه‌ها انتخاب شوند: {cast}.
+9) برای حالت both یا bartermotion دقیقاً دو ویدیوی مکمل BarterMotion بساز. هر ویدیو یک موقعیت داستانی واقعی برای یکی از نشانه‌های آدمک باشد؛ ۴ تا ۸ خط دیالوگ. هر داستان دقیقاً دو کاراکتر متمایز به‌علاوه راوی narrator داشته باشد و هر دو کاراکتر حداقل یک دیالوگ بگویند. مقدار emotion در تمام خطوط فقط یکی از این گزینه‌ها باشد: neutral, depressed, numb, anxious, angry, explaining, clarity. کاراکترها فقط از این شناسه‌ها انتخاب شوند: {cast}.
 10) اگر mode=adamak است، stories را آرایه خالی بده. اگر mode=bartermotion است، دو story بساز و خروجی solo را هم برای ساختار JSON نگه دار اما آن ویدیو ساخته نمی‌شود.
 11) هیچ مورد علمی قطعی، تشخیص بالینی یا ادعای درمان تضمینی نساز.
 
@@ -128,7 +128,9 @@ def planner_prompt(item, cast_keys):
    "ig_caption":"کپشن Trial Reel",
    "lines":[
     {{"speaker":"narrator","emotion":"explaining","text":"خط کوتاه راوی","pause_after_ms":220}},
-    {{"speaker":"mina","emotion":"anxious","text":"دیالوگ طبیعی کاراکتر","pause_after_ms":220}}
+    {{"speaker":"mina","emotion":"anxious","text":"دیالوگ طبیعی کاراکتر اول","pause_after_ms":220}},
+    {{"speaker":"arash","emotion":"neutral","text":"پاسخ طبیعی کاراکتر دوم","pause_after_ms":220}},
+    {{"speaker":"narrator","emotion":"explaining","text":"جمع‌بندی کوتاه راوی","pause_after_ms":220}}
    ]
   }}
  ]
