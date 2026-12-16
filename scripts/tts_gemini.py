@@ -16,6 +16,8 @@ import urllib.request
 import wave
 from pathlib import Path
 
+from gemini_key_pool import get_active_keys, load_key_pool, mark_key_exhausted
+
 
 HARAKAT_RE = re.compile(r"[\u064B-\u065F\u0670]")
 DEFAULT_PRONUNCIATION_MAP = Path(__file__).with_name("pronunciation_map.json")
@@ -65,9 +67,12 @@ def main():
     )
     args = p.parse_args()
 
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        sys.exit("ERROR: GEMINI_API_KEY environment variable is required (free from Google AI Studio).")
+    keys = get_active_keys()
+    if not keys:
+        all_k = load_key_pool()
+        if not all_k:
+            sys.exit("ERROR: No Gemini API keys found (set GEMINI_API_KEYS or GEMINI / GEMINI_2..GEMINI_10).")
+        sys.exit(f"ERROR: All {len(all_k)} Gemini API key(s) in failover pool are exhausted for today.")
 
     text = args.text.strip()
     if args.text_file:
@@ -91,32 +96,42 @@ def main():
         },
     }
 
-    url = API_URL.format(model=args.model, key=api_key)
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-
     data = None
-    backoff_secs = [15, 30, 45, 65, 75]
-    for attempt in range(len(backoff_secs) + 1):
-        try:
-            with urllib.request.urlopen(req, timeout=120) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-                break
-        except urllib.error.HTTPError as e:
-            body = e.read().decode("utf-8", errors="replace")
-            if e.code == 429 and ("free_tier_requests" in body or "PerDay" in body or "limit: 10" in body):
-                sys.exit(f"ERROR: Gemini TTS daily free-tier quota (10 req/day) exhausted. Enable billing in Google AI Studio or retry after quota reset.\n{body[:400]}")
-            if e.code in (429, 503) and attempt < len(backoff_secs):
-                wait_s = backoff_secs[attempt]
-                print(f"Gemini TTS HTTP {e.code} rate-limited (attempt {attempt + 1}); sleeping {wait_s}s...", flush=True)
-                import time as _t
-                _t.sleep(wait_s)
-                continue
-            sys.exit(f"ERROR: Gemini TTS HTTP {e.code}: {body}")
+    for k_idx, api_key in enumerate(keys):
+        url = API_URL.format(model=args.model, key=api_key)
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        backoff_secs = [12, 25]
+        for attempt in range(len(backoff_secs) + 1):
+            try:
+                with urllib.request.urlopen(req, timeout=120) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                    break
+            except urllib.error.HTTPError as e:
+                body = e.read().decode("utf-8", errors="replace")
+                is_daily = e.code == 429 and ("free_tier_requests" in body or "PerDay" in body or "limit: 10" in body)
+                if is_daily or e.code in (400, 403):
+                    mark_key_exhausted(api_key, f"HTTP {e.code}")
+                    break
+                if e.code in (429, 503):
+                    if attempt < len(backoff_secs):
+                        import time as _t
+                        wait_s = backoff_secs[attempt]
+                        print(f"Gemini TTS HTTP {e.code} on key #{k_idx + 1}; sleeping {wait_s}s...", flush=True)
+                        _t.sleep(wait_s)
+                        continue
+                    mark_key_exhausted(api_key, f"HTTP {e.code} after retries")
+                    break
+                sys.exit(f"ERROR: Gemini TTS HTTP {e.code}: {body}")
+        if data is not None:
+            break
+
+    if data is None:
+        sys.exit(f"ERROR: All {len(keys)} active Gemini API key(s) failed or hit daily quota.")
 
     parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
     inline = next((pt.get("inlineData") for pt in parts if pt.get("inlineData")), None)
