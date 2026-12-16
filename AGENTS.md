@@ -18,7 +18,7 @@ Before any planning, code change, render, or publish action, read:
 
 ## Non-negotiable separation
 - Adamak: original V3 `HmkActorRigV2` silhouette/heart/compass/acting + V4 Studio stage/palette/typography/cards. One narrator only. Gemini Charon → RVC HMK_v3. No character dialogue or second voice.
-- BarterMotion: separate V4 Studio storytelling track. Character acting and native Gemini character voices are allowed; narrator remains Charon → RVC HMK_v3.
+- BarterMotion: separate V4 Studio storytelling track with exactly two visibly animated characters plus narrator voiceover. The two characters use native Gemini voices; narrator remains Charon → RVC HMK_v3.
 - Never replace one track with the other's template. Never merge their styles into a hybrid multi-voice Adamak.
 
 ## Fail-closed and publishing
