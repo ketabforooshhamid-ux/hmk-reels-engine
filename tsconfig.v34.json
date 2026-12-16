@@ -15,7 +15,9 @@
     "src/HmkKineticTypeV2.tsx",
     "src/HmkSceneStageV2.tsx",
     "src/HmkTherapeuticRescuer.tsx",
-    "src/types/**/*.d.ts"
+    "src/types/**/*.d.ts",
+    "src/v4/**/*.ts",
+    "src/v4/**/*.tsx"
   ],
   "exclude": []
 }
