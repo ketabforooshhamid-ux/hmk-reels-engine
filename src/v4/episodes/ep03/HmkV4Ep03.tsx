@@ -8,9 +8,11 @@ import {
   useVideoConfig,
 } from "remotion";
 import { V4Backgrounds } from "../../components/V4Backgrounds";
+import { V4BrandWatermark } from "../../components/V4BrandWatermark";
 import { V4CaptionTrack } from "../../components/V4CaptionTrack";
 import { V4CharacterArash } from "../../components/V4CharacterArash";
 import { V4CharacterMina } from "../../components/V4CharacterMina";
+import { V4MotionCallout } from "../../components/V4MotionCallout";
 import { V4PaperAtmosphere } from "../../components/V4PaperAtmosphere";
 import { V4CharacterPose } from "../../types";
 import { getAudioEnergyAtFrame } from "../../utils/audioSync";
@@ -179,13 +181,6 @@ export const HmkV4Ep03: React.FC = () => {
     };
   }
 
-  const titleOpacity = interpolate(
-    localFrame,
-    [12, 30, sceneDuration - 18, sceneDuration],
-    [0, 0.9, 0.9, 0],
-    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
-  );
-
   return (
     <AbsoluteFill style={{ backgroundColor: activeScene.dominantBgHex, overflow: "hidden" }}>
       <style>{V4_FONT_CSS}</style>
@@ -202,26 +197,6 @@ export const HmkV4Ep03: React.FC = () => {
           palette={palette}
           localFrame={localFrame}
         />
-
-        {activeScene.motionGraphicTextFa && (
-          <div
-            dir="rtl"
-            style={{
-              position: "absolute",
-              top: activeScene.shotSize === "ECU_COLLAGE" ? 275 : 230,
-              right: 90,
-              fontFamily: "'VazirmatnLocal', 'Vazirmatn', sans-serif",
-              fontSize: isNight ? 40 : 36,
-              fontWeight: 800,
-              color: isNight ? palette.goldenCream : palette.espressoInk,
-              opacity: titleOpacity,
-              letterSpacing: 0,
-              textAlign: "right",
-            }}
-          >
-            {activeScene.motionGraphicTextFa}
-          </div>
-        )}
 
         <svg
           width="1080"
@@ -266,22 +241,18 @@ export const HmkV4Ep03: React.FC = () => {
         )}
       </AbsoluteFill>
 
-      <div
-        style={{
-          position: "absolute",
-          top: 120,
-          left: 72,
-          fontFamily: "'VazirmatnLocal', sans-serif",
-          fontSize: 22,
-          fontWeight: 700,
-          letterSpacing: "0.14em",
-          color: isNight ? palette.goldenCream : palette.espressoInk,
-          opacity: 0.45,
-          pointerEvents: "none",
-        }}
-      >
-        HAMIDHMK.IR • V4
-      </div>
+      {activeScene.motionGraphicTextFa && (
+        <V4MotionCallout
+          text={activeScene.motionGraphicTextFa}
+          localFrame={localFrame}
+          sceneDuration={sceneDuration}
+          palette={palette}
+          isNight={isNight}
+          topPx={activeScene.shotSize === "ECU_COLLAGE" ? 268 : 220}
+        />
+      )}
+
+      <V4BrandWatermark palette={palette} isNight={isNight} />
 
       <V4CaptionTrack
         cues={V4_EP03_CAPTIONS}
