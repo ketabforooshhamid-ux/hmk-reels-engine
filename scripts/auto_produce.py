@@ -182,8 +182,8 @@ def validate_plan(plan, item, cast):
     if not 10 <= len(cues) <= 16:
         raise ValueError("Adamak gate: 10-16 caption cues are required.")
     def normalize_fa(value):
-        value = str(value).replace("\\u200c", " ").replace("\\u200f", " ").lower()
-        value = re.sub(r"[^\\w\\s]", " ", value)
+        value = str(value).replace("\u200c", " ").replace("\u200f", " ").lower()
+        value = re.sub(r"[^\w\s]", " ", value)
         return " ".join(value.split())
 
     normalized_narration = normalize_fa(narration)
