@@ -66,6 +66,7 @@ def main():
     init_params = {
         "media_type": "REELS",
         "upload_type": "resumable",
+        "thumb_offset": 0,
         "caption": caption,
         "access_token": token,
     }
