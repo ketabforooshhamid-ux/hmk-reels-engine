@@ -1,127 +1,126 @@
 {
-  "schema_version": "1.0.0",
-  "registry_status": "beta",
-  "default_style": "adamak",
-  "selection_rule": "Explicit user style name wins. If absent, agent must infer only from episode brief; if ambiguous, ask one clarification. Never blend style families.",
+  "schema_version": "1.1.0",
+  "registry_status": "beta_organization_only",
+  "default_style": null,
+  "selection_rule": "The owner names Adamak or Bartarmotion. Never guess when style is omitted. Never silently blend or fall back.",
   "shared_pipeline": {
     "stages": [
       "brief",
       "knowledge_validation",
       "storyboard",
-      "voiceover",
-      "motion_render",
+      "owner_voice",
+      "style_adapter",
+      "render",
       "mechanical_qa",
-      "visual_qa",
+      "visual_audio_qa",
       "owner_review"
     ],
     "shared_services": [
       "knowledge",
       "storyboard_contract",
-      "voiceover_pipeline",
+      "owner_voice_pipeline",
       "audio_envelope",
       "sfx_engine",
       "qa_gate",
       "episode_registry"
     ],
-    "voice_policy": "Use only owner-trained/cloned voice assets approved in the repository. If the required owner voice model/assets are unavailable, stop before final render and report BLOCKED; never silently substitute a generic voice.",
-    "cost_policy": "No paid APIs, paid keys, or new paid dependencies."
+    "voice_policy": "Use only available owner-trained/cloned voice assets or an owner recording approved for the project. If unavailable, block final render; never silently substitute generic TTS.",
+    "cost_policy": "No paid APIs, paid keys, or new paid dependencies.",
+    "learning_policy": "Performance data may propose creative skills; add to the reusable library only after owner approval. Owner-rejected techniques must be excluded from future recommendations."
   },
   "styles": [
     {
-      "id": "adamak",
-      "display_name": "Adamak",
+      "id": "adamak-v3-v4",
+      "display_name": "Adamak V3+V4",
       "aliases": [
         "آدمک",
         "Adamak",
-        "HMK Adamak",
-        "Adamak Beta"
+        "Adamak Beta",
+        "V3+V4"
       ],
-      "status": "beta_isolated",
-      "version": "V3+V4",
+      "status": "beta_source_branch",
+      "version": "V3+V4 Beta",
       "source": {
         "branch": "feat/hmk-v3-plus-v4",
-        "commit": "e608578d49b3c0db5d51e286654bfec59cd2eb94",
-        "entrypoint": "src/v34/HmkStylizedActorV34.tsx"
+        "commit": "c4b04360fc0c368ee50c67ca91204239c5baf3da",
+        "entrypoint": "src/v34/"
       },
-      "identity": "HMK's established symbolic actor, upgraded with V3/V4 hybrid modelling and warm editorial palette.",
+      "identity": "The original recognizable dark symbolic Adamak actor and heart motif retained, with V4 Studio visual finish applied to palette, materials, lighting, depth and motion polish.",
       "preserve": [
-        "recognizable HMK actor silhouette",
-        "existing V3.2 episodes and published assets",
-        "existing voice and narrative rules"
+        "dark symbolic actor identity and silhouette",
+        "heart motif and established acting grammar",
+        "published V3.2 episodes and original source files"
       ],
-      "forbidden": [
-        "importing Bartarmotion backgrounds or character designs",
-        "rewriting legacy episode components"
-      ],
-      "activation": [
-        "adamak",
-        "آدمک"
+      "must_not": [
+        "replace Adamak with human Studio characters",
+        "rewrite legacy episode components",
+        "silently import Studio scene designs"
       ]
     },
     {
-      "id": "bartarmotion",
-      "display_name": "Bartarmotion",
+      "id": "bartarmotion-v4-studio",
+      "display_name": "Bartarmotion V4 Studio",
       "aliases": [
         "برتر",
+        "برترموشن",
         "Bartarmotion",
-        "برترموشن"
+        "V4 Studio",
+        "Studio"
       ],
-      "status": "beta_family_with_two_profiles",
-      "version": "V4 Beta",
-      "profiles": [
-        {
-          "id": "obsidian",
-          "display_name": "Obsidian Cinematic",
-          "aliases": [
-            "Obsidian",
-            "Obsidian Cinematic",
-            "تیره سینمایی"
-          ],
-          "source": {
-            "branch": "v4-obsidian-cinematic",
-            "commit": "f88d504da73f9aad57d2e681a7c400cf58ae7e21",
-            "entrypoint": "src/styleProfile.ts"
-          },
-          "identity": "Symbolic HMK actor in deep obsidian environment, volumetric rim lighting, glass editorial cards and semantic emotion colors."
-        },
-        {
-          "id": "studio",
-          "display_name": "V4 Studio",
-          "aliases": [
-            "V4 Studio",
-            "Studio",
-            "مینا و آرش",
-            "شخصیت انسانی"
-          ],
-          "source": {
-            "branch": "feat/hmk-v4-studio-pipeline",
-            "commit": "dfa0045a7540d42806f28f6cac4a30ed13bf1730",
-            "entrypoint": "docs/V4_ROADMAP.md"
-          },
-          "identity": "Independent two-character illustrated studio direction with environments, expressive body language and cinematic camera."
-        }
-      ],
+      "status": "beta_source_branch",
+      "version": "V4 Studio Beta",
+      "source": {
+        "branch": "feat/hmk-v4-studio-pipeline",
+        "commit": "61a0292c2c2d2671f458eb81a9e64c61a3360968",
+        "entrypoint": "src/v4/"
+      },
+      "identity": "Independent illustrated characters who perform roles and interact in designed environments, with expressive acting, staging, props, camera and motion graphics.",
       "preserve": [
-        "Bartarmotion profiles remain independent from Adamak",
-        "do not replace the legacy HMK V3.2 pipeline"
+        "independent Studio character and environment design",
+        "Studio-owned motion and typography language"
       ],
-      "forbidden": [
-        "mixing Adamak actor assets into Bartarmotion scenes without explicit design approval",
-        "silently choosing between Obsidian and V4 Studio when brief does not identify one"
+      "must_not": [
+        "use Adamak as the default Studio character",
+        "inherit the original dark-only art direction"
+      ]
+    },
+    {
+      "id": "legacy-adamak-original",
+      "display_name": "Legacy Adamak Original",
+      "aliases": [
+        "نسخه قدیمی",
+        "Legacy Adamak",
+        "Original Adamak"
+      ],
+      "status": "archived_reference_only",
+      "version": "Legacy",
+      "source": {
+        "branch": "main",
+        "commit": "ec5b53f80d73724aceab4bd6ec30bcc53727de73",
+        "entrypoint": "src/HmkActorRigV2.tsx"
+      },
+      "identity": "Original dark Adamak style with red heart light and original dark atmosphere; retained intact for future development and historical comparison.",
+      "restrictions": [
+        "not a new production default",
+        "no destructive edits",
+        "published episodes remain immutable"
       ]
     }
   ],
-  "integration_gates": {
-    "current": "registry_and_routing_contract_only",
-    "required_before_render_claim": [
-      "copy or port source assets into isolated src/styles/<style-id>/ modules",
-      "resolve imports against current main",
-      "register explicit Remotion compositions",
-      "run strict build",
-      "render one representative episode per style",
-      "inspect visual frames and audio",
-      "run QA and legacy regression"
+  "integration": {
+    "current_state": "routing_registry_and_documentation_only",
+    "source_files_moved": false,
+    "code_changed": false,
+    "required_before_render_ready": [
+      "dependency and import map",
+      "isolated style modules",
+      "separate Remotion compositions",
+      "strict build",
+      "real render per style",
+      "visual and audio review",
+      "mechanical QA",
+      "legacy regression"
     ],
-    "merge_policy": "No merge to main and no publishing without owner approval."
+    "merge_policy": "No merge to main or publishing without explicit owner approval."
   }
 }
