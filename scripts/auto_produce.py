@@ -14,11 +14,18 @@ import os
 import re
 import subprocess
 import sys
+import urllib.error
 import urllib.request
 import wave
 from pathlib import Path
 
-GEMINI_PLAN_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={key}"
+GEMINI_PLAN_MODELS = [
+    "gemini-2.5-flash",
+    "gemini-2.0-flash",
+    "gemini-2.5-pro",
+    "gemini-1.5-flash",
+]
+GEMINI_PLAN_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
 
 
 def run(cmd):
@@ -94,15 +101,27 @@ def call_gemini_planner(api_key: str, item: dict, cast_keys: list) -> dict:
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json"},
     }
-    url = GEMINI_PLAN_URL.format(key=api_key)
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
+    last_err = None
+    data = None
+    for model_id in GEMINI_PLAN_MODELS:
+        url = GEMINI_PLAN_URL.format(model=model_id, key=api_key)
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                print(f"Planner succeeded with model: {model_id}")
+                break
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode("utf-8", errors="replace")
+            print(f"Planner model {model_id} HTTP {e.code}: {err_body[:300]}")
+            last_err = e
+    if data is None:
+        raise last_err
     raw = data["candidates"][0]["content"]["parts"][0]["text"]
     return json.loads(raw)
 
