@@ -62,6 +62,37 @@ jobs:
           HMK_MODEL_NAME: HMK_v3
         run: bash scripts/bootstrap_rvc.sh
 
+      - name: Preflight locked Gemini + RVC voice chain
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -x rvc_infer_env/bin/python
+          test -f rvc_repo/infer/cli.py
+          test -s downloads/rvc_model/HMK_v3.pth
+          test -s downloads/rvc_model/HMK_v3.index
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          cast = json.loads(Path("content/VOICE_CAST.json").read_text(encoding="utf-8"))["cast"]
+          narrator = cast["narrator"]
+          assert narrator["tts_provider"] == "gemini"
+          assert narrator["gemini_voice"] == "Charon"
+          assert narrator["use_rvc"] is True
+          assert narrator["rvc_model"] == "HMK_v3"
+          for key in ("mina", "arash", "sara", "critic", "partner"):
+              assert cast[key]["use_rvc"] is False, f"{key} must remain native Gemini voice"
+          print("PASS: Gemini Charon -> RVC HMK_v3 narrator; character voices remain native Gemini.")
+          PY
+
+      - name: Ensure Vazirmatn Standard Fonts
+        run: |
+          set -euo pipefail
+          mkdir -p public/fonts
+          for f in Vazirmatn-Regular.woff2 Vazirmatn-Bold.woff2 Vazirmatn-ExtraBold.woff2; do
+            curl -fsSL "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/${f}" -o "public/fonts/${f}"
+            test -s "public/fonts/${f}"
+          done
+
       - name: Run Autonomous Dual-Track Planner & Audio Synthesis
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI || secrets.Gemini || secrets.GEMINI_API_KEY }}
@@ -81,7 +112,7 @@ jobs:
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-          SHOULD_PUBLISH: "false"
+          SHOULD_PUBLISH: ${{ inputs.publish || false }}
         run: |
           python3 - << 'PY'
           import json, os, subprocess, sys

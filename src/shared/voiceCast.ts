@@ -1,6 +1,6 @@
 /**
  * SINGLE SOURCE OF TRUTH (SSOT): Story-World Multi-Voice Cast Registry
- * - Narrator ("narrator") ALWAYS uses Hamid's voice (Gemini Iapetus + RVC HMK_v3).
+ * - Narrator ("narrator") ALWAYS uses Hamid's voice (Gemini Charon + RVC HMK_v3).
  * - Other characters use pure Google Gemini voices (no RVC) and can be enriched
  *   later with custom tone profiles & catchphrases (تیکه‌کلام).
  */
@@ -18,7 +18,7 @@ export const HMK_VOICE_CAST: Record<string, VoiceCastMember> = {
   narrator: {
     id: "narrator",
     displayFa: "حمید (راوی)",
-    geminiVoice: "Iapetus",
+    geminiVoice: "Charon",
     useRvc: true,
     accentColor: "#FBBF24",
     toneProfile: "گرم، صمیمی، تهرانیِ طبیعی، مطمئن و درمانگرانه",
