@@ -2,6 +2,7 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { HMK_BRAND_PALETTE } from "./brandTokens";
 import { HMK_CHARACTER_DNA } from "./characterDNA";
+import { HMK_V2_FONT, HMK_V2_FONT_CSS } from "../HmkKineticTypeV2";
 
 export interface HmkUnifiedCoverProps {
   titleFa: string;
@@ -32,9 +33,10 @@ export const HmkUnifiedCover: React.FC<HmkUnifiedCoverProps> = ({
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        fontFamily: "Vazirmatn, sans-serif",
+        fontFamily: HMK_V2_FONT,
       }}
     >
+      <style>{HMK_V2_FONT_CSS}</style>
       {/* Subtle Architectural Compass Ring in center grid */}
       <svg
         width={1080}
