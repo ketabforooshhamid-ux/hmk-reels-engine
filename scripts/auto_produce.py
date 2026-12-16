@@ -10,7 +10,7 @@ import urllib.request
 import wave
 from pathlib import Path
 
-from gemini_key_pool import get_active_keys
+from gemini_key_pool import get_active_keys, mark_key_exhausted
 
 
 GEMINI_PLAN_MODELS = [
@@ -140,30 +140,42 @@ def planner_prompt(item, cast_keys):
     )
 
 
-def call_gemini_planner(api_key, item, cast_keys):
+def call_gemini_planner(api_keys, item, cast_keys):
     prompt = planner_prompt(item, cast_keys)
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json"},
     }
     last_error = None
-    for model_id in GEMINI_PLAN_MODELS:
-        request = urllib.request.Request(
-            GEMINI_PLAN_URL.format(model=model_id, key=api_key),
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(request, timeout=120) as response:
-                data = json.loads(response.read().decode("utf-8"))
-            raw = data["candidates"][0]["content"]["parts"][0]["text"]
-            print("Planner succeeded with model: {}".format(model_id), flush=True)
-            return json.loads(raw)
-        except (urllib.error.HTTPError, KeyError, IndexError, json.JSONDecodeError) as error:
-            last_error = error
-            print("Planner model {} failed: {}".format(model_id, str(error)[:300]), flush=True)
-    raise RuntimeError("All planner models failed: {}".format(last_error))
+    for key_index, api_key in enumerate(api_keys, start=1):
+        key_exhausted = False
+        for model_id in GEMINI_PLAN_MODELS:
+            request = urllib.request.Request(
+                GEMINI_PLAN_URL.format(model=model_id, key=api_key),
+                data=json.dumps(payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(request, timeout=90) as response:
+                    data = json.loads(response.read().decode("utf-8"))
+                raw = data["candidates"][0]["content"]["parts"][0]["text"]
+                print("Planner succeeded with model {} using active key slot {}.".format(model_id, key_index), flush=True)
+                return json.loads(raw)
+            except urllib.error.HTTPError as error:
+                body = error.read().decode("utf-8", errors="replace")
+                last_error = "HTTP {}: {}".format(error.code, body[:400])
+                if error.code == 429 or "RESOURCE_EXHAUSTED" in body or "API_KEY_INVALID" in body or "PERMISSION_DENIED" in body:
+                    mark_key_exhausted(api_key, last_error)
+                    key_exhausted = True
+                    break
+                print("Planner model {} rejected: {}".format(model_id, last_error), flush=True)
+            except (KeyError, IndexError, json.JSONDecodeError, urllib.error.URLError) as error:
+                last_error = str(error)
+                print("Planner model {} failed: {}".format(model_id, last_error[:300]), flush=True)
+        if key_exhausted:
+            continue
+    raise RuntimeError("All Gemini planner models/keys failed: {}".format(last_error))
 
 
 def validate_plan(plan, item, cast):
@@ -274,7 +286,6 @@ def main():
     keys = get_active_keys()
     if not keys:
         raise RuntimeError("No active Gemini API keys are available.")
-    api_key = keys[0]
 
     queue_path = Path(args.queue_file)
     queue_data = json.loads(queue_path.read_text(encoding="utf-8"))
@@ -296,7 +307,7 @@ def main():
     Path("content/knowledge").mkdir(parents=True, exist_ok=True)
 
     for item in pending:
-        plan = call_gemini_planner(api_key, item, list(cast.keys()))
+        plan = call_gemini_planner(keys, item, list(cast.keys()))
         mode = validate_plan(plan, item, cast)
         knowledge_path = Path("content/knowledge/{}_knowledge.json".format(re.sub(r"[^a-z0-9_]+", "_", plan.get("topic_key", "topic").lower()).strip("_")))
         knowledge = plan.get("knowledge")
