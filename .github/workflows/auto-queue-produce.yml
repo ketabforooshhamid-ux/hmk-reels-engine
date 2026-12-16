@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/hmk-v3-plus-v4
+      - fix/hmk-v3-plus-v4-verified-pipeline
     paths:
       - "content/QUEUE.json"
   workflow_dispatch:
@@ -105,60 +106,105 @@ jobs:
           pip install -q numpy
           python3 scripts/auto_produce.py --queue-file content/QUEUE.json --manifest-out content/build_manifest.json
 
+      - name: Validate generated episode assets and locked production contract
+        run: python3 scripts/validate_generated_episode.py --manifest content/build_manifest.json
+
       - name: TypeScript Build Check (Isolated V34+Templates)
         run: npx tsc -p tsconfig.v34.json --noEmit
 
-      - name: Render & Publish Planned Solo + Story Reels
+      - name: Render, verify and optionally publish Trial Reels only
         env:
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-          SHOULD_PUBLISH: ${{ inputs.publish || false }}
+          IG_USER_ID: \${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: \${{ secrets.IG_ACCESS_TOKEN }}
+          SHOULD_PUBLISH: \${{ inputs.publish || false }}
         run: |
-          python3 - << 'PY'
+          python3 - <<'PY'
           import json, os, subprocess, sys
           from pathlib import Path
 
           manifest = json.loads(Path("content/build_manifest.json").read_text(encoding="utf-8"))
           jobs = manifest.get("jobs", [])
           if not jobs:
-              print("No pending jobs in queue. Exiting cleanly.")
+              print("No pending jobs. Nothing to render.")
               sys.exit(0)
 
           out_dir = Path("artifacts/file_generation/ttl=63d/output")
           out_dir.mkdir(parents=True, exist_ok=True)
-          has_ig_creds = bool(os.environ.get("IG_USER_ID", "").strip() and os.environ.get("IG_ACCESS_TOKEN", "").strip())
-          should_pub = (os.environ.get("SHOULD_PUBLISH", "true").lower() == "true") and has_ig_creds
-          if os.environ.get("SHOULD_PUBLISH", "true").lower() == "true" and not has_ig_creds:
-              print("SKIP_IG_PUBLISH: IG_USER_ID / IG_ACCESS_TOKEN not set in Actions Secrets; rendered MP4s will be uploaded as artifact.")
+          publish_requested = os.environ.get("SHOULD_PUBLISH", "false").lower() == "true"
+          has_ig = bool(os.environ.get("IG_USER_ID", "").strip() and os.environ.get("IG_ACCESS_TOKEN", "").strip())
+          should_publish = publish_requested and has_ig
+          if publish_requested and not has_ig:
+              print("PUBLISH_SKIPPED: Instagram credentials unavailable; videos remain downloadable artifacts.")
+
+          def probe(path):
+              raw = subprocess.check_output([
+                  "ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)
+              ], text=True)
+              return json.loads(raw)
 
           for job in jobs:
+              if job.get("trial_reel") is not True:
+                  raise RuntimeError("BLOCKED: job is not marked trial_reel=true: " + str(job.get("id")))
               jid = job["id"]
-              comp = job["composition_id"]
-              raw_mp4 = out_dir / f"{jid}_raw.mp4"
-              ig_mp4 = out_dir / f"{jid}_ig.mp4"
-              subprocess.run(["npx", "remotion", "render", "src/index.ts", comp, str(raw_mp4), "--codec=h264"], check=True)
+              composition = job["composition_id"]
+              raw_mp4 = out_dir / (jid + "_raw.mp4")
+              final_mp4 = out_dir / (jid + "_ig.mp4")
+              qa_dir = out_dir / ("qa_" + jid)
+              qa_dir.mkdir(parents=True, exist_ok=True)
+
+              subprocess.run([
+                  "npx", "remotion", "render", "src/index.ts", composition, str(raw_mp4),
+                  "--codec=h264", "--concurrency=2"
+              ], check=True)
               subprocess.run([
                   "ffmpeg", "-y", "-i", str(raw_mp4),
                   "-c:v", "libx264", "-preset", "fast", "-crf", "30",
                   "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k",
-                  "-movflags", "+faststart", str(ig_mp4)
+                  "-movflags", "+faststart", str(final_mp4)
               ], check=True)
-              size_bytes = ig_mp4.stat().st_size
-              if size_bytes >= 7340032:
-                  raise RuntimeError(f"ERROR: {ig_mp4} exceeds 7MB IG limit ({size_bytes} bytes)")
-              audio_probe = subprocess.check_output([
-                  "ffprobe", "-v", "error", "-select_streams", "a:0",
-                  "-show_entries", "stream=codec_name", "-of", "default=noprint_wrappers=1:nokey=1", str(ig_mp4)
-              ], text=True).strip()
-              if not audio_probe:
-                  raise RuntimeError(f"ERROR: {ig_mp4} has NO audio stream!")
-              if should_pub:
+
+              data = probe(final_mp4)
+              streams = data.get("streams", [])
+              video = next((x for x in streams if x.get("codec_type") == "video"), None)
+              audio = next((x for x in streams if x.get("codec_type") == "audio"), None)
+              if not video or not audio:
+                  raise RuntimeError("BLOCKED: MP4 must contain both video and audio streams: " + str(final_mp4))
+              if int(video.get("width", 0)) != 1080 or int(video.get("height", 0)) != 1920:
+                  raise RuntimeError("BLOCKED: wrong dimensions in " + str(final_mp4))
+              fps_text = video.get("avg_frame_rate", "0/1")
+              numerator, denominator = fps_text.split("/")
+              fps = float(numerator) / max(1.0, float(denominator))
+              if abs(fps - 30.0) > 0.01:
+                  raise RuntimeError("BLOCKED: expected 30fps, got {} in {}".format(fps, final_mp4))
+              duration = float(data.get("format", {}).get("duration", 0))
+              spec = json.loads(Path("content/episodes/{}.json".format(jid)).read_text(encoding="utf-8"))
+              expected_duration = float(spec.get("durationSec", 0))
+              if duration <= 0 or abs(duration - expected_duration) > 0.75:
+                  raise RuntimeError("BLOCKED: render/audio duration mismatch for {}: {} vs {}".format(jid, duration, expected_duration))
+              if final_mp4.stat().st_size >= 7340032:
+                  raise RuntimeError("BLOCKED: {} exceeds the 7MB Trial Reel target.".format(final_mp4))
+
+              for index, ratio in enumerate((0.04, 0.25, 0.50, 0.75, 0.96), start=1):
+                  timestamp = max(0.2, min(duration - 0.2, duration * ratio))
+                  frame_path = qa_dir / ("qa_{:02d}.png".format(index))
+                  subprocess.run([
+                      "ffmpeg", "-y", "-ss", str(timestamp), "-i", str(final_mp4),
+                      "-frames:v", "1", str(frame_path), "-loglevel", "error"
+                  ], check=True)
+                  if not frame_path.is_file() or frame_path.stat().st_size < 1000:
+                      raise RuntimeError("BLOCKED: QA frame missing or invalid: " + str(frame_path))
+
+              print("PASS_RENDER:", jid, "duration={:.2f}s".format(duration), "fps={}".format(fps),
+                    "size={}B".format(final_mp4.stat().st_size), "audio={}".format(audio.get("codec_name")))
+
+              if should_publish:
                   subprocess.run([
                       sys.executable, "scripts/ig_publish.py",
-                      "--mp4", str(ig_mp4),
+                      "--mp4", str(final_mp4),
                       "--caption-file", job["caption_file"],
                       "--trial"
                   ], check=True)
+          print("PASS: all requested outputs rendered, probed, size-checked and sampled; publication mode is Trial-only.")
           PY
 
       - name: Upload Planned Reels Artifact
@@ -167,6 +213,7 @@ jobs:
           name: queue-reels-${{ github.run_id }}
           path: |
             artifacts/file_generation/ttl=63d/output/*_ig.mp4
+            artifacts/file_generation/ttl=63d/output/qa_*/*.png
             content/build_manifest.json
           if-no-files-found: ignore
           retention-days: 14
