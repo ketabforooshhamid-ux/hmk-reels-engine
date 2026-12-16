@@ -127,6 +127,15 @@ def main():
                     mark_key_exhausted(api_key, f"HTTP {e.code} after retries")
                     break
                 sys.exit(f"ERROR: Gemini TTS HTTP {e.code}: {body}")
+            except (TimeoutError, urllib.error.URLError) as e:
+                if attempt < len(backoff_secs):
+                    import time as _t
+                    wait_s = backoff_secs[attempt]
+                    print(f"Gemini TTS network timeout on key #{k_idx + 1}; retrying in {wait_s}s...", flush=True)
+                    _t.sleep(wait_s)
+                    continue
+                print(f"Gemini TTS network failure on key #{k_idx + 1}: {e}", flush=True)
+                break
         if data is not None:
             break
 
