@@ -274,7 +274,7 @@ def main():
                 "audioEnvelope": st_env,
             }
             Path(f"content/episodes/{st_id}.json").write_text(json.dumps(st_spec, ensure_ascii=False, indent=2), encoding="utf-8")
-            index_data.setdefault("v4_studio", []) = [e for e in index_data.get("v4_studio", []) if e.get("id") != st_id] + [st_spec]
+            index_data["v4_studio"] = [e for e in index_data.get("v4_studio", []) if e.get("id") != st_id] + [st_spec]
 
             reg_data["episodes"].append({
                 "id": st_id,
