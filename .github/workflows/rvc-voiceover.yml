@@ -96,7 +96,7 @@ jobs:
               N_INPUTS=$((N_INPUTS+1))
             fi
             rm -f out_rvc/segs/p${IDX}_*.wav
-            ffmpeg -y -i "${MP3}" -ar 44100 -ac 1 -f segment -segment_time 120 "out_rvc/segs/p${IDX}_%02d.wav"
+            ffmpeg -y -i "${MP3}" -ar 44100 -ac 1 -f segment -segment_time 35 "out_rvc/segs/p${IDX}_%02d.wav"
             for SEG in out_rvc/segs/p${IDX}_*.wav; do
               BASE="$(basename "${SEG}" .wav)"
               OUT_WAV="out_rvc/rvc/${BASE}_rvc.wav"
