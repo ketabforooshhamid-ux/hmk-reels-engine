@@ -11,8 +11,8 @@ import { StoryV4Template } from "./templates/StoryV4Template";
 import { SoloEpisodeSpec, StoryEpisodeSpec } from "./templates/types";
 import episodesIndex from "../content/episodes_index.json";
 
-const dynamicSolo = (episodesIndex as { solo: SoloEpisodeSpec[] }).solo ?? [];
-const dynamicStory = (episodesIndex as { story: StoryEpisodeSpec[] }).story ?? [];
+const dynamicSolo = ((episodesIndex as { solo: SoloEpisodeSpec[] }).solo ?? []).filter((spec) => spec.styleVersion === "adamak_v3_plus_v4");
+const dynamicStory = ((episodesIndex as { story: StoryEpisodeSpec[] }).story ?? []).filter((spec) => spec.styleVersion === "bartermotion_v4");
 
 export const RemotionRoot: React.FC = () => {
   return (
