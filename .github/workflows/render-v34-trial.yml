@@ -1,6 +1,7 @@
 name: Render & Publish V3+V4 Trial Reel
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - feat/hmk-v3-plus-v4
