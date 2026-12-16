@@ -19,6 +19,8 @@ import urllib.request
 import wave
 from pathlib import Path
 
+from gemini_key_pool import get_active_keys, load_key_pool, mark_key_exhausted
+
 GEMINI_PLAN_MODELS = [
     "gemini-3.5-flash-lite",
     "gemini-3.5-flash",
@@ -147,9 +149,10 @@ def main():
     p.add_argument("--manifest-out", default="content/build_manifest.json")
     args = p.parse_args()
 
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        sys.exit("ERROR: GEMINI_API_KEY is required.")
+    keys = get_active_keys()
+    if not keys:
+        sys.exit("ERROR: No active Gemini API keys available (set GEMINI_API_KEYS or GEMINI / GEMINI_2..GEMINI_10).")
+    api_key = keys[0]
 
     queue_path = Path(args.queue_file)
     queue_data = json.loads(queue_path.read_text(encoding="utf-8"))
