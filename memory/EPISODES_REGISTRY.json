@@ -181,6 +181,32 @@
       "drive_id": "1TfZSN797OR01Xa4W9XereUjZaRh4shAC",
       "ig_media_id": "17926685643461334",
       "ig_permalink": "https://www.instagram.com/reel/Dg1mVtxsfoG/"
+    },
+    {
+      "id": "v4-ep05",
+      "episode": "ep05",
+      "composition_id": "HmkV4-Ep05-DampeningJoyPart1",
+      "slug": "dampening-joy-part1",
+      "title": "تو ذوق یکی زدن (قسمت اول)",
+      "style": "v4-sunlit-studio",
+      "branch": "feat/hmk-v4-studio-pipeline",
+      "status": "published_trial",
+      "github_run_id": "49864185187",
+      "github_run_url": "https://github.com/ketabforooshhamid-ux/hmk-reels-engine/actions/runs/49864185187",
+      "drive_video_id": "1tCZe4TPCykAZGc9hCTjT1H72GFcX9a4F",
+      "drive_video_url": "https://drive.google.com/file/d/1tCZe4TPCykAZGc9hCTjT1H72GFcX9a4F/view",
+      "drive_audio_id": "1DLB0H725v5JCfbVyJO1BJO6aG8gsYAiB",
+      "drive_audio_url": "https://drive.google.com/file/d/1DLB0H725v5JCfbVyJO1BJO6aG8gsYAiB/view",
+      "instagram_container_id": "17926444803453501",
+      "instagram_media_id": "18151575250586963",
+      "instagram_permalink": "https://www.instagram.com/reel/DhBM-YXqnVB/",
+      "graduation_strategy": "MANUAL",
+      "published_at": "2026-12-16T18:03:57Z",
+      "series": {
+        "name": "تو ذوق یکی زدن",
+        "part": 1,
+        "total_parts": 2
+      }
     }
   ]
 }
