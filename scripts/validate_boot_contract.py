@@ -15,6 +15,7 @@ required_files = [
     "src/templates/StoryV4Template.tsx",
     "scripts/bootstrap_rvc.sh",
     "scripts/voiceover_pipeline.py",
+    "scripts/tts_gemini.py",
     "scripts/auto_produce.py",
 ]
 for filename in required_files:
@@ -33,6 +34,7 @@ solo = read("src/templates/SoloV34Template.tsx")
 story = read("src/templates/StoryV4Template.tsx")
 voice = read("content/VOICE_CAST.json")
 rvc = read("scripts/voiceover_pipeline.py")
+tts = read("scripts/tts_gemini.py")
 queue = read("scripts/auto_produce.py")
 workflow = read(".github/workflows/auto-queue-produce.yml")
 
@@ -58,6 +60,8 @@ voice_cast = __import__("json").loads(voice)
 narrator = voice_cast.get("cast", {}).get("narrator", {})
 if narrator.get("gemini_voice") != "Charon" or narrator.get("use_rvc") is not True or narrator.get("rvc_model") != "HMK_v3":
     raise SystemExit("BLOCKED: narrator must be Gemini Charon -> RVC HMK_v3.")
+if "--voice" not in tts or "Charon" not in tts or "responseModalities" not in tts:
+    raise SystemExit("BLOCKED: Gemini Charon audio synthesis path is missing.")
 
 for token in ("index_file.is_file()", "HMK_v3.pth", "HMK_v3.index", "--index", "0.58", "0.68", "0.46"):
     if token not in rvc:
