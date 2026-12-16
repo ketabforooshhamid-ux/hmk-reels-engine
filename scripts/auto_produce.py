@@ -322,6 +322,7 @@ def main():
             solo_spec = {
                 "id": solo_id,
                 "track": "solo",
+                "styleVersion": "adamak_v3_plus_v4",
                 "topicKey": topic_key,
                 "titleFa": plan["solo"]["title_fa"],
                 "compositionId": solo_comp,
@@ -389,6 +390,7 @@ def main():
                 story_spec = {
                     "id": story_id,
                     "track": "story",
+                    "styleVersion": "bartermotion_v4",
                     "topicKey": topic_key,
                     "companionSoloId": solo_id if mode == "both" else "",
                     "partNumber": part,
