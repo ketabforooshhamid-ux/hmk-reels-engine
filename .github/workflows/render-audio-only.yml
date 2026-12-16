@@ -1,0 +1,118 @@
+name: Render Audio Only (Diagnostic & Pre-Listen)
+
+on:
+  workflow_dispatch:
+    inputs:
+      episode_id:
+        description: "Episode ID (e.g. ep12)"
+        required: true
+        default: "ep12"
+
+jobs:
+  render-audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install -q numpy
+
+      - name: Cache RVC runtime & weights
+        uses: actions/cache@v4
+        with:
+          path: |
+            rvc_repo
+            rvc_infer_env
+            downloads/rvc_model
+          key: rvc-${{ runner.os }}-HMK_v3-v1
+
+      - name: Bootstrap RVC & HMK voice model
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HMK_MODEL_NAME: HMK_v3
+        run: bash scripts/bootstrap_rvc.sh
+
+      - name: Select episode
+        id: select_ep
+        run: |
+          python3 - << 'PY'
+          import json, os, sys
+          from pathlib import Path
+          reg = json.loads(Path("memory/EPISODES_REGISTRY.json").read_text(encoding="utf-8"))
+          req_id = "${{ inputs.episode_id }}".strip()
+          ep = next((e for e in reg.get("episodes", []) if e.get("id") == req_id), None)
+          if not ep:
+              sys.exit(f"ERROR: Episode '{req_id}' not found")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+              fh.write(f"ep_id={ep['id']}\n")
+              fh.write(f"tts_text_file={ep.get('tts_text_file', '')}\n")
+              fh.write(f"tsx_file={ep.get('source_tsx', '')}\n")
+              fh.write(f"sfx_cues={ep.get('sfx_cues_json', '')}\n")
+          PY
+
+      - name: Generate Raw TTS (Charon)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI || secrets.Gemini || secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS || secrets.GEMINI_KEYS }}
+          GEMINI_2: ${{ secrets.GEMINIF1 || secrets.Geminif1 || secrets.GEMINI_2 }}
+          GEMINI_3: ${{ secrets.GEMINIF2 || secrets.Geminif2 || secrets.GEMINI_3 }}
+          GEMINI_4: ${{ secrets.GEMINIF3 || secrets.Geminif3 || secrets.GEMINI_4 }}
+          GEMINI_5: ${{ secrets.GEMINIF4 || secrets.Geminif4 || secrets.GEMINI_5 }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          EP_ID="${{ steps.select_ep.outputs.ep_id }}"
+          TTS_FILE="${{ steps.select_ep.outputs.tts_text_file }}"
+          python3 scripts/tts_gemini.py --voice Charon --text-file "${TTS_FILE}" --output-wav "public/audio/${EP_ID}_tts_raw.wav"
+
+      - name: Run Voiceover Pipeline (HMK_v3)
+        env:
+          HMK_MODEL_PATH: ./downloads/rvc_model/HMK_v3.pth
+          HMK_INDEX_FILE: ./downloads/rvc_model/HMK_v3.index
+          HMK_INDEX_RATE: "0.58"
+          HMK_RMS_MIX_RATE: "0.68"
+          HMK_PROTECT: "0.46"
+          PYTHONUNBUFFERED: "1"
+        run: |
+          EP_ID="${{ steps.select_ep.outputs.ep_id }}"
+          python3 scripts/voiceover_pipeline.py \
+            --input-tts "public/audio/${EP_ID}_tts_raw.wav" \
+            --output-wav "public/audio/${EP_ID}_voice.wav" \
+            --cues-json "public/audio/${EP_ID}_silences.json" \
+            --envelope-json "public/audio/${EP_ID}_env.json"
+
+      - name: Run SFX Engine
+        run: |
+          EP_ID="${{ steps.select_ep.outputs.ep_id }}"
+          SFX_CUES="${{ steps.select_ep.outputs.sfx_cues }}"
+          TSX_FILE="${{ steps.select_ep.outputs.tsx_file }}"
+          if [ -n "${SFX_CUES}" ] && [ -f "${SFX_CUES}" ]; then
+            python3 scripts/sfx_engine.py \
+              --voice-wav "public/audio/${EP_ID}_voice.wav" \
+              --envelope-json "public/audio/${EP_ID}_env.json" \
+              --sfx-cues "${SFX_CUES}" \
+              --tsx-file "${TSX_FILE}" \
+              --output-wav "public/audio/${EP_ID}_mix.wav"
+          else
+            cp "public/audio/${EP_ID}_voice.wav" "public/audio/${EP_ID}_mix.wav"
+          fi
+
+      - name: Upload Audio Stages
+        uses: actions/upload-artifact@v4
+        with:
+          name: audio-${{ steps.select_ep.outputs.ep_id }}
+          path: |
+            public/audio/${{ steps.select_ep.outputs.ep_id }}_tts_raw.wav
+            public/audio/${{ steps.select_ep.outputs.ep_id }}_voice.wav
+            public/audio/${{ steps.select_ep.outputs.ep_id }}_mix.wav
+          retention-days: 7
