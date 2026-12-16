@@ -144,6 +144,11 @@ jobs:
         if: steps.select_ep.outputs.skip == 'false'
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI || secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS || secrets.GEMINI_KEYS }}
+          GEMINI_2: ${{ secrets.GEMINI_2 }}
+          GEMINI_3: ${{ secrets.GEMINI_3 }}
+          GEMINI_4: ${{ secrets.GEMINI_4 }}
+          GEMINI_5: ${{ secrets.GEMINI_5 }}
           PYTHONUNBUFFERED: "1"
         run: |
           MIX_WAV="${{ steps.select_ep.outputs.mix_wav }}"
