@@ -51,7 +51,7 @@ for (const file of files) {
     if (!/^10\.\d{4,9}\/[^\s]+$/.test(doi) || /example|xxxx|placeholder/i.test(doi)) {
       throw new Error("BLOCKED: invalid or placeholder DOI: " + doi);
     }
-    const response = await fetch("https://api.crossref.org/works/" + encodeURIComponent(doi), {
+    const response = await fetch("https://api.crossref.org/works/doi/" + doi, {
       headers: { "User-Agent": "HMK-Reels-Engine/1.0 (scientific-reference-verification)" },
     });
     if (!response.ok) throw new Error("BLOCKED: Crossref could not resolve DOI " + doi + " (HTTP " + response.status + ").");
