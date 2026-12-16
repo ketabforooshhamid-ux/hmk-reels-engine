@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Multi-Voice Story Audio Pipeline for HMK Dual-Track Engine (Track B: Story-World).
-- Narrator ("narrator") -> Gemini TTS (Iapetus) -> RVC (HMK_v3) via voiceover_pipeline.py
+- Narrator ("narrator") -> Gemini TTS (Charon) -> RVC (HMK_v3) via voiceover_pipeline.py
 - Other Characters -> Pure Google Gemini TTS voices (NO RVC) + broadcast loudnorm (-13 LUFS)
 - Outputs:
     1) Mastered combined WAV (44.1kHz mono)
