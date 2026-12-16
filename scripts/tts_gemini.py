@@ -45,7 +45,7 @@ def main():
     p.add_argument("--text", default="", help="Text to synthesize")
     p.add_argument("--text-file", default="", help="Optional UTF-8 text file to synthesize")
     p.add_argument("--output-wav", required=True, help="Output 44.1kHz mono WAV path")
-    p.add_argument("--voice", default="Charon", help="Gemini prebuilt voice name (default: Iapetus)")
+    p.add_argument("--voice", default="Charon", help="Gemini prebuilt voice name (default: Charon)")
     p.add_argument("--model", default="gemini-2.5-flash-preview-tts", help="Gemini TTS model ID")
     p.add_argument("--pronunciation-map", default=str(DEFAULT_PRONUNCIATION_MAP), help="JSON map of ambiguous Persian words to verified vocalized forms")
     p.add_argument("--no-pronunciation-map", action="store_true", help="Disable pronunciation_map.json normalization")
