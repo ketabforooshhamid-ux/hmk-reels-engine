@@ -7,6 +7,7 @@ export interface CueBeat {
   emotion?: ActorEmotion;
   cardLabel?: string;
   cardBody?: string;
+  signIndex?: number | null;
 }
 
 export interface SoloEpisodeSpec {
