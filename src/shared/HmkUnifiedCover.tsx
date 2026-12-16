@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { HMK_BRAND_PALETTE } from "./brandTokens";
+import { HmkFonts } from "./HmkFonts";
 import { HMK_CHARACTER_DNA } from "./characterDNA";
 
 export interface HmkUnifiedCoverProps {
@@ -32,7 +33,7 @@ export const HmkUnifiedCover: React.FC<HmkUnifiedCoverProps> = ({
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        fontFamily: "Vazirmatn, sans-serif",
+        fontFamily: "'Vazirmatn', 'VazirmatnLocal', sans-serif",
       }}
     >
       {/* Subtle Architectural Compass Ring in center grid */}
