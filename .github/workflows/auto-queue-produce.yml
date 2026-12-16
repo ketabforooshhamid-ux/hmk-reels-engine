@@ -235,5 +235,9 @@ jobs:
         run: |
           git config user.name "hmk-auto-producer"
           git config user.email "actions@users.noreply.github.com"
+          git stash push --include-untracked -m "generated-hmk-assets"
+          git fetch origin "${GITHUB_REF_NAME}"
+          git rebase "origin/${GITHUB_REF_NAME}"
+          git stash pop
           git add content/QUEUE.json content/episodes_index.json content/episodes content/knowledge memory/EPISODES_REGISTRY.json docs/scripts
-          git diff --cached --quiet || (git commit -m "chore(queue): update planned episodes & registry state" && git push)
+          git diff --cached --quiet || (git commit -m "chore(queue): update planned episodes & registry state" && git push origin "HEAD:${GITHUB_REF_NAME}")
