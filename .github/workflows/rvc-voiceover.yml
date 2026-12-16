@@ -27,8 +27,10 @@ jobs:
 
       - name: Install ffmpeg
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg unzip
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v unzip >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg unzip
+          fi
 
       - name: Cache RVC runtime & weights
         uses: actions/cache@v4
