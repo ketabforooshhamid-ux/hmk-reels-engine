@@ -143,7 +143,7 @@ jobs:
       - name: Generate Raw TTS
         if: steps.select_ep.outputs.skip == 'false'
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI || secrets.GEMINI_API_KEY }}
           PYTHONUNBUFFERED: "1"
         run: |
           MIX_WAV="${{ steps.select_ep.outputs.mix_wav }}"
