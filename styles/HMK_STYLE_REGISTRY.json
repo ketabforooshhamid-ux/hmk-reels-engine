@@ -1,0 +1,127 @@
+{
+  "schema_version": "1.0.0",
+  "registry_status": "beta",
+  "default_style": "adamak",
+  "selection_rule": "Explicit user style name wins. If absent, agent must infer only from episode brief; if ambiguous, ask one clarification. Never blend style families.",
+  "shared_pipeline": {
+    "stages": [
+      "brief",
+      "knowledge_validation",
+      "storyboard",
+      "voiceover",
+      "motion_render",
+      "mechanical_qa",
+      "visual_qa",
+      "owner_review"
+    ],
+    "shared_services": [
+      "knowledge",
+      "storyboard_contract",
+      "voiceover_pipeline",
+      "audio_envelope",
+      "sfx_engine",
+      "qa_gate",
+      "episode_registry"
+    ],
+    "voice_policy": "Use only owner-trained/cloned voice assets approved in the repository. If the required owner voice model/assets are unavailable, stop before final render and report BLOCKED; never silently substitute a generic voice.",
+    "cost_policy": "No paid APIs, paid keys, or new paid dependencies."
+  },
+  "styles": [
+    {
+      "id": "adamak",
+      "display_name": "Adamak",
+      "aliases": [
+        "آدمک",
+        "Adamak",
+        "HMK Adamak",
+        "Adamak Beta"
+      ],
+      "status": "beta_isolated",
+      "version": "V3+V4",
+      "source": {
+        "branch": "feat/hmk-v3-plus-v4",
+        "commit": "e608578d49b3c0db5d51e286654bfec59cd2eb94",
+        "entrypoint": "src/v34/HmkStylizedActorV34.tsx"
+      },
+      "identity": "HMK's established symbolic actor, upgraded with V3/V4 hybrid modelling and warm editorial palette.",
+      "preserve": [
+        "recognizable HMK actor silhouette",
+        "existing V3.2 episodes and published assets",
+        "existing voice and narrative rules"
+      ],
+      "forbidden": [
+        "importing Bartarmotion backgrounds or character designs",
+        "rewriting legacy episode components"
+      ],
+      "activation": [
+        "adamak",
+        "آدمک"
+      ]
+    },
+    {
+      "id": "bartarmotion",
+      "display_name": "Bartarmotion",
+      "aliases": [
+        "برتر",
+        "Bartarmotion",
+        "برترموشن"
+      ],
+      "status": "beta_family_with_two_profiles",
+      "version": "V4 Beta",
+      "profiles": [
+        {
+          "id": "obsidian",
+          "display_name": "Obsidian Cinematic",
+          "aliases": [
+            "Obsidian",
+            "Obsidian Cinematic",
+            "تیره سینمایی"
+          ],
+          "source": {
+            "branch": "v4-obsidian-cinematic",
+            "commit": "f88d504da73f9aad57d2e681a7c400cf58ae7e21",
+            "entrypoint": "src/styleProfile.ts"
+          },
+          "identity": "Symbolic HMK actor in deep obsidian environment, volumetric rim lighting, glass editorial cards and semantic emotion colors."
+        },
+        {
+          "id": "studio",
+          "display_name": "V4 Studio",
+          "aliases": [
+            "V4 Studio",
+            "Studio",
+            "مینا و آرش",
+            "شخصیت انسانی"
+          ],
+          "source": {
+            "branch": "feat/hmk-v4-studio-pipeline",
+            "commit": "dfa0045a7540d42806f28f6cac4a30ed13bf1730",
+            "entrypoint": "docs/V4_ROADMAP.md"
+          },
+          "identity": "Independent two-character illustrated studio direction with environments, expressive body language and cinematic camera."
+        }
+      ],
+      "preserve": [
+        "Bartarmotion profiles remain independent from Adamak",
+        "do not replace the legacy HMK V3.2 pipeline"
+      ],
+      "forbidden": [
+        "mixing Adamak actor assets into Bartarmotion scenes without explicit design approval",
+        "silently choosing between Obsidian and V4 Studio when brief does not identify one"
+      ]
+    }
+  ],
+  "integration_gates": {
+    "current": "registry_and_routing_contract_only",
+    "required_before_render_claim": [
+      "copy or port source assets into isolated src/styles/<style-id>/ modules",
+      "resolve imports against current main",
+      "register explicit Remotion compositions",
+      "run strict build",
+      "render one representative episode per style",
+      "inspect visual frames and audio",
+      "run QA and legacy regression"
+    ],
+    "merge_policy": "No merge to main and no publishing without owner approval."
+  }
+}
