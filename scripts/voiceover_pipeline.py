@@ -167,11 +167,10 @@ def main():
 
             if not in_wav.exists():
                 sys.exit(f"ERROR: Input TTS WAV not found: {in_wav}")
-            if not model_pth.exists():
-                sys.exit(
-                    f"ERROR: HMK_v3 model not found at {model_pth}. "
-                    "Download Drive ID 15JYDWCg-K73GltOugozpHOgfhC-XuPNB first!"
-                )
+            if not model_pth.is_file() or model_pth.stat().st_size < 10_000_000:
+                sys.exit("ERROR: HMK_v3 model is missing or suspiciously small: {}".format(model_pth))
+            if not index_file.is_file() or index_file.stat().st_size < 1_000_000:
+                sys.exit("ERROR: HMK_v3 retrieval index is required and missing/invalid: {}".format(index_file))
             if not rvc_py.exists() or not (rvc_repo / "infer/cli.py").exists():
                 sys.exit(
                     f"ERROR: RVC runtime missing (python={rvc_py}, repo={rvc_repo}). "
@@ -221,8 +220,7 @@ def main():
                     "--format", "wav",
                     "--overwrite",
                 ]
-                if index_file.exists():
-                    cmd.extend(["--index", str(index_file)])
+                cmd.extend(["--index", str(index_file)])
 
                 print("+", " ".join(cmd))
                 res = subprocess.run(cmd, cwd=str(rvc_repo), env=env, text=True, capture_output=True)
@@ -230,6 +228,8 @@ def main():
                     print(res.stdout)
                     print(res.stderr, file=sys.stderr)
                     sys.exit(res.returncode)
+                if not c_out.is_file() or c_out.stat().st_size < 100_000:
+                    sys.exit("ERROR: RVC HMK_v3 did not produce a valid output file: {}".format(c_out))
 
             if len(chunk_pairs) > 1:
                 concat_txt = out_wav.with_name(f"{out_wav.stem}_rvc_concat.txt")
@@ -241,6 +241,9 @@ def main():
                     "ffmpeg", "-y", "-f", "concat", "-safe", "0",
                     "-i", str(concat_txt), "-ar", "44100", "-ac", "1", str(rvc_raw),
                 ])
+
+        if not rvc_raw.is_file() or rvc_raw.stat().st_size < 100_000:
+            sys.exit("ERROR: RVC conversion output is missing or invalid: {}".format(rvc_raw))
 
         # 3. Post-gate (-40dB) + Spectral Cleanup (85Hz-12kHz) + Master to -13 LUFS
         run([
