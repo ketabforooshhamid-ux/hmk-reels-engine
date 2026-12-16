@@ -49,6 +49,7 @@ export interface StoryEpisodeSpec {
   topicKey: string;
   companionSoloId: string;
   partNumber: number;
+  signIndex: number;
   totalParts: number;
   titleFa: string;
   compositionId: string;
