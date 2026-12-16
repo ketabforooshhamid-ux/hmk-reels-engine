@@ -13,9 +13,13 @@ on:
         default: "berk_narration_hmk_v3_rvc"
 
 jobs:
-  synthesize-rvc:
+  process-part:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        part_idx: [1, 2, 3]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -27,8 +31,7 @@ jobs:
 
       - name: Check memory & ffmpeg
         run: |
-          free -h || true
-          (sudo fallocate -l 4G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile) || true
+          (sudo fallocate -l 8G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile) || true
           free -h || true
           if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v unzip >/dev/null 2>&1; then
             sudo apt-get update -qq
@@ -77,9 +80,8 @@ jobs:
               unzip -o "${MODEL_DIR}/HMK_v3_model.zip" -d "${MODEL_DIR}"
             fi
           fi
-          ls -lh "${MODEL_DIR}"
 
-      - name: Download TTS parts & run chunked RVC HMK_v3 + Mastering
+      - name: Run RVC HMK_v3 for part ${{ matrix.part_idx }}
         env:
           HMK_MODEL_PATH: ./downloads/rvc_model/HMK_v3.pth
           HMK_INDEX_FILE: ./downloads/rvc_model/HMK_v3.index
@@ -88,42 +90,65 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out_rvc/segs out_rvc/rvc
-          ffmpeg -y -f lavfi -i anullsrc=r=44100:cl=mono -t 0.45 out_rvc/sil.wav
           IFS=',' read -ra IDS <<< "${{ inputs.drive_ids }}"
+          IDX=$((${{ matrix.part_idx }} - 1))
+          FID="$(echo "${IDS[$IDX]}" | xargs)"
+          MP3="out_rvc/part_${{ matrix.part_idx }}.mp3"
+          curl -fsSL -L "https://drive.google.com/uc?export=download&id=${FID}" -o "${MP3}"
+          ffmpeg -y -i "${MP3}" -ar 44100 -ac 1 -f segment -segment_time 25 "out_rvc/segs/p_${{ matrix.part_idx }}_%02d.wav"
           CONCAT_INPUTS=()
           N_INPUTS=0
-          IDX=0
-          for FID in "${IDS[@]}"; do
-            IDX=$((IDX+1))
-            FID="$(echo "$FID" | xargs)"
-            MP3="out_rvc/part_${IDX}.mp3"
-            curl -fsSL -L "https://drive.google.com/uc?export=download&id=${FID}" -o "${MP3}"
-            if [ $IDX -gt 1 ]; then
-              CONCAT_INPUTS+=("-i" "out_rvc/sil.wav")
-              N_INPUTS=$((N_INPUTS+1))
-            fi
-            rm -f out_rvc/segs/p${IDX}_*.wav
-            ffmpeg -y -i "${MP3}" -ar 44100 -ac 1 -f segment -segment_time 15 "out_rvc/segs/p${IDX}_%02d.wav"
-            for SEG in out_rvc/segs/p${IDX}_*.wav; do
-              BASE="$(basename "${SEG}" .wav)"
-              OUT_WAV="out_rvc/rvc/${BASE}_rvc.wav"
-              echo "=== Processing ${SEG} -> ${OUT_WAV} ==="
-              python3 scripts/voiceover_pipeline.py --input-tts "${SEG}" --output-wav "${OUT_WAV}"
-              CONCAT_INPUTS+=("-i" "${OUT_WAV}")
-              N_INPUTS=$((N_INPUTS+1))
-            done
+          for SEG in out_rvc/segs/p_${{ matrix.part_idx }}_*.wav; do
+            BASE="$(basename "${SEG}" .wav)"
+            OUT_WAV="out_rvc/rvc/${BASE}_rvc.wav"
+            echo "=== Processing ${SEG} -> ${OUT_WAV} ==="
+            python3 scripts/voiceover_pipeline.py --input-tts "${SEG}" --output-wav "${OUT_WAV}"
+            CONCAT_INPUTS+=("-i" "${OUT_WAV}")
+            N_INPUTS=$((N_INPUTS+1))
           done
-
           FC=""
           for ((i=0; i<N_INPUTS; i++)); do FC="${FC}[${i}:a]"; done
-          FC="${FC}concat=n=${N_INPUTS}:v=0:a=1,loudnorm=I=-13:TP=-1.0:LRA=9[out]"
-          ffmpeg -y "${CONCAT_INPUTS[@]}" -filter_complex "${FC}" -map "[out]" -ar 44100 -ac 1 -b:a 192k "out_rvc/${{ inputs.output_name }}.mp3"
-          ls -lh "out_rvc/${{ inputs.output_name }}.mp3"
+          FC="${FC}concat=n=${N_INPUTS}:v=0:a=1[out]"
+          ffmpeg -y "${CONCAT_INPUTS[@]}" -filter_complex "${FC}" -map "[out]" -ar 44100 -ac 1 "out_rvc/part_${{ matrix.part_idx }}_rvc.wav"
+          ls -lh "out_rvc/part_${{ matrix.part_idx }}_rvc.wav"
+
+      - name: Upload part ${{ matrix.part_idx }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: rvc-part-${{ matrix.part_idx }}
+          path: out_rvc/part_${{ matrix.part_idx }}_rvc.wav
+          retention-days: 1
+
+  merge:
+    needs: process-part
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download all RVC parts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: rvc-part-*
+          path: parts
+          merge-multiple: true
+
+      - name: Concatenate & Master Final MP3
+        run: |
+          set -euo pipefail
+          ls -lh parts
+          ffmpeg -y -f lavfi -i anullsrc=r=44100:cl=mono -t 0.45 parts/sil.wav
+          ffmpeg -y \
+            -i parts/part_1_rvc.wav \
+            -i parts/sil.wav \
+            -i parts/part_2_rvc.wav \
+            -i parts/sil.wav \
+            -i parts/part_3_rvc.wav \
+            -filter_complex "[0:a][1:a][2:a][3:a][4:a]concat=n=5:v=0:a=1,loudnorm=I=-13:TP=-1.0:LRA=9[out]" \
+            -map "[out]" -ar 44100 -ac 1 -b:a 192k "parts/${{ inputs.output_name }}.mp3"
+          ls -lh "parts/${{ inputs.output_name }}.mp3"
 
       - name: Upload RVC Voiceover Artifact
         uses: actions/upload-artifact@v4
         with:
           name: rvc-voiceover-output
-          path: |
-            out_rvc/${{ inputs.output_name }}.mp3
+          path: parts/${{ inputs.output_name }}.mp3
           retention-days: 7
