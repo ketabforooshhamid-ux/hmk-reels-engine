@@ -1,0 +1,29 @@
+name: Validate HMK Style Registry
+
+on:
+  push:
+    paths:
+      - "styles/HMK_STYLE_REGISTRY.json"
+      - "scripts/validate_style_registry.py"
+      - "docs/HMK_STYLE_ROUTING.md"
+      - ".github/workflows/validate-style-registry.yml"
+  pull_request:
+    paths:
+      - "styles/HMK_STYLE_REGISTRY.json"
+      - "scripts/validate_style_registry.py"
+      - "docs/HMK_STYLE_ROUTING.md"
+      - ".github/workflows/validate-style-registry.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate style registry
+        run: python scripts/validate_style_registry.py
