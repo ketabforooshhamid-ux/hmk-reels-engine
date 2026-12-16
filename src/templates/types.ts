@@ -13,6 +13,7 @@ export interface SoloEpisodeSpec {
   id: string;
   track: "solo";
   styleVersion?: "adamak_v3_plus_v4";
+  voiceIdentityStatus?: "OWNER_VOICE" | "TEMPORARY_VOICE" | "BLOCKED";
   topicKey: string;
   titleFa: string;
   compositionId: string;
@@ -43,6 +44,7 @@ export interface StoryEpisodeSpec {
   id: string;
   track: "story";
   styleVersion?: "bartermotion_v4";
+  voiceIdentityStatus?: "OWNER_VOICE" | "TEMPORARY_VOICE" | "BLOCKED";
   topicKey: string;
   companionSoloId: string;
   partNumber: number;
