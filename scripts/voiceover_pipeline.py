@@ -2,7 +2,7 @@
 """
 Mandatory Voiceover Pipeline for hamidhmk.ir Reels Engine (V2.8).
 Enforces: Google TTS (Iapetus) -> -38dB Pre-Gate -> RVC HMK_v3
-          -> Post-Gate (-40dB) + Highpass (85Hz) + Lowpass (12kHz) + -16 LUFS
+          -> Post-Gate (-40dB) + Highpass (85Hz) + Lowpass (12kHz) + -13 LUFS
           -> silencedetect JSON + 30fps vocal amplitude envelope JSON.
 Never use raw gTTS / edge-tts / un-converted TTS.
 """
@@ -130,10 +130,10 @@ def _compute_split_points(gated_wav: Path, target_chunk_sec: float = 18.0) -> li
 
 
 def main():
-    p = argparse.ArgumentParser(description="HMK_v3 RVC + Post-Gate/EQ/-16 LUFS Voiceover Pipeline (V2.8)")
+    p = argparse.ArgumentParser(description="HMK_v3 RVC + Post-Gate/EQ/-13 LUFS Voiceover Pipeline (V2.8)")
     p.add_argument("--input-tts", help="Path to raw Google TTS (Iapetus) WAV")
     p.add_argument("--from-rvc-raw", default="", help="Optional existing *_rvc_raw.wav to master without re-running RVC")
-    p.add_argument("--output-wav", required=True, help="Path to final mastered -16 LUFS WAV")
+    p.add_argument("--output-wav", required=True, help="Path to final mastered -13 LUFS WAV")
     p.add_argument("--rvc-repo", default=os.environ.get("HMK_RVC_REPO", "./rvc_repo"))
     p.add_argument("--rvc-python", default=os.environ.get("HMK_RVC_PYTHON", "./rvc_infer_env/bin/python"))
     p.add_argument("--model-pth", default=os.environ.get("HMK_MODEL_PTH", "./downloads/rvc_model/HMK_v3.pth"))
@@ -242,7 +242,7 @@ def main():
                     "-i", str(concat_txt), "-ar", "44100", "-ac", "1", str(rvc_raw),
                 ])
 
-        # 3. Post-gate (-40dB) + Spectral Cleanup (85Hz-12kHz) + Master to -16 LUFS
+        # 3. Post-gate (-40dB) + Spectral Cleanup (85Hz-12kHz) + Master to -13 LUFS
         run([
             "ffmpeg", "-y", "-i", str(rvc_raw),
             "-af", POST_MASTER_AF,
