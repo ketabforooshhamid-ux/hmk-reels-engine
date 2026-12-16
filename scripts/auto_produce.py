@@ -52,10 +52,11 @@ def planner_prompt(item, cast_keys):
 4) گفتار آدمک دقیقاً با «اون دروغ اینه که» شروع شود و با CTA «پیجمو فالو کن که گم نکنی» و پرسش «بزرگ‌ترین دروغی که بهت گفتن چیه؟» تمام شود تا پایان به ابتدای ویدیو لوپ شود.
 5) آدمک دقیقاً ۳ نشانه دارد و یک پرسش نجات‌بخش پایانی.
 6) برای آدمک ۱۰ تا ۱۶ cue زیرنویس کوتاه بساز. هر cue حداکثر ۱۲ کلمه باشد، به ترتیب گفتار باشد و عبارت واقعی همان متن گفتار را بازتاب دهد.
-7) مقدار emotion در cueها فقط یکی از این گزینه‌ها باشد: neutral, depressed, numb, anxious, angry, explaining, clarity. هیچ برچسب هیجانی دیگری نساز.
-8) برای حالت both یا bartermotion دقیقاً دو ویدیوی مکمل BarterMotion بساز. هر ویدیو یک موقعیت داستانی واقعی برای یکی از نشانه‌های آدمک باشد؛ ۴ تا ۸ خط دیالوگ. راوی فقط narrator است؛ کاراکترها فقط از این شناسه‌ها انتخاب شوند: {cast}.
-9) اگر mode=adamak است، stories را آرایه خالی بده. اگر mode=bartermotion است، دو story بساز و خروجی solo را هم برای ساختار JSON نگه دار اما آن ویدیو ساخته نمی‌شود.
-10) هیچ مورد علمی قطعی، تشخیص بالینی یا ادعای درمان تضمینی نساز.
+7) برای هر cue، signIndex را برابر 0 یا 1 یا 2 قرار بده اگر گفتار درباره نشانه اول/دوم/سوم است؛ برای قلاب و CTA مقدار null بگذار. هر سه نشانه باید حداقل دو cue داشته باشند و اولین cueهای هر نشانه به ترتیب 0، 1، 2 باشند.
+8) مقدار emotion در cueها فقط یکی از این گزینه‌ها باشد: neutral, depressed, numb, anxious, angry, explaining, clarity. هیچ برچسب هیجانی دیگری نساز.
+9) برای حالت both یا bartermotion دقیقاً دو ویدیوی مکمل BarterMotion بساز. هر ویدیو یک موقعیت داستانی واقعی برای یکی از نشانه‌های آدمک باشد؛ ۴ تا ۸ خط دیالوگ. راوی فقط narrator است؛ کاراکترها فقط از این شناسه‌ها انتخاب شوند: {cast}.
+10) اگر mode=adamak است، stories را آرایه خالی بده. اگر mode=bartermotion است، دو story بساز و خروجی solo را هم برای ساختار JSON نگه دار اما آن ویدیو ساخته نمی‌شود.
+11) هیچ مورد علمی قطعی، تشخیص بالینی یا ادعای درمان تضمینی نساز.
 
 ساختار:
 {{
@@ -71,7 +72,7 @@ def planner_prompt(item, cast_keys):
    {{"num":"۳","title":"عنوان نشانه سوم","detail":"شرح یک خطی"}}
   ],
   "cues":[
-   {{"text":"بخش کوتاه اول از گفتار","emotion":"anxious"}}
+   {{"text":"بخش کوتاه اول از گفتار","emotion":"anxious","signIndex":0}}
   ],
   "rescuer_question":"یک پرسش عمیق و کوتاه؟",
   "ig_caption":"کپشن Trial Reel"
@@ -206,7 +207,15 @@ def validate_plan(plan, item, cast):
 
     normalized_narration = normalize_fa(narration)
     last_position = -1
+    sign_cue_counts = {0: 0, 1: 0, 2: 0}
+    first_sign_positions = {}
     for index, cue in enumerate(cues):
+        sign_index = cue.get("signIndex")
+        if sign_index is not None:
+            if sign_index not in sign_cue_counts:
+                raise ValueError("Cue {} has invalid signIndex; only 0, 1, 2 or null are allowed.".format(index + 1))
+            sign_cue_counts[sign_index] += 1
+            first_sign_positions.setdefault(sign_index, index)
         words = str(cue.get("text", "")).split()
         normalized_cue = normalize_fa(cue.get("text", ""))
         if not words or len(words) > 12:
