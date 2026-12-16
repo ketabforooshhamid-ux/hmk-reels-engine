@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Fail-closed validation of generated episode assets before Remotion rendering."""
+import argparse
+import json
+import sys
+import wave
+from pathlib import Path
+
+
+def fail(message):
+    raise SystemExit("BLOCKED: " + message)
+
+
+def wav_info(path):
+    if not path.is_file() or path.stat().st_size < 100_000:
+        fail("Audio file missing or too small: {}".format(path))
+    with wave.open(str(path), "rb") as wav:
+        return {
+            "duration": wav.getnframes() / float(wav.getframerate()),
+            "rate": wav.getframerate(),
+            "channels": wav.getnchannels(),
+            "sample_width": wav.getsampwidth(),
+        }
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--manifest", default="content/build_manifest.json")
+    args = parser.parse_args()
+
+    root = Path(".")
+    manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
+    jobs = manifest.get("jobs", [])
+    if not jobs:
+        print("PASS: no pending jobs; nothing to validate.")
+        return
+
+    model = Path("downloads/rvc_model/HMK_v3.pth")
+    index = Path("downloads/rvc_model/HMK_v3.index")
+    runtime = Path("rvc_infer_env/bin/python")
+    rvc_cli = Path("rvc_repo/infer/cli.py")
+    for required in (model, index, runtime, rvc_cli):
+        if not required.exists() or (required.is_file() and required.stat().st_size == 0):
+            fail("Required RVC boot asset is missing: {}".format(required))
+
+    for font in ("Vazirmatn-Regular.woff2", "Vazirmatn-Bold.woff2", "Vazirmatn-ExtraBold.woff2"):
+        path = Path("public/fonts") / font
+        if not path.is_file() or path.stat().st_size < 1000:
+            fail("Required local Persian font is missing: {}".format(path))
+
+    cast = json.loads(Path("content/VOICE_CAST.json").read_text(encoding="utf-8"))["cast"]
+    narrator = cast["narrator"]
+    if narrator.get("tts_provider") != "gemini" or narrator.get("gemini_voice") != "Charon":
+        fail("Narrator source voice must be Gemini Charon.")
+    if narrator.get("use_rvc") is not True or narrator.get("rvc_model") != "HMK_v3":
+        fail("Narrator conversion must be RVC HMK_v3.")
+    for key, member in cast.items():
+        if key != "narrator" and member.get("use_rvc") is not False:
+            fail("Story character {} must use native Gemini voice, not RVC.".format(key))
+
+    solo_template = Path("src/templates/SoloV34Template.tsx").read_text(encoding="utf-8")
+    if "HmkActorRigV2" not in solo_template or "HmkStageV34" not in solo_template:
+        fail("Adamak V3+V4 must combine the original V3 actor rig with V4 Studio stage.")
+    if "HmkStylizedActorV34" in solo_template:
+        fail("Adamak must not substitute the V4 illustrated actor for the V3 silhouette.")
+    if "HMK_V2_FONT_CSS" not in solo_template:
+        fail("Adamak template does not load the local Persian font.")
+    story_template = Path("src/templates/StoryV4Template.tsx").read_text(encoding="utf-8")
+    if "HMK_V2_FONT_CSS" not in story_template:
+        fail("BarterMotion template does not load the local Persian font.")
+
+    seen_ids = set()
+    for job in jobs:
+        episode_id = job.get("id", "")
+        if not episode_id or episode_id in seen_ids:
+            fail("Missing or duplicate job id: {}".format(episode_id))
+        seen_ids.add(episode_id)
+        if job.get("trial_reel") is not True:
+            fail("{} is not explicitly marked Trial Reel only.".format(episode_id))
+        spec_path = Path("content/episodes/{}.json".format(episode_id))
+        if not spec_path.is_file():
+            fail("Generated episode spec is missing: {}".format(spec_path))
+        spec = json.loads(spec_path.read_text(encoding="utf-8"))
+        audio_path = Path(job.get("audio_file", ""))
+        if not audio_path.is_file():
+            fail("Manifest audio file is missing: {}".format(audio_path))
+        info = wav_info(audio_path)
+        if info["rate"] != 44100 or info["channels"] != 1 or info["sample_width"] != 2:
+            fail("{} audio must be 44.1kHz mono PCM16; got {}.".format(episode_id, info))
+        if abs(info["duration"] - float(spec.get("durationSec", 0))) > 0.15:
+            fail("{} spec/audio duration mismatch: {} vs {}".format(episode_id, spec.get("durationSec"), info["duration"]))
+
+        track = job.get("track")
+        if track == "adamak_v3_plus_v4":
+            if spec.get("track") != "solo" or len(spec.get("signs", [])) != 3:
+                fail("{} must be one Solo Adamak episode with exactly three signs.".format(episode_id))
+            cues = spec.get("cues", [])
+            if not 10 <= len(cues) <= 16:
+                fail("{} must have 10-16 caption cues.".format(episode_id))
+            previous_end = 0.0
+            for cue in cues:
+                start = float(cue.get("startSec", -1))
+                end = float(cue.get("endSec", -1))
+                if start < previous_end - 0.02 or end <= start or not str(cue.get("text", "")).strip():
+                    fail("{} has invalid or overlapping caption timing.".format(episode_id))
+                previous_end = end
+            tts_text = Path("docs/scripts/{}_tts.txt".format(episode_id))
+            if not tts_text.is_file():
+                fail("{} narrator script is missing.".format(episode_id))
+            script = tts_text.read_text(encoding="utf-8").strip()
+            if not script.startswith("اون دروغ اینه که") or "پیجمو فالو کن که گم نکنی" not in script or "بزرگ‌ترین دروغی که بهت گفتن چیه؟" not in script:
+                fail("{} does not satisfy the opening/closing narrative loop.".format(episode_id))
+            if spec.get("lines") or spec.get("speakers"):
+                fail("{} Solo Adamak must not contain multi-speaker dialogue.".format(episode_id))
+        elif track == "bartermotion_v4":
+            if spec.get("track") != "story":
+                fail("{} must be a BarterMotion story episode.".format(episode_id))
+            lines = spec.get("lines", [])
+            if not 4 <= len(lines) <= 8:
+                fail("{} must have 4-8 dialogue lines.".format(episode_id))
+            if not any(line.get("speaker") == "narrator" for line in lines):
+                fail("{} is missing the narrator.".format(episode_id))
+            if not any(line.get("speaker") != "narrator" for line in lines):
+                fail("{} is missing an acting character.".format(episode_id))
+        else:
+            fail("Unknown production track {}.".format(track))
+
+    expected = sum(1 for job in jobs if job.get("track") == "adamak_v3_plus_v4")
+    story_count = sum(1 for job in jobs if job.get("track") == "bartermotion_v4")
+    if story_count not in (0, 2) or expected not in (0, 1):
+        fail("A queue item must produce either Adamak only, two BarterMotion videos, or one plus two.")
+    print("PASS: {} assets validated ({} Adamak, {} BarterMotion); RVC/voice/font/style/loop/audio gates passed.".format(
+        len(jobs), expected, story_count
+    ))
+
+
+if __name__ == "__main__":
+    main()
