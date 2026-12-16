@@ -47,8 +47,8 @@ for (const file of files) {
     if (url.hostname !== "doi.org" && url.hostname !== "www.doi.org") {
       throw new Error("BLOCKED: research source must resolve through DOI for independent verification: " + source.url);
     }
-    const doi = decodeURIComponent(url.pathname.replace(/^\\//, ""));
-    if (!/^10\\.\\d{4,9}\\/[^\\s]+$/.test(doi) || /example|xxxx|placeholder/i.test(doi)) {
+    const doi = decodeURIComponent(url.pathname.replace(/^\//, ""));
+    if (!/^10\.\d{4,9}\/[^\s]+$/.test(doi) || /example|xxxx|placeholder/i.test(doi)) {
       throw new Error("BLOCKED: invalid or placeholder DOI: " + doi);
     }
     const response = await fetch("https://api.crossref.org/works/" + encodeURIComponent(doi), {
@@ -66,7 +66,7 @@ for (const file of files) {
     }
     const title = (metadata.title || [""])[0].toLowerCase().replace(/[^a-z0-9 ]/g, " ");
     const citation = String(source.citation || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ");
-    const titleTokens = title.split(/\\s+/).filter((token) => token.length > 3);
+    const titleTokens = title.split(/\s+/).filter((token) => token.length > 3);
     const matched = titleTokens.filter((token) => citation.includes(token)).length;
     if (titleTokens.length && matched / titleTokens.length < 0.5) {
       throw new Error("BLOCKED: supplied citation title does not match Crossref metadata for DOI " + doi);
