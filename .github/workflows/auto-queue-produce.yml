@@ -95,7 +95,10 @@ jobs:
 
           out_dir = Path("artifacts/file_generation/ttl=63d/output")
           out_dir.mkdir(parents=True, exist_ok=True)
-          should_pub = os.environ.get("SHOULD_PUBLISH", "true").lower() == "true"
+          has_ig_creds = bool(os.environ.get("IG_USER_ID", "").strip() and os.environ.get("IG_ACCESS_TOKEN", "").strip())
+          should_pub = (os.environ.get("SHOULD_PUBLISH", "true").lower() == "true") and has_ig_creds
+          if os.environ.get("SHOULD_PUBLISH", "true").lower() == "true" and not has_ig_creds:
+              print("SKIP_IG_PUBLISH: IG_USER_ID / IG_ACCESS_TOKEN not set in Actions Secrets; rendered MP4s will be uploaded as artifact.")
 
           for job in jobs:
               jid = job["id"]
@@ -126,6 +129,16 @@ jobs:
                       "--trial"
                   ], check=True)
           PY
+
+      - name: Upload Planned Reels Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: queue-reels-${{ github.run_id }}
+          path: |
+            artifacts/file_generation/ttl=63d/output/*_ig.mp4
+            content/build_manifest.json
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Commit Queue & Registry State
         run: |
