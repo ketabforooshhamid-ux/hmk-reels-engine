@@ -3,18 +3,10 @@ name: RVC Voiceover (Google TTS + HMK_v3)
 on:
   workflow_dispatch:
     inputs:
-      text_file:
-        description: "Path to UTF-8 text file in repo"
+      drive_ids:
+        description: "Comma-separated Google Drive file IDs for TTS audio parts"
         required: true
-        default: "docs/scripts/berk_parenting_narration_tts.txt"
-      voice:
-        description: "Gemini TTS voice name"
-        required: false
-        default: "Charon"
-      tempo:
-        description: "Playback tempo multiplier"
-        required: false
-        default: "1.05"
+        default: "18Y89TNigI0QK3KqT782vUQ6zqBZfD5B8,1JTY2in3dsTrUu__9h0vw2O8QczRcQyU1,1eiupR7R88HHZnrJZKgOLHeYY_k01Jni_"
       output_name:
         description: "Base output filename"
         required: false
@@ -82,63 +74,31 @@ jobs:
           fi
           ls -lh "${MODEL_DIR}"
 
-      - name: Generate chunked Google TTS WAVs and concat
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI || secrets.GEMINI_API_KEY }}
+      - name: Download & concat TTS parts
         run: |
-          python3 - << 'PY'
-          import os, subprocess, sys
-          from pathlib import Path
-
-          text_file = Path("${{ inputs.text_file }}")
-          if not text_file.exists():
-              sys.exit(f"ERROR: {text_file} not found")
-
-          paras = [p.strip() for p in text_file.read_text(encoding="utf-8").split("\n\n") if p.strip()]
-          chunks = []
-          cur = []
-          cur_words = 0
-          for p in paras:
-              w = len(p.split())
-              if cur and cur_words + w > 380:
-                  chunks.append("\n\n".join(cur))
-                  cur = [p]
-                  cur_words = w
-              else:
-                  cur.append(p)
-                  cur_words += w
-          if cur:
-              chunks.append("\n\n".join(cur))
-
-          work = Path("out_rvc")
-          work.mkdir(exist_ok=True)
-          sil = work / "sil.wav"
-          subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "0.45", str(sil)], check=True)
-
-          inputs = []
-          for idx, ch in enumerate(chunks, 1):
-              txt_p = work / f"chunk_{idx}.txt"
-              wav_p = work / f"chunk_{idx}.wav"
-              txt_p.write_text(ch, encoding="utf-8")
-              print(f"=== TTS chunk {idx}/{len(chunks)} ({len(ch.split())} words) ===")
-              subprocess.run([
-                  "python3", "scripts/tts_gemini.py",
-                  "--text-file", str(txt_p),
-                  "--voice", "${{ inputs.voice }}",
-                  "--tempo", "${{ inputs.tempo }}",
-                  "--output-wav", str(wav_p),
-              ], check=True)
-              if idx > 1:
-                  inputs.append(str(sil))
-              inputs.append(str(wav_p))
-
-          cmd = ["ffmpeg", "-y"]
-          for inp in inputs:
-              cmd.extend(["-i", inp])
-          fc = "".join(f"[{i}:a]" for i in range(len(inputs))) + f"concat=n={len(inputs)}:v=0:a=1[out]"
-          cmd.extend(["-filter_complex", fc, "-map", "[out]", "-ar", "44100", "-ac", "1", str(work / "tts_raw.wav")])
-          subprocess.run(cmd, check=True)
-          PY
+          set -euo pipefail
+          mkdir -p out_rvc
+          ffmpeg -y -f lavfi -i anullsrc=r=44100:cl=mono -t 0.45 out_rvc/sil.wav
+          IFS=',' read -ra IDS <<< "${{ inputs.drive_ids }}"
+          INPUTS=()
+          IDX=0
+          for FID in "${IDS[@]}"; do
+            IDX=$((IDX+1))
+            FID="$(echo "$FID" | xargs)"
+            MP3="out_rvc/part_${IDX}.mp3"
+            curl -fsSL -L "https://drive.google.com/uc?export=download&id=${FID}" -o "${MP3}"
+            file "${MP3}"
+            if [ $IDX -gt 1 ]; then
+              INPUTS+=("-i" "out_rvc/sil.wav")
+            fi
+            INPUTS+=("-i" "${MP3}")
+          done
+          N=$((IDX * 2 - 1))
+          FC=""
+          for ((i=0; i<N; i++)); do FC="${FC}[${i}:a]"; done
+          FC="${FC}concat=n=${N}:v=0:a=1[out]"
+          ffmpeg -y "${INPUTS[@]}" -filter_complex "${FC}" -map "[out]" -ar 44100 -ac 1 out_rvc/tts_raw.wav
+          ls -lh out_rvc/tts_raw.wav
 
       - name: Run RVC HMK_v3 + Mastering
         env:
@@ -157,5 +117,4 @@ jobs:
           name: rvc-voiceover-output
           path: |
             out_rvc/${{ inputs.output_name }}.mp3
-            out_rvc/${{ inputs.output_name }}.wav
           retention-days: 7
