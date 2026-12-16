@@ -1,0 +1,58 @@
+import { ActorEmotion } from "../HmkActorRigV2";
+
+export interface CueBeat {
+  startSec: number;
+  endSec: number;
+  text: string;
+  emotion?: ActorEmotion;
+  cardLabel?: string;
+  cardBody?: string;
+}
+
+export interface SoloEpisodeSpec {
+  id: string;
+  track: "solo";
+  topicKey: string;
+  titleFa: string;
+  compositionId: string;
+  audioFile: string;
+  durationSec: number;
+  fps?: number;
+  hookHeadline: string;
+  signs: Array<{ num: string; title: string; detail: string }>;
+  rescuerQuestion: string;
+  ctaKeyword: string;
+  cues: CueBeat[];
+  audioEnvelope?: number[];
+}
+
+export interface StoryDialogueLine {
+  index?: number;
+  speaker: string;
+  display_fa?: string;
+  emotion?: ActorEmotion;
+  text: string;
+  startSec: number;
+  endSec: number;
+  startFrame: number;
+  endFrame: number;
+}
+
+export interface StoryEpisodeSpec {
+  id: string;
+  track: "story";
+  topicKey: string;
+  companionSoloId: string;
+  partNumber: number;
+  totalParts: number;
+  titleFa: string;
+  compositionId: string;
+  audioFile: string;
+  durationSec: number;
+  fps?: number;
+  sceneSettingFa: string;
+  bridgeBackFa: string;
+  ctaKeyword: string;
+  lines: StoryDialogueLine[];
+  audioEnvelope?: number[];
+}
