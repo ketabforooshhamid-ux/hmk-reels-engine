@@ -5,10 +5,12 @@ HMK V4 Multi-Track Audio Pipeline
 - Never substitutes Owner Narration with raw, unconverted generic TTS.
 - Uses verified Gemini TTS models (gemini-2.5-flash-preview-tts / gemini-3.8-flash-tts) & prebuilt voices.
 - Narrator RVC path: Gemini TTS Iapetus (unvocalized Tehrani Persian, NO diacritics) -> -38dB Pre-Gate -> RVC HMK_v3 (rmvpe) -> Studio EQ & -12.5 LUFS Mastering.
+- Optional --lock-timeline mode: trims per-line silence, packs lines sequentially, runs ffmpeg silencedetect on final mix, writes 30fps audio_envelope.json, and locks config.ts.
 """
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import wave
@@ -57,6 +59,110 @@ def read_wav_mono(path: Path) -> np.ndarray:
     return data
 
 
+def trim_silence_wav(in_wav: Path, out_wav: Path) -> np.ndarray:
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-y",
+            "-i",
+            str(in_wav),
+            "-af",
+            "silenceremove=start_periods=1:start_duration=0.04:start_threshold=-38dB,areverse,silenceremove=start_periods=1:start_duration=0.04:start_threshold=-38dB,areverse",
+            "-ar",
+            str(SR),
+            "-ac",
+            "1",
+            str(out_wav),
+        ],
+        check=True,
+        capture_output=True,
+    )
+    trimmed = read_wav_mono(out_wav)
+    if len(trimmed) < int(0.2 * SR):
+        return read_wav_mono(in_wav)
+    return trimmed
+
+
+def extract_30fps_envelope(samples: np.ndarray, fps: int = 30) -> list[float]:
+    samples_per_frame = SR / fps
+    total_frames = int(round(len(samples) / samples_per_frame))
+    rms_values: list[float] = []
+    for vf in range(total_frames):
+        s_idx = int(vf * samples_per_frame)
+        e_idx = min(len(samples), int((vf + 1) * samples_per_frame))
+        if e_idx <= s_idx:
+            rms_values.append(0.0)
+            continue
+        seg = samples[s_idx:e_idx]
+        rms = float(np.sqrt(np.mean(seg * seg)))
+        rms_values.append(rms)
+    peak = max(rms_values) if rms_values else 1.0
+    if peak < 1e-6:
+        peak = 1.0
+    return [round(min(1.0, (v / peak) ** 0.75), 3) for v in rms_values]
+
+
+def run_silencedetect(wav_path: Path) -> list[dict[str, float]]:
+    res = subprocess.run(
+        [
+            "ffmpeg",
+            "-i",
+            str(wav_path),
+            "-af",
+            "silencedetect=noise=-36dB:d=0.25",
+            "-f",
+            "null",
+            "-",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    events: list[dict[str, float]] = []
+    cur_start: float | None = None
+    for line in res.stderr.splitlines():
+        m_start = re.search(r"silence_start:\s*([0-9.]+)", line)
+        if m_start:
+            cur_start = float(m_start.group(1))
+        m_end = re.search(r"silence_end:\s*([0-9.]+)\s*\|\s*silence_duration:\s*([0-9.]+)", line)
+        if m_end:
+            events.append({
+                "silence_start": cur_start if cur_start is not None else 0.0,
+                "silence_end": float(m_end.group(1)),
+                "silence_duration": float(m_end.group(2)),
+            })
+            cur_start = None
+    return events
+
+
+def lock_config_ts(
+    config_path: Path,
+    total_frames: int,
+    scene_bounds: list[tuple[int, int]],
+    line_timings: list[dict],
+) -> None:
+    src = config_path.read_text(encoding="utf-8")
+    src = re.sub(
+        r"(export const V4_EP\d+_TOTAL_FRAMES\s*=\s*)\d+;",
+        rf"\g<1>{total_frames};",
+        src,
+    )
+    for idx, (sf, ef) in enumerate(scene_bounds):
+        pattern = re.compile(
+            rf"(index:\s*{idx}\b.*?startFrame:\s*)\d+(,\s*endFrame:\s*)\d+",
+            re.DOTALL,
+        )
+        src = pattern.sub(rf"\g<1>{sf}\g<2>{ef}", src, count=1)
+    for lt in line_timings:
+        lid = re.escape(lt["id"])
+        pattern = re.compile(
+            rf'(id:\s*"{lid}".*?startSec:\s*)[0-9.]+(,\s*endSec:\s*)[0-9.]+',
+            re.DOTALL,
+        )
+        src = pattern.sub(rf"\g<1>{lt['start_sec']}\g<2>{lt['end_sec']}", src, count=1)
+    config_path.write_text(src, encoding="utf-8")
+
+
 def synth_warm_studio_bed(duration_sec: float, transitions: list[float]) -> np.ndarray:
     n = int(duration_sec * SR)
     t = np.arange(n, dtype=np.float32) / SR
@@ -81,8 +187,9 @@ def synth_warm_studio_bed(duration_sec: float, transitions: list[float]) -> np.n
             bed[idx : idx + chime_len] += chime
 
     fade = int(0.6 * SR)
-    bed[:fade] *= np.linspace(0.0, 1.0, fade, dtype=np.float32)
-    bed[-fade:] *= np.linspace(1.0, 0.0, fade, dtype=np.float32)
+    if n > 2 * fade:
+        bed[:fade] *= np.linspace(0.0, 1.0, fade, dtype=np.float32)
+        bed[-fade:] *= np.linspace(1.0, 0.0, fade, dtype=np.float32)
     return bed.astype(np.float32)
 
 
@@ -173,119 +280,104 @@ def main() -> None:
     p.add_argument("--rvc-python", default="./rvc_infer_env/bin/python", help="Path to RVC Python binary")
     p.add_argument("--rvc-model-dir", default="./downloads/rvc_model", help="Directory containing HMK_v3.pth & .index")
     p.add_argument("--narrator-atempo", type=float, default=1.04, help="Fluidity tempo factor for RVC narrator")
+    p.add_argument("--lock-timeline", action="store_true", help="Pack lines sequentially and lock config.ts + audio_envelope.json")
+    p.add_argument("--config-ts", default="", help="Path to episode config.ts to lock")
+    p.add_argument("--envelope-out", default="", help="Path to write 30fps audio_envelope.json")
     args = p.parse_args()
 
-    manifest = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
+    manifest_path = Path(args.manifest).resolve()
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     out_dir = Path(args.out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
     ep_id = manifest["episode_id"]
     dur = float(manifest["duration_sec"])
-    n_samples = int(dur * SR)
-
-    report = {
-        "episode_id": ep_id,
-        "duration_sec": dur,
-        "tracks": {},
-        "blockers": [],
-    }
-
     gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
     tts_script = Path(__file__).with_name("tts_gemini.py")
 
-    # 1. Track 1: Owner Narration OR Mandatory HMK_v3 RVC Cloned Narration (NEVER raw generic TTS)
-    owner_wav = args.owner_narration or manifest.get("narrator", {}).get("required_file", "")
-    narr_path = out_dir / f"{ep_id}_track_01_narration.wav"
     rvc_repo = Path(args.rvc_repo).resolve()
     rvc_python = Path(args.rvc_python).resolve()
     rvc_model_dir = Path(args.rvc_model_dir).resolve()
     model_pth = rvc_model_dir / "HMK_v3.pth"
     model_index = rvc_model_dir / "HMK_v3.index"
 
-    if args.narrator_mode != "rvc" and owner_wav and Path(owner_wav).exists():
-        narr_samples = read_wav_mono(Path(owner_wav))
-        padded = np.zeros(n_samples, dtype=np.float32)
-        copy_n = min(n_samples, len(narr_samples))
-        padded[:copy_n] = narr_samples[:copy_n]
-        write_wav_mono(narr_path, padded)
-        report["tracks"]["narration"] = {"path": str(narr_path), "status": "READY_OWNER_RECORDING"}
-    else:
-        narr_lines = [l for l in manifest["dialogue_lines"] if l["speaker_id"] == "narrator"]
-        if gemini_key and model_pth.exists() and (rvc_repo / "infer" / "cli.py").exists() and rvc_python.exists():
-            narr_buf = np.zeros(n_samples, dtype=np.float32)
-            narr_cfg = manifest.get("narrator", {})
-            narr_model = narr_cfg.get("gemini_model", "gemini-2.5-flash-preview-tts")
-            narr_voice = narr_cfg.get("gemini_voice", "Iapetus")
-            narr_style = narr_cfg.get(
-                "style_prompt",
-                "با لحن صمیمی، گرم، مطمئن و ریتم طبیعی تهرانی روایت کن:",
-            )
-            for line in narr_lines:
-                raw_wav = out_dir / f"tmp_{line['id']}_raw.wav"
-                rvc_out = out_dir / f"tmp_{line['id']}_hmk_v3.wav"
-                subprocess.run(
-                    [
-                        sys.executable,
-                        str(tts_script),
-                        "--text",
-                        line["text_fa"],
-                        "--output-wav",
-                        str(raw_wav),
-                        "--voice",
-                        narr_voice,
-                        "--model",
-                        narr_model,
-                        "--style-prompt",
-                        narr_style,
-                    ],
-                    check=True,
-                )
-                convert_line_to_hmk_rvc(
-                    raw_tts_wav=raw_wav,
-                    out_wav=rvc_out,
-                    rvc_repo=rvc_repo,
-                    rvc_python=rvc_python,
-                    model_pth=model_pth,
-                    model_index=model_index,
-                    atempo=args.narrator_atempo,
-                )
-                lsamp = read_wav_mono(rvc_out)
-                s_idx = int(float(line["start_sec"]) * SR)
-                e_idx = min(n_samples, s_idx + len(lsamp))
-                narr_buf[s_idx:e_idx] += lsamp[: e_idx - s_idx]
-                raw_wav.unlink(missing_ok=True)
-                rvc_out.unlink(missing_ok=True)
-            write_wav_mono(narr_path, narr_buf)
-            report["tracks"]["narration"] = {
-                "path": str(narr_path),
-                "status": f"READY_RVC_HMK_V3 ({narr_model}:{narr_voice} -> HMK_v3)",
-            }
-        else:
-            write_wav_mono(narr_path, np.zeros(n_samples, dtype=np.float32))
-            report["tracks"]["narration"] = {
-                "path": str(narr_path),
-                "status": "PENDING_RVC_BOOTSTRAP_OR_OWNER_RECORDING",
-            }
-            report["blockers"].append(
-                "Owner narration not found and RVC HMK_v3 / GEMINI_API_KEY not bootstrapped; run scripts/bootstrap_rvc.sh. Raw TTS substitution is forbidden."
-            )
-
-    # 2. Track 2+: Separate Character Dialogue Tracks via Gemini TTS
-    char_tracks: dict[str, np.ndarray] = {
-        cid: np.zeros(n_samples, dtype=np.float32) for cid in manifest["characters"]
+    report: dict = {
+        "episode_id": ep_id,
+        "duration_sec": dur,
+        "tracks": {},
+        "blockers": [],
     }
+
+    owner_wav = args.owner_narration or manifest.get("narrator", {}).get("required_file", "")
+    narr_path = out_dir / f"{ep_id}_track_01_narration.wav"
+
+    line_samples: dict[str, np.ndarray] = {}
+    rvc_ready = bool(gemini_key and model_pth.exists() and (rvc_repo / "infer" / "cli.py").exists() and rvc_python.exists())
+
+    if args.narrator_mode != "rvc" and owner_wav and Path(owner_wav).exists():
+        narr_mode_used = "owner"
+    elif rvc_ready:
+        narr_mode_used = "rvc"
+        narr_cfg = manifest.get("narrator", {})
+        narr_model = narr_cfg.get("gemini_model", "gemini-2.5-flash-preview-tts")
+        narr_voice = narr_cfg.get("gemini_voice", "Iapetus")
+        narr_style = narr_cfg.get(
+            "style_prompt",
+            "با لحن صمیمی، گرم، مطمئن و ریتم طبیعی تهرانی روایت کن:",
+        )
+        for line in manifest["dialogue_lines"]:
+            if line["speaker_id"] != "narrator":
+                continue
+            raw_wav = out_dir / f"tmp_{line['id']}_raw.wav"
+            rvc_out = out_dir / f"tmp_{line['id']}_hmk_v3.wav"
+            trm_wav = out_dir / f"tmp_{line['id']}_trm.wav"
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(tts_script),
+                    "--text",
+                    line["text_fa"],
+                    "--output-wav",
+                    str(raw_wav),
+                    "--voice",
+                    narr_voice,
+                    "--model",
+                    narr_model,
+                    "--style-prompt",
+                    narr_style,
+                ],
+                check=True,
+            )
+            convert_line_to_hmk_rvc(
+                raw_tts_wav=raw_wav,
+                out_wav=rvc_out,
+                rvc_repo=rvc_repo,
+                rvc_python=rvc_python,
+                model_pth=model_pth,
+                model_index=model_index,
+                atempo=args.narrator_atempo,
+            )
+            line_samples[line["id"]] = trim_silence_wav(rvc_out, trm_wav) if args.lock_timeline else read_wav_mono(rvc_out)
+            raw_wav.unlink(missing_ok=True)
+            rvc_out.unlink(missing_ok=True)
+            trm_wav.unlink(missing_ok=True)
+    else:
+        narr_mode_used = "pending"
+        report["blockers"].append(
+            "Owner narration not found and RVC HMK_v3 / GEMINI_API_KEY not bootstrapped; run scripts/bootstrap_rvc.sh. Raw TTS substitution is forbidden."
+        )
 
     if not gemini_key:
         report["blockers"].append(
             "GEMINI_API_KEY not set in environment; character dialogue stems emitted as silent placeholders."
         )
-
-    for idx, (cid, ccfg) in enumerate(manifest["characters"].items(), start=2):
-        c_path = out_dir / f"{ep_id}_track_{idx:02d}_char_{cid}.wav"
-        lines = [l for l in manifest["dialogue_lines"] if l["speaker_id"] == cid]
-        if gemini_key:
-            for line in lines:
+    else:
+        for cid, ccfg in manifest["characters"].items():
+            for line in manifest["dialogue_lines"]:
+                if line["speaker_id"] != cid:
+                    continue
                 line_wav = out_dir / f"tmp_{line['id']}.wav"
+                trm_wav = out_dir / f"tmp_{line['id']}_trm.wav"
                 subprocess.run(
                     [
                         sys.executable,
@@ -303,15 +395,83 @@ def main() -> None:
                     ],
                     check=True,
                 )
-                lsamp = read_wav_mono(line_wav)
+                line_samples[line["id"]] = trim_silence_wav(line_wav, trm_wav) if args.lock_timeline else read_wav_mono(line_wav)
+                line_wav.unlink(missing_ok=True)
+                trm_wav.unlink(missing_ok=True)
+
+    if args.lock_timeline and line_samples:
+        cursor = 0.45
+        prev_scene = manifest["dialogue_lines"][0].get("scene_index", 0)
+        transitions: list[float] = []
+
+        for line in manifest["dialogue_lines"]:
+            sc_idx = line.get("scene_index", 0)
+            if sc_idx != prev_scene:
+                cursor += 0.22
+                transitions.append(round(cursor - 0.12, 2))
+                prev_scene = sc_idx
+            samp = line_samples.get(line["id"])
+            line_dur = len(samp) / SR if samp is not None else (float(line["end_sec"]) - float(line["start_sec"]))
+            line["start_sec"] = round(cursor, 2)
+            line["end_sec"] = round(cursor + line_dur, 2)
+            cursor = line["end_sec"] + 0.36
+
+        dur = round(cursor + 0.65, 2)
+        manifest["duration_sec"] = dur
+        if transitions:
+            manifest["scene_transitions_sec"] = transitions
+        manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+        report["duration_sec"] = dur
+
+    n_samples = int(dur * SR)
+
+    if narr_mode_used == "owner":
+        narr_samples = read_wav_mono(Path(owner_wav))
+        padded = np.zeros(n_samples, dtype=np.float32)
+        copy_n = min(n_samples, len(narr_samples))
+        padded[:copy_n] = narr_samples[:copy_n]
+        write_wav_mono(narr_path, padded)
+        report["tracks"]["narration"] = {"path": str(narr_path), "status": "READY_OWNER_RECORDING"}
+    elif narr_mode_used == "rvc":
+        narr_buf = np.zeros(n_samples, dtype=np.float32)
+        for line in manifest["dialogue_lines"]:
+            if line["speaker_id"] != "narrator":
+                continue
+            lsamp = line_samples[line["id"]]
+            s_idx = int(float(line["start_sec"]) * SR)
+            e_idx = min(n_samples, s_idx + len(lsamp))
+            if e_idx > s_idx:
+                narr_buf[s_idx:e_idx] += lsamp[: e_idx - s_idx]
+        write_wav_mono(narr_path, narr_buf)
+        narr_cfg = manifest.get("narrator", {})
+        report["tracks"]["narration"] = {
+            "path": str(narr_path),
+            "status": f"READY_RVC_HMK_V3 ({narr_cfg.get('gemini_model')}:{narr_cfg.get('gemini_voice')} -> HMK_v3)",
+        }
+    else:
+        write_wav_mono(narr_path, np.zeros(n_samples, dtype=np.float32))
+        report["tracks"]["narration"] = {
+            "path": str(narr_path),
+            "status": "PENDING_RVC_BOOTSTRAP_OR_OWNER_RECORDING",
+        }
+
+    char_tracks: dict[str, np.ndarray] = {
+        cid: np.zeros(n_samples, dtype=np.float32) for cid in manifest["characters"]
+    }
+    for idx, (cid, ccfg) in enumerate(manifest["characters"].items(), start=2):
+        c_path = out_dir / f"{ep_id}_track_{idx:02d}_char_{cid}.wav"
+        if gemini_key:
+            for line in manifest["dialogue_lines"]:
+                if line["speaker_id"] != cid:
+                    continue
+                lsamp = line_samples[line["id"]]
                 s_idx = int(float(line["start_sec"]) * SR)
                 e_idx = min(n_samples, s_idx + len(lsamp))
-                char_tracks[cid][s_idx:e_idx] += lsamp[: e_idx - s_idx]
-                line_wav.unlink(missing_ok=True)
+                if e_idx > s_idx:
+                    char_tracks[cid][s_idx:e_idx] += lsamp[: e_idx - s_idx]
             status = f"READY_GEMINI_TTS ({ccfg['gemini_model']}:{ccfg['gemini_voice']})"
         else:
             status = f"PENDING_GEMINI_API_KEY ({ccfg['gemini_model']}:{ccfg['gemini_voice']})"
-
         write_wav_mono(c_path, char_tracks[cid])
         report["tracks"][f"char_{cid}"] = {
             "path": str(c_path),
@@ -320,13 +480,11 @@ def main() -> None:
             "status": status,
         }
 
-    # 3. Track N: Warm Studio Bed & Transition Foley
     bed_samples = synth_warm_studio_bed(dur, manifest.get("scene_transitions_sec", []))
     bed_path = out_dir / f"{ep_id}_track_99_sfx_bed.wav"
     write_wav_mono(bed_path, bed_samples)
     report["tracks"]["sfx_bed"] = {"path": str(bed_path), "status": "READY_PROCEDURAL_BED"}
 
-    # 4. Final Mix (-12.5 LUFS loudnorm)
     mix_raw = out_dir / f"{ep_id}_mix_raw.wav"
     mix_final = out_dir / f"{ep_id}_mix.wav"
     mixed = read_wav_mono(narr_path) + bed_samples
@@ -353,6 +511,28 @@ def main() -> None:
     )
     mix_raw.unlink(missing_ok=True)
     report["final_mix"] = str(mix_final)
+
+    if args.lock_timeline and line_samples:
+        report["silencedetect"] = run_silencedetect(mix_final)
+        if args.envelope_out:
+            speech_only = read_wav_mono(narr_path)
+            for cid in char_tracks:
+                speech_only += char_tracks[cid]
+            env = extract_30fps_envelope(speech_only, fps=30)
+            env_path = Path(args.envelope_out).resolve()
+            env_path.write_text(
+                json.dumps({"fps": 30, "totalFrames": len(env), "envelope": env}),
+                encoding="utf-8",
+            )
+            report["envelope_out"] = str(env_path)
+        if args.config_ts:
+            total_frames = int(round(dur * 30))
+            trans = manifest.get("scene_transitions_sec", [])
+            scene_starts = [0] + [int(round(t * 30)) for t in trans]
+            scene_ends = [int(round(t * 30)) for t in trans] + [total_frames]
+            bounds = list(zip(scene_starts, scene_ends))
+            lock_config_ts(Path(args.config_ts).resolve(), total_frames, bounds, manifest["dialogue_lines"])
+            report["config_ts_locked"] = args.config_ts
 
     report_path = out_dir / f"{ep_id}_audio_report.json"
     report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
