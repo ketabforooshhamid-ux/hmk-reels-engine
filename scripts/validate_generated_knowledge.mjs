@@ -39,6 +39,45 @@ for (const file of files) {
   if (!result.valid) {
     throw new Error("BLOCKED: scientific knowledge invalid in " + file + ":\n" + result.errors.join("\n"));
   }
+  if (!Array.isArray(knowledge.sources) || knowledge.sources.length < 2) {
+    throw new Error("BLOCKED: at least two research sources are required in " + file);
+  }
+  for (const source of knowledge.sources) {
+    const url = new URL(source.url);
+    if (url.hostname !== "doi.org" && url.hostname !== "www.doi.org") {
+      throw new Error("BLOCKED: research source must resolve through DOI for independent verification: " + source.url);
+    }
+    const doi = decodeURIComponent(url.pathname.replace(/^\\//, ""));
+    if (!/^10\\.\\d{4,9}\\/[^\\s]+$/.test(doi) || /example|xxxx|placeholder/i.test(doi)) {
+      throw new Error("BLOCKED: invalid or placeholder DOI: " + doi);
+    }
+    const response = await fetch("https://api.crossref.org/works/" + encodeURIComponent(doi), {
+      headers: { "User-Agent": "HMK-Reels-Engine/1.0 (scientific-reference-verification)" },
+    });
+    if (!response.ok) throw new Error("BLOCKED: Crossref could not resolve DOI " + doi + " (HTTP " + response.status + ").");
+    const metadata = (await response.json()).message;
+    const years = [
+      ...(metadata["published-print"]?.["date-parts"] || []),
+      ...(metadata["published-online"]?.["date-parts"] || []),
+      ...(metadata.created?.["date-parts"] || []),
+    ].map((parts) => Number(parts[0]));
+    if (!years.includes(Number(source.year))) {
+      throw new Error("BLOCKED: year mismatch for DOI " + doi + "; supplied=" + source.year + ", Crossref=" + years.join(","));
+    }
+    const title = (metadata.title || [""])[0].toLowerCase().replace(/[^a-z0-9 ]/g, " ");
+    const citation = String(source.citation || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ");
+    const titleTokens = title.split(/\\s+/).filter((token) => token.length > 3);
+    const matched = titleTokens.filter((token) => citation.includes(token)).length;
+    if (titleTokens.length && matched / titleTokens.length < 0.5) {
+      throw new Error("BLOCKED: supplied citation title does not match Crossref metadata for DOI " + doi);
+    }
+    const firstFamily = metadata.author?.[0]?.family?.toLowerCase();
+    const authorText = String(source.authors || "").toLowerCase();
+    if (firstFamily && !authorText.includes(firstFamily)) {
+      throw new Error("BLOCKED: first-author mismatch for DOI " + doi + "; Crossref=" + firstFamily);
+    }
+    console.log("PASS_DOI:", doi, "year", source.year, "title", (metadata.title || [""])[0]);
+  }
   if (result.traceabilityReport.unreferencedSourceIds.length) {
     throw new Error("BLOCKED: unused sources in " + file + ": " + result.traceabilityReport.unreferencedSourceIds.join(", "));
   }
