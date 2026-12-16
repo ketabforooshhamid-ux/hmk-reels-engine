@@ -1,6 +1,7 @@
 import React from "react";
 import { Easing, interpolate, useCurrentFrame } from "remotion";
 import { ActorEmotion, ActorV2Keyframe, HandPose } from "../HmkActorRigV2";
+import { HMK_CHARACTER_DNA } from "../shared/characterDNA";
 import { V34_PALETTE } from "./styleV34";
 
 interface HmkStylizedActorV34Props {
@@ -22,6 +23,8 @@ interface PoseState {
   tremor: number;
 }
 
+const DNA = HMK_CHARACTER_DNA;
+
 const POSE_BY_EMOTION: Record<ActorEmotion, PoseState> = {
   neutral: {
     spineBend: 0,
@@ -30,9 +33,9 @@ const POSE_BY_EMOTION: Record<ActorEmotion, PoseState> = {
     eyeAperture: 0.78,
     leftArm: 10,
     rightArm: -10,
-    heartGlow: 0.65,
-    heartColor: V34_PALETTE.sunlitOchre,
-    coatAccent: V34_PALETTE.terracotta,
+    heartGlow: Math.max(DNA.proportions.heartGlowMin, 0.65),
+    heartColor: DNA.colors.heartHalo,
+    coatAccent: DNA.colors.compassAccent,
     tremor: 0,
   },
   explaining: {
@@ -43,8 +46,8 @@ const POSE_BY_EMOTION: Record<ActorEmotion, PoseState> = {
     leftArm: 34,
     rightArm: -28,
     heartGlow: 0.8,
-    heartColor: V34_PALETTE.sunlitOchre,
-    coatAccent: V34_PALETTE.terracotta,
+    heartColor: DNA.colors.heartHalo,
+    coatAccent: DNA.colors.compassAccent,
     tremor: 0,
   },
   anxious: {
@@ -55,7 +58,7 @@ const POSE_BY_EMOTION: Record<ActorEmotion, PoseState> = {
     leftArm: 22,
     rightArm: -52,
     heartGlow: 0.88,
-    heartColor: V34_PALETTE.terracotta,
+    heartColor: DNA.colors.compassAccent,
     coatAccent: "#B25238",
     tremor: 1.6,
   },
@@ -78,9 +81,9 @@ const POSE_BY_EMOTION: Record<ActorEmotion, PoseState> = {
     eyeAperture: 0.36,
     leftArm: 8,
     rightArm: -8,
-    heartGlow: 0.32,
-    heartColor: V34_PALETTE.sageSlate,
-    coatAccent: V34_PALETTE.sageSlate,
+    heartGlow: DNA.proportions.heartGlowMin,
+    heartColor: DNA.colors.coatFill,
+    coatAccent: DNA.colors.coatFill,
     tremor: 0,
   },
   numb: {
@@ -90,9 +93,9 @@ const POSE_BY_EMOTION: Record<ActorEmotion, PoseState> = {
     eyeAperture: 0.38,
     leftArm: 6,
     rightArm: -6,
-    heartGlow: 0.35,
-    heartColor: V34_PALETTE.sageSlate,
-    coatAccent: V34_PALETTE.sageSlate,
+    heartGlow: DNA.proportions.heartGlowMin,
+    heartColor: DNA.colors.coatFill,
+    coatAccent: DNA.colors.coatFill,
     tremor: 0,
   },
   clarity: {
@@ -102,9 +105,9 @@ const POSE_BY_EMOTION: Record<ActorEmotion, PoseState> = {
     eyeAperture: 0.88,
     leftArm: 26,
     rightArm: -26,
-    heartGlow: 0.96,
-    heartColor: V34_PALETTE.sunlitOchre,
-    coatAccent: V34_PALETTE.terracotta,
+    heartGlow: Math.min(DNA.proportions.heartGlowMax, 0.96),
+    heartColor: DNA.colors.heartHalo,
+    coatAccent: DNA.colors.compassAccent,
     tremor: 0,
   },
 };
@@ -131,6 +134,7 @@ function interpolateKeyframes(frame: number, keyframes: ActorV2Keyframe[]) {
   const pA = POSE_BY_EMOTION[prev.emotion];
   const pB = POSE_BY_EMOTION[next.emotion];
   const lerp = (a: number, b: number) => a + (b - a) * t;
+  const rawGlow = lerp(prev.heartGlow ?? pA.heartGlow, next.heartGlow ?? pB.heartGlow);
   return {
     spineBend: lerp(pA.spineBend, pB.spineBend),
     headPitch: lerp(pA.headPitch, pB.headPitch),
@@ -138,7 +142,7 @@ function interpolateKeyframes(frame: number, keyframes: ActorV2Keyframe[]) {
     eyeAperture: lerp(pA.eyeAperture, pB.eyeAperture),
     leftArm: lerp(pA.leftArm, pB.leftArm),
     rightArm: lerp(pA.rightArm, pB.rightArm),
-    heartGlow: lerp(prev.heartGlow ?? pA.heartGlow, next.heartGlow ?? pB.heartGlow),
+    heartGlow: Math.max(DNA.proportions.heartGlowMin, Math.min(DNA.proportions.heartGlowMax, rawGlow)),
     facingDeg: lerp(prev.facingDeg ?? 0, next.facingDeg ?? 0),
     gazeX: lerp(prev.gazeX ?? 0, next.gazeX ?? 0),
     gazeY: lerp(prev.gazeY ?? 0, next.gazeY ?? 0),
@@ -152,7 +156,7 @@ function interpolateKeyframes(frame: number, keyframes: ActorV2Keyframe[]) {
 export const HmkStylizedActorV34: React.FC<HmkStylizedActorV34Props> = ({
   keyframes,
   audioEnvelope,
-  scale = 0.88,
+  scale = DNA.proportions.soloScaleDefault,
 }) => {
   const frame = useCurrentFrame();
   const pose = interpolateKeyframes(frame, keyframes);
@@ -184,7 +188,7 @@ export const HmkStylizedActorV34: React.FC<HmkStylizedActorV34Props> = ({
     >
       <defs>
         <radialGradient id="v34HeartAura" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor={V34_PALETTE.warmWhite} stopOpacity={0.95} />
+          <stop offset="0%" stopColor={DNA.colors.warmWhite} stopOpacity={0.95} />
           <stop offset="35%" stopColor={pose.heartColor} stopOpacity={0.75} />
           <stop offset="100%" stopColor={pose.heartColor} stopOpacity={0} />
         </radialGradient>
@@ -201,18 +205,18 @@ export const HmkStylizedActorV34: React.FC<HmkStylizedActorV34Props> = ({
         <ellipse cx={0} cy={455} rx={145} ry={22} fill="rgba(35, 26, 22, 0.18)" />
 
         <g>
-          <path d="M -42 150 L -56 438 L -18 446 L -6 156 Z" fill={V34_PALETTE.espressoInk} />
-          <path d="M 42 150 L 56 438 L 18 446 L 6 156 Z" fill={V34_PALETTE.espressoInk} />
+          <path d="M -42 150 L -56 438 L -18 446 L -6 156 Z" fill={DNA.colors.inkStroke} />
+          <path d="M 42 150 L 56 438 L 18 446 L 6 156 Z" fill={DNA.colors.inkStroke} />
           <path
             d="M -62 436 Q -38 456 -10 446 L -18 432 Z"
-            fill={V34_PALETTE.espressoSoft}
-            stroke={V34_PALETTE.sunlitOchre}
+            fill={DNA.colors.inkSoft}
+            stroke={DNA.colors.heartHalo}
             strokeWidth={2}
           />
           <path
             d="M 62 436 Q 38 456 10 446 L 18 432 Z"
-            fill={V34_PALETTE.espressoSoft}
-            stroke={V34_PALETTE.sunlitOchre}
+            fill={DNA.colors.inkSoft}
+            stroke={DNA.colors.heartHalo}
             strokeWidth={2}
           />
         </g>
@@ -221,24 +225,24 @@ export const HmkStylizedActorV34: React.FC<HmkStylizedActorV34Props> = ({
           <g transform={`translate(-76, -245) rotate(${leftArmAngle})`}>
             <path
               d="M -18 0 Q -26 75 -16 142 L 14 140 Q 18 70 16 0 Z"
-              fill={V34_PALETTE.espressoSoft}
-              stroke={V34_PALETTE.espressoInk}
-              strokeWidth={3}
+              fill={DNA.colors.inkSoft}
+              stroke={DNA.colors.inkStroke}
+              strokeWidth={DNA.proportions.limbStrokePx}
             />
             <g transform="translate(-2, 142) rotate(12)">
               <path
                 d="M -13 0 L -9 102 L 13 100 L 13 0 Z"
                 fill={pose.coatAccent}
-                stroke={V34_PALETTE.espressoInk}
-                strokeWidth={3}
+                stroke={DNA.colors.inkStroke}
+                strokeWidth={DNA.proportions.limbStrokePx}
               />
               <circle
                 cx={2}
                 cy={112}
                 r={16}
-                fill={V34_PALETTE.goldenCream}
-                stroke={V34_PALETTE.espressoInk}
-                strokeWidth={3}
+                fill={DNA.colors.skinCream}
+                stroke={DNA.colors.inkStroke}
+                strokeWidth={DNA.proportions.limbStrokePx}
               />
             </g>
           </g>
@@ -247,44 +251,44 @@ export const HmkStylizedActorV34: React.FC<HmkStylizedActorV34Props> = ({
             <path
               d="M -88 -265 C -96 -140 -108 -10 -116 92 L 116 92 C 108 -10 96 -140 88 -265 Q 0 -292 -88 -265 Z"
               fill={pose.coatAccent}
-              stroke={V34_PALETTE.espressoInk}
-              strokeWidth={4}
+              stroke={DNA.colors.inkStroke}
+              strokeWidth={DNA.proportions.torsoStrokePx}
             />
             <polygon
               points="-34,-274 34,-274 0,-135"
-              fill={V34_PALETTE.goldenCream}
-              stroke={V34_PALETTE.espressoInk}
-              strokeWidth={3}
+              fill={DNA.colors.skinCream}
+              stroke={DNA.colors.inkStroke}
+              strokeWidth={DNA.proportions.limbStrokePx}
             />
-            <polygon points="-34,-274 -66,-244 -26,-162 0,-135" fill={V34_PALETTE.espressoInk} />
-            <polygon points="34,-274 66,-244 26,-162 0,-135" fill={V34_PALETTE.espressoInk} />
+            <polygon points="-34,-274 -66,-244 -26,-162 0,-135" fill={DNA.colors.inkStroke} />
+            <polygon points="34,-274 66,-244 26,-162 0,-135" fill={DNA.colors.inkStroke} />
           </g>
 
           <g transform="translate(0, -198)">
             <circle cx={0} cy={0} r={44 + voiceEnergy * 14} fill="url(#v34HeartAura)" opacity={pose.heartGlow} />
-            <circle cx={0} cy={0} r={20} fill={pose.heartColor} stroke={V34_PALETTE.espressoInk} strokeWidth={3} />
-            <polygon points="0,-13 5,-3 13,0 5,3 0,13 -5,3 -13,0 -5,-3" fill={V34_PALETTE.warmWhite} />
+            <circle cx={0} cy={0} r={20} fill={pose.heartColor} stroke={DNA.colors.inkStroke} strokeWidth={DNA.proportions.limbStrokePx} />
+            <polygon points="0,-13 5,-3 13,0 5,3 0,13 -5,3 -13,0 -5,-3" fill={DNA.colors.warmWhite} />
           </g>
 
           <g transform={`translate(78, -245) rotate(${rightArmAngle})`}>
             <path
               d="M -16 0 Q -18 75 -14 142 L 16 140 Q 26 70 18 0 Z"
-              fill={V34_PALETTE.espressoSoft}
-              stroke={V34_PALETTE.espressoInk}
-              strokeWidth={3}
+              fill={DNA.colors.inkSoft}
+              stroke={DNA.colors.inkStroke}
+              strokeWidth={DNA.proportions.limbStrokePx}
             />
             <g transform="translate(2, 142) rotate(-18)">
               <path
                 d="M -13 0 L -11 104 L 11 104 L 13 0 Z"
                 fill={pose.coatAccent}
-                stroke={V34_PALETTE.espressoInk}
-                strokeWidth={3}
+                stroke={DNA.colors.inkStroke}
+                strokeWidth={DNA.proportions.limbStrokePx}
               />
               <path
                 d="M -14 104 C -18 122 -8 136 4 134 C 16 132 20 116 12 104 Z"
-                fill={V34_PALETTE.goldenCream}
-                stroke={V34_PALETTE.espressoInk}
-                strokeWidth={3}
+                fill={DNA.colors.skinCream}
+                stroke={DNA.colors.inkStroke}
+                strokeWidth={DNA.proportions.limbStrokePx}
               />
             </g>
           </g>
@@ -296,55 +300,55 @@ export const HmkStylizedActorV34: React.FC<HmkStylizedActorV34Props> = ({
               width={36}
               height={34}
               rx={10}
-              fill={V34_PALETTE.goldenCream}
-              stroke={V34_PALETTE.espressoInk}
-              strokeWidth={3}
+              fill={DNA.colors.skinCream}
+              stroke={DNA.colors.inkStroke}
+              strokeWidth={DNA.proportions.limbStrokePx}
             />
             <path
               d="M -68 -24 C -74 -96 74 -96 68 -24 C 76 -6 66 26 54 36 C 50 -2 38 -36 0 -38 C -38 -36 -50 -2 -54 36 C -66 26 -76 -6 -68 -24 Z"
-              fill={V34_PALETTE.espressoInk}
+              fill={DNA.colors.inkStroke}
             />
             <path
               d="M -46 -64 Q 0 -86 48 -60"
               fill="none"
-              stroke={V34_PALETTE.sunlitOchre}
+              stroke={DNA.colors.heartHalo}
               strokeWidth={3.5}
               strokeLinecap="round"
               opacity={0.85}
             />
             <path
               d="M -52 -24 C -54 24 -32 56 0 58 C 32 56 54 24 52 -24 C 46 -48 -46 -48 -52 -24 Z"
-              fill={V34_PALETTE.goldenCream}
-              stroke={V34_PALETTE.espressoInk}
-              strokeWidth={4}
+              fill={DNA.colors.skinCream}
+              stroke={DNA.colors.inkStroke}
+              strokeWidth={DNA.proportions.torsoStrokePx}
             />
             <g transform={`translate(${pose.gazeX * 0.4}, ${pose.gazeY * 0.4})`}>
               <path
                 d="M -34 -18 Q -20 -26 -8 -18"
                 fill="none"
-                stroke={V34_PALETTE.espressoInk}
-                strokeWidth={4.2}
+                stroke={DNA.colors.inkStroke}
+                strokeWidth={DNA.proportions.browStrokePx}
                 strokeLinecap="round"
                 transform={`rotate(${pose.browTilt * 0.45}, -20, -20)`}
               />
               <path
                 d="M 8 -18 Q 20 -26 34 -18"
                 fill="none"
-                stroke={V34_PALETTE.espressoInk}
-                strokeWidth={4.2}
+                stroke={DNA.colors.inkStroke}
+                strokeWidth={DNA.proportions.browStrokePx}
                 strokeLinecap="round"
                 transform={`rotate(${-pose.browTilt * 0.45}, 20, -20)`}
               />
-              <ellipse cx={-21} cy={-2} rx={9.5} ry={Math.max(2.5, 9 * pose.eyeAperture)} fill={V34_PALETTE.espressoInk} />
+              <ellipse cx={-21} cy={-2} rx={9.5} ry={Math.max(2.5, 9 * pose.eyeAperture)} fill={DNA.colors.inkStroke} />
               <circle cx={-19} cy={-4} r={3} fill={V34_PALETTE.sunlitOchre} />
-              <ellipse cx={21} cy={-2} rx={9.5} ry={Math.max(2.5, 9 * pose.eyeAperture)} fill={V34_PALETTE.espressoInk} />
+              <ellipse cx={21} cy={-2} rx={9.5} ry={Math.max(2.5, 9 * pose.eyeAperture)} fill={DNA.colors.inkStroke} />
               <circle cx={23} cy={-4} r={3} fill={V34_PALETTE.sunlitOchre} />
             </g>
             <path
               d="M 0 -2 L -4 14 L 4 16"
               fill="none"
-              stroke={V34_PALETTE.espressoInk}
-              strokeWidth={2.5}
+              stroke={DNA.colors.inkStroke}
+              strokeWidth={DNA.proportions.noseStrokePx}
               strokeLinecap="round"
             />
             <ellipse
@@ -352,7 +356,7 @@ export const HmkStylizedActorV34: React.FC<HmkStylizedActorV34Props> = ({
               cy={32}
               rx={11}
               ry={Math.max(2.2, speakMouth * 0.65)}
-              fill={V34_PALETTE.espressoInk}
+              fill={DNA.colors.inkStroke}
             />
           </g>
         </g>
