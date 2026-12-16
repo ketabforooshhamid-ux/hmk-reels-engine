@@ -182,7 +182,11 @@ def main():
         solo_id = f"solo_{date_slug}_{topic_key}"
         solo_comp = f"Solo-V34-{date_slug}-{comp_slug}"
 
-        # 1. Solo TTS + RVC HMK_v3
+        # 1. Solo TTS + RVC HMK_v3 (skipped when track_mode == v4_studio_only)
+        if item.get("track_mode", "dual") == "v4_studio_only":
+            solo_dur = 0.0
+        else:
+            pass
         solo_tts_txt = Path(f"docs/scripts/{solo_id}_tts.txt")
         solo_cap_txt = Path(f"docs/scripts/{solo_id}_caption.txt")
         solo_tts_txt.write_text(plan["solo"]["tts_text"], encoding="utf-8")
@@ -229,8 +233,9 @@ def main():
         index_data["solo"] = [e for e in index_data.get("solo", []) if e.get("id") != solo_id] + [solo_spec]
 
         story_ids = []
-        total_stories = len(plan.get("stories", []))
-        for st in plan.get("stories", []):
+        stories_list = plan.get("stories", [])[:int(item.get("v4_parts", 2))]
+        total_stories = len(stories_list)
+        for st in stories_list:
             pnum = int(st.get("part_number", 1))
             st_id = f"v4studio_{date_slug}_{topic_key}_p{pnum}"
             st_comp = f"V4Studio-{date_slug}-{comp_slug}-P{pnum}"
