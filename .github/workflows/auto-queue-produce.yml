@@ -109,6 +109,9 @@ jobs:
       - name: Validate generated episode assets and locked production contract
         run: python3 scripts/validate_generated_episode.py --manifest content/build_manifest.json
 
+      - name: Validate generated scientific claims and source traceability
+        run: node scripts/validate_generated_knowledge.mjs content/build_manifest.json
+
       - name: TypeScript Build Check (Isolated V34+Templates)
         run: npx tsc -p tsconfig.v34.json --noEmit
 
@@ -222,5 +225,5 @@ jobs:
         run: |
           git config user.name "hmk-auto-producer"
           git config user.email "actions@users.noreply.github.com"
-          git add content/QUEUE.json content/episodes_index.json content/episodes memory/EPISODES_REGISTRY.json docs/scripts
+          git add content/QUEUE.json content/episodes_index.json content/episodes content/knowledge memory/EPISODES_REGISTRY.json docs/scripts
           git diff --cached --quiet || (git commit -m "chore(queue): update planned episodes & registry state" && git push)
