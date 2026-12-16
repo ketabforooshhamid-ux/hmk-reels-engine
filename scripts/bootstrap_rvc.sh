@@ -35,13 +35,14 @@ if [ ! -f "${RVC_REPO}/assets/rmvpe/rmvpe.pt" ]; then
   curl -fsSL -L "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/rmvpe.pt" \
     -o "${RVC_REPO}/assets/rmvpe/rmvpe.pt"
 fi
-if [ ! -f "${RVC_REPO}/assets/hubert_base/pytorch_model.bin" ]; then
-  curl -fsSL -L "https://huggingface.co/facebook/hubert-base-ls960/resolve/main/config.json" \
+if [ ! -f "${RVC_REPO}/assets/hubert_base/.source_lj1995_contentvec" ] || [ ! -f "${RVC_REPO}/assets/hubert_base/pytorch_model.bin" ]; then
+  curl -fsSL -L "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/hubert_base/config.json" \
     -o "${RVC_REPO}/assets/hubert_base/config.json"
-  curl -fsSL -L "https://huggingface.co/facebook/hubert-base-ls960/resolve/main/pytorch_model.bin" \
+  curl -fsSL -L "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/hubert_base/pytorch_model.bin" \
     -o "${RVC_REPO}/assets/hubert_base/pytorch_model.bin"
-  curl -fsSL -L "https://huggingface.co/facebook/hubert-base-ls960/resolve/main/preprocessor_config.json" \
+  curl -fsSL -L "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/hubert_base/preprocessor_config.json" \
     -o "${RVC_REPO}/assets/hubert_base/preprocessor_config.json"
+  touch "${RVC_REPO}/assets/hubert_base/.source_lj1995_contentvec"
 fi
 
 echo "[4/4] Checking ${MODEL_NAME} voice model..."
