@@ -52,6 +52,7 @@ def planner_prompt(item, cast_keys):
 4) گفتار آدمک دقیقاً با «اون دروغ اینه که» شروع شود و با CTA «پیجمو فالو کن که گم نکنی» و پرسش «بزرگ‌ترین دروغی که بهت گفتن چیه؟» تمام شود تا پایان به ابتدای ویدیو لوپ شود.
 5) آدمک دقیقاً ۳ نشانه دارد و یک پرسش نجات‌بخش پایانی.
 6) برای آدمک ۱۰ تا ۱۶ cue زیرنویس کوتاه بساز. هر cue حداکثر ۱۲ کلمه باشد، به ترتیب گفتار باشد و عبارت واقعی همان متن گفتار را بازتاب دهد.
+7) مقدار emotion در cueها فقط یکی از این گزینه‌ها باشد: neutral, depressed, numb, anxious, angry, explaining, clarity. هیچ برچسب هیجانی دیگری نساز.
 7) برای حالت both یا bartermotion دقیقاً دو ویدیوی مکمل BarterMotion بساز. هر ویدیو یک موقعیت داستانی واقعی برای یکی از نشانه‌های آدمک باشد؛ ۴ تا ۸ خط دیالوگ. راوی فقط narrator است؛ کاراکترها فقط از این شناسه‌ها انتخاب شوند: {cast}.
 8) اگر mode=adamak است، stories را آرایه خالی بده. اگر mode=bartermotion است، دو story بساز و خروجی solo را هم برای ساختار JSON نگه دار اما آن ویدیو ساخته نمی‌شود.
 9) هیچ مورد علمی قطعی، تشخیص بالینی یا ادعای درمان تضمینی نساز.
@@ -205,6 +206,9 @@ def validate_plan(plan, item, cast):
         normalized_cue = normalize_fa(cue.get("text", ""))
         if not words or len(words) > 12:
             raise ValueError("Caption cue {} is empty or exceeds 12 words.".format(index + 1))
+        allowed_emotions = {"neutral", "depressed", "numb", "anxious", "angry", "explaining", "clarity"}
+        if cue.get("emotion", "explaining") not in allowed_emotions:
+            raise ValueError("Caption cue {} has unsupported V3 actor emotion: {}".format(index + 1, cue.get("emotion")))
         position = normalized_narration.find(normalized_cue)
         if position < 0 or position <= last_position:
             raise ValueError("Caption cue {} is not an exact ordered phrase from the narrator script.".format(index + 1))
