@@ -14,7 +14,7 @@ User command routing:
 
 Locked style contracts:
 - **Adamak V3+V4:** preserve the original `HmkActorRigV2` silhouette, V3 acting/heart/compass/camera behavior and a single narrator only. Apply V4 Studio stage, palette, local Persian typography and editorial cards. Never substitute `HmkStylizedActorV34` in this track. No dialogue cast, no second voice, no multi-voice audio.
-- **BarterMotion V4:** independent Studio storytelling template; character acting and the approved Gemini character voices may be used here. The narrator remains Charon → RVC HMK_v3.
+- **BarterMotion V4:** independent Studio storytelling template with exactly two visibly animated characters plus narrator voiceover; the two characters use approved native Gemini voices. The narrator remains Charon → RVC HMK_v3.
 - **Both:** one Adamak + exactly two BarterMotion episodes, all linked by the same topic and three signs.
 
 Fail-closed rule: missing boot asset, font, Charon credential, HMK_v3 model, HMK_v3 index, RVC runtime, script, timeline, template, or required QA signal means BLOCKED. Stop before rendering/publishing; never silently substitute a voice, font, template or style.
