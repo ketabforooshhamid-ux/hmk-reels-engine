@@ -7,6 +7,7 @@ import { HmkStylizedActorV34 } from "../v34/HmkStylizedActorV34";
 import { HMK_BRAND_PALETTE, HMK_SAFE_ZONES } from "../shared/brandTokens";
 import { HMK_CHARACTER_DNA } from "../shared/characterDNA";
 import { HmkUnifiedCover } from "../shared/HmkUnifiedCover";
+import { HmkFonts } from "../shared/HmkFonts";
 import { SoloEpisodeSpec } from "./types";
 
 const FPS = HMK_SAFE_ZONES.fps;
