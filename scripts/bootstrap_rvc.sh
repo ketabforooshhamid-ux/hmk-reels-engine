@@ -46,7 +46,7 @@ fi
 
 echo "[4/4] Checking ${MODEL_NAME} voice model..."
 mkdir -p "${MODEL_DIR}"
-if [ ! -f "${MODEL_DIR}/${MODEL_NAME}.pth" ]; then
+if [ ! -s "${MODEL_DIR}/${MODEL_NAME}.pth" ] || [ ! -s "${MODEL_DIR}/${MODEL_NAME}.index" ]; then
   if command -v gh >/dev/null 2>&1; then
     gh release download "${RELEASE_TAG}" \
       --repo "${REPO_SLUG}" \
@@ -64,5 +64,10 @@ if [ ! -f "${MODEL_DIR}/${MODEL_NAME}.pth" ]; then
   fi
 fi
 
+test -s "${MODEL_DIR}/${MODEL_NAME}.pth"
+test -s "${MODEL_DIR}/${MODEL_NAME}.index"
+test -s "${RVC_REPO}/infer/cli.py"
+test -x "${RVC_VENV}/bin/python"
+echo "PASS: RVC runtime + HMK model + retrieval index verified."
 ls -lh "${MODEL_DIR}"
 echo "RVC bootstrap complete."
