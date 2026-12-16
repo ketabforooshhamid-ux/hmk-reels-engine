@@ -93,7 +93,7 @@ jobs:
 
       - name: Run V4 Audio-First RVC Pipeline, Render & QA
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI || secrets.GEMINI_API_KEY }}
           EP_DIR: ${{ inputs.ep_dir || 'ep04' }}
           COMP_ID: ${{ inputs.composition_id || 'HmkV4-Ep04-Entitlement' }}
           OUT_NAME: ${{ inputs.output_name || 'hmk-v4-ep04-entitlement' }}
