@@ -9,6 +9,8 @@ Multi-Voice Story Audio Pipeline for HMK Dual-Track Engine (Track B: Story-World
     3) Exact per-line timeline JSON (startSec, endSec, startFrame, endFrame, speaker, text)
 """
 import argparse
+import hashlib
+import shutil
 import json
 import subprocess
 import sys
@@ -104,9 +106,18 @@ def main():
             ]
             if style_prompt:
                 cmd_tts.extend(["--style-prompt", style_prompt])
-            if idx > 0:
-                time.sleep(3)
-            run(cmd_tts)
+            cache_dir = Path("public/audio/cache")
+            cache_dir.mkdir(parents=True, exist_ok=True)
+            cache_key = hashlib.sha256(f"{g_voice}|{tempo:.2f}|{style_prompt}|{text}".encode("utf-8")).hexdigest()[:16]
+            cached_wav = cache_dir / f"{cache_key}.wav"
+            if cached_wav.exists() and cached_wav.stat().st_size > 1000:
+                print(f"Cache hit for line {idx} ({speaker}): {cached_wav}")
+                shutil.copy2(cached_wav, raw_line_wav)
+            else:
+                if idx > 0:
+                    time.sleep(3)
+                run(cmd_tts)
+                shutil.copy2(raw_line_wav, cached_wav)
 
             if use_rvc:
                 # Narrator uses Hamid's RVC HMK_v3 model
