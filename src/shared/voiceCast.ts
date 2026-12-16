@@ -17,7 +17,7 @@ export interface VoiceCastMember {
 export const HMK_VOICE_CAST: Record<string, VoiceCastMember> = {
   narrator: {
     id: "narrator",
-    displayFa: "حمید (راوی)",
+    displayFa: "حمید",
     geminiVoice: "Charon",
     useRvc: true,
     accentColor: "#FBBF24",
