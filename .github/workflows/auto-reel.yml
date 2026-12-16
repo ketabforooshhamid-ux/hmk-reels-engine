@@ -207,7 +207,7 @@ jobs:
           retention-days: 14
 
       - name: Publish to Instagram (@hamidhmk.ir)
-        if: steps.select_ep.outputs.skip == 'false' && (github.event_name == 'schedule' || inputs.publish == true)
+        if: steps.select_ep.outputs.skip == 'false' && github.event_name == 'workflow_dispatch' && inputs.publish == true
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
