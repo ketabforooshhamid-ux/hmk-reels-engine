@@ -353,6 +353,8 @@ def main():
             })
             jobs.append({
                 "id": solo_id,
+                "queue_item_id": item["id"],
+                "style_mode": mode,
                 "track": "adamak_v3_plus_v4",
                 "composition_id": solo_comp,
                 "caption_file": str(caption_path),
@@ -420,6 +422,8 @@ def main():
                 })
                 jobs.append({
                     "id": story_id,
+                    "queue_item_id": item["id"],
+                    "style_mode": mode,
                     "track": "bartermotion_v4",
                     "composition_id": composition,
                     "caption_file": str(story_caption_path),
