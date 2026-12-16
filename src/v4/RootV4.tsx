@@ -8,6 +8,8 @@ import { HmkV4Ep03 } from "./episodes/ep03/HmkV4Ep03";
 import { V4_EP03_FPS, V4_EP03_TOTAL_FRAMES } from "./episodes/ep03/config";
 import { HmkV4Ep04 } from "./episodes/ep04/HmkV4Ep04";
 import { V4_EP04_FPS, V4_EP04_TOTAL_FRAMES } from "./episodes/ep04/config";
+import { HmkV4Ep05 } from "./episodes/ep05/HmkV4Ep05";
+import { V4_EP05_FPS, V4_EP05_TOTAL_FRAMES } from "./episodes/ep05/config";
 
 export const RootV4: React.FC = () => {
   return (
@@ -41,6 +43,14 @@ export const RootV4: React.FC = () => {
         component={HmkV4Ep04}
         durationInFrames={V4_EP04_TOTAL_FRAMES}
         fps={V4_EP04_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="HmkV4-Ep05-DampeningJoyPart1"
+        component={HmkV4Ep05}
+        durationInFrames={V4_EP05_TOTAL_FRAMES}
+        fps={V4_EP05_FPS}
         width={1080}
         height={1920}
       />
