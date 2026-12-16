@@ -75,6 +75,48 @@ def planner_prompt(item, cast_keys):
   "rescuer_question":"یک پرسش عمیق و کوتاه؟",
   "ig_caption":"کپشن Trial Reel"
  }},
+ "knowledge":{{
+  "id":"concept_topic",
+  "episodeRef":"episode_topic",
+  "titleFa":"عنوان مفهوم",
+  "titleEn":"Concept title",
+  "domain":"Psychology domain",
+  "clinicalStatus":{{"isFormalDiagnosis":false,"classificationNote":"توضیح روشن درباره تشخیصی نبودن یا وضعیت تشخیصی مفهوم."}},
+  "summaryFa":"خلاصه علمی فارسی با زبان محتاط و بدون ادعای مطلق.",
+  "summaryEn":"Evidence-calibrated English summary.",
+  "sources":[
+   {{"id":"source_a","citation":"Full verifiable academic citation","authors":"Author names","year":2020,"studyType":"systematic-review","evidenceStrength":"systematic-review","url":"https://doi.org/10.xxxx/example","notes":"What this source actually supports."}},
+   {{"id":"source_b","citation":"Second full verifiable citation","authors":"Author names","year":2021,"studyType":"longitudinal","evidenceStrength":"longitudinal","url":"https://doi.org/10.xxxx/example2","notes":"What this source actually supports."}}
+  ],
+  "scientificClaims":[
+   {{"id":"claim_a","statement":"A cautious, specific claim of at least fifteen characters.","evidenceStrength":"systematic-review","sourceIds":["source_a"],"uncertaintyNote":"حدود شواهد و تفاوت‌های فردی را توضیح بده."}},
+   {{"id":"claim_b","statement":"A second cautious claim supported by a source.","evidenceStrength":"longitudinal","sourceIds":["source_b"],"uncertaintyNote":"همبستگی را با علیت یکی نگیر."}}
+  ],
+  "causalModel":{{
+   "nodes":[
+    {{"id":"trigger","label":"Trigger","labelFa":"محرک","kind":"trigger","description":"توضیح محرک در چرخه روان‌شناختی."}},
+    {{"id":"appraisal","label":"Appraisal","labelFa":"ارزیابی ذهنی","kind":"appraisal","description":"توضیح ارزیابی یا تعبیر فرد از محرک."}},
+    {{"id":"behavior","label":"Behavior","labelFa":"رفتار","kind":"behavior","description":"توضیح رفتار قابل مشاهده و پیامد آن."}}
+   ],
+   "edges":[
+    {{"id":"edge_a","from":"trigger","to":"appraisal","mechanism":"توضیح سازوکار ارتباط محرک و ارزیابی.","polarity":"reinforcing","timescale":"immediate","sourceIds":["source_a"]}},
+    {{"id":"edge_b","from":"appraisal","to":"behavior","mechanism":"توضیح سازوکار ارتباط ارزیابی و رفتار.","polarity":"reinforcing","timescale":"immediate","sourceIds":["source_b"]}}
+   ]
+  }},
+  "visualMetaphors":[
+   {{"id":"metaphor_a","metaphorName":"Metaphor","metaphorNameFa":"استعاره","targetConceptNodeId":"trigger","visualDescription":"توصیف روشن استعاره بصری و ارتباط آن با مفهوم.","hmkAssetMapping":{{"heartColorHex":"#FBBF24","actorEmotion":"explaining","actorHandPose":"open"}},"isMetaphorNotLiteralFact":true,"metaphorLimitation":"این تصویر استعاره است و بازنمایی literal سازوکار مغز نیست."}},
+   {{"id":"metaphor_b","metaphorName":"Second metaphor","metaphorNameFa":"استعاره دوم","targetConceptNodeId":"behavior","visualDescription":"توصیف دوم استعاره بصری و ارتباط آن با مفهوم.","hmkAssetMapping":{{"heartColorHex":"#C86D51","actorEmotion":"anxious","actorHandPose":"reach"}},"isMetaphorNotLiteralFact":true,"metaphorLimitation":"این تصویر استعاره است و ادعای علمی مستقل محسوب نمی‌شود."}}
+  ],
+  "misconceptionGuards":[
+   {{"id":"myth_a","commonMyth":"یک برداشت نادرست رایج درباره موضوع.","evidenceBasedCorrection":"اصلاح محتاطانه و مستند این برداشت.","sourceIds":["source_a"]}},
+   {{"id":"myth_b","commonMyth":"برداشت نادرست دوم درباره موضوع.","evidenceBasedCorrection":"اصلاح مستند برداشت دوم.","sourceIds":["source_b"]}}
+  ],
+  "learningObjectives":[
+   {{"id":"objective_a","audienceOutcomeFa":"مخاطب بتواند یک الگو را در تجربه خودش تشخیص دهد.","audienceOutcomeEn":"Audience recognizes one pattern in lived experience.","observableShift":"مخاطب از برچسب‌زنی به مشاهده دقیق‌تر برسد."}},
+   {{"id":"objective_b","audienceOutcomeFa":"مخاطب بتواند یک سوال دقیق‌تر از خودش بپرسد.","audienceOutcomeEn":"Audience forms a more precise self-question.","observableShift":"مخاطب یک سوال باز و غیرقضاوتی بسازد."}}
+  ],
+  "narrativeOpportunities":{{"hookAngleFa":"قلاب کنجکاوی‌برانگیز فارسی.","hookAngleEn":"A curiosity-led hook.","openLoops":["یک حلقه سوال اول","یک حلقه سوال دوم"],"muteTestVisualBeat":"کنش بصری قابل فهم بدون صدا.","therapeuticRescuerQuestionFa":"یک سوال نجات‌بخش کوتاه؟","therapeuticRescuerQuestionEn":"One reflective question?"}}
+ }},
  "stories":[
   {{
    "part_number":1,
@@ -239,10 +281,17 @@ def main():
     Path("public/audio").mkdir(parents=True, exist_ok=True)
     Path("docs/scripts").mkdir(parents=True, exist_ok=True)
     Path("content/episodes").mkdir(parents=True, exist_ok=True)
+    Path("content/knowledge").mkdir(parents=True, exist_ok=True)
 
     for item in pending:
         plan = call_gemini_planner(api_key, item, list(cast.keys()))
         mode = validate_plan(plan, item, cast)
+        knowledge_path = Path("content/knowledge/{}_knowledge.json".format(re.sub(r"[^a-z0-9_]+", "_", plan.get("topic_key", "topic").lower()).strip("_")))
+        knowledge = plan.get("knowledge")
+        if not isinstance(knowledge, dict):
+            raise ValueError("Scientific knowledge brief is missing; production is BLOCKED.")
+        knowledge["episodeRef"] = knowledge.get("episodeRef") or item.get("id", "episode")
+        knowledge_path.write_text(json.dumps(knowledge, ensure_ascii=False, indent=2), encoding="utf-8")
         topic_key = re.sub(r"[^a-z0-9_]+", "_", plan.get("topic_key", "topic").lower()).strip("_")
         date_slug = item.get("date", "2026-12-16").replace("-", "")
         comp_slug = topic_key.replace("_", "-")
@@ -306,6 +355,7 @@ def main():
                 "composition_id": solo_comp,
                 "caption_file": str(caption_path),
                 "audio_file": str(voice_wav),
+                "knowledge_file": str(knowledge_path),
                 "template": "src/templates/SoloV34Template.tsx",
                 "trial_reel": True,
             })
@@ -370,6 +420,7 @@ def main():
                     "composition_id": composition,
                     "caption_file": str(story_caption_path),
                     "audio_file": str(story_wav),
+                    "knowledge_file": str(knowledge_path),
                     "template": "src/templates/StoryV4Template.tsx",
                     "trial_reel": True,
                 })
