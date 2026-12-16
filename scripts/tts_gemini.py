@@ -99,12 +99,22 @@ def main():
         method="POST",
     )
 
-    try:
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        body = e.read().decode("utf-8", errors="replace")
-        sys.exit(f"ERROR: Gemini TTS HTTP {e.code}: {body}")
+    data = None
+    backoff_secs = [15, 30, 45, 65, 75]
+    for attempt in range(len(backoff_secs) + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                break
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", errors="replace")
+            if e.code in (429, 503) and attempt < len(backoff_secs):
+                wait_s = backoff_secs[attempt]
+                print(f"Gemini TTS HTTP {e.code} rate-limited (attempt {attempt + 1}); sleeping {wait_s}s...", flush=True)
+                import time as _t
+                _t.sleep(wait_s)
+                continue
+            sys.exit(f"ERROR: Gemini TTS HTTP {e.code}: {body}")
 
     parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
     inline = next((pt.get("inlineData") for pt in parts if pt.get("inlineData")), None)
