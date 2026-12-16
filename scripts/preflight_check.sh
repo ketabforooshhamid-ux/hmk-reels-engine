@@ -39,7 +39,14 @@ for f in \
   "src/HmkSceneStageV2.tsx" \
   "src/HmkKineticTypeV2.tsx" \
   "src/HmkCaptionTrack.tsx" \
+  "docs/AUDIO_PROTOCOL.md" \
+  "content/VOICE_CAST.json" \
+  "content/QUEUE.json" \
+  "tsconfig.v34.json" \
+  "scripts/tts_gemini.py" \
   "scripts/voiceover_pipeline.py" \
+  "scripts/story_audio_pipeline.py" \
+  "scripts/auto_produce.py" \
   "scripts/sfx_engine.py" \
   "scripts/scaffold_episode.py" \
   "scripts/qa_gate.py" \
