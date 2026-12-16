@@ -195,7 +195,7 @@ def main():
 
         run([
             sys.executable, str(scripts_dir / "tts_gemini.py"),
-            "--voice", "Iapetus",
+            "--voice", "Charon",
             "--text-file", str(solo_tts_txt),
             "--output-wav", str(solo_raw_wav),
         ])
