@@ -114,9 +114,9 @@ jobs:
 
       - name: Render, verify and optionally publish Trial Reels only
         env:
-          IG_USER_ID: \${{ secrets.IG_USER_ID }}
-          IG_ACCESS_TOKEN: \${{ secrets.IG_ACCESS_TOKEN }}
-          SHOULD_PUBLISH: \${{ inputs.publish || false }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          SHOULD_PUBLISH: ${{ inputs.publish || false }}
         run: |
           python3 - <<'PY'
           import json, os, subprocess, sys
