@@ -70,6 +70,7 @@ def main():
         fail("BarterMotion template does not load the local Persian font.")
 
     seen_ids = set()
+    queue_groups = {}
     for job in jobs:
         episode_id = job.get("id", "")
         if not episode_id or episode_id in seen_ids:
@@ -90,8 +91,16 @@ def main():
         if abs(info["duration"] - float(spec.get("durationSec", 0))) > 0.15:
             fail("{} spec/audio duration mismatch: {} vs {}".format(episode_id, spec.get("durationSec"), info["duration"]))
 
+        queue_id = job.get("queue_item_id")
+        style_mode = job.get("style_mode")
+        if not queue_id or style_mode not in ("adamak", "bartermotion", "both"):
+            fail("{} lacks queue_item_id or valid style_mode.".format(episode_id))
+        group = queue_groups.setdefault(queue_id, {"mode": style_mode, "adamak": 0, "bartermotion": 0, "topic": spec.get("topicKey"), "knowledge": job.get("knowledge_file")})
+        if group["mode"] != style_mode or group["topic"] != spec.get("topicKey") or group["knowledge"] != job.get("knowledge_file"):
+            fail("Outputs from queue item {} do not share one style, topic and scientific brief.".format(queue_id))
         track = job.get("track")
         if track == "adamak_v3_plus_v4":
+            group["adamak"] += 1
             if spec.get("track") != "solo" or len(spec.get("signs", [])) != 3:
                 fail("{} must be one Solo Adamak episode with exactly three signs.".format(episode_id))
             cues = spec.get("cues", [])
@@ -113,6 +122,7 @@ def main():
             if spec.get("lines") or spec.get("speakers"):
                 fail("{} Solo Adamak must not contain multi-speaker dialogue.".format(episode_id))
         elif track == "bartermotion_v4":
+            group["bartermotion"] += 1
             if spec.get("track") != "story":
                 fail("{} must be a BarterMotion story episode.".format(episode_id))
             lines = spec.get("lines", [])
@@ -125,12 +135,17 @@ def main():
         else:
             fail("Unknown production track {}.".format(track))
 
-    expected = sum(1 for job in jobs if job.get("track") == "adamak_v3_plus_v4")
-    story_count = sum(1 for job in jobs if job.get("track") == "bartermotion_v4")
-    if story_count not in (0, 2) or expected not in (0, 1):
-        fail("A queue item must produce either Adamak only, two BarterMotion videos, or one plus two.")
-    print("PASS: {} assets validated ({} Adamak, {} BarterMotion); RVC/voice/font/style/loop/audio gates passed.".format(
-        len(jobs), expected, story_count
+    for queue_id, group in queue_groups.items():
+        expected_adamak = 1 if group["mode"] in ("adamak", "both") else 0
+        expected_barter = 2 if group["mode"] in ("bartermotion", "both") else 0
+        if group["adamak"] != expected_adamak or group["bartermotion"] != expected_barter:
+            fail("Queue item {} expected {} Adamak + {} BarterMotion; got {} + {}.".format(
+                queue_id, expected_adamak, expected_barter, group["adamak"], group["bartermotion"]
+            ))
+    expected = sum(group["adamak"] for group in queue_groups.values())
+    story_count = sum(group["bartermotion"] for group in queue_groups.values())
+    print("PASS: {} assets validated across {} queue items ({} Adamak, {} BarterMotion); RVC/voice/font/style/loop/audio gates passed.".format(
+        len(jobs), len(queue_groups), expected, story_count
     ))
 
 
