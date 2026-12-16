@@ -1,4 +1,5 @@
 import { ActorEmotion } from "../HmkActorRigV2";
+import { V4ShotSize } from "../v4/types";
 
 export interface CueBeat {
   startSec: number;
@@ -26,9 +27,9 @@ export interface SoloEpisodeSpec {
   audioEnvelope?: number[];
 }
 
-export interface StoryDialogueLine {
+export interface V4StudioDialogueLine {
   index?: number;
-  speaker: string;
+  speaker: "narrator" | "mina" | "arash" | string;
   display_fa?: string;
   emotion?: ActorEmotion;
   text: string;
@@ -38,9 +39,9 @@ export interface StoryDialogueLine {
   endFrame: number;
 }
 
-export interface StoryEpisodeSpec {
+export interface V4StudioEpisodeSpec {
   id: string;
-  track: "story";
+  track: "v4_studio";
   topicKey: string;
   companionSoloId: string;
   partNumber: number;
@@ -53,6 +54,7 @@ export interface StoryEpisodeSpec {
   sceneSettingFa: string;
   bridgeBackFa: string;
   ctaKeyword: string;
-  lines: StoryDialogueLine[];
+  shotSequence?: V4ShotSize[];
+  lines: V4StudioDialogueLine[];
   audioEnvelope?: number[];
 }
