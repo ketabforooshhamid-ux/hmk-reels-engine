@@ -38,15 +38,16 @@ export const SoloV34Template: React.FC<{ spec: SoloEpisodeSpec }> = ({ spec }) =
     emphasis: cue.emotion === "anxious" || cue.emotion === "clarity",
   }));
 
-  const progress = interpolate(frame, [totalFrames * 0.24, totalFrames * 0.72], [0, spec.signs.length], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
+  const signWindows = spec.signs.map((_, signIndex) => {
+    const linkedCues = spec.cues.filter((cue) => cue.signIndex === signIndex);
+    return {
+      startFrame: Math.max(0, Math.round(Math.min(...linkedCues.map((cue) => cue.startSec)) * FPS)),
+      endFrame: Math.min(totalFrames - 1, Math.round(Math.max(...linkedCues.map((cue) => cue.endSec)) * FPS)),
+    };
   });
-  const activeSign = Math.min(spec.signs.length - 1, Math.floor(progress));
   const rescuerStart = Math.round(totalFrames * 0.76);
   const rescuerEnd = Math.min(durationInFrames - 1, totalFrames - 1);
   const showRescuer = frame >= rescuerStart;
-  const active = spec.signs[activeSign];
 
   return (
     <AbsoluteFill>
@@ -104,76 +105,86 @@ export const SoloV34Template: React.FC<{ spec: SoloEpisodeSpec }> = ({ spec }) =
           {spec.hookHeadline}
         </div>
 
-        {/* Dynamic enumeration: the named example becomes the dominant center card. */}
-        {!showRescuer && active && (
-          <div
-            dir="rtl"
-            style={{
-              position: "absolute",
-              top: 1120,
-              left: 74,
-              right: 74,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: 12,
-              fontFamily: HMK_V2_FONT,
-              pointerEvents: "none",
-            }}
-          >
-            <div
-              style={{
-                padding: "9px 22px",
-                borderRadius: 999,
-                background: HMK_BRAND_PALETTE.espressoInk,
-                color: HMK_BRAND_PALETTE.warmHoney,
-                fontSize: 22,
-                fontWeight: 800,
-              }}
-            >
-              نشانه {active.num} از {spec.signs.length}
-            </div>
-            <div
-              style={{
-                width: "100%",
-                padding: "20px 26px",
-                borderRadius: 24,
-                background: "rgba(255,253,246,.96)",
-                border: `2px solid ${HMK_BRAND_PALETTE.espressoInk}`,
-                boxShadow: "7px 8px 0 rgba(35,26,22,.18)",
-                transform: `scale(${1 + 0.035 * Math.sin(frame * 0.11)})`,
-                textAlign: "center",
-              }}
-            >
-              <div style={{ color: HMK_BRAND_PALETTE.terracotta, fontSize: 27, fontWeight: 800 }}>
-                {active.title}
-              </div>
-              <div style={{ color: HMK_BRAND_PALETTE.espressoSoft, fontSize: 25, fontWeight: 600, lineHeight: 1.4, marginTop: 6 }}>
-                {active.detail}
-              </div>
-            </div>
-            <div style={{ display: "flex", gap: 12, width: "100%", justifyContent: "center" }}>
-              {spec.signs.map((sign, index) => (
+        {/* Dynamic enumeration: each sign follows its own spoken cue window, expands to center, then returns to its grid slot. */}
+        {!showRescuer && (
+          <div dir="rtl" style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+            {spec.signs.map((sign, index) => {
+              const window = signWindows[index];
+              const centerAmount = interpolate(
+                frame,
+                [window.startFrame, window.startFrame + 10, window.endFrame - 10, window.endFrame],
+                [0, 1, 1, 0],
+                { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+              );
+              const gridLeft = 60 + index * 320;
+              const left = gridLeft + (74 - gridLeft) * centerAmount;
+              const top = 1640 + (1140 - 1640) * centerAmount;
+              const width = 300 + (932 - 300) * centerAmount;
+              const height = 150 + (240 - 150) * centerAmount;
+              const active = centerAmount > 0.15;
+              return (
                 <div
                   key={sign.num}
                   style={{
-                    flex: 1,
-                    padding: "7px 8px",
-                    borderRadius: 14,
-                    background: index === activeSign ? HMK_BRAND_PALETTE.warmHoney : "rgba(255,253,246,.76)",
-                    border: `1px solid ${index === activeSign ? HMK_BRAND_PALETTE.terracotta : HMK_BRAND_PALETTE.paperEdge}`,
-                    color: HMK_BRAND_PALETTE.espressoInk,
-                    fontSize: 18,
-                    fontWeight: 700,
+                    position: "absolute",
+                    left,
+                    top,
+                    width,
+                    height,
+                    boxSizing: "border-box",
+                    padding: centerAmount > 0.5 ? "20px 26px" : "10px 12px",
+                    borderRadius: 24,
+                    background: "rgba(255,253,246,.97)",
+                    border: (active ? 3 : 2) + "px solid " + HMK_BRAND_PALETTE.espressoInk,
+                    boxShadow: active ? "8px 10px 0 rgba(35,26,22,.2)" : "3px 4px 0 rgba(35,26,22,.12)",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
                     textAlign: "center",
-                    opacity: index === activeSign ? 1 : 0.62,
-                    transform: index === activeSign ? "scale(1.06)" : "scale(.94)",
+                    opacity: 0.78 + centerAmount * 0.22,
+                    zIndex: active ? 12 : 2,
+                    transform: "scale(" + (1 + 0.025 * centerAmount * Math.sin(frame * 0.11)) + ")",
+                    fontFamily: HMK_V2_FONT,
                   }}
                 >
-                  {sign.num}. {sign.title}
+                  <div
+                    style={{
+                      padding: centerAmount > 0.5 ? "8px 20px" : "4px 9px",
+                      borderRadius: 999,
+                      background: HMK_BRAND_PALETTE.espressoInk,
+                      color: HMK_BRAND_PALETTE.warmHoney,
+                      fontSize: 16 + 6 * centerAmount,
+                      fontWeight: 800,
+                      marginBottom: 6,
+                    }}
+                  >
+                    نشانه {sign.num}
+                  </div>
+                  <div
+                    style={{
+                      color: HMK_BRAND_PALETTE.terracotta,
+                      fontSize: 19 + 11 * centerAmount,
+                      fontWeight: 900,
+                      lineHeight: 1.25,
+                    }}
+                  >
+                    {sign.title}
+                  </div>
+                  <div
+                    style={{
+                      color: HMK_BRAND_PALETTE.espressoSoft,
+                      fontSize: 16 + 8 * centerAmount,
+                      fontWeight: 650,
+                      lineHeight: 1.35,
+                      marginTop: 5,
+                    }}
+                  >
+                    {sign.detail}
+                  </div>
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
         )}
 
