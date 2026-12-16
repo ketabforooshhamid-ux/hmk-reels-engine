@@ -118,7 +118,7 @@ def main():
         style_mode = job.get("style_mode")
         if not queue_id or style_mode not in ("adamak", "bartermotion", "both"):
             fail("{} lacks queue_item_id or valid style_mode.".format(episode_id))
-        group = queue_groups.setdefault(queue_id, {"mode": style_mode, "adamak": 0, "bartermotion": 0, "story_signs": [], "topic": spec.get("topicKey"), "knowledge": job.get("knowledge_file")})
+        group = queue_groups.setdefault(queue_id, {"mode": style_mode, "adamak": 0, "bartermotion": 0, "story_signs": [], "story_parts": [], "topic": spec.get("topicKey"), "knowledge": job.get("knowledge_file")})
         if group["mode"] != style_mode or group["topic"] != spec.get("topicKey") or group["knowledge"] != job.get("knowledge_file"):
             fail("Outputs from queue item {} do not share one style, topic and scientific brief.".format(queue_id))
         track = job.get("track")
@@ -185,6 +185,7 @@ def main():
             if sign_index not in (0, 1, 2):
                 fail("{} must reference a valid Adamak sign index.".format(episode_id))
             group["story_signs"].append(sign_index)
+            group["story_parts"].append(int(spec.get("partNumber", 0)))
             public_text = [spec.get("titleFa", ""), spec.get("sceneSettingFa", ""), spec.get("bridgeBackFa", "")]
             public_text.extend(line.get("text", "") for line in lines)
             forbidden_labels = ("bridgebackfa", "prompt", "schema", "speaker", "narrator", "charon", "rvc", "gemini", "صدای راوی", "متن پرامپت", "برچسب داخلی")
@@ -219,6 +220,8 @@ def main():
         expected_barter = 2 if group["mode"] in ("bartermotion", "both") else 0
         if group["bartermotion"] == 2 and len(set(group["story_signs"])) != 2:
             fail("Queue item {} BarterMotion videos must cover two different Adamak signs.".format(queue_id))
+        if group["bartermotion"] == 2 and sorted(group["story_parts"]) != [1, 2]:
+            fail("Queue item {} BarterMotion parts must be numbered 1 and 2.".format(queue_id))
         if group["adamak"] != expected_adamak or group["bartermotion"] != expected_barter:
             fail("Queue item {} expected {} Adamak + {} BarterMotion; got {} + {}.".format(
                 queue_id, expected_adamak, expected_barter, group["adamak"], group["bartermotion"]
