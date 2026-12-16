@@ -25,8 +25,8 @@
     {
       "cueIndex": 1,
       "offset_sec": 0.0,
-      "kind": "chime",
-      "gain_db": -16
+      "kind": "brand_pulse",
+      "gain_db": -15
     },
     {
       "cueIndex": 3,
@@ -43,26 +43,26 @@
     {
       "cueIndex": 7,
       "offset_sec": -0.1,
-      "kind": "rise",
-      "gain_db": -16
+      "kind": "ui_tick",
+      "gain_db": -14
     },
     {
       "cueIndex": 9,
       "offset_sec": -0.1,
-      "kind": "hit",
+      "kind": "lock_click",
       "gain_db": -14
     },
     {
       "cueIndex": 12,
       "offset_sec": -0.1,
-      "kind": "bell",
+      "kind": "clarity_chime",
       "gain_db": -14
     },
     {
       "cueIndex": 14,
       "offset_sec": 0.0,
-      "kind": "chime",
-      "gain_db": -16
+      "kind": "brand_pulse",
+      "gain_db": -15
     }
   ]
 }
