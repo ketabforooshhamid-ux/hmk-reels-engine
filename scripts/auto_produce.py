@@ -191,6 +191,11 @@ def validate_plan(plan, item, cast):
         raise ValueError("Adamak loop gate: closing CTA/question is missing.")
     if len(solo.get("signs", [])) != 3:
         raise ValueError("Adamak gate: exactly three signs are required.")
+    solo_public_text = [solo.get("title_fa", ""), solo.get("hook_headline", ""), solo.get("rescuer_question", ""), solo.get("ig_caption", ""), narration]
+    solo_public_text.extend(sign.get("title", "") + " " + sign.get("detail", "") for sign in solo.get("signs", []))
+    forbidden_labels = ("prompt", "schema", "speaker", "narrator", "charon", "rvc", "gemini", "صدای راوی", "متن پرامپت", "برچسب داخلی")
+    if any(label in str(value).lower() for value in solo_public_text for label in forbidden_labels):
+        raise ValueError("Adamak contains internal prompt or production labels in public-facing text.")
     cues = solo.get("cues", [])
     if not 10 <= len(cues) <= 16:
         raise ValueError("Adamak gate: 10-16 caption cues are required.")
