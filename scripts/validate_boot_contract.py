@@ -49,6 +49,8 @@ if "HmkBrandSignatureHook" not in solo or "HMK_V2_FONT_CSS" not in solo:
     raise SystemExit("BLOCKED: Adamak brand signature or local font is not connected.")
 if "HmkBrandSignatureHook" not in story or "HMK_V2_FONT_CSS" not in story:
     raise SystemExit("BLOCKED: BarterMotion brand signature or local font is not connected.")
+if story.count("<HmkStylizedActorV34") != 2 or "HmkStageV34" not in story:
+    raise SystemExit("BLOCKED: BarterMotion must render two actual Studio actors on the V4 stage.")
 
 voice_cast = __import__("json").loads(voice)
 narrator = voice_cast.get("cast", {}).get("narrator", {})
