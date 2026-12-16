@@ -48,13 +48,13 @@ def main():
     p.add_argument("--voice", default="Charon", help="Gemini prebuilt voice name (default: Iapetus)")
     p.add_argument("--model", default="gemini-2.5-flash-preview-tts", help="Gemini TTS model ID")
     p.add_argument("--pronunciation-map", default=str(DEFAULT_PRONUNCIATION_MAP), help="JSON map of ambiguous Persian words to verified vocalized forms")
-    p.add_argument("--no-pronunciation-map", action="store_true", help="Disable pronunciation_map.json normalization")
+    p.add_argument("--use-pronunciation-map", action="store_true", help="Enable optional pronunciation_map.json harakat (off by default to preserve natural Persian prosody)")
     p.add_argument("--keep-raw-diacritics", action="store_true", help="Keep manual harakat in input text instead of stripping them")
     p.add_argument(
         "--tempo",
         type=float,
-        default=1.10,
-        help="Pitch-preserving playback speed multiplier via ffmpeg atempo (default: 1.10)",
+        default=1.0,
+        help="Pitch-preserving playback speed multiplier via ffmpeg atempo (default: 1.0)",
     )
     p.add_argument(
         "--style-prompt",
@@ -80,7 +80,7 @@ def main():
     if not text:
         sys.exit("ERROR: Provide --text or --text-file.")
 
-    map_path = None if args.no_pronunciation_map else Path(args.pronunciation_map)
+    map_path = None if (not args.use_pronunciation_map) else Path(args.pronunciation_map)
     text, n_rep = normalize_persian_tts_text(text, map_path, keep_raw_diacritics=args.keep_raw_diacritics)
     print(f"TTS text normalized: {n_rep} pronunciation_map replacements applied (raw_diacritics_kept={args.keep_raw_diacritics})")
 
