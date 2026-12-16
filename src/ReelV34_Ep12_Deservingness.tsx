@@ -113,7 +113,7 @@ export const ReelV34_Ep12_Deservingness: React.FC = () => {
           actorKeyframes={ACTOR_KEYFRAMES}
           showCompassBackdrop={false}
         >
-          <HmkActorRigV2 keyframes={ACTOR_KEYFRAMES} audioEnvelope={envData} scale={0.1} />
+          <HmkActorRigV2 keyframes={ACTOR_KEYFRAMES} audioEnvelope={Array.isArray(envData) ? envData : envData.rms} scale={0.1} />
         </HmkSceneStageV2>
       )}
 
@@ -130,7 +130,7 @@ export const ReelV34_Ep12_Deservingness: React.FC = () => {
         >
           <HmkStylizedActorV34
             keyframes={ACTOR_KEYFRAMES}
-            audioEnvelope={envData}
+            audioEnvelope={Array.isArray(envData) ? envData : envData.rms}
             scale={0.78}
           />
         </div>
@@ -162,7 +162,7 @@ export const ReelV34_Ep12_Deservingness: React.FC = () => {
 
       <HmkCaptionTrack
         cues={CAPTION_CUES}
-        audioEnvelope={envData}
+        audioEnvelope={Array.isArray(envData) ? envData : envData.rms}
         theme="v34_editorial"
       />
 
