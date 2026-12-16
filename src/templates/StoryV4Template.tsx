@@ -110,7 +110,7 @@ export const StoryV4Template: React.FC<{ spec: StoryEpisodeSpec }> = ({ spec }) 
               fontWeight: 800,
             }}
           >
-            روایتِ تکمیلی • قسمت {spec.partNumber} از {spec.totalParts}
+            روایتِ تکمیلی • نشانه {spec.signIndex + 1} • قسمت {spec.partNumber} از {spec.totalParts}
           </div>
           <div
             style={{
