@@ -118,7 +118,7 @@ def main():
         style_mode = job.get("style_mode")
         if not queue_id or style_mode not in ("adamak", "bartermotion", "both"):
             fail("{} lacks queue_item_id or valid style_mode.".format(episode_id))
-        group = queue_groups.setdefault(queue_id, {"mode": style_mode, "adamak": 0, "bartermotion": 0, "topic": spec.get("topicKey"), "knowledge": job.get("knowledge_file")})
+        group = queue_groups.setdefault(queue_id, {"mode": style_mode, "adamak": 0, "bartermotion": 0, "story_signs": [], "topic": spec.get("topicKey"), "knowledge": job.get("knowledge_file")})
         if group["mode"] != style_mode or group["topic"] != spec.get("topicKey") or group["knowledge"] != job.get("knowledge_file"):
             fail("Outputs from queue item {} do not share one style, topic and scientific brief.".format(queue_id))
         track = job.get("track")
@@ -181,6 +181,10 @@ def main():
             if spec.get("track") != "story" or spec.get("styleVersion") != "bartermotion_v4":
                 fail("{} must be a BarterMotion story episode.".format(episode_id))
             lines = spec.get("lines", [])
+            sign_index = spec.get("signIndex")
+            if sign_index not in (0, 1, 2):
+                fail("{} must reference a valid Adamak sign index.".format(episode_id))
+            group["story_signs"].append(sign_index)
             public_text = [spec.get("titleFa", ""), spec.get("sceneSettingFa", ""), spec.get("bridgeBackFa", "")]
             public_text.extend(line.get("text", "") for line in lines)
             forbidden_labels = ("bridgebackfa", "prompt", "schema", "speaker", "narrator", "charon", "rvc", "gemini", "صدای راوی", "متن پرامپت", "برچسب داخلی")
@@ -188,8 +192,12 @@ def main():
                 fail("{} contains internal prompt or production labels in visible story text.".format(episode_id))
             if not 4 <= len(lines) <= 8:
                 fail("{} must have 4-8 dialogue lines.".format(episode_id))
-            if not any(line.get("speaker") == "narrator" for line in lines):
-                fail("{} is missing the narrator.".format(episode_id))
+            if lines[0].get("speaker") != "narrator" or lines[-1].get("speaker") != "narrator":
+                fail("{} must open and close with narrator voiceover.".format(episode_id))
+            if "؟" not in str(lines[0].get("text", "")):
+                fail("{} must open with a question hook.".format(episode_id))
+            if "پیجمو فالو کن که گم نکنی" not in str(lines[-1].get("text", "")) or "؟" not in str(lines[-1].get("text", "")):
+                fail("{} must close with the locked follow CTA and an open-loop question.".format(episode_id))
             character_speakers = {line.get("speaker") for line in lines if line.get("speaker") != "narrator"}
             if len(character_speakers) != 2:
                 fail("{} must contain exactly two distinct acting characters.".format(episode_id))
@@ -209,6 +217,8 @@ def main():
     for queue_id, group in queue_groups.items():
         expected_adamak = 1 if group["mode"] in ("adamak", "both") else 0
         expected_barter = 2 if group["mode"] in ("bartermotion", "both") else 0
+        if group["bartermotion"] == 2 and len(set(group["story_signs"])) != 2:
+            fail("Queue item {} BarterMotion videos must cover two different Adamak signs.".format(queue_id))
         if group["adamak"] != expected_adamak or group["bartermotion"] != expected_barter:
             fail("Queue item {} expected {} Adamak + {} BarterMotion; got {} + {}.".format(
                 queue_id, expected_adamak, expected_barter, group["adamak"], group["bartermotion"]
