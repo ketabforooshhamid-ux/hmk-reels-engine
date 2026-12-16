@@ -247,7 +247,8 @@ def convert_line_to_hmk_rvc(
     ]
     if model_index.exists():
         cmd.extend(["--index", str(model_index)])
-    subprocess.run(cmd, check=True, cwd=str(rvc_repo))
+    rvc_env = {**os.environ, "PYTHONPATH": str(rvc_repo)}
+    subprocess.run(cmd, check=True, cwd=str(rvc_repo), env=rvc_env)
 
     af_chain = STUDIO_EQ_AF
     if abs(atempo - 1.0) > 0.005:
