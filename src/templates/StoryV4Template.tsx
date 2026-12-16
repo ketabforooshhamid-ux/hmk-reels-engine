@@ -4,6 +4,7 @@ import { HmkBrandSignatureHook } from "../HmkBrandSignatureHook";
 import { HMK_BRAND_PALETTE, HMK_SAFE_ZONES } from "../shared/brandTokens";
 import { HMK_CHARACTER_DNA } from "../shared/characterDNA";
 import { HMK_VOICE_CAST } from "../shared/voiceCast";
+import { HmkUnifiedCover } from "../shared/HmkUnifiedCover";
 import { StoryEpisodeSpec } from "./types";
 
 const FPS = HMK_SAFE_ZONES.fps;
@@ -28,6 +29,7 @@ export const StoryV4Template: React.FC<{ spec: StoryEpisodeSpec }> = ({ spec }) 
         overflow: "hidden",
       }}
     >
+      <HmkUnifiedCover titleFa={spec.titleFa} trackLabelFa={`داستان واقعی • قسمت ${spec.partNumber} از ${spec.totalParts}`} subtitleFa={spec.sceneSettingFa} />
       {spec.audioFile ? <Audio src={staticFile(spec.audioFile)} /> : null}
 
       <HmkBrandSignatureHook
