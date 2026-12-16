@@ -154,6 +154,10 @@ def main():
                 fail("{} captions do not cover the full narrator WAV.".format(episode_id))
             if any(count < 2 for count in sign_cue_counts.values()):
                 fail("{} must link each of the three signs to at least two spoken cues.".format(episode_id))
+            for sign_index in range(3):
+                linked = [cue for cue in cues if cue.get("signIndex") == sign_index]
+                if max(float(cue["endSec"]) for cue in linked) - min(float(cue["startSec"]) for cue in linked) < 1.0:
+                    fail("{} sign {} has less than one second of spoken visual focus.".format(episode_id, sign_index))
             sign_positions = [first_sign_positions.get(index, -1) for index in range(3)]
             if sign_positions != sorted(sign_positions) or sign_index_sequence != sorted(sign_index_sequence):
                 fail("{} sign cue order must be sequential 0, then 1, then 2, without interleaving.".format(episode_id))
