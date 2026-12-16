@@ -1,7 +1,6 @@
 name: Render & Publish V3+V4 Trial Reel
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - feat/hmk-v3-plus-v4
@@ -254,3 +253,4 @@ jobs:
           else
             python3 scripts/ig_publish.py --mp4 "${IG_MP4}" --caption "تست نسخه آزمایشی V3+V4" ${TRIAL_FLAG}
           fi
+# trigger-chunked-rvc
