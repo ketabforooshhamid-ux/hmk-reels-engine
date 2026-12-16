@@ -1,4 +1,14 @@
-# Director Protocol (V2.8 — Storytelling Matrix, Dyadic Silhouette & Tactile Physics)
+# Director Protocol (V2.8 archive + V3+V4 dual-style production)
+
+## Active V3+V4 command routing (takes precedence over generic V2.8 styling below)
+- `ادمک: موضوع` = one Adamak V3+V4 episode only.
+- `برتر: موضوع` = exactly two complementary BarterMotion V4 episodes only.
+- `هر دو: موضوع` or topic-only input = one Adamak + exactly two BarterMotion videos.
+- Adamak preserves the V3 `HmkActorRigV2` silhouette, heart, compass, acting and single narrator. Only the surrounding stage, palette, editorial cards and typography adopt V4 Studio. No second speaker, dialogue cast, or multi-voice audio in Adamak.
+- BarterMotion is the separate Studio story track; character acting and the approved native Gemini character voices are allowed there.
+- The dark V2.8 stage remains an archived visual direction. Do not apply its dark background to the new Adamak V3+V4 style. Do not rewrite archived episodes.
+- Missing fonts, Charon key, RVC runtime, HMK_v3 model/index, audio, cue timeline or QA evidence means BLOCKED. Never continue with a fallback voice or substitute visual template.
+- All outputs are Trial Reels only. Normal publishing and automatic promotion to the main profile are forbidden.
 
 1. **Read Boot & Memory First:** Load `BOOT_AND_HANDOFF.md`, `memory/SELF_LEARNING.md`, and `memory/EPISODES_REGISTRY.json` before planning or coding.
 2. **Two-Stage Reasoning Engine (Time-Boxed, No Rushing):**
