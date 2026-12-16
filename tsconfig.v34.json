@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/shared/**/*.ts",
+    "src/shared/**/*.tsx",
+    "src/v34/**/*.ts",
+    "src/v34/**/*.tsx",
+    "src/ReelV34_*.tsx",
+    "src/HmkActorRigV2.tsx",
+    "src/HmkBrandSignatureHook.tsx",
+    "src/HmkCaptionTrack.tsx",
+    "src/HmkKineticTypeV2.tsx",
+    "src/HmkSceneStageV2.tsx",
+    "src/HmkTherapeuticRescuer.tsx",
+    "src/types/**/*.d.ts"
+  ],
+  "exclude": []
+}
