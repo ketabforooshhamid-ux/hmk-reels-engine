@@ -51,10 +51,27 @@ for (const file of files) {
     if (!/^10\.\d{4,9}\/[^\s]+$/.test(doi) || /example|xxxx|placeholder/i.test(doi)) {
       throw new Error("BLOCKED: invalid or placeholder DOI: " + doi);
     }
-    const response = await fetch("https://api.crossref.org/works/doi/" + doi, {
-      headers: { "User-Agent": "HMK-Reels-Engine/1.0 (scientific-reference-verification)" },
-    });
-    if (!response.ok) throw new Error("BLOCKED: Crossref could not resolve DOI " + doi + " (HTTP " + response.status + ").");
+    let response = null;
+    let lastNetworkError = null;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        response = await fetch("https://api.crossref.org/works/doi/" + doi, {
+          headers: { "User-Agent": "HMK-Reels-Engine/1.0 (scientific-reference-verification)" },
+          signal: AbortSignal.timeout(20000),
+        });
+        if (response.ok) break;
+        if (![429, 500, 502, 503, 504].includes(response.status)) {
+          throw new Error("Crossref DOI lookup returned HTTP " + response.status);
+        }
+        lastNetworkError = "HTTP " + response.status;
+      } catch (error) {
+        lastNetworkError = String(error);
+      }
+      if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 1500 * (attempt + 1)));
+    }
+    if (!response || !response.ok) {
+      throw new Error("BLOCKED: Crossref could not verify DOI " + doi + " after retries: " + lastNetworkError);
+    }
     const metadata = (await response.json()).message;
     const years = [
       ...(metadata["published-print"]?.["date-parts"] || []),
