@@ -47,6 +47,8 @@ if solo.count("<Audio") != 1:
     raise SystemExit("BLOCKED: Adamak must render exactly one narrator audio stream.")
 if "HmkBrandSignatureHook" not in solo or "HMK_V2_FONT_CSS" not in solo:
     raise SystemExit("BLOCKED: Adamak brand signature or local font is not connected.")
+if "signIndex" not in solo or "signWindows" not in solo or "spec.signs.map" not in solo:
+    raise SystemExit("BLOCKED: Adamak dynamic enumeration is not linked to the spoken cue windows.")
 if "HmkBrandSignatureHook" not in story or "HMK_V2_FONT_CSS" not in story:
     raise SystemExit("BLOCKED: BarterMotion brand signature or local font is not connected.")
 if story.count("<HmkStylizedActorV34") != 2 or "HmkStageV34" not in story:
