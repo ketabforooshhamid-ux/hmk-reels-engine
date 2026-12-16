@@ -19,5 +19,5 @@
 - **V4 Studio Characters (`mina`, `arash`):** Pure Google Gemini TTS (`Aoede`, `Fenrir`, `tempo=1.0`) normalized to `-13 LUFS`.
 
 ## 4. Queue & Single-Episode Mode (`content/QUEUE.json` + `scripts/auto_produce.py`)
-- Default `"status": "pending"` produces `1 Solo + 2 V4 Studio` episodes.
+- Default `"status": "pending"` produces **1 Solo episode only**. Add `"include_v4": true` (and optional `"v4_parts": 1`) ONLY when a V4 Studio episode is explicitly requested.
 - Add `"track_mode": "v4_studio_only"` (with `"v4_parts": 1`) to produce a standalone V4 Studio episode.
