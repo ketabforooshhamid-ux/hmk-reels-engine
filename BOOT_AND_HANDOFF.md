@@ -1,49 +1,26 @@
-# Boot & Handoff Guide (`hamidhmk.ir` Reels Engine — V3+V4 `feat/hmk-v3-plus-v4`)
+# BOOT_AND_HANDOFF.md — Stateless Agent Entrypoint (`feat/hmk-v3-plus-v4`)
 
-> **Single Source of Truth:** On branch `feat/hmk-v3-plus-v4`, the default production style is **Adamak V3+V4 (`v34`)** defined in `STYLE_PROFILE_V34.md`, `styles/HMK_STYLE_REGISTRY.json`, and `src/v34/`. Any stateless agent entering this branch can scaffold, generate voice, QA, render, and trigger CI without prior chat memory by following this guide.
+> **STOP & READ THIS FIRST:** If you are a new chat/agent with zero memory, read this file and `docs/ARCHITECTURE_5555_DUAL_ENGINE.md` BEFORE making any edit.
 
-## 1. Fast Boot Sequence (Stateless Agent Entry)
+## 1. Current Architecture Status (5-5-5-5 Upgrade)
+- **Active Branch:** `feat/hmk-v3-plus-v4`
+- **Voice SSOT (Stage 1 — DONE ✅):**
+  - `scripts/tts_gemini.py` (`Iapetus`, `HARAKAT_RE` stripped, `pronunciation_map.json`, `--tempo 1.10`)
+  - `scripts/voiceover_pipeline.py` (`HMK_v3`, `--index-rate 0.55 --rms-mix-rate 0.72 --protect 0.50`, `-12.5 LUFS`)
+  - `.github/workflows/render-v34-trial.yml` reads `${{ secrets.GEMINI || secrets.GEMINI_API_KEY }}` and **never** falls back silently to `edge-tts`.
+- **Visual & Character SSOT (Stage 2 — DONE ✅):**
+  - `src/shared/brandTokens.ts` (Single Source of Truth for palette & safe zones)
+  - `src/shared/characterDNA.ts` (Single Source of Truth for character & glowing heart DNA)
+  - `tsconfig.v34.json` (Isolated type-check so archived legacy files never block active builds)
+- **Next Stage to Execute:** **Stage 3** in `docs/ARCHITECTURE_5555_DUAL_ENGINE.md` (wire `HmkStylizedActorV34.tsx` & `HmkStageV34.tsx` to `src/shared/characterDNA.ts`), followed by **Stage 4** (Solo ↔ Story topic pairing) and **Stage 5** (`ep12` Trial Reel render & publish).
 
-1. **Clone the V3+V4 branch:**
-   ```sh
-   git clone --depth 1 -b feat/hmk-v3-plus-v4 https://github.com/ketabforooshhamid-ux/hmk-reels-engine.git && cd hmk-reels-engine && sh scripts/preflight_check.sh
-   ```
-2. **Read ONLY These 3 Files Before Planning:**
-   - `BOOT_AND_HANDOFF.md` (this file)
-   - `STYLE_PROFILE_V34.md` (locked `V34_PALETTE`, `src/v34/` components, `v34_editorial` HUD theme)
-   - `memory/EPISODES_REGISTRY.json` (existing episode IDs, slugs, and status)
+## 2. Strict DO-NOT-TOUCH Archive Rules
+- **NEVER modify or delete** legacy archived episodes (`src/ReelEp*.tsx`, `src/ReelRumination60s.tsx`, `src/ReelFailureShame_60s.tsx`, `src/ReelGhosting*.tsx`, `src/ReelNotifPalpitationV24_60s.tsx`, `src/ReelBreadcrumbingV22_60s.tsx`, `src/ReelSabotageV2_60s.tsx`).
+- **NEVER** commit raw `*_charon_raw.mp3` or `edge-tts` audio. All TTS must be generated in GitHub Actions via `scripts/tts_gemini.py --voice Iapetus`.
+- **NEVER** run `npm run build` (`tsc` across legacy files) in `render-v34-trial.yml`; always use `npx tsc -p tsconfig.v34.json --noEmit`.
 
-## 2. Locked V3+V4 Episode Pipeline
-
-1. **Scaffold a New `v34` Episode (1 Command):**
-   ```sh
-   python3 scripts/scaffold_episode.py --ep 29 --slug <Slug> --title "<Persian Title>" --keyword "<kw>" --mood anxious --style v34
-   ```
-   This automatically creates:
-   - `src/ReelV34_Ep29_<Slug>.tsx` (wired to `HmkStageV34`, `HmkStylizedActorV34`, `V34EditorialPropsStage`, `HmkBrandSignatureHook`, `HmkTherapeuticRescuer`, `HmkCaptionTrack`, and `// AUTO_SYNC_CUES_TO_AUDIO`)
-   - `src/ep29_<slug_snake>_env.json` (initial empty envelope so `tsc --noEmit` passes immediately)
-   - `src/ep29_<slug_snake>_sfx_cues.json`
-   - `docs/scripts/ep29_<slug_snake>_tts.txt` & `docs/scripts/ep29_<slug_snake>_caption.txt`
-   - Registers the composition in `src/Root.tsx` and adds an entry with `"style": "v34"` in `memory/EPISODES_REGISTRY.json`.
-
-2. **Author Script & Captions:**
-   - Write natural **unvocalized Tehrani Persian** (strictly zero Arabic/Persian diacritics) in `docs/scripts/ep29_<slug_snake>_tts.txt`.
-   - Keep `CAPTION_CUES` concise (`1.85–2.25` words/sec) and `BEAT_CARDS` cue-anchored.
-
-3. **Audio & Voice Pipeline (`HMK_v3`):**
-   ```sh
-   python3 scripts/tts_gemini.py --text-file docs/scripts/ep29_<slug_snake>_tts.txt --output-wav public/audio/ep29_tts_raw.wav
-   python3 scripts/voiceover_pipeline.py --input-tts public/audio/ep29_tts_raw.wav --output-wav public/audio/ep29_voice.wav --cues-json public/audio/ep29_silences.json --envelope-json src/ep29_<slug_snake>_env.json
-   python3 scripts/sfx_engine.py --voice-wav public/audio/ep29_voice.wav --envelope-json src/ep29_<slug_snake>_env.json --sfx-cues src/ep29_<slug_snake>_sfx_cues.json --tsx-file src/ReelV34_Ep29_<Slug>.tsx --output-wav public/audio/ep29_mix.wav
-   ```
-
-4. **Render & Mechanical QA:**
-   ```sh
-   npm run build
-   bash scripts/render_and_qa.sh Reel-V34-Ep29-<Slug> public/audio/ep29_mix.wav ep29_<slug_snake> src/ReelV34_Ep29_<Slug>.tsx src/ep29_<slug_snake>_sfx_cues.json
-   ```
-   Output MP4 (`< 7 MB`, `1080x1920`, `30fps`) and 5 dynamic QA frames are saved under `artifacts/file_generation/ttl=63d/output/`.
-
-5. **CI Render & Trial Reel Publishing (`.github/workflows/render-v34-trial.yml`):**
-   - Trigger via `workflow_dispatch` with `episode_id` (e.g. `ep29`) and `publish: true/false`, OR push changes to `feat/hmk-v3-plus-v4` with `"style": "v34"` and `"status": "ready_to_publish"` in `memory/EPISODES_REGISTRY.json`.
-   - The workflow automatically selects the requested `episode_id` (or latest `ready_to_publish` `v34` episode), syncs cues/envelope, renders, runs QA, uploads artifacts, and publishes as a `MANUAL` Instagram Trial Reel when enabled.
+## 3. Canonical Files to Read First
+1. `docs/ARCHITECTURE_5555_DUAL_ENGINE.md` (Full 5-5-5-5 blueprint + Stages 1–5 prompts)
+2. `STYLE_PROFILE_V34.md` & `styles/HMK_STYLE_REGISTRY.json`
+3. `src/shared/brandTokens.ts` & `src/shared/characterDNA.ts`
+4. `memory/EPISODES_REGISTRY.json`
