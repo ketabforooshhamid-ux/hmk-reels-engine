@@ -3,6 +3,7 @@
 import argparse
 import json
 import re
+import socket
 import subprocess
 import sys
 import urllib.error
@@ -161,7 +162,7 @@ def call_gemini_planner(api_keys, item, cast_keys):
                 method="POST",
             )
             try:
-                with urllib.request.urlopen(request, timeout=90) as response:
+                with urllib.request.urlopen(request, timeout=60) as response:
                     data = json.loads(response.read().decode("utf-8"))
                 raw = data["candidates"][0]["content"]["parts"][0]["text"]
                 print("Planner succeeded with model {} using active key slot {}.".format(model_id, key_index), flush=True)
@@ -174,9 +175,9 @@ def call_gemini_planner(api_keys, item, cast_keys):
                     key_exhausted = True
                     break
                 print("Planner model {} rejected: {}".format(model_id, last_error), flush=True)
-            except (KeyError, IndexError, json.JSONDecodeError, urllib.error.URLError) as error:
+            except (TimeoutError, socket.timeout, KeyError, IndexError, json.JSONDecodeError, urllib.error.URLError) as error:
                 last_error = str(error)
-                print("Planner model {} failed: {}".format(model_id, last_error[:300]), flush=True)
+                print("Planner model {} failed or timed out on key slot {}: {}".format(model_id, key_index, last_error[:300]), flush=True)
         if key_exhausted:
             continue
     raise RuntimeError("All Gemini planner models/keys failed: {}".format(last_error))
