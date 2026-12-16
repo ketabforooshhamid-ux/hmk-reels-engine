@@ -1,6 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
 import { HmkBrandSignatureHook } from "../HmkBrandSignatureHook";
+import { HMK_V2_FONT, HMK_V2_FONT_CSS } from "../HmkKineticTypeV2";
 import { HMK_BRAND_PALETTE, HMK_SAFE_ZONES } from "../shared/brandTokens";
 import { HMK_CHARACTER_DNA } from "../shared/characterDNA";
 import { HMK_VOICE_CAST } from "../shared/voiceCast";
@@ -25,10 +26,11 @@ export const StoryV4Template: React.FC<{ spec: StoryEpisodeSpec }> = ({ spec }) 
     <AbsoluteFill
       style={{
         background: `radial-gradient(circle at 50% 28%, ${HMK_BRAND_PALETTE.warmWhite} 0%, ${HMK_BRAND_PALETTE.goldenCream} 52%, ${HMK_BRAND_PALETTE.warmHoney} 100%)`,
-        fontFamily: "Vazirmatn, sans-serif",
+        fontFamily: HMK_V2_FONT,
         overflow: "hidden",
       }}
     >
+      <style>{HMK_V2_FONT_CSS}</style>
       <HmkUnifiedCover titleFa={spec.titleFa} trackLabelFa={`داستان واقعی • قسمت ${spec.partNumber} از ${spec.totalParts}`} subtitleFa={spec.sceneSettingFa} />
       {spec.audioFile ? <Audio src={staticFile(spec.audioFile)} /> : null}
 
@@ -146,7 +148,7 @@ export const StoryV4Template: React.FC<{ spec: StoryEpisodeSpec }> = ({ spec }) 
             border: `2px solid ${HMK_BRAND_PALETTE.espressoInk}`,
           }}
         >
-          {castInfo.displayFa} {isNarrator ? "• صدای راوی" : ""}
+          {castInfo.displayFa}
         </div>
       </div>
 
