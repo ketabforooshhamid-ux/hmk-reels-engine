@@ -132,9 +132,17 @@ def main():
             if not 10 <= len(cues) <= 16:
                 fail("{} must have 10-16 caption cues.".format(episode_id))
             previous_end = 0.0
-            for cue in cues:
+            sign_cue_counts = {0: 0, 1: 0, 2: 0}
+            first_sign_positions = {}
+            for cue_index, cue in enumerate(cues):
                 if cue.get("emotion", "explaining") not in allowed_emotions:
                     fail("{} contains unsupported actor emotion: {}".format(episode_id, cue.get("emotion")))
+                sign_index = cue.get("signIndex")
+                if sign_index is not None:
+                    if sign_index not in sign_cue_counts:
+                        fail("{} has invalid signIndex {}.".format(episode_id, sign_index))
+                    sign_cue_counts[sign_index] += 1
+                    first_sign_positions.setdefault(sign_index, cue_index)
                 start = float(cue.get("startSec", -1))
                 end = float(cue.get("endSec", -1))
                 if abs(start - previous_end) > 0.03 or end <= start or end > info["duration"] + 0.03 or not str(cue.get("text", "")).strip():
@@ -142,6 +150,11 @@ def main():
                 previous_end = end
             if abs(previous_end - info["duration"]) > 0.15:
                 fail("{} captions do not cover the full narrator WAV.".format(episode_id))
+            if any(count < 2 for count in sign_cue_counts.values()):
+                fail("{} must link each of the three signs to at least two spoken cues.".format(episode_id))
+            sign_positions = [first_sign_positions.get(index, -1) for index in range(3)]
+            if sign_positions != sorted(sign_positions):
+                fail("{} sign cue order must be 0, then 1, then 2.".format(episode_id))
             tts_text = Path("docs/scripts/{}_tts.txt".format(episode_id))
             if not tts_text.is_file():
                 fail("{} narrator script is missing.".format(episode_id))
