@@ -211,7 +211,7 @@
       "keyword": "استحقاق",
       "mood": "anxious",
       "duration_sec": 39.73,
-      "status": "ready_to_publish",
+      "status": "published_trial_reel",
       "storytelling_model": "V3+V4 Adamak Editorial + V34EditorialPropsStage + Trial Reel (MANUAL)",
       "voice": "Gemini TTS Iapetus (fa-IR, unvocalized) -> RVC HMK_v3 -> sfx_engine (-14 LUFS)",
       "source_tsx": "src/ReelV34_Ep12_Deservingness.tsx",
@@ -220,7 +220,13 @@
       "sfx_cues_json": "src/ep12_deservingness_sfx_cues.json",
       "env_json": "src/ep12_deservingness_env.json",
       "audio_raw_mp3": "public/audio/ep12_charon_raw.mp3",
-      "trial_reel": true
+      "trial_reel": true,
+      "renderRunId": 49717061197,
+      "driveFileId": "1Y6Anpu_mgaIMRIBcnBb5ucSjgGgZfF2G",
+      "driveUrl": "https://drive.google.com/file/d/1Y6Anpu_mgaIMRIBcnBb5ucSjgGgZfF2G/view?usp=drivesdk",
+      "igMediaId": "18176162353462906",
+      "igUrl": "https://www.instagram.com/reel/Dg_vkiEpkCv/",
+      "publishedAt": "2026-12-16T04:27:32+0000"
     }
   ]
 }
