@@ -86,6 +86,7 @@ def main():
     if "HMK_V2_FONT_CSS" not in story_template:
         fail("BarterMotion template does not load the local Persian font.")
 
+    allowed_emotions = {"neutral", "depressed", "numb", "anxious", "angry", "explaining", "clarity"}
     seen_ids = set()
     queue_groups = {}
     for job in jobs:
@@ -129,7 +130,6 @@ def main():
             if not 10 <= len(cues) <= 16:
                 fail("{} must have 10-16 caption cues.".format(episode_id))
             previous_end = 0.0
-            allowed_emotions = {"neutral", "depressed", "numb", "anxious", "angry", "explaining", "clarity"}
             for cue in cues:
                 if cue.get("emotion", "explaining") not in allowed_emotions:
                     fail("{} contains unsupported actor emotion: {}".format(episode_id, cue.get("emotion")))
