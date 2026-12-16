@@ -25,8 +25,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install ffmpeg
+      - name: Setup swap & check ffmpeg
         run: |
+          sudo fallocate -l 8G /swapfile || sudo dd if=/dev/zero of=/swapfile bs=1M count=8192
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          free -h
           if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v unzip >/dev/null 2>&1; then
             sudo apt-get update -qq
             sudo apt-get install -y -qq ffmpeg unzip
@@ -80,6 +85,8 @@ jobs:
         env:
           HMK_MODEL_PATH: ./downloads/rvc_model/HMK_v3.pth
           HMK_INDEX_FILE: ./downloads/rvc_model/HMK_v3.index
+          OMP_NUM_THREADS: "2"
+          MKL_NUM_THREADS: "2"
         run: |
           set -euo pipefail
           mkdir -p out_rvc/segs out_rvc/rvc
@@ -98,7 +105,7 @@ jobs:
               N_INPUTS=$((N_INPUTS+1))
             fi
             rm -f out_rvc/segs/p${IDX}_*.wav
-            ffmpeg -y -i "${MP3}" -ar 44100 -ac 1 -f segment -segment_time 35 "out_rvc/segs/p${IDX}_%02d.wav"
+            ffmpeg -y -i "${MP3}" -ar 44100 -ac 1 -f segment -segment_time 15 "out_rvc/segs/p${IDX}_%02d.wav"
             for SEG in out_rvc/segs/p${IDX}_*.wav; do
               BASE="$(basename "${SEG}" .wav)"
               OUT_WAV="out_rvc/rvc/${BASE}_rvc.wav"
