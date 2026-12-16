@@ -55,7 +55,7 @@ def planner_prompt(item, cast_keys):
 6) برای آدمک ۱۰ تا ۱۶ cue زیرنویس کوتاه بساز. هر cue حداکثر ۱۲ کلمه باشد، به ترتیب گفتار باشد و عبارت واقعی همان متن گفتار را بازتاب دهد.
 7) برای هر cue، signIndex را برابر 0 یا 1 یا 2 قرار بده اگر گفتار درباره نشانه اول/دوم/سوم است؛ برای قلاب و CTA مقدار null بگذار. هر سه نشانه باید حداقل دو cue داشته باشند و اولین cueهای هر نشانه به ترتیب 0، 1، 2 باشند.
 8) مقدار emotion در cueها فقط یکی از این گزینه‌ها باشد: neutral, depressed, numb, anxious, angry, explaining, clarity. هیچ برچسب هیجانی دیگری نساز.
-9) برای حالت both یا bartermotion دقیقاً دو ویدیوی مکمل BarterMotion بساز. هر ویدیو یک موقعیت داستانی واقعی برای یکی از نشانه‌های آدمک باشد؛ ۴ تا ۸ خط دیالوگ. هر داستان دقیقاً دو کاراکتر متمایز به‌علاوه راوی narrator داشته باشد و هر دو کاراکتر حداقل یک دیالوگ بگویند. مقدار emotion در تمام خطوط فقط یکی از این گزینه‌ها باشد: neutral, depressed, numb, anxious, angry, explaining, clarity. کاراکترها فقط از این شناسه‌ها انتخاب شوند: {cast}.
+9) برای حالت both یا bartermotion دقیقاً دو ویدیوی مکمل BarterMotion بساز. هر ویدیو فقط روی یکی از سه نشانه آدمک متمرکز باشد؛ برای هر story مقدار sign_index برابر 0، 1 یا 2 بده و دو story باید sign_index متفاوت داشته باشند. هر داستان ۴ تا ۸ خط دیالوگ و دقیقاً دو کاراکتر متمایز به‌علاوه راوی narrator داشته باشد؛ هر دو کاراکتر حداقل یک دیالوگ داشته باشند. خط اول راوی یک سوال قلاب‌دار باشد. خط آخر راوی باید عبارت «پیجمو فالو کن که گم نکنی» و یک سوال باز برای لوپ به شروع داشته باشد. مقدار emotion در تمام خطوط فقط یکی از این گزینه‌ها باشد: neutral, depressed, numb, anxious, angry, explaining, clarity. کاراکترها فقط از این شناسه‌ها انتخاب شوند: {cast}.
 10) اگر mode=adamak است، stories را آرایه خالی بده. اگر mode=bartermotion است، دو story بساز و خروجی solo را هم برای ساختار JSON نگه دار اما آن ویدیو ساخته نمی‌شود.
 11) هیچ مورد علمی قطعی، تشخیص بالینی یا ادعای درمان تضمینی نساز.
 
@@ -123,6 +123,7 @@ def planner_prompt(item, cast_keys):
  "stories":[
   {{
    "part_number":1,
+   "sign_index":0,
    "title_fa":"عنوان داستان",
    "scene_setting_fa":"مکان و موقعیت",
    "bridge_back_fa":"پل کوتاه به تحلیل آدمک",
@@ -131,7 +132,7 @@ def planner_prompt(item, cast_keys):
     {{"speaker":"narrator","emotion":"explaining","text":"خط کوتاه راوی","pause_after_ms":220}},
     {{"speaker":"mina","emotion":"anxious","text":"دیالوگ طبیعی کاراکتر اول","pause_after_ms":220}},
     {{"speaker":"arash","emotion":"neutral","text":"پاسخ طبیعی کاراکتر دوم","pause_after_ms":220}},
-    {{"speaker":"narrator","emotion":"explaining","text":"جمع‌بندی کوتاه راوی","pause_after_ms":220}}
+    {{"speaker":"narrator","emotion":"explaining","text":"پیجمو فالو کن که گم نکنی؛ راستی، چرا این اتفاق هنوز برات تکرار می‌شه؟","pause_after_ms":220}}
    ]
   }}
  ]
@@ -236,14 +237,24 @@ def validate_plan(plan, item, cast):
     if mode in ("both", "bartermotion") and len(stories) != 2:
         raise ValueError("BarterMotion gate: exactly two story videos are required.")
     valid_speakers = set(cast.keys())
+    story_sign_indices = []
     for story in (stories if mode in ("both", "bartermotion") else []):
         lines = story.get("lines", [])
         if not 4 <= len(lines) <= 8:
             raise ValueError("Each BarterMotion story must have 4-8 dialogue lines.")
-        if not any(x.get("speaker") == "narrator" for x in lines):
-            raise ValueError("Each BarterMotion story must include narrator.")
-        if not any(x.get("speaker") != "narrator" for x in lines):
-            raise ValueError("Each BarterMotion story must include an acting character.")
+        if lines[0].get("speaker") != "narrator" or lines[-1].get("speaker") != "narrator":
+            raise ValueError("BarterMotion story must open and close with narrator voiceover.")
+        if "؟" not in str(lines[0].get("text", "")):
+            raise ValueError("BarterMotion story must open with a question hook.")
+        if "پیجمو فالو کن که گم نکنی" not in str(lines[-1].get("text", "")) or "؟" not in str(lines[-1].get("text", "")):
+            raise ValueError("BarterMotion story must close with the locked follow CTA and an open loop question.")
+        sign_index = story.get("sign_index")
+        if sign_index not in (0, 1, 2):
+            raise ValueError("BarterMotion story must reference one Adamak sign with sign_index 0, 1 or 2.")
+        story_sign_indices.append(sign_index)
+        character_speakers = {line.get("speaker") for line in lines if line.get("speaker") != "narrator"}
+        if len(character_speakers) != 2:
+            raise ValueError("Each BarterMotion story must have exactly two distinct acting characters.")
         public_fields = [story.get("title_fa", ""), story.get("scene_setting_fa", ""), story.get("bridge_back_fa", ""), story.get("ig_caption", "")]
         public_fields.extend(line.get("text", "") for line in lines)
         forbidden_labels = ("bridgebackfa", "prompt", "schema", "speaker", "narrator", "charon", "rvc", "gemini", "صدای راوی", "متن پرامپت", "برچسب داخلی")
@@ -259,6 +270,8 @@ def validate_plan(plan, item, cast):
                 raise ValueError("Unknown speaker id: {}".format(line.get("speaker")))
             if not str(line.get("text", "")).strip():
                 raise ValueError("Empty dialogue line in BarterMotion story.")
+    if mode in ("both", "bartermotion") and len(set(story_sign_indices)) != 2:
+        raise ValueError("The two BarterMotion videos must cover two different Adamak signs.")
     return mode
 
 
