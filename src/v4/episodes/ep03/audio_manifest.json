@@ -1,0 +1,88 @@
+{
+  "episode_id": "ep03",
+  "style_id": "v4-sunlit-studio",
+  "composition_id": "HmkV4-Ep03-SaviorComplex",
+  "duration_sec": 64.3,
+  "narrator": {
+    "speaker_id": "narrator",
+    "mode": "rvc_hmk_v3",
+    "gemini_model": "gemini-2.5-flash-preview-tts",
+    "gemini_voice": "Iapetus",
+    "style_prompt": "با لحن صمیمی، گرم، مطمئن و ریتم طبیعی تهرانی روایت کن:"
+  },
+  "characters": {
+    "mina": {
+      "gemini_model": "gemini-2.5-flash-preview-tts",
+      "gemini_voice": "Kore",
+      "style_prompt": "با صدای گرم، نگران و صمیمی یک زن جوان تهرانی صحبت کن:"
+    },
+    "arash": {
+      "gemini_model": "gemini-2.5-flash-preview-tts",
+      "gemini_voice": "Fenrir",
+      "style_prompt": "با لحن خسته، دفاعی و واقعی یک مرد جوان تهرانی صحبت کن:"
+    }
+  },
+  "scene_transitions_sec": [
+    19.0,
+    37.33,
+    49.33
+  ],
+  "dialogue_lines": [
+    {
+      "id": "line_01_narrator",
+      "speaker_id": "narrator",
+      "start_sec": 0.6,
+      "end_sec": 4.97,
+      "text_fa": "آدم‌های بیش‌ازحد مهربون، یه تلهٔ پنهون دارن که بهت نمی‌گن."
+    },
+    {
+      "id": "line_02_narrator",
+      "speaker_id": "narrator",
+      "start_sec": 5.35,
+      "end_sec": 10.24,
+      "text_fa": "اونا عاشق تو نیستن؛ معتادِ نجات‌دادن و تعمیرکردنِ آدمان."
+    },
+    {
+      "id": "line_03_mina",
+      "speaker_id": "mina",
+      "start_sec": 10.62,
+      "end_sec": 18.88,
+      "text_fa": "ساعت دو نصفه شبه، بازم پیام داده حالش بده؛ اگه الان جواب ندم یعنی تنهاش گذاشتم؟"
+    },
+    {
+      "id": "line_04_arash",
+      "speaker_id": "arash",
+      "start_sec": 19.26,
+      "end_sec": 27.43,
+      "text_fa": "مینا من فقط خسته‌م؛ دنبال مشاور و درمانگر نیستم، یه لحظه دست از تعمیرکردنم بردار."
+    },
+    {
+      "id": "line_05_narrator",
+      "speaker_id": "narrator",
+      "start_sec": 27.81,
+      "end_sec": 37.02,
+      "text_fa": "اسم این رفتار دلسوزی نیست؛ ترس از بی‌ارزش شدن تو رابطه‌ست. مغز یاد گرفته اگه بهت محتاج نباشن، دوستت ندارن."
+    },
+    {
+      "id": "line_06_narrator",
+      "speaker_id": "narrator",
+      "start_sec": 37.4,
+      "end_sec": 49.13,
+      "text_fa": "جذب به آدم‌های آسیب‌دیده، اضطراب وقتی کمکی ازت نمی‌خوان، و خستگی وسط شلوغی؛ همه رو تعمیر می‌کنی، اما وقتی خودت می‌شکنی هیشکی نیست."
+    },
+    {
+      "id": "line_07_mina",
+      "speaker_id": "mina",
+      "start_sec": 49.51,
+      "end_sec": 53.29,
+      "text_fa": "شاید وقتشه به‌جای نجات‌دادن همه، یه بارم خودم رو نجات بدم."
+    },
+    {
+      "id": "line_08_narrator",
+      "speaker_id": "narrator",
+      "start_sec": 53.67,
+      "end_sec": 63.29,
+      "text_fa": "عشق واقعی جایی شروع می‌شه که دوست‌داشتنت ربطی به نجات‌دادن نداشته باشه. تو الان داری کی رو به قیمت خودت تعمیر می‌کنی؟"
+    }
+  ]
+}

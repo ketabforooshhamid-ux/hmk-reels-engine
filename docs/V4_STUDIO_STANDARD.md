@@ -1,24 +1,48 @@
-# HMK V4 Studio Standard (Mandatory Baseline for All Episodes & Agents)
+# HMK V4 Studio Standard — `v4-sunlit-studio` (V4 Sunlit Paper Studio)
 
-Every V4 episode in `ketabforooshhamid-ux/hmk-reels-engine` (`feat/hmk-v4-studio-pipeline`) **must** follow these four non-negotiable production standards so any stateless agent produces consistent, brand-authentic quality:
+**Official Style Name:** `V4 Sunlit Paper Studio`
+**Style ID:** `v4-sunlit-studio`
+**Git Branch:** `feat/hmk-v4-studio-pipeline`
 
-## 1. Narrator Voice = Hamid's Voice (`HMK_v3` RVC or Owner Recording)
-- **Never** publish raw, unconverted TTS for the `narrator` track.
-- Narrator audio must be either:
-  1. Direct owner recording (`--owner-narration`), OR
-  2. **Gemini TTS `Iapetus`** (unvocalized Tehrani Persian, strictly NO diacritics/harakat) -> `-38dB` pre-gate -> **RVC `HMK_v3`** (`rmvpe`, `pitch=0`, `index_rate=0.55`, `rms_mix_rate=0.72`, `protect=0.50`) -> Studio EQ + `-12.5 LUFS` mastering.
-- Use `scripts/bootstrap_rvc.sh` and `scripts/v4_audio_pipeline.py` (`--narrator-mode auto|rvc`) to automate this end-to-end.
-- Character dialogue (`mina` = `Kore`, `arash` = `Fenrir`) stays on separate Gemini TTS tracks until final mixing.
+This style is **completely independent** from legacy V2.8/V3 (`src/index.ts`, `src/Root.tsx`, `BOOT_AND_HANDOFF.md`). Any stateless agent entering this repo to produce or render a `v4-sunlit-studio` Reel **must** use the canonical paths and rules below.
 
-## 2. Lively, Eye-Catching Popups & On-Screen Text
-- **Scene Callouts / Popups:** Always use `<V4MotionCallout />` (`src/v4/components/V4MotionCallout.tsx`) for `motionGraphicTextFa` overlays—never plain static `<div>` text. Includes spring pop (`damping: 12, stiffness: 320`), `sunlitOchre` vertical accent bar, pulsing dot, high-contrast dark card, and animated underline progress bar.
-- **Kinetic Captions:** Always use `<V4CaptionTrack />` (`src/v4/components/V4CaptionTrack.tsx`) with spring scale+slide entrance and `emphasis: true` on hook, psychological insight, and CTA lines so key takeaways pop visually.
+---
 
-## 3. Prominent Corner Branding (`Hamidhmk.ir`)
-- Always render `<V4BrandWatermark palette={palette} isNight={isNight} />` (`src/v4/components/V4BrandWatermark.tsx`) in the top-left corner (`top: 112, left: 64, zIndex: 60`).
-- Uses a high-contrast pill badge (`Hamidhmk.ir`, `26px` ExtraBold, golden accent dot, `sunlitOchre` border, `opacity: 0.96`)—never faint low-opacity plain text.
+## 1. Canonical File & Path Map (`v4-sunlit-studio`)
 
-## 4. Audio-First Timeline & Pre-Publish QA
-- Lock `config.ts` timestamps to `ffmpeg silencedetect` on the mastered audio.
-- Drive character mouth/body reactivity with real 30fps RMS `audio_envelope.json` via `getAudioEnergyAtFrame(audioEnvelope.envelope, frame, isSpeaking)`.
-- Inspect at least 5 extracted QA frames (`1s, 12s, 22s, 40s, 55s`) for text/character non-overlap, callout readability, and `Hamidhmk.ir` badge visibility before publishing.
+| Layer | Exact Path |
+| :--- | :--- |
+| **Remotion Entrypoint** | `src/v4/index.ts` |
+| **Composition Registry** | `src/v4/RootV4.tsx` |
+| **Shared Types** | `src/v4/types.ts` |
+| **Audio Sync Helper** | `src/v4/utils/audioSync.ts` |
+| **Backgrounds & Atmosphere** | `src/v4/components/V4Backgrounds.tsx`, `src/v4/components/V4PaperAtmosphere.tsx` |
+| **Characters** | `src/v4/components/V4CharacterMina.tsx`, `src/v4/components/V4CharacterArash.tsx` |
+| **Kinetic Popups & Captions** | `src/v4/components/V4MotionCallout.tsx`, `src/v4/components/V4CaptionTrack.tsx` |
+| **Corner Branding (`Hamidhmk.ir`)** | `src/v4/components/V4BrandWatermark.tsx` |
+| **Episode Folder** | `src/v4/episodes/epNN/` (`HmkV4EpNN.tsx`, `config.ts`, `audio_manifest.json`, `audio_envelope.json`) |
+| **RVC Bootstrap** | `scripts/bootstrap_rvc.sh` |
+| **Audio Pipeline** | `scripts/v4_audio_pipeline.py` |
+| **Render & QA Script** | `scripts/v4_render_and_qa.sh` |
+| **GitHub Actions CI** | `.github/workflows/render-v4.yml` |
+
+---
+
+## 2. Mandatory Quality Standards
+
+1. **Narrator Voice = Hamid's Cloned Voice (`HMK_v3` RVC or Owner Recording):**
+   - Never publish raw, unconverted TTS for `narrator`.
+   - Narrator path: **Gemini TTS `Iapetus`** (unvocalized Tehrani Persian, NO diacritics/harakat) -> `-38dB` pre-gate -> **RVC `HMK_v3`** (`rmvpe`, `pitch=0`, `index_rate=0.55`, `rms_mix_rate=0.72`, `protect=0.50`) -> Studio EQ + `-12.5 LUFS` mastering.
+   - Character dialogue (`mina` = `Kore`, `arash` = `Fenrir`) stays on separate Gemini TTS tracks until final mixing.
+2. **Lively, Eye-Catching Popups & Captions:**
+   - Always use `<V4MotionCallout />` for `motionGraphicTextFa` overlays (spring pop, golden accent bar, pulsing dot, animated underline).
+   - Always use `<V4CaptionTrack />` with `emphasis: true` on hook, psychological insight, and CTA lines.
+3. **Prominent `Hamidhmk.ir` Corner Branding:**
+   - Always render `<V4BrandWatermark palette={palette} isNight={isNight} />` (`top: 112, left: 64, zIndex: 60`, `opacity: 0.96`).
+4. **Fonts & Render Verification (Stateless Agent Checklist):**
+   - `public/fonts/Vazirmatn-{Regular,Bold,ExtraBold}.woff2` are fetched automatically by `scripts/v4_render_and_qa.sh` and `.github/workflows/render-v4.yml`.
+   - Run:
+     ```bash
+     bash scripts/v4_render_and_qa.sh ep03 HmkV4-Ep03-SaviorComplex hmk-v4-ep03-savior
+     ```
+   - Visually inspect all 5 extracted QA frames (`1s, 12s, 22s, 40s, 55s`) before publishing.

@@ -1,31 +1,57 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-OUT_DIR="./artifacts/file_generation/ttl=63d/output"
-AUDIO_DIR="${OUT_DIR}/v4_ep01_audio"
-mkdir -p "${OUT_DIR}" "${AUDIO_DIR}"
+# HMK V4 — Sunlit Paper Studio (`v4-sunlit-studio`) Render & QA Runner
+# Usage: bash scripts/v4_render_and_qa.sh [ep_dir] [composition_id] [out_name]
+# Example: bash scripts/v4_render_and_qa.sh ep03 HmkV4-Ep03-SaviorComplex hmk-v4-ep03-savior
 
-echo "=== [1/5] TypeScript Check (V4 Scope) ==="
-npx tsc --noEmit --jsx react-jsx --target ES2022 --module commonjs --moduleResolution node --esModuleInterop --strict src/v4/index.ts
+EP_DIR="${1:-ep03}"
+COMP_ID="${2:-HmkV4-Ep03-SaviorComplex}"
+OUT_NAME="${3:-hmk-v4-${EP_DIR}}"
 
-echo "=== [2/5] V4 Multi-Track Audio Pipeline ==="
-python3 scripts/v4_audio_pipeline.py \
-  --manifest src/v4/episodes/ep01/audio_manifest.json \
-  --out-dir "${AUDIO_DIR}"
+OUT_DIR="./out/v4/${EP_DIR}"
+AUDIO_DIR="${OUT_DIR}/audio"
+QA_DIR="${OUT_DIR}/qa"
+mkdir -p "${OUT_DIR}" "${AUDIO_DIR}" "${QA_DIR}" public/fonts
 
-echo "=== [3/5] Remotion V4 Render (HmkV4-Ep01-Prototype) ==="
-RAW_MP4="${OUT_DIR}/v4_ep01_raw.mp4"
-FINAL_MP4="${OUT_DIR}/v4_ep01_prototype.mp4"
-IG_MP4="${OUT_DIR}/v4_ep01_prototype_ig.mp4"
+echo "=== [1/6] Ensuring Vazirmatn Fonts in public/fonts ==="
+for weight in Regular Bold ExtraBold; do
+  if [ ! -s "public/fonts/Vazirmatn-${weight}.woff2" ]; then
+    curl -fsSL "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/Vazirmatn-${weight}.woff2"       -o "public/fonts/Vazirmatn-${weight}.woff2"
+  fi
+done
 
-npx remotion render src/v4/index.ts HmkV4-Ep01-Prototype "${RAW_MP4}" --concurrency=2 --log=error
+echo "=== [2/6] TypeScript Check (V4 Sunlit Paper Studio) ==="
+npx tsc --noEmit --skipLibCheck --jsx react-jsx --target ES2022 --module commonjs   --moduleResolution node --esModuleInterop --strict --resolveJsonModule   src/types/remotion-timer.d.ts src/v4/index.ts
 
-echo "=== [4/5] Muxing Audio & Transcoding IG-ready MP4 (<7MB) ==="
-ffmpeg -y -i "${RAW_MP4}" -i "${AUDIO_DIR}/v4_ep01_mix.wav" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k -shortest "${FINAL_MP4}" -loglevel error
-ffmpeg -y -i "${FINAL_MP4}" -c:v libx264 -preset fast -crf 28 -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart "${IG_MP4}" -loglevel error
+echo "=== [3/6] V4 Multi-Track Audio Pipeline (HMK_v3 RVC Narrator) ==="
+MANIFEST_PATH="src/v4/episodes/${EP_DIR}/audio_manifest.json"
+if [ -f "${MANIFEST_PATH}" ]; then
+  python3 scripts/v4_audio_pipeline.py     --manifest "${MANIFEST_PATH}"     --out-dir "${AUDIO_DIR}"
+else
+  echo "Warning: ${MANIFEST_PATH} not found; skipping audio generation."
+fi
 
-echo "=== [5/5] Generating Storyboard Contact Sheet (12 frames across 36s) ==="
-CONTACT_SHEET="${OUT_DIR}/v4_ep01_contact_sheet.png"
-ffmpeg -y -i "${FINAL_MP4}" -vf "fps=1/3,scale=360:640,tile=4x3" -frames:v 1 "${CONTACT_SHEET}" -loglevel error
+echo "=== [4/6] Remotion V4 Render (${COMP_ID}) ==="
+RAW_MP4="${OUT_DIR}/${OUT_NAME}_raw.mp4"
+FINAL_MP4="${OUT_DIR}/${OUT_NAME}.mp4"
+IG_MP4="${OUT_DIR}/${OUT_NAME}_ig.mp4"
 
-ls -lh "${FINAL_MP4}" "${IG_MP4}" "${CONTACT_SHEET}" "${AUDIO_DIR}"
+npx remotion render src/v4/index.ts "${COMP_ID}" "${RAW_MP4}"   --codec=h264 --crf=18 --concurrency=2 --log=error
+
+echo "=== [5/6] Muxing Audio & Transcoding IG-Ready MP4 (<7MB) ==="
+MIX_WAV="${AUDIO_DIR}/${EP_DIR}_mix.wav"
+if [ -s "${MIX_WAV}" ]; then
+  ffmpeg -y -i "${RAW_MP4}" -i "${MIX_WAV}"     -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k -shortest "${FINAL_MP4}" -loglevel error
+  ffmpeg -y -i "${FINAL_MP4}" -c:v libx264 -preset fast -crf 25 -pix_fmt yuv420p     -c:a aac -b:a 96k -movflags +faststart "${IG_MP4}" -loglevel error
+else
+  cp "${RAW_MP4}" "${FINAL_MP4}"
+  cp "${RAW_MP4}" "${IG_MP4}"
+fi
+
+echo "=== [6/6] Extracting 5 QA Frames ==="
+for t in 1 12 22 40 55; do
+  ffmpeg -y -ss "$t" -i "${IG_MP4}" -frames:v 1 "${QA_DIR}/frame-${t}s.png" -loglevel error || true
+done
+
+ls -lh "${FINAL_MP4}" "${IG_MP4}" "${QA_DIR}"
