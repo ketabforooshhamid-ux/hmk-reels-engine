@@ -237,7 +237,10 @@ def validate_plan(plan, item, cast):
             lowered = str(value).lower()
             if any(label in lowered for label in forbidden_labels):
                 raise ValueError("BarterMotion contains internal production text or labels; refusing to render.")
+        allowed_emotions = {"neutral", "depressed", "numb", "anxious", "angry", "explaining", "clarity"}
         for line in lines:
+            if line.get("emotion", "explaining") not in allowed_emotions:
+                raise ValueError("BarterMotion line has unsupported V3/V4 actor emotion: {}".format(line.get("emotion")))
             if line.get("speaker") not in valid_speakers:
                 raise ValueError("Unknown speaker id: {}".format(line.get("speaker")))
             if not str(line.get("text", "")).strip():
