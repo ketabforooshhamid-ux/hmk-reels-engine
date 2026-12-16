@@ -21,7 +21,7 @@ Fail-closed rule: missing boot asset, font, Charon credential, HMK_v3 model, HMK
 
 Publication rule: every generated MP4 is marked `trial_reel=true`. The workflow may publish only with the explicit user-selected Trial option and must always call Instagram with `--trial`. Never publish a normal Reel or automatically move a Trial Reel to the main profile. Final promotion is manual by the owner.
 
-## 1. Current Architecture Status (Autonomous Dual-Track Engine Founded ✅)
+## 1. Current Architecture Status (Adamak V3+V4 + BarterMotion V4; validation in progress)
 - **Active Repair Branch:** `fix/hmk-v3-plus-v4-verified-pipeline` (do not merge automatically)
 - **Stage 1 — Voice SSOT & Secret Fix (DONE ✅):**
   - `scripts/tts_gemini.py` (`Charon`, `HARAKAT_RE` stripped, `pronunciation_map.json`, `--tempo 1.10`)
@@ -39,7 +39,7 @@ Publication rule: every generated MP4 is marked `trial_reel=true`. The workflow 
     - Story characters (`mina`, `arash`, `sara`, `critic`, `partner`) = **Pure Google Gemini TTS voices** (NO RVC), with `tone_profile` & `catchphrases` hooks ready for future character enrichment.
   - **Multi-Voice Story Audio Pipeline:** `scripts/story_audio_pipeline.py` (synthesizes per-speaker audio, runs RVC only on `narrator`, normalizes characters to `-13 LUFS`, outputs combined WAV + `env.json` + 0-lag `timeline.json`).
   - **Deterministic Templates:** `src/templates/SoloV34Template.tsx` (Track A: Solo with golden-heart compass, 3 signs, 1-question Therapeutic Rescuer) & `src/templates/StoryV4Template.tsx` (Track B: Multi-character Story dramatizing Solo examples), dynamically registered in `src/Root.tsx` via `content/episodes_index.json`.
-  - **Autonomous Queue & CI:** `content/QUEUE.json` + `scripts/auto_produce.py` + `.github/workflows/auto-queue-produce.yml`. Adding an item with `"status": "pending"` to `content/QUEUE.json` automatically plans 1 Solo + 2–3 Story episodes, synthesizes audio, renders, QAs, and publishes Trial Reels.
+  - **Autonomous Queue & CI:** `content/QUEUE.json` + `scripts/auto_produce.py` + `.github/workflows/auto-queue-produce.yml`. Adding an item with `"status": "pending"` to `content/QUEUE.json` automatically plans one Adamak + exactly two BarterMotion episodes when style_mode is both, synthesizes audio, renders, QAs, and publishes Trial Reels.
 - **Next Verification Step (Stage 5):**
   - Add a real `"pending"` topic to `content/QUEUE.json` (or trigger `.github/workflows/auto-queue-produce.yml` / `.github/workflows/render-v34-trial.yml` on `ep12`) to verify end-to-end audio quality (`Charon + HMK_v3` & Google character voices) and Instagram Trial Reel publishing.
 
