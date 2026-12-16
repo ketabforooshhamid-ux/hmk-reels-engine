@@ -280,6 +280,9 @@ jobs:
           path: |
             artifacts/file_generation/ttl=63d/output/${{ steps.select_ep.outputs.out_name }}_ig.mp4
             artifacts/file_generation/ttl=63d/output/qa_${{ steps.select_ep.outputs.out_name }}/*.png
+            public/audio/${{ steps.select_ep.outputs.ep_id }}_tts_raw.wav
+            public/audio/${{ steps.select_ep.outputs.ep_id }}_voice.wav
+            public/audio/${{ steps.select_ep.outputs.ep_id }}_mix.wav
           retention-days: 14
 
       - name: Publish to Instagram (@hamidhmk.ir)
