@@ -37,6 +37,7 @@ export const StoryV4Template: React.FC<{ spec: StoryEpisodeSpec }> = ({ spec }) 
       <HmkBrandSignatureHook
         brandText={HMK_CHARACTER_DNA.identity.brandHandle}
         theme="v34_editorial"
+        heartCenterY={740}
       />
 
       {/* Story Header Badge */}
