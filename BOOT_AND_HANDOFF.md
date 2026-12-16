@@ -1,6 +1,6 @@
 # BOOT_AND_HANDOFF.md — Stateless Agent Entrypoint (`feat/hmk-v3-plus-v4`)
 
-> **STOP & READ THIS FIRST:** If you are a new chat/agent with zero memory, read this file and `docs/ARCHITECTURE_5555_DUAL_ENGINE.md` BEFORE making any edit.
+> **STOP & READ THIS FIRST:** If you are a new chat/agent with zero memory, read this file, `docs/AUDIO_PROTOCOL.md`, and `docs/ARCHITECTURE_5555_DUAL_ENGINE.md` BEFORE making any edit.
 
 ## 1. Current Architecture Status (Autonomous Dual-Track Engine Founded ✅)
 - **Active Branch:** `feat/hmk-v3-plus-v4`
