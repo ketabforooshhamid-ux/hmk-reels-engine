@@ -31,9 +31,8 @@ export const StoryV4Template: React.FC<{ spec: StoryEpisodeSpec }> = ({ spec }) 
       {spec.audioFile ? <Audio src={staticFile(spec.audioFile)} /> : null}
 
       <HmkBrandSignatureHook
-        brandHandle={HMK_CHARACTER_DNA.identity.brandHandle}
-        accentColor={HMK_BRAND_PALETTE.clarityGold}
-        textColor={HMK_BRAND_PALETTE.espressoInk}
+        brandText={HMK_CHARACTER_DNA.identity.brandHandle}
+        theme="v34_editorial"
       />
 
       {/* Story Header Badge */}
