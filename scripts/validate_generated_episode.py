@@ -101,7 +101,7 @@ def main():
         track = job.get("track")
         if track == "adamak_v3_plus_v4":
             group["adamak"] += 1
-            if spec.get("track") != "solo" or len(spec.get("signs", [])) != 3:
+            if spec.get("track") != "solo" or spec.get("styleVersion") != "adamak_v3_plus_v4" or len(spec.get("signs", [])) != 3:
                 fail("{} must be one Solo Adamak episode with exactly three signs.".format(episode_id))
             cues = spec.get("cues", [])
             if not 10 <= len(cues) <= 16:
@@ -123,7 +123,7 @@ def main():
                 fail("{} Solo Adamak must not contain multi-speaker dialogue.".format(episode_id))
         elif track == "bartermotion_v4":
             group["bartermotion"] += 1
-            if spec.get("track") != "story":
+            if spec.get("track") != "story" or spec.get("styleVersion") != "bartermotion_v4":
                 fail("{} must be a BarterMotion story episode.".format(episode_id))
             lines = spec.get("lines", [])
             if not 4 <= len(lines) <= 8:
