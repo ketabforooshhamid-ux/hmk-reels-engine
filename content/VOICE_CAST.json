@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "rules": {
-    "narrator": "Always uses Gemini Iapetus + RVC HMK_v3 (Hamid's voice).",
+    "narrator": "Always uses Gemini Charon + RVC HMK_v3 (Hamid's voice).",
     "characters": "Use pure Google Gemini TTS voices WITHOUT RVC. Expand tone_profile and catchphrases later as characters evolve."
   },
   "cast": {
@@ -9,7 +9,7 @@
       "id": "narrator",
       "display_fa": "حمید (راوی)",
       "tts_provider": "gemini",
-      "gemini_voice": "Iapetus",
+      "gemini_voice": "Charon",
       "use_rvc": true,
       "rvc_model": "HMK_v3",
       "tempo": 1.1,
