@@ -8,6 +8,7 @@ interface HmkStylizedActorV34Props {
   keyframes: ActorV2Keyframe[];
   audioEnvelope?: number[];
   scale?: number;
+  coatAccentOverride?: string;
 }
 
 interface PoseState {
@@ -157,9 +158,11 @@ export const HmkStylizedActorV34: React.FC<HmkStylizedActorV34Props> = ({
   keyframes,
   audioEnvelope,
   scale = DNA.proportions.soloScaleDefault,
+  coatAccentOverride,
 }) => {
   const frame = useCurrentFrame();
   const pose = interpolateKeyframes(frame, keyframes);
+  const coatAccent = coatAccentOverride ?? pose.coatAccent;
   const voiceEnergy = audioEnvelope ? (audioEnvelope[frame] ?? 0.25) : 0.25;
   const breathY = Math.sin(frame * 0.08) * 3.5;
   const microSway = Math.sin(frame * 0.045) * 1.4;
@@ -232,7 +235,7 @@ export const HmkStylizedActorV34: React.FC<HmkStylizedActorV34Props> = ({
             <g transform="translate(-2, 142) rotate(12)">
               <path
                 d="M -13 0 L -9 102 L 13 100 L 13 0 Z"
-                fill={pose.coatAccent}
+                fill={coatAccent}
                 stroke={DNA.colors.inkStroke}
                 strokeWidth={DNA.proportions.limbStrokePx}
               />
