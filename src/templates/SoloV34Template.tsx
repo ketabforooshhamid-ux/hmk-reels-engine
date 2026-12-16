@@ -1,145 +1,139 @@
 import React from "react";
-import { AbsoluteFill, Audio, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
 import { ActorV2Keyframe } from "../HmkActorRigV2";
 import { HmkBrandSignatureHook } from "../HmkBrandSignatureHook";
+import { CaptionCue, HmkCaptionTrack } from "../HmkCaptionTrack";
+import { HMK_V2_FONT_CSS } from "../HmkKineticTypeV2";
+import { HmkTherapeuticRescuer } from "../HmkTherapeuticRescuer";
 import { HmkStageV34 } from "../v34/HmkStageV34";
 import { HmkStylizedActorV34 } from "../v34/HmkStylizedActorV34";
-import { HMK_BRAND_PALETTE, HMK_SAFE_ZONES } from "../shared/brandTokens";
+import { V34BeatCardSpec, V34EditorialPropsStage } from "../v34/PropsV34";
+import { V34_PALETTE } from "../v34/styleV34";
+import { HMK_SAFE_ZONES } from "../shared/brandTokens";
 import { HMK_CHARACTER_DNA } from "../shared/characterDNA";
-import { HmkUnifiedCover } from "../shared/HmkUnifiedCover";
 import { HmkFonts } from "../shared/HmkFonts";
+import { HmkUnifiedCover } from "../shared/HmkUnifiedCover";
 import { SoloEpisodeSpec } from "./types";
 
 const FPS = HMK_SAFE_ZONES.fps;
+const LEAD_FRAMES = 5;
 
 export const SoloV34Template: React.FC<{ spec: SoloEpisodeSpec }> = ({ spec }) => {
   const frame = useCurrentFrame();
   const totalFrames = Math.max(90, Math.round(spec.durationSec * FPS));
-  const sec = frame / FPS;
+  const envelope = spec.audioEnvelope ?? [];
 
   const keyframes: ActorV2Keyframe[] = spec.cues.map((c, idx) => ({
     frame: Math.round(c.startSec * FPS),
-    emotion: c.emotion ?? (idx === 0 ? "anxious" : idx === spec.cues.length - 1 ? "clarity" : "explaining"),
+    emotion:
+      c.emotion ??
+      (idx === 0 ? "anxious" : idx === spec.cues.length - 1 ? "clarity" : "explaining"),
     handPose: idx % 2 === 0 ? "open" : "reach",
     heartGlow: idx === spec.cues.length - 1 ? 0.96 : 0.78,
   }));
 
-  const activeCue =
-    spec.cues.find((c) => sec >= c.startSec && sec <= c.endSec) ??
-    spec.cues[spec.cues.length - 1];
+  const captionCues: CaptionCue[] = spec.cues.map((c) => ({
+    startSec: c.startSec,
+    endSec: c.endSec,
+    text: c.text,
+  }));
 
-  const signStep = Math.min(
-    spec.signs.length - 1,
-    Math.floor(interpolate(frame, [totalFrames * 0.18, totalFrames * 0.75], [0, spec.signs.length], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-    }))
-  );
-  const showRescuer = frame >= totalFrames * 0.76;
+  const nCues = Math.max(1, captionCues.length);
+  const signs = spec.signs.slice(0, 3);
+  const beatCards: V34BeatCardSpec[] = signs.map((s, idx) => {
+    const startCue = Math.min(nCues - 1, Math.floor(((idx + 0.6) / (signs.length + 1.2)) * nCues));
+    const endCue = Math.min(nCues - 1, Math.max(startCue, Math.floor(((idx + 1.45) / (signs.length + 1.2)) * nCues)));
+    return {
+      startCue,
+      endCue,
+      badge: `نشانه ${s.num} · ${s.title}`,
+      title: s.title,
+      exampleText: s.detail,
+      accent: idx % 2 === 0 ? V34_PALETTE.terracotta : V34_PALETTE.sageSlate,
+      leftPropLabel: "الگوی قدیمی",
+      rightPropLabel: "آگاهی تازه",
+    };
+  });
+
+  const rescuerStart = Math.round(totalFrames * 0.74);
+  const rescuerEnd = Math.max(rescuerStart + 30, totalFrames - 12);
 
   return (
-    <HmkStageV34 actorKeyframes={keyframes}>
-      <HmkUnifiedCover titleFa={spec.titleFa} trackLabelFa="تحلیل سولو • قطب‌نمای روان" subtitleFa={spec.hookHeadline} />
+    <AbsoluteFill
+      style={{
+        backgroundColor: V34_PALETTE.goldenCream,
+        fontFamily: "'Vazirmatn', 'VazirmatnLocal', sans-serif",
+      }}
+    >
+      <HmkFonts />
+      <style>{HMK_V2_FONT_CSS}</style>
       {spec.audioFile ? <Audio src={staticFile(spec.audioFile)} /> : null}
+
+      <HmkStageV34 actorKeyframes={keyframes}>
+        <div
+          style={{
+            position: "absolute",
+            left: 140,
+            top: 233,
+            width: 800,
+            height: 1020,
+            pointerEvents: "none",
+          }}
+        >
+          <HmkStylizedActorV34
+            keyframes={keyframes}
+            audioEnvelope={envelope}
+            scale={HMK_CHARACTER_DNA.proportions.soloScaleDefault}
+          />
+        </div>
+      </HmkStageV34>
+
       <HmkBrandSignatureHook
         brandText={HMK_CHARACTER_DNA.identity.brandHandle}
+        accentChars={5}
+        hookFrames={42}
+        outroFrames={36}
         theme="v34_editorial"
       />
 
-      {/* Band 1: Top Editorial Headline */}
-      <div
-        style={{
-          position: "absolute",
-          top: HMK_SAFE_ZONES.topMinPx,
-          left: 72,
-          right: HMK_SAFE_ZONES.rightMarginPx,
-          direction: "rtl",
-          fontFamily: "Vazirmatn, sans-serif",
-          color: HMK_BRAND_PALETTE.espressoInk,
-          fontSize: 42,
-          fontWeight: 800,
-          lineHeight: 1.35,
-        }}
-      >
-        {spec.hookHeadline}
-      </div>
+      <V34EditorialPropsStage
+        cards={beatCards}
+        cues={captionCues}
+        fps={FPS}
+        leadFrames={LEAD_FRAMES}
+      />
 
-      {/* Band 2: Center Adamak with Golden Heart & Compass */}
-      <div
-        style={{
-          position: "absolute",
-          left: 140,
-          top: 340,
-          width: 800,
-          height: 980,
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <HmkStylizedActorV34
-          keyframes={keyframes}
-          audioEnvelope={spec.audioEnvelope}
-          scale={HMK_CHARACTER_DNA.proportions.soloScaleDefault}
-        />
-      </div>
+      <HmkTherapeuticRescuer
+        question={spec.rescuerQuestion}
+        startFrame={rescuerStart}
+        endFrame={rescuerEnd}
+        badgeLabel={`سوال نجات • «${spec.ctaKeyword}»`}
+        top={195}
+        theme="v34_editorial"
+      />
 
-      {/* Band 3: Sign Card or 1-Question Therapeutic Rescuer */}
-      <div
-        style={{
-          position: "absolute",
-          bottom: 430,
-          left: 72,
-          right: HMK_SAFE_ZONES.rightMarginPx,
-          direction: "rtl",
-          fontFamily: "Vazirmatn, sans-serif",
-          background: "rgba(255, 253, 246, 0.92)",
-          border: `2px solid ${HMK_BRAND_PALETTE.espressoInk}`,
-          borderRadius: 24,
-          padding: "22px 26px",
-          boxShadow: "6px 8px 0 rgba(35, 26, 22, 0.14)",
-        }}
-      >
-        {showRescuer ? (
-          <div>
-            <div style={{ fontSize: 24, fontWeight: 700, color: HMK_BRAND_PALETTE.terracotta, marginBottom: 6 }}>
-              سوالِ درمانیِ امروز • کلمهٔ «{spec.ctaKeyword}»
-            </div>
-            <div style={{ fontSize: 32, fontWeight: 800, color: HMK_BRAND_PALETTE.espressoInk, lineHeight: 1.4 }}>
-              {spec.rescuerQuestion}
-            </div>
-          </div>
-        ) : (
-          <div>
-            <div style={{ fontSize: 24, fontWeight: 700, color: HMK_BRAND_PALETTE.terracotta, marginBottom: 6 }}>
-              نشانهٔ {spec.signs[signStep]?.num ?? "۱"}: {spec.signs[signStep]?.title}
-            </div>
-            <div style={{ fontSize: 30, fontWeight: 600, color: HMK_BRAND_PALETTE.espressoSoft, lineHeight: 1.45 }}>
-              {spec.signs[signStep]?.detail}
-            </div>
-          </div>
-        )}
-      </div>
+      <HmkCaptionTrack
+        cues={captionCues}
+        audioEnvelope={envelope}
+        theme="v34_editorial"
+      />
 
-      {/* Band 4: Zero-Lag Captions */}
       <div
         style={{
           position: "absolute",
-          bottom: 240,
-          left: 72,
-          right: HMK_SAFE_ZONES.rightMarginPx,
-          direction: "rtl",
-          textAlign: "center",
-          fontFamily: "Vazirmatn, sans-serif",
-          fontSize: 44,
-          fontWeight: 800,
-          color: HMK_BRAND_PALETTE.espressoInk,
-          textShadow: "0 2px 10px rgba(255, 246, 220, 0.9)",
-          lineHeight: 1.4,
+          bottom: 0,
+          left: 0,
+          height: 5,
+          width: `${(frame / totalFrames) * 100}%`,
+          background: V34_PALETTE.terracotta,
         }}
-      >
-        {activeCue?.text ?? ""}
-      </div>
-    </HmkStageV34>
+      />
+
+      <HmkUnifiedCover
+        titleFa={spec.titleFa}
+        trackLabelFa="تحلیل سولو • قطب‌نمای روان"
+        subtitleFa={spec.hookHeadline}
+      />
+    </AbsoluteFill>
   );
 };
