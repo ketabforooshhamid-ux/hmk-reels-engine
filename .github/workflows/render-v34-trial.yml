@@ -66,7 +66,7 @@ jobs:
             rvc_repo
             rvc_infer_env
             downloads/rvc_model
-          key: rvc-${{ runner.os }}-HMK_v3-v1
+          key: rvc-${{ runner.os }}-HMK_v3-v2-contentvec
 
       - name: Bootstrap RVC & HMK voice model
         env:
