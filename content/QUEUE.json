@@ -10,6 +10,15 @@
       "story_parts": "auto",
       "status": "example",
       "cta_keyword": "مرز"
+    },
+    {
+      "id": "q_20261216_punitiveness",
+      "date": "2026-12-16",
+      "topic": "طرحواره تنبیه",
+      "notes": "چرا با خودمون و دیگران بی‌رحم و سرزنشگر می‌شیم و ریشه طرحواره تنبیه چیه",
+      "story_parts": "auto",
+      "status": "pending",
+      "cta_keyword": "تنبیه"
     }
   ]
 }
