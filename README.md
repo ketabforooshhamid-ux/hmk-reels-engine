@@ -20,7 +20,7 @@ Queue equivalent: `style_mode: "adamak" | "bartermotion" | "both"`.
 
 ## Locked production contracts
 - **Adamak V3+V4:** preserve the V3 `HmkActorRigV2` silhouette, heart, compass and acting; apply V4 Studio stage, palette, typography and editorial cards. Single narrator only: Gemini Charon → RVC HMK_v3.
-- **BarterMotion V4:** separate Studio story template; character acting and native Gemini character voices are allowed. Narrator remains Charon → RVC HMK_v3.
+- **BarterMotion V4:** separate Studio story template with two visibly animated characters plus narrator voiceover; character voices use native Gemini. Narrator remains Charon → RVC HMK_v3.
 - Missing model/index/font/evidence/voice/asset/QA = BLOCKED. No silent fallback.
 - All generated videos are Trial Reels only. No normal publishing or automatic promotion.
 
