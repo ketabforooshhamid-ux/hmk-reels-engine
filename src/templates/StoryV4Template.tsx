@@ -158,8 +158,8 @@ export const StoryV4Template: React.FC<{ spec: StoryEpisodeSpec }> = ({ spec }) 
           <div
             style={{
               position: "absolute",
-              top: 930,
-              left: 265,
+              top: 990,
+              left: 315,
               minWidth: 170,
               padding: "7px 16px",
               borderRadius: 999,
