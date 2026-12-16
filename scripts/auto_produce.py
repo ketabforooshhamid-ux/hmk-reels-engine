@@ -225,6 +225,13 @@ def validate_plan(plan, item, cast):
             raise ValueError("Each BarterMotion story must include narrator.")
         if not any(x.get("speaker") != "narrator" for x in lines):
             raise ValueError("Each BarterMotion story must include an acting character.")
+        public_fields = [story.get("title_fa", ""), story.get("scene_setting_fa", ""), story.get("bridge_back_fa", ""), story.get("ig_caption", "")]
+        public_fields.extend(line.get("text", "") for line in lines)
+        forbidden_labels = ("bridgebackfa", "prompt", "schema", "speaker", "narrator", "charon", "rvc", "gemini", "صدای راوی", "متن پرامپت", "برچسب داخلی")
+        for value in public_fields:
+            lowered = str(value).lower()
+            if any(label in lowered for label in forbidden_labels):
+                raise ValueError("BarterMotion contains internal production text or labels; refusing to render.")
         for line in lines:
             if line.get("speaker") not in valid_speakers:
                 raise ValueError("Unknown speaker id: {}".format(line.get("speaker")))
