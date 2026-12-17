@@ -1,0 +1,46 @@
+{
+  "rules": {
+    "publication": "TRIAL_REELS_ONLY",
+    "graduation_strategy": "MANUAL",
+    "winner_metric": "highest_verified_first_party_instagram_views",
+    "comparison_snapshot_hours": 24,
+    "secondary_metrics_decide_winner": false
+  },
+  "candidates": [
+    {
+      "agent": "Lego Solo",
+      "branch": "lego-solo-story",
+      "workflow_run_id": 50144070272,
+      "episode_id": "Lego-Solo-01",
+      "media_id": "18390043795237701",
+      "permalink": "https://www.instagram.com/reel/DhEAf7Tsj6-/",
+      "published_at_utc": "2026-12-17T20:12:33Z",
+      "trial_params": {
+        "graduation_strategy": "MANUAL"
+      },
+      "share_to_feed": false,
+      "views": null,
+      "views_snapshot_due_at_utc": "2026-12-18T20:12:33Z",
+      "status": "published_trial_awaiting_matched_snapshot",
+      "notes": "GitHub Actions render succeeded. Its native publisher skipped due missing GitHub IG secrets; MP4 was recovered from the artifact and published through the connected Instagram Graph API with trial_params=MANUAL. Container reached FINISHED before media_publish."
+    },
+    {
+      "agent": "V3+V4 Editorial",
+      "branch": "fix/hmk-v3-plus-v4-verified-pipeline",
+      "workflow_run_id": 50147591108,
+      "episode_id": "trial_v34",
+      "media_id": null,
+      "views": null,
+      "status": "rendering"
+    },
+    {
+      "agent": "GPT-6 Human Tension",
+      "branch": "agent/gpt6-human-tension-trial",
+      "workflow_run_id": 50147432053,
+      "episode_id": "gpt6_human_tension_trial",
+      "media_id": null,
+      "views": null,
+      "status": "rendering"
+    }
+  ]
+}
