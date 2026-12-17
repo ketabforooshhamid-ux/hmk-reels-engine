@@ -1,4 +1,4 @@
-name: Queue Validate & Render (Publishing Gated)
+name: Queue Validate & Render (Fail-Closed)
 
 on:
   push:
@@ -6,10 +6,12 @@ on:
       - feat/hmk-v3-plus-v4
     paths:
       - "content/QUEUE.json"
+      - "src/v4/pipelineLock.json"
+      - "content/VOICE_CAST.json"
   workflow_dispatch:
     inputs:
       publish:
-        description: "Explicitly publish Trial Reels after all gates pass (requires publishingHold=false)"
+        description: "Publish Trial Reels (blocked while publishingHold=true)"
         type: boolean
         required: false
         default: false
@@ -18,9 +20,9 @@ permissions:
   contents: read
 
 jobs:
-  validate-and-render:
+  validate-contracts:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -36,15 +38,15 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install ffmpeg & Remotion deps
+      - name: Install ffmpeg
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64
+          sudo apt-get install -y -qq ffmpeg
 
       - name: Install npm deps
         run: npm ci --no-audit --no-fund
 
-      - name: Preflight locked voice, palette, and publishing hold
+      - name: Preflight locked voice, palette, safe zones & queue statuses
         run: |
           python3 - <<'PY'
           import json
@@ -53,11 +55,12 @@ jobs:
           lock = json.loads(Path("src/v4/pipelineLock.json").read_text(encoding="utf-8"))
           vp = lock["voicePipeline"]
           assert vp["baseTtsVoice"] == "Iapetus", f"Expected Iapetus, got {vp['baseTtsVoice']}"
+          assert vp["tempo"] == 1.04, f"Expected tempo 1.04, got {vp['tempo']}"
           assert vp["targetLufs"] == -13.0, f"Expected -13.0 LUFS, got {vp['targetLufs']}"
 
           cast = json.loads(Path("content/VOICE_CAST.json").read_text(encoding="utf-8"))["cast"]
           narrator = cast["narrator"]
-          assert narrator["gemini_voice"] == "Iapetus", f"VOICE_CAST mismatch: {narrator['gemini_voice']}"
+          assert narrator["gemini_voice"] == "Iapetus"
           assert narrator["use_rvc"] is True and narrator["rvc_model"] == "HMK_v3"
           assert narrator["tempo"] == 1.04 and narrator["target_lufs"] == -13.0
           for key in ("mina", "arash", "sara", "critic", "partner"):
@@ -66,17 +69,29 @@ jobs:
           q = json.loads(Path("content/QUEUE.json").read_text(encoding="utf-8"))
           allowed = {"pending", "in_progress", "done", "archived", "template_example"}
           for item in q.get("items", []):
-              assert item.get("status") in allowed, f"Invalid status: {item}"
-          print("PASS: Lock, VOICE_CAST (Iapetus + HMK_v3, 1.04x, -13.0 LUFS), and QUEUE statuses verified.")
+              assert item.get("status") in allowed, f"Invalid queue status: {item}"
+
+          print("PASS: Lock, VOICE_CAST (Iapetus + HMK_v3, 1.04x, -13.0 LUFS), and QUEUE verified.")
           PY
+
+      - name: Ensure Vazirmatn fonts exist (fail-closed if download fails)
+        run: |
+          set -euo pipefail
+          mkdir -p public/fonts
+          for f in Vazirmatn-Regular.woff2 Vazirmatn-Bold.woff2 Vazirmatn-ExtraBold.woff2; do
+            if [ ! -s "public/fonts/${f}" ]; then
+              curl -fsSL "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/${f}" -o "public/fonts/${f}"
+            fi
+            test -s "public/fonts/${f}"
+          done
 
       - name: TypeScript Build Check (Isolated V34+V4)
         run: npx tsc -p tsconfig.v34.json --noEmit
 
-      - name: Validate Episode Contracts
-        run: python3 scripts/validate_generated_episode.py --manifest content/build_manifest.json || true
+      - name: Fail-Closed Episode Contract & Audio QA Validator
+        run: python3 scripts/validate_generated_episode.py --manifest content/build_manifest.json
 
-      - name: Publishing Hold Notice
+      - name: Enforce Publishing Hold Gate
         env:
           SHOULD_PUBLISH: ${{ inputs.publish || false }}
         run: |
@@ -85,7 +100,7 @@ jobs:
           from pathlib import Path
           lock = json.loads(Path("src/v4/pipelineLock.json").read_text(encoding="utf-8"))
           if lock.get("publishingHold", True):
-              print("HOLD: publishingHold=true in src/v4/pipelineLock.json. Skipping automatic IG publish.")
+              print("HOLD: publishingHold=true. Automatic IG publish is blocked.")
               if os.environ.get("SHOULD_PUBLISH", "false").lower() == "true":
                   print("ERROR: Cannot publish while publishingHold is true.")
                   sys.exit(1)
