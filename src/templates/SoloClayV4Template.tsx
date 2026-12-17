@@ -6,7 +6,8 @@ import {
   staticFile,
   useCurrentFrame,
 } from "remotion";
-import { HMK_BRAND_PALETTE, HMK_SAFE_ZONES } from "../shared/brandTokens";
+import { HMK_BRAND_PALETTE, HMK_FONT_FAMILY, HMK_SAFE_ZONES } from "../shared/brandTokens";
+import { HmkFonts } from "../shared/HmkFonts";
 import {
   HMK_EASING,
   HMK_SPRING,
@@ -14,7 +15,7 @@ import {
   stepStopMotionFrame,
 } from "../shared/motionTokens";
 
-const FONT_STACK = "'Vazirmatn', 'VazirmatnLocal', sans-serif";
+const FONT_STACK = HMK_FONT_FAMILY;
 
 export type ClayPoseName = "explaining" | "concern" | "clarity";
 
@@ -88,30 +89,6 @@ const CLAY_CARD_STYLE: React.CSSProperties = {
   fontFamily: FONT_STACK,
   direction: "rtl",
 };
-
-const LOCKED_FONT_CSS = `
-@font-face {
-  font-family: 'Vazirmatn';
-  src: url('${staticFile("fonts/Vazirmatn-Regular.woff2")}') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Vazirmatn';
-  src: url('${staticFile("fonts/Vazirmatn-Bold.woff2")}') format('woff2');
-  font-weight: 600 700;
-  font-style: normal;
-  font-display: block;
-}
-@font-face {
-  font-family: 'Vazirmatn';
-  src: url('${staticFile("fonts/Vazirmatn-ExtraBold.woff2")}') format('woff2');
-  font-weight: 800 900;
-  font-style: normal;
-  font-display: block;
-}
-`;
 
 function getSmoothRms(env: number[], frame: number, window = 5): number {
   if (!env.length) return 0;
@@ -651,7 +628,7 @@ export const SoloClayV4Template: React.FC<{ spec: SoloClayV4Spec }> = ({ spec })
         overflow: "hidden",
       }}
     >
-      <style>{LOCKED_FONT_CSS}</style>
+      <HmkFonts />
 
       <StopMotionClayStage
         frame={frame}
