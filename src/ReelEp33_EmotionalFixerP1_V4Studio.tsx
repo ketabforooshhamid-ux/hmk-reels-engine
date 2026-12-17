@@ -1,18 +1,18 @@
 import React from "react";
 import { V4StudioTemplate } from "./templates/V4StudioTemplate";
 import { V4StudioEpisodeSpec } from "./templates/types";
+import envData from "../public/audio/ep33_env.json";
 
 export const EP33_FPS = 30;
-export const EP33_TOTAL_FRAMES = 1230; // 41.0s
+export const EP33_TOTAL_FRAMES = 934; // 31.13s exact audio-synced
+
+const AUDIO_ENVELOPE: number[] = Array.isArray(envData)
+  ? envData
+  : ((envData as { rms?: number[] }).rms ?? []);
 
 /**
  * Ep33 — Part 1 (Story / V4 Studio Method 1)
- * Psychological Angle: Role-Flip Emotional Savior Trap (راه‌حل‌فروشی و ناجی‌بازیِ عاطفی)
- * Unlike Ep31 (where Mina over-functioned for Arash), here ARASH jumps into "fix-it mode"
- * the moment Mina just wants to be heard. The unified natural-sized house cat silently observes
- * across all 4 scenes before looking directly at the camera to bridge to Part 2.
- *
- * NOTE: Zero Persian diacritics (harakat). Voice mapping locked in src/v4/config/voiceIdentity.ts.
+ * Cue-anchored to ep33_voice.wav (Mina: Aoede, Arash: Fenrir, Cat/Narrator: Charon -> HMK_v3).
  */
 export const EP33_SPEC: V4StudioEpisodeSpec = {
   id: "ep33-emotional-fixer-p1-v4",
@@ -24,7 +24,7 @@ export const EP33_SPEC: V4StudioEpisodeSpec = {
   titleFa: "وقتی راه‌حل‌ها بیشتر دورت می‌کنه",
   compositionId: "Reel-Ep33-EmotionalFixerP1-V4Studio",
   audioFile: "", // muxed via ffmpeg post-render for headless sandbox stability
-  durationSec: 41.0,
+  durationSec: 31.13,
   fps: EP33_FPS,
   sceneSettingFa: "قسمت ۱ • تلهٔ راه‌حل‌فروشی",
   bridgeBackFa: "ادامه در قسمت ۲ • چرا نصیحت، همدلی نیست؟",
@@ -41,7 +41,7 @@ export const EP33_SPEC: V4StudioEpisodeSpec = {
     "assets/v4_scenes/ep33_s3_night.jpg",
     "assets/v4_scenes/ep33_s4_cat_bridge.jpg",
   ],
-  audioEnvelope: [],
+  audioEnvelope: AUDIO_ENVELOPE,
   lines: [
     {
       index: 0,
@@ -49,10 +49,10 @@ export const EP33_SPEC: V4StudioEpisodeSpec = {
       display_fa: "مینا",
       emotion: "depressed",
       text: "امروز سر کار همه‌چی روی سرم خراب شد، خیلی خسته‌ام.",
-      startSec: 0.2,
-      endSec: 4.8,
-      startFrame: 6,
-      endFrame: 144,
+      startSec: 0.0,
+      endSec: 3.9,
+      startFrame: 0,
+      endFrame: 117,
     },
     {
       index: 1,
@@ -60,10 +60,10 @@ export const EP33_SPEC: V4StudioEpisodeSpec = {
       display_fa: "آرش",
       emotion: "explaining",
       text: "خب نباید این‌جوری کوتاه میومدی! الان سه تا راه دقیق بهت می‌گم.",
-      startSec: 5.2,
-      endSec: 10.6,
-      startFrame: 156,
-      endFrame: 318,
+      startSec: 4.15,
+      endSec: 7.75,
+      startFrame: 125,
+      endFrame: 233,
     },
     {
       index: 2,
@@ -71,10 +71,10 @@ export const EP33_SPEC: V4StudioEpisodeSpec = {
       display_fa: "آرش",
       emotion: "explaining",
       text: "اولاً صبح ایمیل بزن، ثانیاً اصلاً حرص نخور، درست می‌شه دیگه!",
-      startSec: 11.1,
-      endSec: 16.5,
-      startFrame: 333,
-      endFrame: 495,
+      startSec: 8.05,
+      endSec: 11.55,
+      startFrame: 242,
+      endFrame: 347,
     },
     {
       index: 3,
@@ -82,21 +82,21 @@ export const EP33_SPEC: V4StudioEpisodeSpec = {
       display_fa: "مینا",
       emotion: "neutral",
       text: "باشه آرش... حق با توئه. هیچی نیست، ولش کن.",
-      startSec: 17.1,
-      endSec: 21.8,
-      startFrame: 513,
-      endFrame: 654,
+      startSec: 11.88,
+      endSec: 14.95,
+      startFrame: 356,
+      endFrame: 449,
     },
     {
       index: 4,
       speaker: "mina",
       display_fa: "مینا",
       emotion: "depressed",
-      text: "فقط می‌خواستم دو دقیقه بشنوه، نه این‌که فوری تعمیرم کنه.",
-      startSec: 22.4,
-      endSec: 28.0,
-      startFrame: 672,
-      endFrame: 840,
+      text: "فقط می‌خواستم دو دقیقه بشنوه، نه این‌که فوری برام نسخه بپیچه.",
+      startSec: 15.48,
+      endSec: 19.2,
+      startFrame: 464,
+      endFrame: 576,
     },
     {
       index: 5,
@@ -104,10 +104,10 @@ export const EP33_SPEC: V4StudioEpisodeSpec = {
       display_fa: "راوی",
       emotion: "clarity",
       text: "دیدین؟ این‌بار آرش ناجی شد؛ اما با دفترچه‌ی راه‌حل!",
-      startSec: 28.7,
-      endSec: 34.4,
-      startFrame: 861,
-      endFrame: 1032,
+      startSec: 19.65,
+      endSec: 24.65,
+      startFrame: 590,
+      endFrame: 740,
     },
     {
       index: 6,
@@ -115,10 +115,10 @@ export const EP33_SPEC: V4StudioEpisodeSpec = {
       display_fa: "راوی",
       emotion: "clarity",
       text: "بیا قسمت بعدی تا بگم چرا عجله برای حل مسئله، گاهی از بی‌تحملیِ خودِ ناجیه.",
-      startSec: 34.9,
-      endSec: 40.8,
-      startFrame: 1047,
-      endFrame: 1224,
+      startSec: 25.18,
+      endSec: 31.1,
+      startFrame: 755,
+      endFrame: 933,
     },
   ],
 };
