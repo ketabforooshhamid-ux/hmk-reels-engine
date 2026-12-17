@@ -1,47 +1,18 @@
-# HMK Reels Engine
+# hmk-reels-engine (`lego-solo-story`)
 
-Single active branch: `feat/hmk-v3-plus-v4`.
+100% code-driven 3D Instagram Reels production engine for **hamidhmk.ir** (`حمید کتابفروش`).
 
-## Publishing Gate
-All Instagram publishing is on **HOLD** (`publishingHold: true` in `src/v4/pipelineLock.json`) until a clean CI run passes all validation gates and the owner explicitly approves publishing.
+## Start Here
+- **Stateless Agents:** Read [`AGENTS.md`](AGENTS.md) first — it is the single source of truth.
+- **Machine-Readable Config:** [`src/lego/pipelineConfig.json`](src/lego/pipelineConfig.json) (`v2.0.0`)
+- **Full Specification:** [`docs/LEGO_SOLO_STORY_SPEC.md`](docs/LEGO_SOLO_STORY_SPEC.md)
+- **Audio & Voice Lock:** [`docs/AUDIO_PROTOCOL.md`](docs/AUDIO_PROTOCOL.md)
+- **Archived Branches (10 intact):** [`docs/LEGACY_ARCHIVE.md`](docs/LEGACY_ARCHIVE.md)
 
-## Canonical Tracks & Alternating Cadence
-Mandatory cadence: **`STORY -> SOLO (same topic) -> NEXT TOPIC STORY`**.
-
-| Track | Template | Visual Identity |
-|---|---|---|
-| `STORY` | `V4StudioTemplate` | Mina & Arash stop-motion clay scene + unified blue-grey clay cat narrator in warm cream studio (`#F2ECE0`–`#EAE3D5`). |
-| `SOLO` | `SoloClayV4Template` | Unified blue-grey clay cat narrator (terracotta scarf + golden heart) in warm cream studio. |
-| `LEGACY_V34_STICKMAN` | `SoloV34Template` | Archived legacy template; excluded from active cadence. |
-
-AI video generation is disabled (`aiVideoGenerationAllowed: false`). Motion is 100% Remotion code over crisp static `9:16` clay stills anchored via `image_references`.
-
-## Locked Voice Pipeline (Owner Approved 2026-12-17)
-- Narrator / Cat: Gemini **`Iapetus`** -> RVC **`HMK_v3`** (`rmvpe`, `pitch=0`, `index_rate=0.55`, `rms_mix_rate=0.72`, `protect=0.50`, `atempo=1.04`, **`-13.0 LUFS`**, true peak `-1.0 dBFS`).
-- Mina: native Gemini `Aoede` (`-13.0 LUFS`, no RVC).
-- Arash: native Gemini `Fenrir` (`-13.0 LUFS`, no RVC).
-- Zero Persian diacritics (harakat) and zero literal translationese.
-
-## Manual Voice QA Checklist
-Compare every new narrator track against `public/audio/ep37_voice.wav`:
-1. Tone matches Hamid's natural Tehrani cadence (no robotic flattening or bookish phrasing).
-2. No clipped plosives, background hiss, or trailing breath bursts (post-gate `-40dB`).
-3. Integrated loudness within `-13.0 LUFS ± 1.0`.
-4. No missing/dropped Persian endings or forced pauses between words.
-
-## Safe Zones (`1080x1920`, `30fps`)
-- Brand pill: strictly **top-left** (`top: 56px`, `left: 60px`).
-- Content top minimum: `190px`.
-- Right edge clear: `120px`.
-- Bottom clear zone: `290px`.
-
-## Queue Statuses (`content/QUEUE.json`)
-Only standard values are allowed: `pending`, `in_progress`, `done`, `archived`, `template_example`.
-The CI workflow processes **only** `status: "pending"`.
-
-## Canonical Secrets
-- `GEMINI_API_KEY` (primary Gemini TTS/LLM key)
-- `IG_USER_ID`, `IG_ACCESS_TOKEN` (Instagram Trial Reels publishing, gated behind explicit dispatch)
-
-## Branch Policy
-`feat/hmk-v3-plus-v4` is the only active branch. `fix/hmk-v3-plus-v4-verified-pipeline` is frozen and should be archived/deleted only with owner approval.
+## Quick Overview
+- **Branch:** `lego-solo-story` (legacy branches preserved read-only, never deleted).
+- **Visuals:** `@remotion/three` + `Three.js` satin-matte `RoundedBoxGeometry` rigs in a warm sunlit studio (`#F3EBD9`–`#E0CFB4`). Zero per-episode AI images or videos.
+- **Shared Dual-Form Cat:** 4-legged empathetic walker in **Story** mode; 2-legged golden-winged angel cat in **Solo** mode.
+- **Voice Lock (`OWNER_VOICE`):** Gemini TTS `Iapetus` → local RVC `HMK_v3` → `atempo=1.04` → studio EQ → `-13.0 LUFS`. Speaker label strictly **`حمید کتابفروش`**.
+- **On-Screen Rules:** `HAMIDHMK.IR` top-left (`top: 56px, left: 60px`); captions from frame 1 (`display: block`, `48–52px`, `bottom >= 305px`). Forbidden labels: `لگو`, `لوگو`, `قسمت ۱`, `قسمت ۲`, `راوی`, `V4 STUDIO`.
+- **Publishing:** Instagram **Trial Reel** only (`is_shared_to_feed: false`, `graduation_strategy: "MANUAL"`), `4–6h` spacing, QA `>= 85/100`.
