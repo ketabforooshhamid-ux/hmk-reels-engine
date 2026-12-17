@@ -40,9 +40,38 @@
       "share_to_feed": false,
       "trial_params_verified": true,
       "drive_file_id": "19ECMIFbdPZYzo3mCThk9eNe7yV5rimPS",
-      "drive_public_reader": true,
+      "drive_public_reader": false,
       "render_workflow_run_id": 50153959614,
-      "render_artifact_id": 17162594401
+      "render_artifact_id": 17162594401,
+      "last_verified_insights": {
+        "views": 0,
+        "reach": 0,
+        "saved": 0,
+        "likes": 0,
+        "comments": 0,
+        "shares": 0,
+        "total_interactions": 0,
+        "avg_watch_time_ms": 0,
+        "total_watch_time_ms": 0,
+        "checked_at": "2026-12-18"
+      }
+    },
+    {
+      "id": "agent_obsidian_trial_02",
+      "composition_id": "Agent-Obsidian-Trial-02",
+      "style": "V4 Obsidian Editorial Psychology — Amber/Cyan Emotional-Minimization Variant",
+      "creative": "Emotional minimization / saying “it does not matter” while the feeling persists",
+      "status": "source_committed_render_pending",
+      "trial_only": true,
+      "publish_enabled_in_workflow": false,
+      "trial_params_verified": false,
+      "graduation_strategy": "MANUAL",
+      "share_to_feed": false,
+      "instagram_media_id": null,
+      "instagram_container_id": null,
+      "instagram_permalink": null,
+      "views": null,
+      "measurement_note": "Cannot compete until render QA passes and it is published as an Instagram Trial Reel. Compare at matched elapsed times."
     }
   ]
 }
