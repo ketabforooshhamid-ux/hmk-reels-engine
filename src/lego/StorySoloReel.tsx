@@ -38,13 +38,13 @@ const DEFAULT_STORY_CUES: ReelCaptionCue[] = [
 ];
 
 const DEFAULT_SOLO_CUES: ReelCaptionCue[] = [
-  { startSec: 0, endSec: 3.5, text: "وقتی سکوت می‌کنی، ذهن سریع قضاوت می‌سازه." },
-  { startSec: 3.5, endSec: 7.5, text: "قرار نیست همیشه همه‌چیز رو توضیح بدی." },
-  { startSec: 7.5, endSec: 12.5, text: "یه نفس کوتاه، قبل از واکنش، مسیر رو عوض می‌کنه." },
-  { startSec: 12.5, endSec: 18.0, text: "قلبت دنبال جنگ نیست، دنبال آرامش امنه." },
-  { startSec: 18.0, endSec: 24.0, text: "اگه الان یه جمله برای خودت داشتی، چی بود؟" },
-  { startSec: 24.0, endSec: 29.0, text: "همین مکث کوچیک، شروع تغییر واقعیه." },
-  { startSec: 29.0, endSec: 34.0, text: "برای همین گاهی بهترین جواب، یه سکوت گرمه." },
+  { startSec: 0, endSec: 4.0, text: "اگه زود دلخور می‌شی یا زیاد توضیح می‌دی، لوس نیستی." },
+  { startSec: 4.0, endSec: 8.5, text: "مغزت فقط یه بار توی گذشته ترسیده که نکنه رهات کنن." },
+  { startSec: 8.5, endSec: 13.0, text: "وقتی جواب پیام دیر می‌شه، قلبت صدای طرد شدن می‌شنوه." },
+  { startSec: 13.0, endSec: 17.5, text: "برای همین هی چک می‌کنی و هی خودت رو ثابت می‌کنی." },
+  { startSec: 17.5, endSec: 22.5, text: "یه نفس عمیق بکش؛ سکوت بقیه همیشه یعنی رفتن نیست." },
+  { startSec: 22.5, endSec: 28.0, text: "تو نیاز به جنگیدن برای دیده شدن نداری، فقط امنیت می‌خوای." },
+  { startSec: 28.0, endSec: 34.0, text: "الان وقتی کسی دیر جواب می‌ده، اولین فکری که میاد سراغت چیه؟" },
 ];
 
 export const StorySoloReel: React.FC<StorySoloReelProps> = ({
@@ -53,11 +53,24 @@ export const StorySoloReel: React.FC<StorySoloReelProps> = ({
   cues,
 }) => {
   const frame = useCurrentFrame();
-  const { fps, width, height } = useVideoConfig();
+  const { fps, width, height, durationInFrames } = useVideoConfig();
   const t = frame / fps;
 
   const activeCue =
-    cues.find((c) => t >= c.startSec && t < c.endSec) ?? cues[0];
+    cues.find((c) => t >= c.startSec && t < c.endSec) ?? cues[cues.length - 1];
+
+  // Smooth cue entrance (gentle rise & fade, zero harsh jumps)
+  const cueAge = Math.max(0, t - activeCue.startSec);
+  const cueEase = Math.min(1, cueAge / 0.28);
+  const cueOpacity = 0.72 + cueEase * 0.28;
+  const cueTranslateY = (1 - cueEase) * 8;
+
+  // Retention progress bar along bottom edge of caption card
+  const totalSec = durationInFrames / fps;
+  const progressPct = Math.min(100, Math.max(0, (t / Math.max(1, totalSec)) * 100));
+
+  // Subtle ambient golden aura pulse behind hero
+  const auraPulse = 0.14 + Math.sin(t * 1.45) * 0.04;
 
   // Smooth emotional heart-light progression across the clip
   const healedProgress = Math.min(1, Math.max(0, (t - 10) / 14));
@@ -114,6 +127,16 @@ export const StorySoloReel: React.FC<StorySoloReelProps> = ({
         </StudioStage>
       </ThreeCanvas>
 
+      {/* Layer 1.5: Subtle pulsing warm aura highlight (non-blocking visual polish) */}
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          pointerEvents: "none",
+          background: `radial-gradient(circle at 50% 34%, rgba(244, 192, 69, ${auraPulse.toFixed(3)}) 0%, rgba(244, 192, 69, 0) 42%)`,
+        }}
+      />
+
       {/* Layer 2: 2D HUD strictly outside 3D camera (no forbidden meta labels) */}
       <div
         style={{
@@ -149,6 +172,8 @@ export const StorySoloReel: React.FC<StorySoloReelProps> = ({
           bottom: 305,
           textAlign: "center",
           fontFamily: "Vazirmatn, sans-serif",
+          opacity: cueOpacity,
+          transform: `translateY(${cueTranslateY.toFixed(1)}px)`,
         }}
       >
         <div
@@ -168,10 +193,12 @@ export const StorySoloReel: React.FC<StorySoloReelProps> = ({
         <div
           style={{
             display: "block",
-            backgroundColor: "rgba(32, 27, 23, 0.88)",
-            border: `2px solid rgba(244, 192, 69, 0.42)`,
+            position: "relative",
+            overflow: "hidden",
+            backgroundColor: "rgba(32, 27, 23, 0.90)",
+            border: `2px solid rgba(244, 192, 69, 0.48)`,
             borderRadius: 24,
-            padding: "20px 28px",
+            padding: "20px 28px 26px",
             color: "#FFFBF2",
             fontSize: 48,
             lineHeight: 1.48,
@@ -180,6 +207,16 @@ export const StorySoloReel: React.FC<StorySoloReelProps> = ({
           }}
         >
           {activeCue.text}
+          <div
+            style={{
+              position: "absolute",
+              right: 0,
+              bottom: 0,
+              height: 5,
+              width: `${progressPct.toFixed(2)}%`,
+              backgroundColor: LEGO_PALETTE.heartWarm,
+            }}
+          />
         </div>
       </div>
     </AbsoluteFill>
