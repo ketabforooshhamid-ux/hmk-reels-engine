@@ -11,6 +11,12 @@ import {
   EP38_FPS,
   EP38_TOTAL_FRAMES,
 } from "./ReelEp38_SilenceAnxiety_SoloClay";
+import {
+  LegoSolo01Reel,
+  LegoStory01Reel,
+  LEGO_REEL_FPS,
+  LEGO_REEL_TOTAL_FRAMES,
+} from "./lego/StorySoloReel";
 import { SoloV34Template } from "./templates/SoloV34Template";
 import { V4StudioTemplate } from "./templates/V4StudioTemplate";
 import { SoloEpisodeSpec, V4StudioEpisodeSpec } from "./templates/types";
@@ -23,6 +29,22 @@ const dynamicV4Studio =
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id="Lego-Story-01"
+        component={LegoStory01Reel}
+        durationInFrames={LEGO_REEL_TOTAL_FRAMES}
+        fps={LEGO_REEL_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Lego-Solo-01"
+        component={LegoSolo01Reel}
+        durationInFrames={LEGO_REEL_TOTAL_FRAMES}
+        fps={LEGO_REEL_FPS}
+        width={1080}
+        height={1920}
+      />
       <Composition
         id="Reel-V34-Trial01"
         component={ReelV34_Trial01}
