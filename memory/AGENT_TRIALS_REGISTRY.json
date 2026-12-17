@@ -1,7 +1,7 @@
 {
   "competition": "agent-obsidian-trial-competition",
   "branch": "agent/obsidian-trial-competition",
-  "rule": "Only Instagram Trial Reels are eligible. Highest verified Instagram views wins.",
+  "rule": "Only Instagram Trial Reels are eligible. Highest verified Instagram view count wins.",
   "measurement": "Record first-party Instagram views at matched elapsed times after publication.",
   "candidates": [
     {
@@ -9,7 +9,8 @@
       "composition_id": "Agent-Obsidian-Trial-01",
       "style": "V4 Obsidian Editorial Psychology",
       "creative": "Unanswered message / rejection sensitivity",
-      "status": "source_committed_render_not_yet_run",
+      "voice_engine": "Gemini free-tier Iapetus; no paid voice fallback",
+      "status": "source_committed_render_retry_pending",
       "trial_only": true,
       "instagram_media_id": null,
       "published_at": null,
