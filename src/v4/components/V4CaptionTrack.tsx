@@ -14,10 +14,13 @@ const SPEAKER_LABELS: Record<"narrator" | "mina" | "arash", string> = {
   arash: "آرش",
 };
 
+/**
+ * Bold, mobile-first Persian caption bar with crisp active spring pop & breathe pulse.
+ */
 export const V4CaptionTrack: React.FC<V4CaptionTrackProps> = ({
   cues,
   palette,
-  bottomOffsetPx = 390,
+  bottomOffsetPx = 300,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -35,7 +38,7 @@ export const V4CaptionTrack: React.FC<V4CaptionTrackProps> = ({
   const enter = spring({
     frame: localFrame,
     fps,
-    config: { damping: 13, stiffness: 340, mass: 0.55 },
+    config: { damping: 12, stiffness: 320, mass: 0.58 },
   });
 
   const fadeOutStart = Math.max(activeCue.startSec, activeCue.endSec - 0.12);
@@ -50,8 +53,10 @@ export const V4CaptionTrack: React.FC<V4CaptionTrackProps> = ({
     interpolate(enter, [0, 0.35], [0, 1], { extrapolateRight: "clamp" }),
     exitOpacity
   );
-  const translateY = interpolate(enter, [0, 1], [18, 0]);
-  const scale = interpolate(enter, [0, 0.68, 1], [0.9, 1.025, 1]);
+  const translateY = interpolate(enter, [0, 1], [24, 0]);
+  const enterScale = interpolate(enter, [0, 0.65, 1], [0.86, 1.07, 1.0]);
+  const breathe = 1 + 0.014 * Math.sin(localFrame * 0.18);
+  const scale = enterScale * breathe;
   const speakerLabel = SPEAKER_LABELS[activeCue.speaker];
   const isEmphasis = Boolean(activeCue.emphasis);
 
@@ -59,8 +64,8 @@ export const V4CaptionTrack: React.FC<V4CaptionTrackProps> = ({
     <div
       style={{
         position: "absolute",
-        left: 64,
-        right: 112,
+        left: 44,
+        right: 44,
         bottom: bottomOffsetPx,
         display: "flex",
         flexDirection: "column",
@@ -78,24 +83,24 @@ export const V4CaptionTrack: React.FC<V4CaptionTrackProps> = ({
           style={{
             display: "inline-flex",
             alignItems: "center",
-            gap: 8,
+            gap: 10,
             fontFamily: "'VazirmatnLocal', 'Vazirmatn', sans-serif",
-            fontSize: 27,
-            fontWeight: 800,
+            fontSize: 32,
+            fontWeight: 900,
             color: palette.goldenCream,
             background:
               activeCue.speaker === "arash" ? palette.sageSlate : palette.terracotta,
-            border: "1.5px solid rgba(255, 246, 210, 0.38)",
-            padding: "5px 18px",
-            borderRadius: 14,
-            marginBottom: 10,
-            boxShadow: "0 6px 16px rgba(20, 15, 12, 0.32)",
+            border: "2px solid rgba(255, 246, 210, 0.45)",
+            padding: "7px 24px",
+            borderRadius: 16,
+            marginBottom: 12,
+            boxShadow: "0 8px 20px rgba(20, 15, 12, 0.36)",
           }}
         >
           <span
             style={{
-              width: 8,
-              height: 8,
+              width: 10,
+              height: 10,
               borderRadius: "50%",
               backgroundColor: palette.warmHoney,
               display: "inline-block",
@@ -109,34 +114,34 @@ export const V4CaptionTrack: React.FC<V4CaptionTrackProps> = ({
         style={{
           display: "flex",
           alignItems: "stretch",
-          gap: isEmphasis ? 14 : 0,
+          gap: isEmphasis ? 16 : 0,
           fontFamily: "'VazirmatnLocal', 'Vazirmatn', sans-serif",
-          fontSize: isEmphasis ? 46 : 44,
-          fontWeight: 800,
-          lineHeight: 1.45,
+          fontSize: isEmphasis ? 52 : 48,
+          fontWeight: 900,
+          lineHeight: 1.44,
           textAlign: "center",
           color: isEmphasis ? "#FFF9E8" : palette.goldenCream,
           background: isEmphasis
-            ? "linear-gradient(135deg, rgba(35, 26, 22, 0.95) 0%, rgba(62, 40, 24, 0.94) 100%)"
-            : "rgba(35, 26, 22, 0.91)",
+            ? "linear-gradient(135deg, rgba(35, 26, 22, 0.96) 0%, rgba(62, 40, 24, 0.95) 100%)"
+            : "rgba(35, 26, 22, 0.92)",
           border: isEmphasis
-            ? `2.5px solid ${palette.sunlitOchre}`
-            : "1.5px solid rgba(251, 225, 146, 0.45)",
-          borderRadius: 22,
-          padding: "15px 28px",
-          textShadow: "0 2px 8px rgba(0, 0, 0, 0.45)",
+            ? `3px solid ${palette.sunlitOchre}`
+            : "2px solid rgba(251, 225, 146, 0.50)",
+          borderRadius: 26,
+          padding: "18px 34px",
+          textShadow: "0 3px 10px rgba(0, 0, 0, 0.48)",
           boxShadow: isEmphasis
-            ? "0 14px 36px rgba(20, 15, 12, 0.42), 0 0 24px rgba(246, 196, 83, 0.25)"
-            : "0 12px 30px rgba(20, 15, 12, 0.32)",
+            ? "0 18px 42px rgba(20, 15, 12, 0.48), 0 0 28px rgba(246, 196, 83, 0.30)"
+            : "0 14px 36px rgba(20, 15, 12, 0.36)",
         }}
       >
         {isEmphasis && (
           <div
             style={{
-              width: 6,
+              width: 7,
               borderRadius: 4,
               backgroundColor: palette.sunlitOchre,
-              boxShadow: "0 0 12px rgba(246, 196, 83, 0.7)",
+              boxShadow: "0 0 14px rgba(246, 196, 83, 0.78)",
               flexShrink: 0,
             }}
           />
