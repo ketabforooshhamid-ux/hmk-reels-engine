@@ -19,5 +19,7 @@
     "src/v4/**/*.ts",
     "src/v4/**/*.tsx"
   ],
-  "exclude": []
+  "exclude": [
+    "src/templates/StoryV4Template.tsx"
+  ]
 }
