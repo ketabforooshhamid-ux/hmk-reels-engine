@@ -309,19 +309,21 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
             </AbsoluteFill>
           )}
 
-          {/* V2.3 Top-Right Cosmic Spotlight Layer */}
-          <Img
-            src={staticFile("compass_atmosphere_v23.jpg")}
-            style={{
-              position: "absolute",
-              inset: 0,
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              opacity: 0.24,
-              mixBlendMode: "screen",
-            }}
-          />
+          {/* V2.3 Top-Right Cosmic Spotlight Layer — optional asset */}
+          {showCompassBackdrop && (
+            <Img
+              src={staticFile("compass_atmosphere_v23.jpg")}
+              style={{
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                opacity: 0.24,
+                mixBlendMode: "screen",
+              }}
+            />
+          )}
 
           {/* Clean Procedural Compass Grid */}
           <svg
