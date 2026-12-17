@@ -1,4 +1,4 @@
-name: Render & QA Lego Story/Solo Trial Reel
+name: Render & Publish Lego Story/Solo Trial Reel
 
 on:
   workflow_dispatch:
@@ -12,15 +12,22 @@ on:
           - Lego-Solo-01
         default: Lego-Story-01
       publish:
-        description: "Publish to Instagram as Trial Reel (is_shared_to_feed=false)"
+        description: "Publish rendered reel to Instagram as Trial Reel ONLY"
         type: boolean
         required: false
-        default: false
+        default: true
       caption:
-        description: "Instagram caption text (only used if publish=true)"
+        description: "Instagram caption text (only used when publishing)"
         type: string
         required: false
-        default: "گربه هم می‌فهمه کی حال یکی بدتره. وقتی عجله‌ی راه‌حل دادن بخوابه، رابطه نفس می‌کشه. #همدلی #رابطه #حمید_کتابفروش"
+        default: "گربه هم می‌فهمه کی حال یکی بدتره. وقتی عجله‌ی قضاوت بخوابه، نور دوباره برمی‌گرده. اگه الان فقط گوش بدی، چی تغییر می‌کنه؟ #همدلی #رابطه #حمید_کتابفروش"
+  push:
+    branches:
+      - lego-solo-story
+    paths:
+      - ".github/workflows/render-lego-trial.yml"
+      - "content/lego_*_tts.txt"
+      - "src/lego/**"
 
 permissions:
   contents: read
@@ -28,7 +35,7 @@ permissions:
 jobs:
   render-lego-trial:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - name: Checkout lego-solo-story
         uses: actions/checkout@v4
@@ -43,7 +50,33 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install system Chromium & FFmpeg deps
+      - name: Resolve target composition & TTS file
+        id: target
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            COMP="${{ inputs.composition_id }}"
+            CAP="${{ inputs.caption }}"
+          else
+            COMP="Lego-Story-01"
+            CAP="گربه هم می‌فهمه کی حال یکی بدتره. وقتی عجله‌ی قضاوت بخوابه، نور دوباره برمی‌گرده. اگه الان فقط گوش بدی، چی تغییر می‌کنه؟ #همدلی #رابطه #حمید_کتابفروش"
+          fi
+          if [ "$COMP" = "Lego-Solo-01" ]; then
+            TTS="content/lego_solo_01_tts.txt"
+            SLUG="lego_solo_01"
+          else
+            TTS="content/lego_story_01_tts.txt"
+            SLUG="lego_story_01"
+          fi
+          echo "comp_id=$COMP" >> "$GITHUB_OUTPUT"
+          echo "tts_file=$TTS" >> "$GITHUB_OUTPUT"
+          echo "slug=$SLUG" >> "$GITHUB_OUTPUT"
+          {
+            echo "caption<<EOF_CAP"
+            echo "$CAP"
+            echo "EOF_CAP"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Install system Chromium, WebGL & FFmpeg deps
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libgl1 libegl1 mesa-utils
@@ -52,6 +85,21 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx remotion browser ensure
+
+      - name: Cache RVC runtime & weights (HMK_v3)
+        uses: actions/cache@v4
+        with:
+          path: |
+            rvc_repo
+            rvc_infer_env
+            downloads/rvc_model
+          key: rvc-${{ runner.os }}-HMK_v3-v2-contentvec
+
+      - name: Bootstrap RVC & HMK_v3 voice model
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HMK_MODEL_NAME: HMK_v3
+        run: bash scripts/bootstrap_rvc.sh
 
       - name: Ensure Vazirmatn fonts
         run: |
@@ -62,36 +110,83 @@ jobs:
             fi
           done
 
+      - name: Generate Raw Gemini TTS (Iapetus, unvocalized)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI || secrets.Gemini || secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS || secrets.GEMINI_KEYS }}
+          GEMINI_2: ${{ secrets.GEMINIF1 || secrets.Geminif1 || secrets.GEMINI_2 }}
+          GEMINI_3: ${{ secrets.GEMINIF2 || secrets.Geminif2 || secrets.GEMINI_3 }}
+          GEMINI_4: ${{ secrets.GEMINIF3 || secrets.Geminif3 || secrets.GEMINI_4 }}
+          GEMINI_5: ${{ secrets.GEMINIF4 || secrets.Geminif4 || secrets.GEMINI_5 }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          mkdir -p public/audio
+          pip install -q numpy
+          TTS_FILE="${{ steps.target.outputs.tts_file }}"
+          SLUG="${{ steps.target.outputs.slug }}"
+          python3 scripts/tts_gemini.py --voice Iapetus --text-file "${TTS_FILE}" --output-wav "public/audio/${SLUG}_tts_raw.wav"
+          ls -lh "public/audio/${SLUG}_tts_raw.wav"
+
+      - name: Run Voiceover Pipeline (HMK_v3 Master + loudnorm)
+        timeout-minutes: 8
+        env:
+          HMK_MODEL_PATH: ./downloads/rvc_model/HMK_v3.pth
+          HMK_INDEX_FILE: ./downloads/rvc_model/HMK_v3.index
+          HMK_INDEX_RATE: "0.55"
+          HMK_RMS_MIX_RATE: "0.72"
+          HMK_PROTECT: "0.50"
+          PYTHONUNBUFFERED: "1"
+        run: |
+          SLUG="${{ steps.target.outputs.slug }}"
+          python3 scripts/voiceover_pipeline.py \
+            --input-tts "public/audio/${SLUG}_tts_raw.wav" \
+            --output-wav "public/audio/${SLUG}_voice.wav" \
+            --cues-json "public/audio/${SLUG}_silences.json" \
+            --envelope-json "public/audio/${SLUG}_env.json"
+          ls -lh "public/audio/${SLUG}_voice.wav"
+
       - name: Render 6 QA stills (WebGL via ANGLE)
         run: |
-          COMP="${{ inputs.composition_id }}"
+          COMP="${{ steps.target.outputs.comp_id }}"
           mkdir -p out/qa_stills
           for FRAME in 0 90 240 480 720 960; do
             npx remotion still "$COMP" "out/qa_stills/${COMP}_f${FRAME}.png" --frame="$FRAME" --gl=angle
           done
 
-      - name: Render muted MP4 (WebGL via ANGLE)
+      - name: Render muted 3D MP4 & mux HMK_v3 voiceover
         run: |
-          COMP="${{ inputs.composition_id }}"
+          COMP="${{ steps.target.outputs.comp_id }}"
+          SLUG="${{ steps.target.outputs.slug }}"
           mkdir -p out
           npx remotion render "$COMP" "out/${COMP}_muted.mp4" --muted --gl=angle --codec=h264 --pixel-format=yuv420p
-          ffmpeg -y -i "out/${COMP}_muted.mp4" -movflags +faststart -c copy "out/${COMP}_ig.mp4"
+          ffmpeg -y \
+            -i "out/${COMP}_muted.mp4" \
+            -i "public/audio/${SLUG}_voice.wav" \
+            -map 0:v:0 -map 1:a:0 \
+            -c:v copy -c:a aac -b:a 192k \
+            -shortest -movflags +faststart \
+            "out/${COMP}_ig.mp4"
           ls -lh "out/${COMP}_ig.mp4"
+          ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name -of compact "out/${COMP}_ig.mp4"
 
-      - name: Upload MP4 & 6 QA stills artifact
+      - name: Upload MP4, audio & 6 QA stills artifact
         uses: actions/upload-artifact@v4
         with:
-          name: lego-trial-${{ inputs.composition_id }}
+          name: lego-trial-${{ steps.target.outputs.comp_id }}
           path: |
-            out/*.mp4
+            out/*_ig.mp4
             out/qa_stills/*.png
+            public/audio/*_voice.wav
           retention-days: 14
 
-      - name: Publish as Instagram Trial Reel (only when publish=true)
-        if: inputs.publish == true
+      - name: Publish strictly as Instagram Trial Reel (--trial)
+        if: github.event_name == 'push' || inputs.publish == true
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
         run: |
-          COMP="${{ inputs.composition_id }}"
-          python3 scripts/ig_publish.py             --mp4 "out/${COMP}_ig.mp4"             --caption "${{ inputs.caption }}"             --trial
+          COMP="${{ steps.target.outputs.comp_id }}"
+          python3 scripts/ig_publish.py \
+            --mp4 "out/${COMP}_ig.mp4" \
+            --caption "${{ steps.target.outputs.caption }}" \
+            --trial
