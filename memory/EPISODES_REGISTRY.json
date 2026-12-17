@@ -207,6 +207,32 @@
         "part": 1,
         "total_parts": 2
       }
+    },
+    {
+      "id": "v4-ep06",
+      "episode": "ep06",
+      "composition_id": "HmkV4-Ep06-DampeningJoyPart2",
+      "slug": "dampening-joy-part2",
+      "title": "تو ذوق یکی زدن (قسمت دوم)",
+      "style": "v4-sunlit-studio",
+      "branch": "feat/hmk-v4-studio-pipeline",
+      "status": "published_trial",
+      "github_run_id": "49948378926",
+      "github_run_url": "https://github.com/ketabforooshhamid-ux/hmk-reels-engine/actions/runs/49948378926",
+      "drive_video_id": "1ixzn14bnjh1DsCG5atEO29Q21v0T1LsE",
+      "drive_video_url": "https://drive.google.com/file/d/1ixzn14bnjh1DsCG5atEO29Q21v0T1LsE/view",
+      "drive_audio_id": "1WfmGfxsFolx-_5zf7-QiGO1aWY7QVLxg",
+      "drive_audio_url": "https://drive.google.com/file/d/1WfmGfxsFolx-_5zf7-QiGO1aWY7QVLxg/view",
+      "instagram_container_id": "17926478379453501",
+      "instagram_media_id": "18120689288037024",
+      "instagram_permalink": "https://www.instagram.com/reel/DhCARUVCtRt/",
+      "graduation_strategy": "MANUAL",
+      "published_at": "2026-12-17T01:32:27+0000",
+      "series": {
+        "name": "تو ذوق یکی زدن",
+        "part": 2,
+        "total_parts": 2
+      }
     }
   ]
 }
