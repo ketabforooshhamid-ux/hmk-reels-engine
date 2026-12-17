@@ -1,5 +1,7 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { HMK_FONT_FAMILY, HMK_SAFE_ZONES, HMK_TYPE_SCALE } from "../../shared/brandTokens";
+import { HMK_SPRING } from "../../shared/motionTokens";
 import { V4CaptionCue, V4PaletteConfig } from "../types";
 
 interface V4CaptionTrackProps {
@@ -21,7 +23,7 @@ const SPEAKER_LABELS: Record<"narrator" | "mina" | "arash", string> = {
 export const V4CaptionTrack: React.FC<V4CaptionTrackProps> = ({
   cues,
   palette,
-  bottomOffsetPx = 305,
+  bottomOffsetPx = HMK_SAFE_ZONES.subtitleBottomPx,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -39,7 +41,7 @@ export const V4CaptionTrack: React.FC<V4CaptionTrackProps> = ({
   const enter = spring({
     frame: localFrame,
     fps,
-    config: { damping: 12, stiffness: 320, mass: 0.58 },
+    config: HMK_SPRING.wordPop,
   });
 
   const fadeOutStart = Math.max(activeCue.startSec, activeCue.endSec - 0.12);
@@ -65,8 +67,8 @@ export const V4CaptionTrack: React.FC<V4CaptionTrackProps> = ({
     <div
       style={{
         position: "absolute",
-        left: 104,
-        right: 104,
+        left: HMK_SAFE_ZONES.captionHorizontalInsetPx,
+        right: HMK_SAFE_ZONES.captionHorizontalInsetPx,
         bottom: bottomOffsetPx,
         display: "flex",
         flexDirection: "column",
@@ -85,8 +87,8 @@ export const V4CaptionTrack: React.FC<V4CaptionTrackProps> = ({
             display: "inline-flex",
             alignItems: "center",
             gap: 10,
-            fontFamily: "'VazirmatnLocal', 'Vazirmatn', sans-serif",
-            fontSize: 30,
+            fontFamily: HMK_FONT_FAMILY,
+            fontSize: HMK_TYPE_SCALE.speakerBadgePx,
             fontWeight: 900,
             color: palette.goldenCream,
             background:
@@ -116,8 +118,8 @@ export const V4CaptionTrack: React.FC<V4CaptionTrackProps> = ({
           display: "flex",
           alignItems: "stretch",
           gap: isEmphasis ? 14 : 0,
-          fontFamily: "'VazirmatnLocal', 'Vazirmatn', sans-serif",
-          fontSize: isEmphasis ? 48 : 44,
+          fontFamily: HMK_FONT_FAMILY,
+          fontSize: isEmphasis ? HMK_TYPE_SCALE.captionEmphasisPx : HMK_TYPE_SCALE.captionPx,
           fontWeight: 900,
           lineHeight: 1.44,
           textAlign: "center",
