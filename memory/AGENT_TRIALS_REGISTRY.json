@@ -2,7 +2,7 @@
   "competition": "agent-obsidian-trial-competition",
   "branch": "agent/obsidian-trial-competition",
   "rule": "Only Instagram Trial Reels are eligible. Highest verified Instagram view count wins.",
-  "measurement": "Only verified Instagram Trial Reel view counts count. Compare at matched elapsed times after publication; unpublished candidates have no views and cannot win.",
+  "measurement": "Only verified Instagram Trial Reel views count. Compare candidates at matched elapsed times after publication; record views/reach/watch time/interactions. Unpublished candidates have no views and cannot win.",
   "candidates": [
     {
       "id": "agent_obsidian_trial_01",
@@ -10,10 +10,10 @@
       "style": "V4 Obsidian Editorial Psychology",
       "creative": "Unanswered message / rejection sensitivity",
       "voice_engine": "Free Edge Neural TTS; fa-IR-FaridNeural preferred, fa-IR-DilaraNeural fallback; no paid voice",
-      "status": "rendered_candidate_ready_waiting_for_trial_api_access",
+      "status": "published_trial_waiting_for_insights",
       "trial_only": true,
-      "instagram_media_id": null,
-      "published_at": null,
+      "instagram_media_id": "18204459604405230",
+      "published_at": "2026-12-17T21:34:47Z",
       "views": null,
       "rendered_at": "2026-12-17T20:52:34Z",
       "workflow_run_id": 50153959614,
@@ -28,7 +28,21 @@
       "publisher_ready": false,
       "publish_blocker": "IG_ACCESS_TOKEN GitHub Actions secret is absent. Standard Instagram and Make Reel actions do not expose the Trial flag; no regular-Reel fallback is permitted.",
       "visual_qa": "Latest caption/font revision reviewed: opening and midpoint Persian text are readable; 32s is a short transition before the closing card.",
-      "head_sha": "537341bfc6f0be1685004cf4c1bebf41288121f9"
+      "head_sha": "537341bfc6f0be1685004cf4c1bebf41288121f9",
+      "instagram_container_id": "17926569066453501",
+      "instagram_permalink": "https://www.instagram.com/reel/DhEJ6VIhLWb/",
+      "views_initial": 0,
+      "reach_initial": 0,
+      "likes_initial": 0,
+      "shares_initial": 0,
+      "saves_initial": 0,
+      "average_watch_time_ms_initial": 0,
+      "share_to_feed": false,
+      "trial_params_verified": true,
+      "drive_file_id": "19ECMIFbdPZYzo3mCThk9eNe7yV5rimPS",
+      "drive_public_reader": true,
+      "render_workflow_run_id": 50153959614,
+      "render_artifact_id": 17162594401
     }
   ]
 }
