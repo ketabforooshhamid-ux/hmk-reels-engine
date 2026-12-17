@@ -43,12 +43,30 @@ def validate_lock_and_cast() -> None:
             fail(f"Character {key} must stay native Gemini TTS (use_rvc=false).")
 
 
+
+def validate_ssot_components() -> None:
+    targets = [
+        Path("src/templates/SoloClayV4Template.tsx"),
+        Path("src/templates/V4StudioTemplate.tsx"),
+        Path("src/v4/components/V4CaptionTrack.tsx"),
+        Path("src/v4/components/V4MotionCallout.tsx"),
+    ]
+    for path in targets:
+        if not path.is_file():
+            continue
+        txt = path.read_text(encoding="utf-8")
+        if "VazirmatnLocal" in txt:
+            fail(f"{path}: hardcoded font stack found; import HMK_FONT_FAMILY from shared/brandTokens instead.")
+        if path.name == "SoloClayV4Template.tsx" and "LOCKED_FONT_CSS" in txt:
+            fail(f"{path}: duplicate inline @font-face CSS found; use shared <HmkFonts />.")
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", default="content/build_manifest.json")
     args = parser.parse_args()
 
     validate_lock_and_cast()
+    validate_ssot_components()
 
     manifest_path = Path(args.manifest)
     if not manifest_path.is_file():
