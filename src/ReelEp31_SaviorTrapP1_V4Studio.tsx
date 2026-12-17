@@ -31,6 +31,12 @@ export const EP31_SPEC: V4StudioEpisodeSpec = {
     "NIGHT_PHONE_ROOM",
     "LOW_ANGLE_EXPANSION",
   ],
+  sceneImages: [
+    "assets/v4_scenes/ep31_s1_cafe.jpg",
+    "assets/v4_scenes/ep31_s2_couch.jpg",
+    "assets/v4_scenes/ep31_s3_night.jpg",
+    "assets/v4_scenes/ep31_s4_cat_bridge.jpg",
+  ],
   audioEnvelope: AUDIO_ENVELOPE,
   lines: [
     {
