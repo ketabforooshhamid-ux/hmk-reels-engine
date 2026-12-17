@@ -14,6 +14,7 @@ import {
 import {
   LegoSolo01Reel,
   LegoStory01Reel,
+  LegoStory02Reel,
   LEGO_REEL_FPS,
   LEGO_REEL_TOTAL_FRAMES,
 } from "./lego/StorySoloReel";
@@ -40,6 +41,14 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="Lego-Solo-01"
         component={LegoSolo01Reel}
+        durationInFrames={LEGO_REEL_TOTAL_FRAMES}
+        fps={LEGO_REEL_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Lego-Story-02"
+        component={LegoStory02Reel}
         durationInFrames={LEGO_REEL_TOTAL_FRAMES}
         fps={LEGO_REEL_FPS}
         width={1080}
