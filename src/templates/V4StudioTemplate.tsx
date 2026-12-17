@@ -53,6 +53,26 @@ function mapSpeaker(raw: string): "narrator" | "mina" | "arash" {
   return "narrator";
 }
 
+/** Per-scene grounded coordinates so the observer cat sits naturally IN the room corner */
+function getCatScenePlacement(shotSize: V4ShotSize): {
+  bottomPx: number;
+  rightPx: number;
+  sizePx: number;
+} {
+  switch (shotSize) {
+    case "COUCH_CONVERSATION":
+      return { bottomPx: 500, rightPx: 38, sizePx: 185 };
+    case "OTS_SPLIT_DEPTH":
+      return { bottomPx: 490, rightPx: 26, sizePx: 170 };
+    case "NIGHT_PHONE_ROOM":
+      return { bottomPx: 470, rightPx: 54, sizePx: 180 };
+    case "CAR_INTERIOR_EVENING":
+      return { bottomPx: 510, rightPx: 48, sizePx: 165 };
+    default:
+      return { bottomPx: 485, rightPx: 44, sizePx: 190 };
+  }
+}
+
 export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
@@ -77,6 +97,7 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
 
   const shotSize = shots[sceneIndex];
   const isNight = shotSize === "NIGHT_PHONE_ROOM" || shotSize === "CAR_INTERIOR_EVENING";
+  const catSpot = getCatScenePlacement(shotSize);
 
   const camZoom = interpolate(eased, [0, 1], [1.0, sceneIndex % 2 === 0 ? 1.05 : 1.04]);
   const camPanX = interpolate(
@@ -157,6 +178,7 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
       <HmkFonts />
       {spec.audioFile ? <Audio src={staticFile(spec.audioFile)} /> : null}
 
+      {/* Camera-transformed scene world: characters & observer cat move WITH the room */}
       <AbsoluteFill
         style={{
           transform: `scale(${camZoom}) translate3d(${camPanX}px, ${camPanY}px, 0)`,
@@ -164,6 +186,14 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
         }}
       >
         <V4Backgrounds shotSize={shotSize} palette={palette} localFrame={localFrame} />
+
+        {/* Permanent passive observer cat grounded inside the scene corner */}
+        <V4ObserverCat
+          isNight={isNight}
+          bottomPx={catSpot.bottomPx}
+          rightPx={catSpot.rightPx}
+          sizePx={catSpot.sizePx}
+        />
 
         {arashVisible ? (
           <V4CharacterArash
@@ -186,9 +216,6 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
         dustCount={14}
         vignetteStrength={isNight ? 0.35 : 0.2}
       />
-
-      {/* Passive clay cat observer quietly witnessing the scene from the corner */}
-      <V4ObserverCat isNight={isNight} bottomPx={110} rightPx={44} sizePx={210} />
 
       <V4BrandWatermark palette={palette} isNight={isNight} />
 
