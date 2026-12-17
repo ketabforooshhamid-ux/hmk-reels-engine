@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "updated_at_utc": "2026-12-17T20:22:13Z",
+  "rules": {
+    "eligible_publication": "TRIAL_REEL_ONLY",
+    "winner_metric": "instagram_views",
+    "tie_breaker": null,
+    "comparison_snapshot_hours": 24,
+    "promotion_rule": "The branch with the highest verified Trial Reel views in the active batch is promoted to main."
+  },
+  "integration_status": {
+    "instagram_account": "hamidhmk.ir",
+    "ig_user_id_secret": "configured",
+    "ig_access_token_secret": "missing",
+    "blocker": "GitHub Actions cannot publish until IG_ACCESS_TOKEN is added as a repository secret. No normal Reel fallback is allowed."
+  },
+  "historical_trials": [
+    {
+      "episode_id": "ep21",
+      "title": "تلهٔ ناجی‌بازی",
+      "branch": "main",
+      "media_id": "17919935517558653",
+      "published_at_utc": "2026-12-13T21:51:19Z",
+      "views": 4281,
+      "view_snapshot": "2026-12-17T20:22:13Z",
+      "permalink": "https://www.instagram.com/reel/Dg54mEoqM65/"
+    },
+    {
+      "episode_id": "ep20",
+      "title": "تلهٔ کمال‌گراییِ پنهان",
+      "branch": null,
+      "media_id": "18124956860060087",
+      "published_at_utc": "2026-12-13T14:20:14Z",
+      "views": 1585,
+      "view_snapshot": "2026-12-17T20:22:13Z",
+      "permalink": "https://www.instagram.com/reel/Dg5E-KiuzRF/"
+    },
+    {
+      "episode_id": "ep11",
+      "title": "سندرمِ من درستش می‌کنم",
+      "branch": null,
+      "media_id": "17926685643461334",
+      "published_at_utc": "2026-12-12T05:54:47Z",
+      "views": 1520,
+      "view_snapshot": "2026-12-17T20:22:13Z",
+      "permalink": "https://www.instagram.com/reel/Dg1mVtxsfoG/"
+    },
+    {
+      "episode_id": "ep12",
+      "title": "فالِ همه — اثر بارنوم",
+      "branch": null,
+      "media_id": "18041768069855415",
+      "published_at_utc": "2026-12-12T15:58:10Z",
+      "views": 1375,
+      "view_snapshot": "2026-12-17T20:22:13Z",
+      "permalink": "https://www.instagram.com/reel/Dg2rWlauIIg/"
+    },
+    {
+      "episode_id": "ep18",
+      "title": "اعتیاد به دوپامین و نشخوار ذهنی",
+      "branch": null,
+      "media_id": "17994856695074066",
+      "published_at_utc": "2026-12-13T13:45:38Z",
+      "views": 1353,
+      "view_snapshot": "2026-12-17T20:22:13Z",
+      "permalink": "https://www.instagram.com/reel/Dg5BB0HpLdB/"
+    },
+    {
+      "episode_id": "ep29",
+      "title": "احساس شرم درونی‌شده",
+      "branch": "v4-obsidian-cinematic",
+      "media_id": "18085858892767095",
+      "published_at_utc": "2026-12-15T18:05:56Z",
+      "views": 1254,
+      "view_snapshot": "2026-12-17T20:22:13Z",
+      "permalink": "https://www.instagram.com/reel/Dg-obn2BZcC/"
+    },
+    {
+      "episode_id": "ep22",
+      "title": "تلهٔ ولش کن، مهم نیست",
+      "branch": null,
+      "media_id": "17970216923984995",
+      "published_at_utc": "2026-12-14T03:56:54Z",
+      "views": 310,
+      "view_snapshot": "2026-12-17T20:22:13Z",
+      "permalink": "https://www.instagram.com/reel/Dg6ibnMBnBB/"
+    },
+    {
+      "episode_id": "ep10",
+      "title": "توهم ذهن‌خوانی",
+      "branch": null,
+      "media_id": "18030286484876066",
+      "published_at_utc": "2026-12-12T05:33:30Z",
+      "views": 155,
+      "view_snapshot": "2026-12-17T20:22:13Z",
+      "permalink": "https://www.instagram.com/reel/Dg1j6rUBCfO/"
+    }
+  ],
+  "historical_champion": {
+    "episode_id": "ep21",
+    "branch": "main",
+    "media_id": "17919935517558653",
+    "views": 4281,
+    "view_snapshot": "2026-12-17T20:22:13Z",
+    "note": "Lifetime views snapshot; not a matched-age causal comparison."
+  },
+  "prepared_candidates": [
+    {
+      "candidate_id": "lego-solo-01",
+      "branch": "lego-solo-story",
+      "workflow_run_id": 50144070272,
+      "composition_id": "Lego-Solo-01",
+      "render_status": "success",
+      "artifact_status": "uploaded",
+      "trial_publish_status": "blocked_missing_IG_ACCESS_TOKEN",
+      "media_id": null,
+      "views": null,
+      "graduation_strategy": "MANUAL"
+    },
+    {
+      "candidate_id": "v34-trial-01",
+      "branch": "fix/hmk-v3-plus-v4-verified-pipeline",
+      "workflow_run_id": 50148115083,
+      "episode_id": "trial_v34",
+      "render_status": "in_progress",
+      "artifact_status": "pending",
+      "trial_publish_status": "not_attempted",
+      "media_id": null,
+      "views": null,
+      "graduation_strategy": "MANUAL"
+    }
+  ]
+}
