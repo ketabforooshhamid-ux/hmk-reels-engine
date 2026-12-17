@@ -1,21 +1,28 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "rules": {
-    "narrator": "Always uses Gemini Charon + RVC HMK_v3 (Hamid's voice).",
-    "characters": "Use pure Google Gemini TTS voices WITHOUT RVC. Expand tone_profile and catchphrases later as characters evolve."
+    "narrator": "Always uses Gemini Iapetus + RVC HMK_v3 (rmvpe, pitch 0, index 0.55, rms_mix 0.72, protect 0.50, tempo 1.04, -13.0 LUFS).",
+    "characters": "Use pure Google Gemini TTS voices WITHOUT RVC. Target -13.0 LUFS."
   },
   "cast": {
     "narrator": {
       "id": "narrator",
       "display_fa": "حمید (راوی)",
       "tts_provider": "gemini",
-      "gemini_voice": "Charon",
+      "gemini_voice": "Iapetus",
       "use_rvc": true,
       "rvc_model": "HMK_v3",
-      "tempo": 1.0,
-      "accent_color": "#FBBF24",
-      "tone_profile": "گرم، صمیمی، تهرانیِ طبیعی، مطمئن و درمانگرانه",
-      "style_prompt": "با فارسی محاوره‌ای تهرانی، طبیعی، گرم، روان و صمیمی و با فراز و فرود احساسی بخوان:\n",
+      "rvc_index": "HMK_v3.index",
+      "f0_method": "rmvpe",
+      "pitch": 0,
+      "index_rate": 0.55,
+      "rms_mix_rate": 0.72,
+      "protect": 0.5,
+      "tempo": 1.04,
+      "target_lufs": -13.0,
+      "accent_color": "#E6B84C",
+      "tone_profile": "گرم، صمیمی، تهرانی طبیعی، بدون لهجه کتابی و بدون مکث اضافه",
+      "style_prompt": "با لحن محاوره‌ای تهرانی، گرم و صمیمی، بدون حرکت‌گذاری و بدون مکث مصنوعی بخوان:\n",
       "catchphrases": []
     },
     "mina": {
@@ -25,8 +32,9 @@
       "gemini_voice": "Aoede",
       "use_rvc": false,
       "tempo": 1.0,
-      "accent_color": "#C86D51",
-      "tone_profile": "زنانه، دغدغه‌مند، محاوره‌ای تهرانی، گاهی مردد یا احساسی",
+      "target_lufs": -13.0,
+      "accent_color": "#C96846",
+      "tone_profile": "زنانه، دغدغه‌مند، محاوره‌ای تهرانی",
       "style_prompt": "مثل یک زن جوان تهرانی با لحن طبیعی، احساسی و محاوره‌ای دیالوگ زیر را ادا کن:\n",
       "catchphrases": []
     },
@@ -37,8 +45,9 @@
       "gemini_voice": "Fenrir",
       "use_rvc": false,
       "tempo": 1.0,
+      "target_lufs": -13.0,
       "accent_color": "#4E6166",
-      "tone_profile": "مردانه، تهرانیِ محاوره‌ای، کمی دفاعی یا منطقی",
+      "tone_profile": "مردانه، تهرانی محاوره‌ای",
       "style_prompt": "مثل یک مرد تهرانی با لحن طبیعی، محاوره‌ای و کمی جدی دیالوگ زیر را ادا کن:\n",
       "catchphrases": []
     },
@@ -49,8 +58,9 @@
       "gemini_voice": "Kore",
       "use_rvc": false,
       "tempo": 1.0,
+      "target_lufs": -13.0,
       "accent_color": "#F6C453",
-      "tone_profile": "دوستانه، صمیمی، تهرانیِ محاوره‌ای",
+      "tone_profile": "دوستانه، صمیمی، تهرانی محاوره‌ای",
       "style_prompt": "با لحن یک دوست صمیمی تهرانی، طبیعی و محاوره‌ای دیالوگ زیر را بخوان:\n",
       "catchphrases": []
     },
@@ -61,9 +71,10 @@
       "gemini_voice": "Orus",
       "use_rvc": false,
       "tempo": 1.0,
+      "target_lufs": -13.0,
       "accent_color": "#B94834",
-      "tone_profile": "سخت‌گیر، قضاوت‌گر، نجواگونه یا قاطع",
-      "style_prompt": "با لحن سرزنشگر درونی، جدی و کوتاه، اما به فارسی محاوره‌ای تهرانی بخوان:\n",
+      "tone_profile": "سخت‌گیر، قضاوت‌گر",
+      "style_prompt": "با لحن سرزنشگر درونی، جدی و کوتاه، اما با فارسی محاوره‌ای تهرانی بخوان:\n",
       "catchphrases": []
     },
     "partner": {
@@ -73,8 +84,9 @@
       "gemini_voice": "Puck",
       "use_rvc": false,
       "tempo": 1.0,
+      "target_lufs": -13.0,
       "accent_color": "#3B2D26",
-      "tone_profile": "روزمره، محاوره‌ای، کمی بی‌تفاوت یا طلبکار",
+      "tone_profile": "روزمره، محاوره‌ای",
       "style_prompt": "با فارسی محاوره‌ای تهرانی و لحن روزمره دیالوگ زیر را ادا کن:\n",
       "catchphrases": []
     }
