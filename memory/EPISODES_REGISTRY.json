@@ -274,6 +274,26 @@
       "igMediaId": "18200156317395976",
       "igUrl": "https://www.instagram.com/reel/DhAI8ztBoUT/",
       "publishedAt": "2026-12-16T08:09:19+0000"
+    },
+    {
+      "id": "gpt6_human_tension_trial",
+      "episode_number": 100,
+      "slug": "GPT6HumanTensionTrial",
+      "title_fa": "تلهٔ توضیحِ اضافه — نسخهٔ تنش انسانی GPT-6",
+      "composition_id": "Reel-GPT6-HumanTension-01",
+      "keyword": "نه",
+      "mood": "anxious",
+      "duration_sec": 42.0,
+      "status": "draft_v34",
+      "style": "gpt6_human_tension",
+      "trial_reel": true,
+      "storytelling_model": "GPT-6 Human Tension: obsidian intimate actor-led cinema; same spoken script and cue timing as V3+V4 baseline for visual comparison; Trial Reel with MANUAL graduation.",
+      "voice": "Gemini TTS Charon (fa-IR, Tehran colloquial) -> RVC HMK_v3 -> Studio Mic EQ -> sfx_engine (-14 LUFS)",
+      "source_tsx": "src/GPT6HumanTensionTrial.tsx",
+      "tts_text_file": "docs/scripts/ep_v34_trial_tts.txt",
+      "caption_file": "docs/scripts/ep_v34_trial_caption.txt",
+      "sfx_cues_json": "src/ep_v34_trial_sfx_cues.json",
+      "notes": "Independent GPT-6 competitor. Visual-only contrast against V3+V4: obsidian background, original expressive actor rig, one animated tactile prop, dark synchronized captions, no warm-paper stage or multi-card HUD."
     }
   ]
 }

@@ -1,6 +1,7 @@
 import React from "react";
 import { Composition } from "remotion";
 import { ReelV34_Trial01, V34_FPS, V34_TOTAL_FRAMES } from "./ReelV34_Trial01";
+import { ReelGPT6HumanTensionTrial, GPT6_FPS, GPT6_TOTAL_FRAMES } from "./GPT6HumanTensionTrial";
 import {
   ReelV34_Ep12_Deservingness,
   EP12_FPS,
@@ -22,6 +23,14 @@ export const RemotionRoot: React.FC = () => {
         component={ReelV34_Trial01}
         durationInFrames={V34_TOTAL_FRAMES}
         fps={V34_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="Reel-GPT6-HumanTension-01"
+        component={ReelGPT6HumanTensionTrial}
+        durationInFrames={GPT6_TOTAL_FRAMES}
+        fps={GPT6_FPS}
         width={1080}
         height={1920}
       />
