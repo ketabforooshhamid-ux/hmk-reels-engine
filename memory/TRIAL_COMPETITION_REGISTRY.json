@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T20:22:13Z",
+  "updated_at_utc": "2026-12-17T21:21:52Z",
   "rules": {
     "eligible_publication": "TRIAL_REEL_ONLY",
     "winner_metric": "instagram_views",
@@ -128,6 +128,23 @@
       "media_id": null,
       "views": null,
       "graduation_strategy": "MANUAL"
+    },
+    {
+      "candidate_id": "gpt6-contrast-01",
+      "branch": "agent/gpt6-cinematic-contrast-trial",
+      "workflow_run_id": 50159676592,
+      "workflow_run_url": "https://github.com/ketabforooshhamid-ux/hmk-reels-engine/actions/runs/50159676592",
+      "artifact_id": 17166091899,
+      "artifact_name": "agent-gpt6-contrast-trial-01",
+      "artifact_url": "https://github.com/ketabforooshhamid-ux/hmk-reels-engine/actions/artifacts/17166091899",
+      "render_status": "success",
+      "artifact_status": "uploaded",
+      "trial_publish_status": "blocked_missing_IG_ACCESS_TOKEN",
+      "media_id": null,
+      "views": null,
+      "comparison_status": "unranked_not_published",
+      "graduation_strategy": "MANUAL",
+      "trial_only": true
     }
   ]
 }
