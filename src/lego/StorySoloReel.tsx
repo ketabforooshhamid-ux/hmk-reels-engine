@@ -72,8 +72,8 @@ export const StorySoloReel: React.FC<StorySoloReelProps> = ({
         height={height}
         shadows
         camera={{
-          position: mode === "story" ? [0, 2.35, 6.2] : [0, 1.85, 4.9],
-          fov: 38,
+          position: mode === "story" ? [0, 2.45, 8.6] : [0, 2.1, 7.2],
+          fov: 42,
         }}
       >
         <StudioStage>
