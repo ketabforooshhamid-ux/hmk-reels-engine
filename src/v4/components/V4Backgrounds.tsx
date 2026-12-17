@@ -8,78 +8,64 @@ interface V4BackgroundProps {
   localFrame: number;
 }
 
+/**
+ * Background environment layer rendered BEHIND characters.
+ * Uses soft warm editorial strokes and clean architectural planes that harmonize
+ * with the matte-clay stop-motion figurines.
+ */
 export const V4Backgrounds: React.FC<V4BackgroundProps> = ({
   shotSize,
   palette,
   localFrame,
 }) => {
   const frame = useCurrentFrame();
-  const ink = palette.espressoInk;
+  const softInk = palette.espressoInk;
 
   if (shotSize === "WIDE_ASYMMETRIC") {
-    // Scene 1: Sunlit Café Window (Asymmetric: Window + Empty Chair left, Table + Mina right)
-    const steamShift = Math.sin(frame * 0.08) * 6;
     return (
       <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
         <defs>
           <linearGradient id="s1Wall" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor={palette.goldenCream} />
-            <stop offset="55%" stopColor={palette.warmHoney} />
+            <stop offset="58%" stopColor={palette.warmHoney} />
             <stop offset="100%" stopColor={palette.sunlitOchre} />
           </linearGradient>
         </defs>
         <rect width="1080" height="1920" fill="url(#s1Wall)" />
+        <rect x="0" y="1080" width="1080" height="840" fill={palette.amberShadow} opacity="0.22" />
+        <line x1="0" y1="1080" x2="1080" y2="1080" stroke={softInk} strokeWidth="2.5" opacity="0.16" />
 
-        {/* Architectural Wainscoting */}
-        <rect x="0" y="1060" width="1080" height="860" fill={palette.amberShadow} opacity="0.22" />
-        <line x1="0" y1="1060" x2="1080" y2="1060" stroke={ink} strokeWidth="2.5" opacity="0.25" />
-
-        {/* Left Sunlit Window Frame */}
-        <g transform="translate(55, 190)">
-          <rect x="0" y="0" width="380" height="620" rx="8" fill={palette.goldenCream} stroke={ink} strokeWidth="4" />
-          <line x1="190" y1="0" x2="190" y2="620" stroke={ink} strokeWidth="3.5" />
-          <line x1="0" y1="290" x2="380" y2="290" stroke={ink} strokeWidth="3.5" />
-          {/* Distant warm foliage outside */}
-          <circle cx="95" cy="145" r="64" fill={palette.sunlitOchre} opacity="0.45" />
-          <circle cx="270" cy="190" r="82" fill={palette.amberShadow} opacity="0.28" />
+        <g transform="translate(52, 235)" opacity="0.88">
+          <rect x="0" y="0" width="350" height="580" rx="14" fill={palette.goldenCream} stroke={softInk} strokeWidth="3" strokeOpacity="0.32" />
+          <line x1="175" y1="0" x2="175" y2="580" stroke={softInk} strokeWidth="2.5" strokeOpacity="0.24" />
+          <line x1="0" y1="270" x2="350" y2="270" stroke={softInk} strokeWidth="2.5" strokeOpacity="0.24" />
+          <circle cx="88" cy="145" r="58" fill={palette.sunlitOchre} opacity="0.42" />
+          <circle cx="252" cy="190" r="76" fill={palette.amberShadow} opacity="0.24" />
         </g>
 
-        {/* Empty Chair on Left Third (clear of tabletop) */}
-        <g transform="translate(210, 995)" opacity="0.88">
-          <path d="M -55 -165 L -45 60 M 55 -165 L 45 60" stroke={ink} strokeWidth="7" strokeLinecap="round" />
-          <rect x="-58" y="-170" width="116" height="44" rx="8" fill={palette.sageSlate} stroke={ink} strokeWidth="3" />
-          <rect x="-66" y="40" width="132" height="22" rx="6" fill={palette.sageSlate} stroke={ink} strokeWidth="3" />
-          <line x1="-50" y1="62" x2="-58" y2="215" stroke={ink} strokeWidth="6" strokeLinecap="round" />
-          <line x1="50" y1="62" x2="58" y2="215" stroke={ink} strokeWidth="6" strokeLinecap="round" />
+        <g transform="translate(720, 440)" opacity="0.85">
+          <rect x="0" y="64" width="270" height="16" rx="8" fill="#A06B3E" opacity="0.65" />
+          <rect x="34" y="16" width="38" height="48" rx="10" fill={palette.terracotta} opacity="0.7" />
+          <ellipse cx="53" cy="12" rx="14" ry="18" fill={palette.sageSlate} opacity="0.75" />
+          <rect x="112" y="24" width="32" height="40" rx="8" fill={palette.goldenCream} opacity="0.85" />
         </g>
 
-        {/* Mina's Chair Back (anchors seated pose on right) */}
-        <g transform="translate(725, 1005)" opacity="0.9">
-          <rect x="-66" y="-155" width="132" height="46" rx="8" fill={palette.sageSlate} stroke={ink} strokeWidth="3" />
-          <line x1="-52" y1="-109" x2="-46" y2="210" stroke={ink} strokeWidth="7" strokeLinecap="round" />
-          <line x1="52" y1="-109" x2="46" y2="210" stroke={ink} strokeWidth="7" strokeLinecap="round" />
+        <g transform="translate(315, 1020)" opacity="0.82">
+          <rect x="-78" y="-175" width="156" height="54" rx="16" fill={palette.sageSlate} />
+          <line x1="-60" y1="-121" x2="-54" y2="195" stroke="#364448" strokeWidth="9" strokeLinecap="round" />
+          <line x1="60" y1="-121" x2="54" y2="195" stroke="#364448" strokeWidth="9" strokeLinecap="round" />
         </g>
 
-        {/* Wooden Café Table Spanning Right-Center (two side legs so Mina isn't impaled on a center pole) */}
-        <rect x="315" y="1098" width="720" height="28" rx="8" fill="#8C5327" stroke={ink} strokeWidth="3.5" />
-        <rect x="405" y="1126" width="22" height="260" fill="#6F3F1B" stroke={ink} strokeWidth="3" />
-        <rect x="920" y="1126" width="22" height="260" fill="#6F3F1B" stroke={ink} strokeWidth="3" />
-
-        {/* Subtle Rising Steam from Mina's Mug */}
-        <path
-          d={`M 685 1020 Q ${670 + steamShift} 970, ${695 - steamShift} 920`}
-          fill="none"
-          stroke={palette.goldenCream}
-          strokeWidth="4"
-          strokeLinecap="round"
-          opacity="0.6"
-        />
+        <g transform="translate(645, 1015)" opacity="0.82">
+          <rect x="-78" y="-175" width="156" height="54" rx="16" fill={palette.sageSlate} />
+          <line x1="-60" y1="-121" x2="-54" y2="195" stroke="#364448" strokeWidth="9" strokeLinecap="round" />
+          <line x1="60" y1="-121" x2="54" y2="195" stroke="#364448" strokeWidth="9" strokeLinecap="round" />
+        </g>
       </svg>
     );
   }
 
   if (shotSize === "OTS_SPLIT_DEPTH") {
-    // Scene 2: Over-the-Shoulder Split Depth (warm yellow narrowing into cool slate shadow)
     const coolShift = interpolate(localFrame, [0, 260], [0.18, 0.52], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
@@ -95,25 +81,11 @@ export const V4Backgrounds: React.FC<V4BackgroundProps> = ({
         </defs>
         <rect width="1080" height="1920" fill={palette.warmHoney} />
         <rect width="1080" height="1920" fill="url(#s2Split)" />
-
-        {/* Asymmetric Vertical Architectural Divider */}
-        <rect x="430" y="0" width="10" height="1920" fill={ink} opacity="0.12" />
-
-        {/* Delicate Hand-Drawn Ink Ripple Lines near Dialogue Beat */}
+        <rect x="430" y="0" width="10" height="1920" fill={softInk} opacity="0.08" />
         {[0, 1, 2].map((i) => {
           const r = 120 + i * 58 + ((localFrame * 1.4) % 45);
           return (
-            <circle
-              key={i}
-              cx="300"
-              cy="690"
-              r={r}
-              fill="none"
-              stroke={ink}
-              strokeWidth="2"
-              opacity={Math.max(0.04, 0.22 - i * 0.06)}
-              strokeDasharray="10 14"
-            />
+            <circle key={i} cx="300" cy="690" r={r} fill="none" stroke={softInk} strokeWidth="2" opacity={Math.max(0.04, 0.16 - i * 0.04)} strokeDasharray="10 14" />
           );
         })}
       </svg>
@@ -121,7 +93,6 @@ export const V4Backgrounds: React.FC<V4BackgroundProps> = ({
   }
 
   if (shotSize === "ECU_COLLAGE") {
-    // Scene 3: Selective Tactile Paper-Collage ECU Backdrop (Internal Split)
     const stripSlide = interpolate(localFrame, [0, 45], [30, 0], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
@@ -129,157 +100,83 @@ export const V4Backgrounds: React.FC<V4BackgroundProps> = ({
     return (
       <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
         <rect width="1080" height="1920" fill={palette.sunlitOchre} />
-
-        {/* Layered Torn-Paper Collage Strips (Asymmetric) */}
         <g transform={`translate(${-stripSlide}, 0)`}>
-          <polygon
-            points="0,235 810,195 775,445 0,475"
-            fill={palette.goldenCream}
-            stroke={ink}
-            strokeWidth="2"
-            opacity="0.86"
-          />
-          <polygon
-            points="360,1180 1080,1120 1080,1450 320,1490"
-            fill={palette.sageSlate}
-            opacity="0.28"
-          />
-          <polygon
-            points="0,840 420,805 390,1010 0,1045"
-            fill={palette.terracotta}
-            opacity="0.26"
-          />
+          <polygon points="0,235 810,195 775,445 0,475" fill={palette.goldenCream} opacity="0.86" />
+          <polygon points="360,1180 1080,1120 1080,1450 320,1490" fill={palette.sageSlate} opacity="0.28" />
+          <polygon points="0,840 420,805 390,1010 0,1045" fill={palette.terracotta} opacity="0.24" />
         </g>
-
-        {/* Subtle Graphic Crosshair / Focus Lines around Asymmetric ECU */}
-        <line x1="410" y1="260" x2="410" y2="1240" stroke={ink} strokeWidth="1.5" opacity="0.14" strokeDasharray="6 10" />
-        <line x1="120" y1="680" x2="940" y2="680" stroke={ink} strokeWidth="1.5" opacity="0.14" strokeDasharray="6 10" />
       </svg>
     );
   }
 
   if (shotSize === "NIGHT_PHONE_ROOM") {
-    // Scene 5 (Phase 2): Quiet Late-Night Bedroom / Study with Warm Bedside Lamp & Moonlight Blinds
     const curtainSway = Math.sin(frame * 0.03) * 5;
     return (
       <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
-        {/* Restrained Night Slate Wall */}
         <rect width="1080" height="1920" fill="#232933" />
-        {/* Lower Wainscoting */}
         <rect x="0" y="1140" width="1080" height="780" fill="#1A1F28" />
-        <line x1="0" y1="1140" x2="1080" y2="1140" stroke={ink} strokeWidth="3" opacity="0.6" />
-
-        {/* Left Night Window with Venetian Blinds & Distant City Silhouettes */}
-        <g transform="translate(70, 210)">
-          <rect x="0" y="0" width="390" height="640" rx="6" fill="#2F3B4C" stroke={ink} strokeWidth="4" />
-          {/* Distant Rooftops */}
-          <polygon points="10,636 10,490 95,490 95,430 180,430 180,520 275,520 275,460 380,460 380,636" fill="#1C232E" />
-          {/* Horizontal Blind Slats */}
+        <line x1="0" y1="1140" x2="1080" y2="1140" stroke={softInk} strokeWidth="2.5" opacity="0.45" />
+        <g transform="translate(65, 225)">
+          <rect x="0" y="0" width="380" height="620" rx="12" fill="#2F3B4C" stroke="#141920" strokeWidth="3.5" />
+          <polygon points="10,616 10,470 95,470 95,415 180,415 180,505 275,505 275,445 370,445 370,616" fill="#1C232E" />
           {[0, 1, 2, 3, 4, 5, 6, 7].map((idx) => (
-            <rect
-              key={idx}
-              x="8"
-              y={36 + idx * 72}
-              width="374"
-              height="14"
-              fill="#3B4859"
-              opacity="0.72"
-            />
+            <rect key={idx} x="8" y={34 + idx * 70} width="364" height="12" rx="4" fill="#3B4859" opacity="0.7" />
           ))}
-          {/* Subtle Swaying Curtain Edge */}
-          <path
-            d={`M 330 0 Q ${345 + curtainSway} 310, ${326 + curtainSway * 1.4} 640 L 390 640 L 390 0 Z`}
-            fill="#2B3442"
-            stroke={ink}
-            strokeWidth="2.5"
-          />
+          <path d={`M 322 0 Q ${338 + curtainSway} 300, ${320 + curtainSway * 1.4} 620 L 380 620 L 380 0 Z`} fill="#2B3442" />
         </g>
-
-        {/* Framed Wall Print on Right-Center */}
-        <g transform="translate(650, 310)">
-          <rect x="0" y="0" width="220" height="280" rx="4" fill="#2B3340" stroke={ink} strokeWidth="3.5" />
-          <rect x="22" y="24" width="176" height="232" fill={palette.goldenCream} opacity="0.16" />
-          <line x1="55" y1="190" x2="165" y2="95" stroke={palette.sunlitOchre} strokeWidth="3" opacity="0.45" />
+        <g transform="translate(655, 315)">
+          <rect x="0" y="0" width="215" height="270" rx="10" fill="#2B3340" stroke="#171C24" strokeWidth="3" />
+          <rect x="22" y="24" width="171" height="222" rx="4" fill={palette.goldenCream} opacity="0.14" />
+          <line x1="55" y1="185" x2="160" y2="92" stroke={palette.sunlitOchre} strokeWidth="3" opacity="0.42" />
         </g>
-
-        {/* Bedside Nightstand & Architectural Lamp (flat editorial light cone, no bloom) */}
-        <g transform="translate(770, 930)">
-          {/* Lamp Light Cone */}
-          <polygon points="-25,110 85,110 175,380 -115,380" fill={palette.warmHoney} opacity="0.14" />
-          {/* Lamp Shade & Base */}
-          <polygon points="0,40 60,40 82,112 -22,112" fill={palette.goldenCream} stroke={ink} strokeWidth="3" />
-          <rect x="24" y="112" width="12" height="86" fill="#5D4A3A" stroke={ink} strokeWidth="2.5" />
-          <rect x="4" y="196" width="52" height="12" rx="4" fill="#5D4A3A" stroke={ink} strokeWidth="2.5" />
-          {/* Nightstand Table */}
-          <rect x="-85" y="208" width="230" height="24" rx="5" fill="#4A3525" stroke={ink} strokeWidth="3" />
-          <rect x="-70" y="232" width="200" height="185" fill="#3B291C" stroke={ink} strokeWidth="3" />
-          <line x1="-50" y1="320" x2="110" y2="320" stroke={ink} strokeWidth="2.5" />
+        <g transform="translate(785, 920)">
+          <polygon points="-25,110 85,110 185,390 -125,390" fill={palette.warmHoney} opacity="0.14" />
+          <polygon points="0,40 60,40 82,112 -22,112" fill={palette.goldenCream} opacity="0.92" />
+          <rect x="24" y="112" width="12" height="86" rx="4" fill="#5D4A3A" />
+          <rect x="4" y="196" width="52" height="12" rx="6" fill="#5D4A3A" />
+          <rect x="-85" y="208" width="230" height="24" rx="8" fill="#4A3525" />
+          <rect x="-70" y="232" width="200" height="185" rx="8" fill="#3B291C" />
         </g>
       </svg>
     );
   }
 
   if (shotSize === "COUCH_CONVERSATION") {
-    // Scene 6 (Phase 2): Warm Editorial Living Room Sofa & Afternoon Window Slats
     const dustShift = Math.sin(frame * 0.04) * 8;
     return (
       <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
-        {/* Warm Sandstone Wall */}
-        <rect width="1080" height="1920" fill="#E9D8BE" />
-        {/* Diagonal Afternoon Window Light Bands (clean geometric shapes) */}
-        <polygon points="0,120 420,0 740,0 0,380" fill={palette.goldenCream} opacity="0.45" />
+        <rect width="1080" height="1920" fill="#EBDAC2" />
+        <polygon points="0,120 420,0 740,0 0,380" fill={palette.goldenCream} opacity="0.48" />
         <polygon points="0,460 880,0 1080,0 1080,90 0,680" fill={palette.goldenCream} opacity="0.28" />
-
-        {/* Baseboard */}
-        <rect x="0" y="1280" width="1080" height="640" fill="#D5BC98" />
-        <line x1="0" y1="1280" x2="1080" y2="1280" stroke={ink} strokeWidth="2.5" opacity="0.3" />
-
-        {/* Framed Botanical Gallery Frame */}
-        <g transform="translate(360, 260)">
-          <rect x="0" y="0" width="360" height="440" rx="6" fill={palette.goldenCream} stroke={ink} strokeWidth="4" />
-          <rect x="28" y="28" width="304" height="384" fill="#F6EFE2" stroke={ink} strokeWidth="2" opacity="0.85" />
-          <path d="M 180 355 L 180 130" stroke={palette.sageSlate} strokeWidth="4" strokeLinecap="round" />
-          <path d="M 180 265 C 125 240, 110 185, 145 160 C 175 185, 180 230, 180 265 Z" fill={palette.sageSlate} opacity="0.7" />
-          <path d="M 180 220 C 235 195, 250 140, 215 115 C 185 140, 180 185, 180 220 Z" fill={palette.terracotta} opacity="0.65" />
+        <rect x="0" y="1280" width="1080" height="640" fill="#D4BB98" />
+        <line x1="0" y1="1280" x2="1080" y2="1280" stroke={softInk} strokeWidth="2.5" opacity="0.18" />
+        <g transform="translate(360, 275)">
+          <rect x="0" y="0" width="360" height="430" rx="14" fill={palette.goldenCream} stroke={softInk} strokeWidth="3" strokeOpacity="0.26" />
+          <rect x="28" y="28" width="304" height="374" rx="6" fill="#F8F1E4" />
+          <path d="M 180 350 L 180 130" stroke={palette.sageSlate} strokeWidth="4.5" strokeLinecap="round" />
+          <path d="M 180 262 C 125 238, 110 185, 145 160 C 175 185, 180 230, 180 262 Z" fill={palette.sageSlate} opacity="0.72" />
+          <path d="M 180 218 C 235 193, 250 140, 215 115 C 185 140, 180 185, 180 218 Z" fill={palette.terracotta} opacity="0.68" />
         </g>
-
-        {/* Mid-Century Slate Sofa Spanning Lower-Middle Third */}
-        <g transform="translate(120, 960)">
-          {/* Sofa Backrest */}
-          <rect x="0" y="0" width="840" height="220" rx="22" fill={palette.sageSlate} stroke={ink} strokeWidth="4" />
-          <line x1="280" y1="18" x2="280" y2="205" stroke={ink} strokeWidth="2.5" opacity="0.35" />
-          <line x1="560" y1="18" x2="560" y2="205" stroke={ink} strokeWidth="2.5" opacity="0.35" />
-          {/* Throw Pillows */}
-          <rect x="42" y="70" width="110" height="120" rx="16" fill={palette.terracotta} stroke={ink} strokeWidth="3" transform="rotate(-7, 97, 130)" />
-          <rect x="688" y="72" width="110" height="120" rx="16" fill={palette.warmHoney} stroke={ink} strokeWidth="3" transform="rotate(6, 743, 132)" />
-          {/* Seat Cushion & Wooden Base */}
-          <rect x="-16" y="195" width="872" height="92" rx="16" fill="#3B494E" stroke={ink} strokeWidth="4" />
-          <rect x="10" y="287" width="820" height="24" rx="6" fill="#7D4C29" stroke={ink} strokeWidth="3" />
-          <line x1="65" y1="311" x2="45" y2="395" stroke={ink} strokeWidth="10" strokeLinecap="round" />
-          <line x1="775" y1="311" x2="795" y2="395" stroke={ink} strokeWidth="10" strokeLinecap="round" />
+        <g transform="translate(105, 965)">
+          <rect x="0" y="0" width="870" height="235" rx="32" fill={palette.sageSlate} />
+          <line x1="290" y1="22" x2="290" y2="215" stroke="#354347" strokeWidth="3" opacity="0.45" />
+          <line x1="580" y1="22" x2="580" y2="215" stroke="#354347" strokeWidth="3" opacity="0.45" />
+          <rect x="36" y="76" width="114" height="122" rx="22" fill={palette.terracotta} transform="rotate(-7, 93, 137)" />
+          <rect x="720" y="78" width="114" height="122" rx="22" fill={palette.warmHoney} transform="rotate(6, 777, 139)" />
+          <rect x="-18" y="205" width="906" height="98" rx="22" fill="#3B494E" />
+          <rect x="12" y="303" width="846" height="26" rx="10" fill="#7D4C29" />
+          <line x1="65" y1="329" x2="45" y2="412" stroke="#5A341A" strokeWidth="12" strokeLinecap="round" />
+          <line x1="805" y1="329" x2="825" y2="412" stroke="#5A341A" strokeWidth="12" strokeLinecap="round" />
         </g>
-
-        {/* Subtle Sunbeam Dust Accent Line */}
-        <line
-          x1={220 + dustShift}
-          y1="440"
-          x2={310 + dustShift}
-          y2="395"
-          stroke={palette.goldenCream}
-          strokeWidth="2.5"
-          opacity="0.55"
-          strokeDasharray="4 10"
-        />
+        <line x1={220 + dustShift} y1="440" x2={310 + dustShift} y2="395" stroke={palette.goldenCream} strokeWidth="2.5" opacity="0.55" strokeDasharray="4 10" />
       </svg>
     );
   }
 
   if (shotSize === "CAR_INTERIOR_EVENING") {
-    // Scene 7 (Phase 2): Dusk Car Interior with Calm Passing Streetlights Outside
     const passOffset = (frame * 5) % 1080;
     return (
       <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
-        {/* Dusk Sky Outside Car Windows */}
         <defs>
           <linearGradient id="duskSky" x1="0%" y1="0%" x2="0%" y2="100%">
             <stop offset="0%" stopColor="#262E3D" />
@@ -288,8 +185,6 @@ export const V4Backgrounds: React.FC<V4BackgroundProps> = ({
           </linearGradient>
         </defs>
         <rect width="1080" height="1100" fill="url(#duskSky)" />
-
-        {/* Passing Evening Streetlamps & Distant Cityscape Outside Window */}
         {[0, 1, 2].map((i) => {
           const lx = ((i * 420 - passOffset + 1620) % 1260) - 90;
           return (
@@ -301,33 +196,19 @@ export const V4Backgrounds: React.FC<V4BackgroundProps> = ({
           );
         })}
         <rect x="0" y="760" width="1080" height="220" fill="#1A202B" />
-
-        {/* Car Roof Liner & Window Frame */}
-        <path
-          d="M 0 0 L 1080 0 L 1080 310 C 860 245, 220 245, 0 310 Z"
-          fill="#22262E"
-          stroke={ink}
-          strokeWidth="4"
-        />
-        {/* Center B-Pillar / Rearview Mirror */}
+        <path d="M 0 0 L 1080 0 L 1080 310 C 860 245, 220 245, 0 310 Z" fill="#22262E" />
         <rect x="505" y="190" width="16" height="75" fill="#171A20" />
-        <rect x="425" y="250" width="176" height="58" rx="12" fill="#2C323D" stroke={ink} strokeWidth="3.5" />
-        {/* Side Pillars */}
-        <polygon points="0,280 95,280 140,1040 0,1040" fill="#1C2028" stroke={ink} strokeWidth="3" />
-        <polygon points="985,280 1080,280 1080,1040 940,1040" fill="#1C2028" stroke={ink} strokeWidth="3" />
-
-        {/* Lower Car Door Trim & Dashboard Sill */}
+        <rect x="425" y="250" width="176" height="58" rx="16" fill="#2C323D" />
+        <polygon points="0,280 95,280 140,1040 0,1040" fill="#1C2028" />
+        <polygon points="985,280 1080,280 1080,1040 940,1040" fill="#1C2028" />
         <rect x="0" y="1020" width="1080" height="900" fill="#1B1E25" />
-        <rect x="0" y="1010" width="1080" height="36" fill="#2A2F3A" stroke={ink} strokeWidth="3.5" />
-
-        {/* Two Front Seat Headrest Silhouettes */}
-        <rect x="175" y="790" width="165" height="230" rx="34" fill="#252A34" stroke={ink} strokeWidth="3.5" />
-        <rect x="740" y="790" width="165" height="230" rx="34" fill="#252A34" stroke={ink} strokeWidth="3.5" />
+        <rect x="0" y="1010" width="1080" height="36" fill="#2A2F3A" />
+        <rect x="175" y="790" width="165" height="230" rx="34" fill="#252A34" />
+        <rect x="740" y="790" width="165" height="230" rx="34" fill="#252A34" />
       </svg>
     );
   }
 
-  // Scene 4: LOW_ANGLE_EXPANSION (Open Golden-Hour Architectural Warmth + Swaying Botanical Shadow)
   const leafSway = Math.sin(frame * 0.035) * 4.5;
   return (
     <svg width="1080" height="1920" viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
@@ -339,22 +220,81 @@ export const V4Backgrounds: React.FC<V4BackgroundProps> = ({
         </radialGradient>
       </defs>
       <rect width="1080" height="1920" fill="url(#s4Glow)" />
-
-      {/* Warm Archway Frame */}
-      <path
-        d="M 180 1920 L 180 540 C 180 260, 900 260, 900 540 L 900 1920"
-        fill="none"
-        stroke={palette.amberShadow}
-        strokeWidth="4"
-        opacity="0.32"
-      />
-
-      {/* Swaying Botanical Leaf Shadow on Upper Right Wall */}
-      <g transform={`translate(820, 290) rotate(${leafSway})`} opacity="0.16">
-        <path d="M 0 0 C -80 60, -140 160, -110 260 C -40 200, 10 110, 0 0 Z" fill={ink} />
-        <path d="M 0 0 C 40 90, 20 210, -40 300 C 40 250, 95 140, 0 0 Z" fill={ink} />
-        <path d="M 0 0 C -130 20, -210 90, -220 180 C -140 150, -50 90, 0 0 Z" fill={ink} />
+      <path d="M 160 1920 L 160 540 C 160 250, 920 250, 920 540 L 920 1920" fill="none" stroke={palette.amberShadow} strokeWidth="4" opacity="0.28" />
+      <g transform={`translate(820, 290) rotate(${leafSway})`} opacity="0.14">
+        <path d="M 0 0 C -80 60, -140 160, -110 260 C -40 200, 10 110, 0 0 Z" fill={softInk} />
+        <path d="M 0 0 C 40 90, 20 210, -40 300 C 40 250, 95 140, 0 0 Z" fill={softInk} />
+        <path d="M 0 0 C -130 20, -210 90, -220 180 C -140 150, -50 90, 0 0 Z" fill={softInk} />
       </g>
     </svg>
   );
+};
+
+export const V4ForegroundProps: React.FC<{
+  shotSize: V4ShotSize;
+  palette: V4PaletteConfig;
+}> = ({ shotSize, palette }) => {
+  const frame = useCurrentFrame();
+  const steamShift = Math.sin(frame * 0.08) * 6;
+
+  if (shotSize === "WIDE_ASYMMETRIC") {
+    return (
+      <g>
+        <defs>
+          <linearGradient id="cafeTableTop" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#A66A3A" />
+            <stop offset="100%" stopColor="#7C4A24" />
+          </linearGradient>
+        </defs>
+        <rect
+          x="120"
+          y="1128"
+          width="840"
+          height="38"
+          rx="14"
+          fill="url(#cafeTableTop)"
+          style={{ filter: "drop-shadow(0 14px 22px rgba(62,38,16,0.28))" }}
+        />
+        <rect x="140" y="1132" width="800" height="7" rx="3.5" fill="#F2CB99" opacity="0.34" />
+        <rect x="165" y="1160" width="750" height="22" rx="6" fill="#6C3E1C" />
+        <rect x="195" y="1166" width="24" height="235" rx="8" fill="#5D3518" />
+        <rect x="860" y="1166" width="24" height="235" rx="8" fill="#5D3518" />
+        <g transform="translate(495, 1086)">
+          <rect x="-20" y="0" width="40" height="44" rx="12" fill={palette.goldenCream} />
+          <path d="M 20 10 C 33 10, 33 32, 20 32" fill="none" stroke={palette.goldenCream} strokeWidth="6" strokeLinecap="round" />
+          <path d={`M -4 -8 Q ${-14 + steamShift} -38, ${6 - steamShift} -68`} fill="none" stroke="#FFFDF4" strokeWidth="4" strokeLinecap="round" opacity="0.55" />
+        </g>
+      </g>
+    );
+  }
+
+  if (shotSize === "COUCH_CONVERSATION") {
+    return (
+      <g>
+        <rect
+          x="160"
+          y="1202"
+          width="760"
+          height="34"
+          rx="14"
+          fill="#8E5831"
+          style={{ filter: "drop-shadow(0 14px 20px rgba(52,32,16,0.26))" }}
+        />
+        <rect x="180" y="1206" width="720" height="6" rx="3" fill="#EAC190" opacity="0.3" />
+        <rect x="235" y="1236" width="22" height="165" rx="7" fill="#6E4122" />
+        <rect x="820" y="1236" width="22" height="165" rx="7" fill="#6E4122" />
+        <rect x="480" y="1164" width="38" height="40" rx="12" fill={palette.terracotta} />
+      </g>
+    );
+  }
+
+  if (shotSize === "NIGHT_PHONE_ROOM") {
+    return (
+      <g>
+        <path d="M -20 1205 Q 540 1162, 1100 1205 L 1100 1560 L -20 1560 Z" fill="#1D2430" opacity="0.94" />
+      </g>
+    );
+  }
+
+  return null;
 };
