@@ -118,7 +118,7 @@ jobs:
           HMK_PROTECT: "0.50"
           PYTHONUNBUFFERED: "1"
         run: |
-          S<"${{ steps.target.outputs.slug }}"
+          S="${{ steps.target.outputs.slug }}"
           python3 scripts/voiceover_pipeline.py --input-tts "public/audio/${S}_tts_raw.wav" --output-wav "public/audio/${S}_voice.wav" --cues-json "public/audio/${S}_silences.json" --envelope-json "public/audio/${S}_env.json"
 
       - name: Render 6 QA stills (swangle)
