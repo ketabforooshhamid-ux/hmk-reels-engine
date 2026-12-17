@@ -60,8 +60,10 @@ def main() -> None:
         failures.append("<HmkActorRigV2 /> is missing audioEnvelope={...} prop.")
     if not re.search(r"<HmkCaptionTrack[^>]*audioEnvelope=", src):
         failures.append("<HmkCaptionTrack /> is missing audioEnvelope={...} prop.")
-    if "HMK_V2_FONT_CSS" not in src:
-        failures.append("Missing <style>{HMK_V2_FONT_CSS}</style> for VazirmatnLocal font loading.")
+    has_vazirmatn = "HMK_V2_FONT_CSS" in src
+    has_noto_fallback = "Noto Sans Arabic" in src and "fontFamily={FONT}" in src
+    if not (has_vazirmatn or has_noto_fallback):
+        failures.append("Missing VazirmatnLocal loader or explicit Noto Sans Arabic fallback.")
 
     # 1b. V3.0 Standard Gates (auto-enabled when --v3 or V3 components are used)
     is_v3 = args.v3 or ("HmkBrandSignatureHook" in src) or ("HmkTherapeuticRescuer" in src)

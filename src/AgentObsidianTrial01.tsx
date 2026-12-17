@@ -3,7 +3,7 @@ import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoCon
 import { ActorV2Keyframe, HmkActorRigV2 } from "./HmkActorRigV2";
 import { HmkBrandSignatureHook } from "./HmkBrandSignatureHook";
 import { CaptionCue, HmkCaptionTrack } from "./HmkCaptionTrack";
-import { HMK_V2_FONT, HMK_V2_FONT_CSS, HmkBrandBadgeV2 } from "./HmkKineticTypeV2";
+import { HmkBrandBadgeV2 } from "./HmkKineticTypeV2";
 import { CameraCut, HmkSceneStageV2, NARRATIVE_CAMERA } from "./HmkSceneStageV2";
 import { HmkTherapeuticRescuer } from "./HmkTherapeuticRescuer";
 import envData from "./agent_obsidian_trial_01_env.json";
@@ -11,24 +11,31 @@ import envData from "./agent_obsidian_trial_01_env.json";
 export const AGENT_OBSIDIAN_TRIAL_01_FPS = 30;
 export const AGENT_OBSIDIAN_TRIAL_01_TOTAL_FRAMES = Math.max(30, envData.length);
 const BASE_DURATION_SEC = 36.9;
+const FONT = "Noto Sans Arabic, DejaVu Sans, sans-serif";
 const durationScale = (AGENT_OBSIDIAN_TRIAL_01_TOTAL_FRAMES / AGENT_OBSIDIAN_TRIAL_01_FPS) / BASE_DURATION_SEC;
 const f = (sec: number) => Math.round(sec * AGENT_OBSIDIAN_TRIAL_01_FPS * durationScale);
 
 export const AGENT_OBSIDIAN_TRIAL_01_CAPTION_CUES: CaptionCue[] = [
   { startSec: 0.05, endSec: 3.0, text: "یه پیام می‌فرستی، جواب نمیاد.", emphasis: true },
-  { startSec: 3.5, endSec: 6.4, text: "اول فقط یه بار گوشی رو چک می‌کنی؛" },
+  { startSec: 3.5, endSec: 4.8, text: "اول فقط یه بار" },
+  { startSec: 4.95, endSec: 6.4, text: "گوشی رو چک می‌کنی؛" },
   { startSec: 6.7, endSec: 8.6, text: "بعد هر چند دقیقه." },
   { startSec: 9.0, endSec: 11.3, text: "آخرین بازدید رو می‌بینی" },
   { startSec: 11.6, endSec: 14.0, text: "و جمله‌هات رو دوباره می‌خونی." },
-  { startSec: 14.3, endSec: 17.4, text: "حتی مکالمه رو از اول مرور می‌کنی" },
+  { startSec: 14.3, endSec: 15.9, text: "حتی مکالمه رو از اول" },
+  { startSec: 16.1, endSec: 17.4, text: "مرور می‌کنی" },
   { startSec: 17.7, endSec: 20.2, text: "تا بفهمی کجاش اشتباه شد." },
-  { startSec: 20.5, endSec: 23.0, text: "شاید ذهنت سکوت رو به معنی طرد شدن ترجمه می‌کنه.", emphasis: true },
+  { startSec: 20.5, endSec: 21.6, text: "شاید ذهنت سکوت رو" , emphasis: true },
+  { startSec: 21.8, endSec: 22.4, text: "به معنی طرد شدن" },
+  { startSec: 22.45, endSec: 23.0, text: "ترجمه می‌کنه.", emphasis: true },
   { startSec: 23.3, endSec: 25.5, text: "این حساسیت به طرده؛", emphasis: true },
   { startSec: 25.8, endSec: 27.8, text: "نه مدرکِ دوست‌داشتنی نبودنت." },
-  { startSec: 28.1, endSec: 30.5, text: "مغز جای خالی رو با بدترین حدس پر می‌کنه." },
+  { startSec: 28.1, endSec: 29.2, text: "مغز جای خالی رو" },
+  { startSec: 29.3, endSec: 30.5, text: "با بدترین حدس پر می‌کنه." },
   { startSec: 30.8, endSec: 33.0, text: "چی رو واقعاً می‌دونی؟", emphasis: true },
   { startSec: 33.2, endSec: 35.0, text: "چی رو فقط حدس زدی؟", emphasis: true },
-  { startSec: 35.2, endSec: 36.8, text: "سکوت یک نفر، تعریف ارزش تو نیست.", emphasis: true },
+  { startSec: 35.2, endSec: 36.0, text: "سکوت یک نفر،" },
+  { startSec: 36.05, endSec: 36.8, text: "تعریف ارزش تو نیست.", emphasis: true },
 ];
 
 const CAMERA_CUTS: CameraCut[] = [
@@ -74,7 +81,7 @@ const MessageHookCard: React.FC<{ frame: number; fps: number }> = ({ frame, fps 
   const enter = spring({ frame, fps, config: { damping: 16, stiffness: 190 } });
   const exit = interpolate(frame, [end - 10, end], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
-    <div style={{ position: "absolute", top: 198, left: 72, right: 72, opacity: enter * exit, transform: `translateY(${interpolate(enter, [0, 1], [22, 0])}px)`, direction: "rtl", fontFamily: HMK_V2_FONT, zIndex: 45 }}>
+    <div style={{ position: "absolute", top: 198, left: 72, right: 72, opacity: enter * exit, transform: `translateY(${interpolate(enter, [0, 1], [22, 0])}px)`, direction: "rtl", fontFamily: FONT, zIndex: 45 }}>
       <div style={{ fontSize: 24, fontWeight: 700, color: "#FBBF24", marginBottom: 12 }}>وقتی جواب نمیاد…</div>
       <div style={{ padding: "26px 30px", borderRadius: 24, background: "rgba(13, 20, 36, 0.90)", border: "1.5px solid rgba(251, 113, 133, 0.58)", boxShadow: "0 20px 60px rgba(0,0,0,0.58), 0 0 34px rgba(251,113,133,0.14)", textAlign: "center" }}>
         <div style={{ fontSize: 37, fontWeight: 800, color: "#F8FAFC", lineHeight: 1.35 }}>چرا ذهنت بدترین جواب رو می‌سازه؟</div>
@@ -94,7 +101,7 @@ const CheckLoopCard: React.FC<{ frame: number; fps: number }> = ({ frame, fps })
   const active = frame < f(8.1) ? 0 : frame < f(11.0) ? 1 : 2;
   const items = ["آخرین بازدید رو چک می‌کنی", "جمله‌هات رو دوباره می‌خونی", "دنبال نشونه می‌گردی"];
   return (
-    <div style={{ position: "absolute", top: 205, left: 82, right: 82, opacity: enter * exit, transform: `translateY(${interpolate(enter, [0, 1], [18, 0])}px)`, direction: "rtl", fontFamily: HMK_V2_FONT, zIndex: 45 }}>
+    <div style={{ position: "absolute", top: 205, left: 82, right: 82, opacity: enter * exit, transform: `translateY(${interpolate(enter, [0, 1], [18, 0])}px)`, direction: "rtl", fontFamily: FONT, zIndex: 45 }}>
       <div style={{ fontSize: 24, fontWeight: 800, color: "#FDA4AF", marginBottom: 14 }}>چرخه‌ای که آشناست</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {items.map((item, i) => {
@@ -113,7 +120,7 @@ const ReframeCard: React.FC<{ frame: number; fps: number }> = ({ frame, fps }) =
   const enter = spring({ frame: frame - start, fps, config: { damping: 16, stiffness: 190 } });
   const exit = interpolate(frame, [end - 10, end], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
   return (
-    <div style={{ position: "absolute", top: 208, left: 76, right: 76, opacity: enter * exit, transform: `translateY(${interpolate(enter, [0, 1], [20, 0])}px)`, direction: "rtl", fontFamily: HMK_V2_FONT, zIndex: 45 }}>
+    <div style={{ position: "absolute", top: 208, left: 76, right: 76, opacity: enter * exit, transform: `translateY(${interpolate(enter, [0, 1], [20, 0])}px)`, direction: "rtl", fontFamily: FONT, zIndex: 45 }}>
       <div style={{ fontSize: 23, fontWeight: 700, color: "#FBBF24", marginBottom: 12 }}>یک تفاوت مهم</div>
       <div style={{ padding: "26px 28px", borderRadius: 24, background: "rgba(13,20,36,0.90)", border: "1.5px solid rgba(251,113,133,0.42)", textAlign: "center" }}>
         <div style={{ fontSize: 39, fontWeight: 900, color: "#FB7185" }}>سکوت ≠ طرد شدن</div>
@@ -128,7 +135,7 @@ const ClosingBanner: React.FC<{ frame: number; fps: number }> = ({ frame, fps })
   if (frame < start) return null;
   const enter = spring({ frame: frame - start, fps, config: { damping: 16, stiffness: 200 } });
   return (
-    <div style={{ position: "absolute", top: 205, left: 72, right: 72, padding: "22px 26px", borderRadius: 22, background: "linear-gradient(135deg, rgba(15,23,42,0.96), rgba(19,78,74,0.86))", border: "1.5px solid rgba(45,212,191,0.55)", textAlign: "center", direction: "rtl", fontFamily: HMK_V2_FONT, opacity: enter, transform: `translateY(${interpolate(enter, [0, 1], [16, 0])}px)`, zIndex: 45 }}>
+    <div style={{ position: "absolute", top: 205, left: 72, right: 72, padding: "22px 26px", borderRadius: 22, background: "linear-gradient(135deg, rgba(15,23,42,0.96), rgba(19,78,74,0.86))", border: "1.5px solid rgba(45,212,191,0.55)", textAlign: "center", direction: "rtl", fontFamily: FONT, opacity: enter, transform: `translateY(${interpolate(enter, [0, 1], [16, 0])}px)`, zIndex: 45 }}>
       <div style={{ fontSize: 31, fontWeight: 900, color: "#5EEAD4", lineHeight: 1.5 }}>سکوت یک نفر، تعریف ارزش تو نیست.</div>
       <div style={{ fontSize: 22, fontWeight: 700, color: "#F8FAFC", marginTop: 8 }}>این رو برای وقتِ حدس‌زدن نگه دار.</div>
     </div>
@@ -146,7 +153,6 @@ export const AgentObsidianTrial01: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#060911" }}>
-      <style>{HMK_V2_FONT_CSS}</style>
       <HmkSceneStageV2 cameraCuts={CAMERA_CUTS} actorKeyframes={ACTOR_KEYFRAMES} cameraMode="gentle_drift" showCompassBackdrop={false} showAtmosphereBackdrop={false}>
         <AbsoluteFill style={{ background: isClarity ? "radial-gradient(circle at 50% 42%, rgba(45,212,191,0.14) 0%, rgba(10,14,24,0.88) 65%, #04060C 100%)" : "radial-gradient(circle at 50% 42%, rgba(251,113,133,0.12) 0%, rgba(11,16,30,0.88) 65%, #04060C 100%)", pointerEvents: "none" }} />
         <AbsoluteFill style={{ background: `radial-gradient(circle 460px at ${heartX}px ${heartY}px, rgba(${pos.rgb},0.26) 0%, rgba(${pos.rgb},0.08) 45%, rgba(0,0,0,0) 78%)`, pointerEvents: "none" }} />
@@ -164,7 +170,7 @@ export const AgentObsidianTrial01: React.FC = () => {
         <ReframeCard frame={frame} fps={fps} />
         <ClosingBanner frame={frame} fps={fps} />
         <HmkTherapeuticRescuer startFrame={f(25.5)} endFrame={f(30.6)} top={1075} question="چه چیزی رو واقعاً می‌دونی و چه چیزی رو فقط حدس می‌زنی؟" />
-        <HmkCaptionTrack cues={AGENT_OBSIDIAN_TRIAL_01_CAPTION_CUES} audioEnvelope={envData} bottomOffsetPx={350} />
+        <HmkCaptionTrack cues={AGENT_OBSIDIAN_TRIAL_01_CAPTION_CUES} audioEnvelope={envData} bottomOffsetPx={350} fontFamily={FONT} />
         <HmkBrandBadgeV2 position="bottom-center" glow={frame >= AGENT_OBSIDIAN_TRIAL_01_TOTAL_FRAMES - 120} />
       </HmkSceneStageV2>
     </AbsoluteFill>
