@@ -130,6 +130,7 @@ export interface HmkSceneStageV2Props {
   cameraMode?: "locked" | "gentle_drift" | "cuts";
   backgroundLayer?: React.ReactNode; // For Depth-Layered Text behind actor
   showCompassBackdrop?: boolean;
+  showAtmosphereBackdrop?: boolean;
   children?: React.ReactNode;
 }
 
@@ -198,6 +199,7 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
   cameraMode = "gentle_drift",
   backgroundLayer,
   showCompassBackdrop = true,
+  showAtmosphereBackdrop = true,
   children,
 }) => {
   const frame = useCurrentFrame();
@@ -309,8 +311,8 @@ export const HmkSceneStageV2: React.FC<HmkSceneStageV2Props> = ({
             </AbsoluteFill>
           )}
 
-          {/* V2.3 Top-Right Cosmic Spotlight Layer — optional asset */}
-          {showCompassBackdrop && (
+          {/* V2.3 Top-Right Cosmic Spotlight Layer */}
+          {showAtmosphereBackdrop && (
             <Img
               src={staticFile("compass_atmosphere_v23.jpg")}
               style={{

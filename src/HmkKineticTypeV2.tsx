@@ -1,28 +1,9 @@
 import React from "react";
 import { interpolate, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 
-export const HMK_V2_FONT_CSS = `
-@font-face {
-  font-family: 'VazirmatnLocal';
-  src: url('${staticFile("fonts/Vazirmatn-Regular.woff2")}') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-}
-@font-face {
-  font-family: 'VazirmatnLocal';
-  src: url('${staticFile("fonts/Vazirmatn-Bold.woff2")}') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-}
-@font-face {
-  font-family: 'VazirmatnLocal';
-  src: url('${staticFile("fonts/Vazirmatn-ExtraBold.woff2")}') format('woff2');
-  font-weight: 800;
-  font-style: normal;
-}
-`;
+export const HMK_V2_FONT_CSS = ``;
 
-export const HMK_V2_FONT = "'VazirmatnLocal', sans-serif";
+export const HMK_V2_FONT = "'Noto Sans Arabic', 'Noto Naskh Arabic', sans-serif";
 
 export type CalloutPlacement =
   | "top-center"
