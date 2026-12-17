@@ -150,7 +150,7 @@ jobs:
           COMP="${{ steps.target.outputs.comp_id }}"
           mkdir -p out/qa_stills
           for FRAME in 0 90 240 480 720 960; do
-            npx remotion still "$COMP" "out/qa_stills/${COMP}_f${FRAME}.png" --frame="$FRAME" --gl=angle
+            npx remotion still "$COMP" "out/qa_stills/${COMP}_f${FRAME}.png" --frame="$FRAME" --gl=swangle
           done
 
       - name: Render muted 3D MP4 & mux HMK_v3 voiceover
@@ -158,7 +158,7 @@ jobs:
           COMP="${{ steps.target.outputs.comp_id }}"
           SLUG="${{ steps.target.outputs.slug }}"
           mkdir -p out
-          npx remotion render "$COMP" "out/${COMP}_muted.mp4" --muted --gl=angle --codec=h264 --pixel-format=yuv420p
+          npx remotion render "$COMP" "out/${COMP}_muted.mp4" --muted --gl=swangle --concurrency=2 --codec=h264 --pixel-format=yuv420p
           ffmpeg -y \
             -i "out/${COMP}_muted.mp4" \
             -i "public/audio/${SLUG}_voice.wav" \
@@ -172,21 +172,4 @@ jobs:
       - name: Upload MP4, audio & 6 QA stills artifact
         uses: actions/upload-artifact@v4
         with:
-          name: lego-trial-${{ steps.target.outputs.comp_id }}
-          path: |
-            out/*_ig.mp4
-            out/qa_stills/*.png
-            public/audio/*_voice.wav
-          retention-days: 14
-
-      - name: Publish strictly as Instagram Trial Reel (--trial)
-        if: github.event_name == 'push' || inputs.publish == true
-        env:
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
-        run: |
-          COMP="${{ steps.target.outputs.comp_id }}"
-          python3 scripts/ig_publish.py \
-            --mp4 "out/${COMP}_ig.mp4" \
-            --caption "${{ steps.target.outputs.caption }}" \
-            --trial
+          name: lego-trial-${{ secrets.composition_id }}
