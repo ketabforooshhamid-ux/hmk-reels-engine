@@ -1,6 +1,11 @@
 name: Upload Trial MP4 to WordPress Media
 
 on:
+  push:
+    branches:
+      - agent/obsidian-trial-competition
+    paths:
+      - ".github/workflows/upload-trial-media.yml"
   workflow_dispatch:
     inputs:
       artifact_run_id:
@@ -25,7 +30,7 @@ jobs:
           path: artifact
           github-token: ${{ secrets.GITHUB_TOKEN }}
           repository: ${{ github.repository }}
-          run-id: ${{ inputs.artifact_run_id }}
+          run-id: ${{ inputs.artifact_run_id || '50153959614' }}
 
       - name: Upload MP4 to WordPress one-time media endpoint
         env:
