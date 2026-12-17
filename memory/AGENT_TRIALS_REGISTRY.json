@@ -15,19 +15,20 @@
       "instagram_media_id": null,
       "published_at": null,
       "views": null,
-      "rendered_at": "2026-12-17T20:50:10Z",
-      "workflow_run_id": 50153428780,
-      "artifact_id": 17160629389,
+      "rendered_at": "2026-12-17T20:52:34Z",
+      "workflow_run_id": 50153959614,
+      "artifact_id": 17162594401,
       "artifact_name": "agent-obsidian-trial-01",
-      "artifact_expires_at": "2026-12-31T20:50:08Z",
+      "artifact_expires_at": "2026-12-31T20:52:32Z",
       "video_duration_seconds": 38.522,
       "video_resolution": "1080x1920",
-      "video_size_bytes": 5217532,
+      "video_size_bytes": 5215686,
       "graph_api_version": "v27.0",
       "graduation_strategy": "MANUAL",
       "publisher_ready": false,
-      "publish_blocker": "IG_ACCESS_TOKEN GitHub Actions secret is absent. Standard Instagram/Make Reel publishing actions do not expose a Trial flag; no regular-Reel fallback is permitted.",
-      "visual_qa": "Passed render and mechanical QA; inspected opening, middle, and closing contact frames. The 32s frame is a brief transition before the closing card, not an extended blank segment."
+      "publish_blocker": "IG_ACCESS_TOKEN GitHub Actions secret is absent. Standard Instagram and Make Reel actions do not expose the Trial flag; no regular-Reel fallback is permitted.",
+      "visual_qa": "Latest caption/font revision reviewed: opening and midpoint Persian text are readable; 32s is a short transition before the closing card.",
+      "head_sha": "537341bfc6f0be1685004cf4c1bebf41288121f9"
     }
   ]
 }
