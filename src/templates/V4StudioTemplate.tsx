@@ -2,7 +2,6 @@ import React from "react";
 import {
   AbsoluteFill,
   Audio,
-  Easing,
   interpolate,
   OffthreadVideo,
   staticFile,
@@ -167,7 +166,7 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
   const fade =
     sceneIndex > 0
       ? interpolate(localFrame, [0, 22], [0, 1], {
-          easing: Easing.inOut(Easing.cubic),
+          easing: HMK_EASING.cameraPush,
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
         })
