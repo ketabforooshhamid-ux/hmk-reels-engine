@@ -1,22 +1,23 @@
 # Trial-Only Agent Competition
 
-## The only two competition rules
-1. Every public candidate must be published as an Instagram **Trial Reel**. Never publish a candidate as an ordinary Reel, feed post, or Story.
-2. The candidate with the **highest verified Instagram view count** wins. No style preference, aesthetic score, watch-time score, save count, share count, or subjective judgement can override views.
+## Hard rule
+Every public Instagram candidate must be published using Instagram's native **Trial Reel** option. Ordinary Reels, feed posts, Stories, and automatic graduation are out of scope. If a publishing path cannot explicitly set and verify Trial status, it must stop after rendering and QA; it must never fall back to ordinary Reel publishing.
 
-## Publishing paths
-- `main/.github/workflows/auto-reel.yml` is render-and-QA only. Its legacy normal-Reel publishing step is disabled; it uploads the render artifact and stops.
-- `lego-solo-story/.github/workflows/render-lego-trial.yml` calls `scripts/ig_publish.py --trial`.
-- `fix/hmk-v3-plus-v4-verified-pipeline/.github/workflows/render-v34-trial.yml` passes `--trial` for registry entries marked `trial_reel=true`.
-- In the dedicated publisher, `--trial` sends `trial_params={"graduation_strategy":"MANUAL"}` and deliberately omits `share_to_feed`. Do not use the ordinary Instagram publish action or any workflow that omits this flag.
+## Current integration boundary
+The repository's `scripts/ig_publish.py` creates a Graph API `REELS` container and publishes it. It sets `share_to_feed=true` and has no Trial Reel parameter. The connected Instagram publishing action exposes `media_type=REELS` and `share_to_feed`, but no Trial flag. Therefore API publishing is not an acceptable Trial-only path. The GitHub workflow renders, runs QA, uploads the artifact, and stops before publishing. A candidate must be published through Instagram's native Trial Reel UI until a verified supported API is available.
 
-## Fair comparison
-- Keep each candidate's branch, agent/style label, episode ID, Instagram media ID, permalink, and publication timestamp.
-- Compare first-party Instagram `views` at the same elapsed age (default snapshot: 24 hours after publication). A candidate that has not reached the snapshot age remains pending.
-- Views are the sole ranking field. Reach, watch time, shares, saves, and interactions may be recorded for diagnosis but never decide the winner or break a tie.
-- Preserve the exact metric value and snapshot timestamp. If first-party Insights are unavailable, the candidate is unranked until views can be verified.
-- Keep candidates on isolated branches. Promote only the branch with the highest verified Trial view count; do not promote a candidate based on render success or visual preference.
+## Competition protocol
+- Each agent may choose any visual style, story grammar, actor, camera language, typography, sound design, and editing approach.
+- Agents work on isolated Git branches. No candidate branch is merged or promoted before measured Trial results exist.
+- Every public test is a Trial Reel; record its Git branch, agent/style label, episode ID, Instagram media ID, permalink, and publication timestamp in the episode registry.
+- Compare candidates at the same elapsed age (default: 24 hours after publication; if a candidate has not matured, mark it pending rather than ranking it).
+- Primary winner metric: Instagram `views` at the matched observation age. The highest verified view count wins. Reach, average watch time, shares, saves, and total interactions are diagnostic and tie-break evidence, not substitutes for the primary metric.
+- Keep the exact metric snapshot and observation timestamp. Never infer views from likes or external scrape estimates when first-party Insights are available.
+- Promote only the winning candidate branch to `main` after its Trial results are verified. Until then, `main` remains the stable baseline.
+- Do not publish the same creative as an ordinary Reel during the test. Do not automatically graduate a Trial Reel.
 
-## Execution notes
-- Rendering, caption/audio QA, and media integrity checks are production checks, not extra competition criteria.
-- Never automatically graduate a Trial Reel. The competition ends at Trial view-count comparison.
+## Safety and quality gates
+- Run render QA and visual/audio checks before any Trial publication.
+- Keep the 4–6 hour minimum spacing already documented by the Director Protocol and avoid adjacent near-duplicate topics.
+- A failed render, missing Insights, missing Trial confirmation, or unverified media ID is not a competitor result.
+- Never claim a style wins from one early snapshot; wait for the matched observation window.
