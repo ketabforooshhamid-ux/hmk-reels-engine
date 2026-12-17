@@ -8,7 +8,7 @@ on:
         required: true
         type: choice
         options: [Lego-Story-01, Lego-Solo-01]
-        default: Lego-Story-01
+        default: Lego-Solo-01
       publish:
         description: "Publish as Trial Reel ONLY"
         type: boolean
@@ -18,7 +18,7 @@ on:
         description: "Instagram caption"
         type: string
         required: false
-        default: "گربه هم می‌فهمه کی حال یکی بدتره. وقتی عجله‌ی قضاوت بخوابه، نور دوباره برمی‌گرده. اگه الان فقط گوش بدی، چی تغییر می‌کنه؟ #همدلی #رابطه #حمید_کتابفروش"
+        default: "وقتی سکوت می‌کنی، ذهن سریع قضاوت می‌سازه. قرار نیست همیشه همه‌چیز رو توضیح بدی؛ یه نفس کوتاه مسیر رو عوض می‌کنه. #آرامش #رابطه #حمید_کتابفروش"
   push:
     branches: [lego-solo-story]
     paths:
@@ -49,8 +49,8 @@ jobs:
             COMP="${{ inputs.composition_id }}"
             CAP="${{ inputs.caption }}"
           else
-            COMP="Lego-Story-01"
-            CAP="گربه هم می‌فهمه کی حال یکی بدتره. وقتی عجله‌ی قضاوت بخوابه، نور دوباره برمی‌گرده. اگه الان فقط گوش بدی، چی تغییر می‌کنه؟ #همدلی #رابطه #حمید_کتابفروش"
+            COMP="Lego-Solo-01"
+            CAP="وقتی سکوت می‌کنی، ذهن سریع قضاوت می‌سازه. قرار نیست همیشه همه‌چیز رو توضیح بدی؛ یه نفس کوتاه مسیر رو عوض می‌کنه. #آرامش #رابطه #حمید_کتابفروش"
           fi
           if [ "$COMP" = "Lego-Solo-01" ]; then
             TTS="content/lego_solo_01_tts.txt"; SLUG="lego_solo_01"
@@ -118,23 +118,25 @@ jobs:
           HMK_PROTECT: "0.50"
           PYTHONUNBUFFERED: "1"
         run: |
-          S="${{ steps.target.outputs.slug }}"
+          S<"${{ steps.target.outputs.slug }}"
           python3 scripts/voiceover_pipeline.py --input-tts "public/audio/${S}_tts_raw.wav" --output-wav "public/audio/${S}_voice.wav" --cues-json "public/audio/${S}_silences.json" --envelope-json "public/audio/${S}_env.json"
 
       - name: Render 6 QA stills (swangle)
         run: |
           COMP="${{ steps.target.outputs.comp_id }}"
           mkdir -p out/qa_stills
-          for F in 0 90 240 480 720 960; do
+          for F in 0 90 240 420 600 720; do
             npx remotion still "$COMP" "out/qa_stills/${COMP}_f${F}.png" --frame="$F" --gl=swangle
           done
 
-      - name: Render 3D MP4 & mux HMK_v3 voice
+      - name: Render 3D MP4 (audio-trimmed) & mux HMK_v3
         run: |
           COMP="${{ steps.target.outputs.comp_id }}"
           S="${{ steps.target.outputs.slug }}"
           mkdir -p out
-          npx remotion render "$COMP" "out/${COMP}_muted.mp4" --muted --gl=swangle --concurrency=2 --codec=h264 --pixel-format=yuv420p
+          END_F=$(python3 -c "import wave; w=wave.open('public/audio/${S}_voice.wav','rb'); print(min(1019, max(60, int(round(w.getnframes()/w.getframerate()*30)))))")
+          echo "Rendering frames 0-$END_F"
+          npx remotion render "$COMP" "out/${COMP}_muted.mp4" --muted --frames="0-${END_F}" --gl=swangle --concurrency=2 --codec=h264 --pixel-format=yuv420p
           ffmpeg -y -i "out/${COMP}_muted.mp4" -i "public/audio/${S}_voice.wav" -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart "out/${COMP}_ig.mp4"
           ffprobe -v error -show_entries format=duration:stream=codec_type,codec_name -of compact "out/${COMP}_ig.mp4"
 
@@ -154,4 +156,8 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
         run: |
+          if [ -z "$IG_USER_ID" ] || [ -z "$IG_ACCESS_TOKEN" ]; then
+            echo "SKIP_PUBLISH: Missing IG_USER_ID or IG_ACCESS_TOKEN secret; MP4 artifact is ready for strict --trial publish once configured."
+            exit 0
+          fi
           python3 scripts/ig_publish.py --mp4 "out/${{ steps.target.outputs.comp_id }}_ig.mp4" --caption "${{ steps.target.outputs.caption }}" --trial
