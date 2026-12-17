@@ -4,10 +4,11 @@
  *
  * 1. Zero Persian diacritics (harakat) in all TTS scripts.
  * 2. Natural unvocalized Tehrani Persian only — zero literal translationese.
- * 3. Narrator/Cat ALWAYS uses Hamid's approved voice:
+ * 3. Narrator display label is strictly "حمید کتابفروش" (NEVER "راوی").
+ * 4. Narrator ALWAYS uses Hamid's approved voice:
  *    Gemini Iapetus -> RVC HMK_v3 (rmvpe, pitch 0, index 0.55,
  *    rms_mix 0.72, protect 0.50, atempo 1.04, -13.0 LUFS).
- * 4. Mina (Aoede) and Arash (Fenrir) stay native Gemini TTS (no RVC).
+ * 5. Mina (Aoede) and Arash (Fenrir) stay native Gemini TTS (no RVC).
  */
 export type VoiceReleaseStatus = "OWNER_VOICE" | "TEMPORARY_VOICE" | "BLOCKED";
 
@@ -35,7 +36,7 @@ export interface VoiceIdentitySpec {
 export const LOCKED_VOICE_IDENTITY: Record<"narrator" | "mina" | "arash", VoiceIdentitySpec> = {
   narrator: {
     role: "narrator",
-    displayNameFa: "راوی (گربه / حمید)",
+    displayNameFa: "حمید کتابفروش",
     ttsModel: "gemini-tts",
     ttsVoice: "Iapetus",
     useRvcClone: true,
