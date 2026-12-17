@@ -1,0 +1,47 @@
+{
+  "name": "Raqib Logo",
+  "faName": "رقیب لوگو",
+  "slug": "raqib-logo",
+  "styleHandle": "@raqib_logo",
+  "canvas": { "width": 1080, "height": 1920, "outFps": 30, "renderFps": 15 },
+  "palette": {
+    "bgTop": "#F7EFE0",
+    "bgMid": "#EADDC6",
+    "bgBottom": "#D9C4A4",
+    "terracotta": "#C96846",
+    "terracottaDeep": "#A54E31",
+    "goldHeart": "#F4C045",
+    "goldSoft": "#FFF4CE",
+    "slateHurt": "#6B7C88",
+    "espressoInk": "#231A16",
+    "inkSoft": "#5A493E",
+    "creamCard": "rgba(255, 250, 240, 0.90)"
+  },
+  "typography": {
+    "display": "Noto Kufi Arabic",
+    "body": "Noto Naskh Arabic",
+    "brand": "DejaVu Sans"
+  },
+  "safeZones": {
+    "brandPillTopPx": 56,
+    "brandPillLeftPx": 60,
+    "contentTopPx": 195,
+    "captionHorizontalPx": 104,
+    "captionBottomPx": 305
+  },
+  "audio": {
+    "targetLufs": -13.0,
+    "truePeakDb": -1.0,
+    "sampleRate": 44100
+  },
+  "forbiddenLabels": [
+    "لگو",
+    "لوگو",
+    "قسمت ۱",
+    "قسمت ۲",
+    "راوی",
+    "استودیو V4",
+    "Solo Clay V4"
+  ],
+  "referenceEpisode": "ep29_internalized_shame"
+}
