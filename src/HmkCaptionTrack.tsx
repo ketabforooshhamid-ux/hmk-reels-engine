@@ -15,6 +15,7 @@ interface HmkCaptionTrackProps {
   audioEnvelope?: number[];
   fontFamily?: string;
   bottomOffsetPx?: number;
+  fontSizePx?: number;
 }
 
 export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
@@ -22,6 +23,7 @@ export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
   audioEnvelope,
   fontFamily = "'VazirmatnLocal', 'Vazirmatn', sans-serif",
   bottomOffsetPx = 445,
+  fontSizePx = 48,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -85,7 +87,7 @@ export const HmkCaptionTrack: React.FC<HmkCaptionTrackProps> = ({
         dir="rtl"
         style={{
           fontFamily,
-          fontSize: 48,
+          fontSize: fontSizePx,
           fontWeight: 800,
           lineHeight: 1.45,
           textAlign: 'center',

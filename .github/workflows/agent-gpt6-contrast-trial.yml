@@ -5,6 +5,7 @@ on:
     paths:
       - ".github/workflows/agent-gpt6-contrast-trial.yml"
       - "src/AgentContrastTrial01.tsx"
+      - "src/HmkCaptionTrack.tsx"
       - "src/AgentContrastRoot.tsx"
       - "src/agent-contrast-index.ts"
       - "scripts/agent_trial_audio.py"
