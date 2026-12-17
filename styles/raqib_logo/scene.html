@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>HMK Solo AngelCat — ep29 Internalized Shame</title>
+<style>
+  :root {
+    --bg-top: #F7EFE0;
+    --bg-mid: #EADDC6;
+    --bg-bot: #D9C4A4;
+    --terracotta: #C96846;
+    --terracotta-deep: #A54E31;
+    --gold: #F4C045;
+    --gold-soft: #FFF4CE;
+    --slate-hurt: #6B7C88;
+    --ink: #231A16;
+    --ink-soft: #5A493E;
+    --cream-card: rgba(255, 250, 240, 0.90);
+    --border-soft: rgba(201, 104, 70, 0.22);
+    --font-display: 'Noto Kufi Arabic', 'Noto Sans Arabic', 'DejaVu Sans', sans-serif;
+    --font-body: 'Noto Naskh Arabic', 'Noto Kufi Arabic', 'DejaVu Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--bg-mid);
+    font-family: var(--font-display);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: linear-gradient(170deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+  }
+
+  /* Layer 1: Sunlit volumetric beams */
+  .beam {
+    position: absolute;
+    pointer-events: none;
+    transform-origin: top center;
+  }
+  #beam1 {
+    top: -120px; left: -120px; width: 680px; height: 1500px;
+    background: linear-gradient(180deg, rgba(255,248,226,0.62) 0%, rgba(255,240,198,0.16) 55%, rgba(255,240,198,0) 100%);
+    transform: rotate(-18deg);
+  }
+  #beam2 {
+    top: -140px; right: -80px; width: 520px; height: 1380px;
+    background: linear-gradient(180deg, rgba(255,245,214,0.42) 0%, rgba(255,235,180,0.08) 60%, rgba(255,235,180,0) 100%);
+    transform: rotate(16deg);
+  }
+
+  #halo-spotlight {
+    position: absolute;
+    left: 50%; top: 960px;
+    width: 820px; height: 820px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,246,214,0.72) 0%, rgba(244,192,69,0.16) 42%, rgba(244,192,69,0) 72%);
+    pointer-events: none;
+  }
+
+  /* Layer 2: Studio arch + floor + rug */
+  #studio-arch {
+    position: absolute;
+    left: 50%; top: 240px;
+    width: 920px; height: 1180px;
+    transform: translateX(-50%);
+    border-radius: 460px 460px 0 0;
+    background: linear-gradient(180deg, rgba(255,249,237,0.46) 0%, rgba(233,217,192,0.18) 100%);
+    border: 2px solid rgba(255,250,240,0.55);
+    pointer-events: none;
+  }
+
+  #floor-plane {
+    position: absolute;
+    left: 0; right: 0; bottom: 0; height: 590px;
+    background: linear-gradient(180deg, rgba(213,189,154,0.0) 0%, rgba(198,171,134,0.45) 36%, rgba(176,145,108,0.62) 100%);
+    pointer-events: none;
+  }
+
+  #floor-rug {
+    position: absolute;
+    left: 50%; top: 1365px;
+    width: 680px; height: 140px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(201,104,70,0.22) 0%, rgba(201,104,70,0.11) 58%, rgba(201,104,70,0.0) 100%);
+    border: 2px solid rgba(201,104,70,0.18);
+    pointer-events: none;
+  }
+
+  #dust-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Camera wrapper for hero only (HUD stays crisp outside camera zoom) */
+  #hero-camera {
+    position: absolute;
+    inset: 0;
+    transform-origin: 540px 1130px;
+    pointer-events: none;
+  }
+
+  #angel-cat-wrap {
+    position: absolute;
+    left: 50%;
+    top: 840px;
+    width: 560px;
+    height: 600px;
+    transform: translateX(-50%);
+    transform-origin: 280px 520px;
+  }
+
+  /* Layer 4: HUD (top-left brand pill, top-right topic pill) */
+  #brand-pill {
+    position: absolute;
+    top: 56px;
+    left: 60px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 22px 11px 18px;
+    border-radius: 999px;
+    background: rgba(35, 26, 22, 0.86);
+    border: 1.5px solid rgba(244, 192, 69, 0.45);
+    box-shadow: 0 10px 28px rgba(35, 26, 22, 0.16);
+    direction: ltr;
+    z-index: 40;
+  }
+  #brand-pill span {
+    font-family: 'DejaVu Sans', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #FFF6DC;
+  }
+
+  #topic-pill {
+    position: absolute;
+    top: 58px;
+    right: 60px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    background: rgba(255, 250, 240, 0.82);
+    border: 1.5px solid rgba(201, 104, 70, 0.28);
+    box-shadow: 0 8px 24px rgba(35, 26, 22, 0.08);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--terracotta-deep);
+    z-index: 40;
+  }
+
+  /* Content Zone (strictly top >= 190px, clears character head!) */
+  #content-zone {
+    position: absolute;
+    top: 195px;
+    left: 68px;
+    right: 68px;
+    height: 620px;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  /* Hook block */
+  #hook-block {
+    position: absolute;
+    top: 120px;
+    left: 20px;
+    right: 20px;
+    text-align: center;
+    opacity: 0;
+  }
+  .hook-eyebrow {
+    display: inline-block;
+    padding: 8px 22px;
+    border-radius: 999px;
+    background: rgba(201, 104, 70, 0.14);
+    border: 1.5px solid rgba(201, 104, 70, 0.34);
+    color: var(--terracotta-deep);
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+  .hook-title {
+    font-size: 62px;
+    line-height: 1.42;
+    font-weight: 700;
+    color: var(--ink);
+    text-shadow: 0 4px 18px rgba(255,248,230,0.9);
+  }
+  .hook-accent {
+    color: var(--terracotta);
+    position: relative;
+    display: inline-block;
+  }
+  #hook-underline {
+    margin: 22px auto 0;
+    height: 8px;
+    width: 0px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--terracotta) 100%);
+  }
+
+  /* Comparison Cards (Guilt vs Shame) */
+  #compare-block {
+    position: absolute;
+    top: 56px;
+    left: 0;
+    right: 0;
+    opacity: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    align-items: center;
+  }
+  .compare-heading {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .compare-row {
+    display: flex;
+    flex-direction: row;
+    gap: 24px;
+    width: 100%;
+  }
+  .cmp-card {
+    flex: 1;
+    padding: 36px 28px;
+    border-radius: 30px;
+    background: var(--cream-card);
+    box-shadow: 0 22px 48px rgba(35, 26, 22, 0.12);
+    text-align: center;
+    border: 2.5px solid transparent;
+    opacity: 0;
+  }
+  .cmp-card.guilt {
+    border-color: rgba(244, 192, 69, 0.7);
+  }
+  .cmp-card.shame {
+    border-color: rgba(107, 124, 136, 0.65);
+    background: rgba(240, 244, 247, 0.94);
+  }
+  .cmp-badge {
+    display: inline-block;
+    padding: 7px 20px;
+    border-radius: 999px;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 22px;
+  }
+  .cmp-card.guilt .cmp-badge {
+    background: rgba(244, 192, 69, 0.25);
+    color: #7D5800;
+  }
+  .cmp-card.shame .cmp-badge {
+    background: rgba(107, 124, 136, 0.20);
+    color: #364752;
+  }
+  .cmp-quote {
+    font-size: 38px;
+    line-height: 1.5;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 18px;
+  }
+  .cmp-sub {
+    font-family: var(--font-body);
+    font-size: 25px;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  /* 3 Signs Block */
+  #signs-block {
+    position: absolute;
+    top: 10px;
+    left: 0;
+    right: 0;
+    opacity: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .signs-header {
+    text-align: center;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+  .signs-header span { color: var(--terracotta); }
+
+  .sign-card {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    padding: 24px 28px;
+    border-radius: 26px;
+    background: var(--cream-card);
+    border: 2px solid rgba(201, 104, 70, 0.16);
+    box-shadow: 0 14px 36px rgba(35, 26, 22, 0.09);
+    opacity: 0;
+  }
+  .sign-card.active {
+    background: #FFFDF8;
+    border-color: var(--terracotta);
+    box-shadow: 0 22px 46px rgba(201, 104, 70, 0.18);
+  }
+  .sign-num {
+    flex-shrink: 0;
+    width: 66px;
+    height: 66px;
+    border-radius: 20px;
+    background: rgba(201, 104, 70, 0.14);
+    color: var(--terracotta-deep);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    font-weight: 700;
+  }
+  .sign-card.active .sign-num {
+    background: linear-gradient(135deg, var(--terracotta) 0%, #D97E58 100%);
+    color: #FFF6DC;
+  }
+  .sign-text {
+    font-size: 30px;
+    line-height: 1.48;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  /* Reflection / Closing Quote Card */
+  #quote-block {
+    position: absolute;
+    top: 86px;
+    left: 16px;
+    right: 16px;
+    padding: 46px 40px;
+    border-radius: 34px;
+    background: linear-gradient(160deg, rgba(255,252,243,0.96) 0%, rgba(255,243,210,0.92) 100%);
+    border: 2.5px solid rgba(244, 192, 69, 0.65);
+    box-shadow: 0 26px 60px rgba(35, 26, 22, 0.14);
+    text-align: center;
+    opacity: 0;
+  }
+  .quote-mark {
+    font-size: 32px;
+    color: var(--terracotta);
+    font-weight: 700;
+    margin-bottom: 18px;
+  }
+  .quote-main {
+    font-size: 46px;
+    line-height: 1.5;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .quote-main em {
+    font-style: normal;
+    color: var(--terracotta);
+  }
+  .quote-sub {
+    margin-top: 22px;
+    font-family: var(--font-body);
+    font-size: 30px;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  /* CTA Block */
+  #cta-block {
+    position: absolute;
+    top: 138px;
+    left: 34px;
+    right: 34px;
+    text-align: center;
+    opacity: 0;
+  }
+  .cta-card {
+    padding: 42px 36px;
+    border-radius: 32px;
+    background: rgba(35, 26, 22, 0.90);
+    border: 2px solid rgba(244, 192, 69, 0.52);
+    box-shadow: 0 26px 62px rgba(35, 26, 22, 0.24);
+  }
+  .cta-title {
+    font-size: 40px;
+    line-height: 1.52;
+    font-weight: 700;
+    color: #FFF6DC;
+    margin-bottom: 26px;
+  }
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 40px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--terracotta) 0%, #DF7F58 100%);
+    color: #FFF6DC;
+    font-size: 30px;
+    font-weight: 700;
+    box-shadow: 0 14px 32px rgba(201, 104, 70, 0.42);
+  }
+
+  /* Safe-Zone Bottom Captions (left/right: 104px, bottom: 305px) */
+  #caption-wrap {
+    position: absolute;
+    left: 104px;
+    right: 104px;
+    bottom: 305px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 108px;
+    z-index: 45;
+  }
+  #caption-pill {
+    display: inline-block;
+    max-width: 100%;
+    padding: 18px 34px;
+    border-radius: 26px;
+    background: rgba(35, 26, 22, 0.86);
+    border: 1.5px solid rgba(244, 192, 69, 0.34);
+    box-shadow: 0 16px 38px rgba(35, 26, 22, 0.22);
+    text-align: center;
+    font-size: 35px;
+    line-height: 1.55;
+    font-weight: 700;
+    color: #FFF6DC;
+    opacity: 0;
+  }
+  #caption-pill .w {
+    display: inline-block;
+    margin: 0 4px;
+    transition: none;
+  }
+  #caption-pill .w.hi {
+    color: #FFD970;
+    transform: translateY(-2px) scale(1.06);
+  }
+  #caption-pill .w.dim {
+    color: rgba(255, 246, 220, 0.72);
+  }
+
+  /* Layer 5: Progress bar + subtle vignette + grain */
+  #progress-track {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 10px;
+    background: rgba(35, 26, 22, 0.14);
+    z-index: 60;
+  }
+  #progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--terracotta) 100%);
+  }
+
+  #vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(35,26,22,0) 56%, rgba(35,26,22,0.16) 100%);
+    z-index: 55;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- Layer 1: Warm sunlit light beams -->
+  <div id="beam1" class="beam"></div>
+  <div id="beam2" class="beam"></div>
+  <div id="halo-spotlight"></div>
+
+  <!-- Layer 2: Studio arch, floor, rug & dust -->
+  <div id="studio-arch"></div>
+  <div id="floor-plane"></div>
+  <div id="floor-rug"></div>
+  <svg id="dust-layer" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+
+  <!-- Layer 3: Hero AngelCat inside camera push -->
+  <div id="hero-camera">
+    <div id="angel-cat-wrap">
+      <svg id="angel-cat-svg" width="560" height="600" viewBox="0 0 560 600" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="furGrad" cx="42%" cy="32%" r="70%">
+            <stop offset="0%" stop-color="#768999"/>
+            <stop offset="55%" stop-color="#586A79"/>
+            <stop offset="100%" stop-color="#3E4C58"/>
+          </radialGradient>
+          <radialGradient id="bellyGrad" cx="50%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#90A1AF"/>
+            <stop offset="100%" stop-color="#607180"/>
+          </radialGradient>
+          <linearGradient id="scarfGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#DA7A56"/>
+            <stop offset="55%" stop-color="#C96846"/>
+            <stop offset="100%" stop-color="#9F4A2E"/>
+          </linearGradient>
+          <radialGradient id="heartGlowGrad" cx="50%" cy="50%" r="50%">
+            <stop id="hgStop0" offset="0%" stop-color="#FFE082" stop-opacity="0.95"/>
+            <stop id="hgStop1" offset="50%" stop-color="#F4C045" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#F4C045" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="wingGradL" x1="100%" y1="20%" x2="0%" y2="85%">
+            <stop offset="0%" stop-color="#FFF9E6" stop-opacity="0.92"/>
+            <stop offset="65%" stop-color="#FBE3A2" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#F4C045" stop-opacity="0.28"/>
+          </linearGradient>
+          <linearGradient id="wingGradR" x1="0%" y1="20%" x2="100%" y2="85%">
+            <stop offset="0%" stop-color="#FFF9E6" stop-opacity="0.92"/>
+            <stop offset="65%" stop-color="#FBE3A2" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#F4C045" stop-opacity="0.28"/>
+          </linearGradient>
+          <filter id="softGlow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="8" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Ground shadow -->
+        <ellipse id="cat-shadow" cx="280" cy="548" rx="145" ry="26" fill="rgba(35,26,22,0.22)"/>
+
+        <!-- Wings behind body -->
+        <g id="wing-left" style="transform-origin: 205px 345px;">
+          <path d="M 205 340 C 120 270, 52 248, 36 285 C 24 314, 72 344, 118 352 C 74 358, 52 384, 76 404 C 102 424, 154 404, 198 380 Z"
+                fill="url(#wingGradL)" stroke="#F4C045" stroke-width="2" stroke-opacity="0.65"/>
+          <path d="M 190 350 C 138 308, 92 296, 70 308" stroke="#FFF9E6" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.8"/>
+          <path d="M 188 364 C 142 346, 108 350, 88 366" stroke="#FFF9E6" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.7"/>
+        </g>
+        <g id="wing-right" style="transform-origin: 355px 345px;">
+          <path d="M 355 340 C 440 270, 508 248, 524 285 C 536 314, 488 344, 442 352 C 486 358, 508 384, 484 404 C 458 424, 406 404, 362 380 Z"
+                fill="url(#wingGradR)" stroke="#F4C045" stroke-width="2" stroke-opacity="0.65"/>
+          <path d="M 370 350 C 422 308, 468 296, 490 308" stroke="#FFF9E6" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0.8"/>
+          <path d="M 372 364 C 418 346, 452 350, 472 366" stroke="#FFF9E6" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.7"/>
+        </g>
+
+        <!-- Tail -->
+        <g id="cat-tail" style="transform-origin: 365px 495px;">
+          <path d="M 358 505 C 430 500, 465 445, 448 398 C 440 375, 412 382, 418 408 C 426 440, 398 468, 354 472"
+                fill="#4C5D6B" stroke="#36424C" stroke-width="2"/>
+          <path d="M 432 402 C 438 418, 434 434, 424 446" stroke="#6E8292" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.5"/>
+        </g>
+
+        <!-- Halo -->
+        <g id="cat-halo" style="transform-origin: 280px 92px;">
+          <ellipse cx="280" cy="92" rx="76" ry="18" fill="none" stroke="#F4C045" stroke-width="6" filter="url(#softGlow)" opacity="0.9"/>
+          <ellipse cx="280" cy="92" rx="76" ry="18" fill="none" stroke="#FFF6DC" stroke-width="2.2" opacity="0.95"/>
+        </g>
+
+        <!-- Breathing body group -->
+        <g id="cat-body-group" style="transform-origin: 280px 520px;">
+          <path d="M 178 492 C 166 410, 186 318, 280 318 C 374 318, 394 410, 382 492 C 374 532, 344 544, 280 544 C 216 544, 186 532, 178 492 Z"
+                fill="url(#furGrad)"/>
+          <ellipse cx="280" cy="442" rx="68" ry="76" fill="url(#bellyGrad)" opacity="0.65"/>
+          <ellipse cx="222" cy="532" rx="34" ry="20" fill="#4E5F6E"/>
+          <ellipse cx="338" cy="532" rx="34" ry="20" fill="#4E5F6E"/>
+          <ellipse cx="222" cy="528" rx="22" ry="11" fill="#6D8090" opacity="0.45"/>
+          <ellipse cx="338" cy="528" rx="22" ry="11" fill="#6D8090" opacity="0.45"/>
+
+          <circle id="heart-aura" cx="280" cy="422" r="78" fill="url(#heartGlowGrad)"/>
+          <g id="heart-icon" style="transform-origin: 280px 422px;">
+            <path id="heart-path"
+                  d="M 280 452 C 280 452, 236 424, 236 394 C 236 376, 250 364, 265 364 C 274 364, 280 371, 280 371 C 280 371, 286 364, 295 364 C 310 364, 324 376, 324 394 C 324 424, 280 452, 280 452 Z"
+                  fill="#F4C045" stroke="#FFF6DC" stroke-width="3" filter="url(#softGlow)"/>
+            <path d="M 255 385 C 258 378, 266 376, 270 379" stroke="#FFF9E6" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.8"/>
+          </g>
+
+          <g id="scarf-group">
+            <g id="scarf-tail" style="transform-origin: 325px 330px;">
+              <path d="M 314 328 L 352 332 L 368 424 C 352 430, 336 430, 322 424 Z" fill="url(#scarfGrad)"/>
+              <line x1="322" y1="358" x2="357" y2="360" stroke="#F4C045" stroke-width="4" opacity="0.55"/>
+              <line x1="325" y1="388" x2="362" y2="390" stroke="#F4C045" stroke-width="4" opacity="0.55"/>
+              <line x1="328" y1="424" x2="328" y2="438" stroke="#9F4A2E" stroke-width="4" stroke-linecap="round"/>
+              <line x1="344" y1="426" x2="344" y2="440" stroke="#9F4A2E" stroke-width="4" stroke-linecap="round"/>
+              <line x1="360" y1="424" x2="360" y2="438" stroke="#9F4A2E" stroke-width="4" stroke-linecap="round"/>
+            </g>
+            <path d="M 190 318 C 218 348, 342 348, 370 318 C 380 308, 376 286, 356 288 C 330 314, 230 314, 204 288 C 184 286, 180 308, 190 318 Z"
+                  fill="url(#scarfGrad)" stroke="#9F4A2E" stroke-width="2"/>
+            <path d="M 218 318 Q 280 336 342 318" stroke="#FFF4CE" stroke-width="3" stroke-dasharray="10 10" fill="none" opacity="0.45"/>
+          </g>
+
+          <g id="cat-head-group" style="transform-origin: 280px 275px;">
+            <g id="ear-left" style="transform-origin: 214px 175px;">
+              <path d="M 184 200 L 176 116 C 176 106, 190 104, 198 110 L 244 156 Z" fill="#526473"/>
+              <path d="M 194 188 L 190 132 L 228 164 Z" fill="#CFA199" opacity="0.72"/>
+            </g>
+            <g id="ear-right" style="transform-origin: 346px 175px;">
+              <path d="M 376 200 L 384 116 C 384 106, 370 104, 362 110 L 316 156 Z" fill="#526473"/>
+              <path d="M 366 188 L 370 132 L 332 164 Z" fill="#CFA199" opacity="0.72"/>
+            </g>
+            <ellipse cx="280" cy="226" rx="112" ry="96" fill="url(#furGrad)"/>
+            <path d="M 205 162 C 232 140, 290 134, 336 154" stroke="#A6B7C4" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.42"/>
+            <ellipse cx="212" cy="248" rx="22" ry="12" fill="#E69B84" opacity="0.34"/>
+            <ellipse cx="348" cy="248" rx="22" ry="12" fill="#E69B84" opacity="0.34"/>
+            <path id="brow-l" d="M 218 196 Q 238 188 254 196" stroke="#2D3942" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <path id="brow-r" d="M 306 196 Q 322 188 342 196" stroke="#2D3942" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <g id="eye-left" style="transform-origin: 236px 226px;">
+              <circle cx="236" cy="226" r="18" fill="#1F282E"/>
+              <circle cx="236" cy="226" r="13" fill="#639873"/>
+              <circle cx="236" cy="226" r="8" fill="#171E22"/>
+              <circle cx="230" cy="219" r="5" fill="#FFFDF6"/>
+              <circle cx="242" cy="231" r="2.4" fill="#FFFDF6" opacity="0.8"/>
+            </g>
+            <g id="eye-right" style="transform-origin: 324px 226px;">
+              <circle cx="324" cy="226" r="18" fill="#1F282E"/>
+              <circle cx="324" cy="226" r="13" fill="#639873"/>
+              <circle cx="324" cy="226" r="8" fill="#171E22"/>
+              <circle cx="318" cy="219" r="5" fill="#FFFDF6"/>
+              <circle cx="330" cy="231" r="2.4" fill="#FFFDF6" opacity="0.8"/>
+            </g>
+            <path d="M 271 246 L 289 246 L 280 257 Z" fill="#D58A82"/>
+            <path id="cat-mouth" d="M 264 268 Q 280 278 296 268" stroke="#231A16" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <g stroke="#DCE4EA" stroke-width="2.6" stroke-linecap="round" opacity="0.7">
+              <line x1="204" y1="244" x2="150" y2="236"/>
+              <line x1="202" y1="256" x2="146" y2="258"/>
+              <line x1="356" y1="244" x2="410" y2="236"/>
+              <line x1="358" y1="256" x2="414" y2="258"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Layer 4: HUD -->
+  <div id="brand-pill">
+    <svg width="24" height="22" viewBox="0 0 24 22" fill="none">
+      <path d="M12 20C12 20 2 13.4 2 6.8C2 3.6 4.5 1.2 7.5 1.2C9.4 1.2 11.1 2.2 12 3.6C12.9 2.2 14.6 1.2 16.5 1.2C19.5 1.2 22 3.6 22 6.8C22 13.4 12 20 12 20Z" fill="#F4C045"/>
+    </svg>
+    <span>HAMIDHMK.IR</span>
+  </div>
+  <div id="topic-pill">شرم درونی</div>
+
+  <!-- Dynamic Content Zone -->
+  <div id="content-zone">
+    <div id="hook-block">
+      <div class="hook-eyebrow">روانشناسی روابط</div>
+      <div class="hook-title">فرق <span class="hook-accent">عذاب وجدان</span><br/>با <span style="color:#526473;">شرم</span> چیه؟</div>
+      <div id="hook-underline"></div>
+    </div>
+
+    <div id="compare-block">
+      <div class="compare-heading">یک تفاوت بنیادی</div>
+      <div class="compare-row">
+        <div id="cmp-guilt" class="cmp-card guilt">
+          <div class="cmp-badge">عذاب وجدان</div>
+          <div class="cmp-quote">«یه کار<br/>اشتباه کردم»</div>
+          <div class="cmp-sub">روی رفتار تمرکز داره</div>
+        </div>
+        <div id="cmp-shame" class="cmp-card shame">
+          <div class="cmp-badge">شرم درونی</div>
+          <div class="cmp-quote">«من خودم<br/>اشتباهم»</div>
+          <div class="cmp-sub">هویت رو هدف می‌گیره</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="signs-block">
+      <div class="signs-header"><span>۳ نشانه</span> که شرم درونی کنترلت می‌کنه</div>
+      <div id="sign-1" class="sign-card">
+        <div class="sign-num">۱</div>
+        <div class="sign-text">از تعریف شنیدن معذب می‌شی و سریع ردش می‌کنی</div>
+      </div>
+      <div id="sign-2" class="sign-card">
+        <div class="sign-num">۲</div>
+        <div class="sign-text">با یه اشتباه کوچیک، کل خودت رو بی‌ارزش می‌بینی</div>
+      </div>
+      <div id="sign-3" class="sign-card">
+        <div class="sign-num">۳</div>
+        <div class="sign-text">می‌ترسی اگه بقیه واقعیت رو ببینن، رهات کنن</div>
+      </div>
+    </div>
+
+    <div id="quote-block">
+      <div class="quote-mark">✦ یادت باشه ✦</div>
+      <div class="quote-main">شرم صدای <em>واقعی تو</em> نیست؛<br/>صدای قضاوتیه که از قدیم مونده</div>
+      <div class="quote-sub">تو از اشتباهاتت بسیار بزرگ‌تری</div>
+    </div>
+
+    <div id="cta-block">
+      <div class="cta-card">
+        <div class="cta-title">بفرست واسه اونی که<br/>همیشه به خودش سخت می‌گیره</div>
+        <div id="cta-btn" class="cta-btn">ذخیره و ارسال برای یک دوست</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="caption-wrap">
+    <div id="caption-pill"></div>
+  </div>
+
+  <div id="vignette"></div>
+  <div id="progress-track"><div id="progress-fill"></div></div>
+</div>
+
+<script>
+const CUES = [
+  { s: 0.15, e: 2.85, text: "فرق عذاب وجدان با شرم چیه؟" },
+  { s: 2.95, e: 5.55, text: "عذاب وجدان میگه: یه کار اشتباه کردم" },
+  { s: 5.65, e: 8.85, text: "اما شرم میگه: من خودم اشتباهم" },
+  { s: 9.10, e: 12.10, text: "سه نشانه که شرم درونی داره کنترلت می‌کنه" },
+  { s: 12.20, e: 16.95, text: "یک: از تعریف شنیدن معذب می‌شی و سریع ردش می‌کنی" },
+  { s: 17.05, e: 21.85, text: "دو: با یه اشتباه کوچیک، کل خودت رو بی‌ارزش می‌بینی" },
+  { s: 21.95, e: 26.45, text: "سه: همیشه می‌ترسی اگه بقیه واقعیت رو ببینن، رهات کنن" },
+  { s: 26.60, e: 29.85, text: "یادت باشه، شرم صدای واقعی تو نیست" },
+  { s: 29.90, e: 32.65, text: "صدای قضاوتیه که از قدیم مونده" },
+  { s: 32.75, e: 36.70, text: "بفرست واسه اونی که همیشه به خودش سخت می‌گیره" }
+];
+
+const DUST = Array.from({ length: 24 }, (_, i) => ({
+  x: ((i * 197) % 980) + 50,
+  y: ((i * 311) % 1620) + 120,
+  r: 2.5 + (i % 4) * 1.4,
+  speed: 0.4 + (i % 5) * 0.18,
+  phase: i * 1.37,
+  op: 0.18 + (i % 4) * 0.11
+}));
+
+const dustSvg = document.getElementById("dust-layer");
+DUST.forEach((d, idx) => {
+  const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  c.setAttribute("id", "dust-" + idx);
+  c.setAttribute("r", d.r);
+  c.setAttribute("fill", idx % 3 === 0 ? "#F4C045" : "#FFF8E1");
+  c.setAttribute("opacity", d.op);
+  dustSvg.appendChild(c);
+});
+
+window.AUDIO_ENV = __AUDIO_ENV__;
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const easeOutCubic = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const easeInOutCubic = (x) => {
+  const t = clamp(x);
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+};
+const springPop = (x) => {
+  const t = clamp(x);
+  if (t === 0 || t === 1) return t;
+  return 1 - Math.exp(-6.2 * t) * Math.cos(8.5 * t);
+};
+const lerp = (a, b, t) => a + (b - a) * clamp(t);
+const lerpHex = (hexA, hexB, t) => {
+  const c = clamp(t);
+  const pa = [parseInt(hexA.slice(1,3),16), parseInt(hexA.slice(3,5),16), parseInt(hexA.slice(5,7),16)];
+  const pb = [parseInt(hexB.slice(1,3),16), parseInt(hexB.slice(3,5),16), parseInt(hexB.slice(5,7),16)];
+  return "#" + [0,1,2].map(i => Math.round(pa[i] + (pb[i]-pa[i])*c).toString(16).padStart(2,"0")).join("");
+};
+
+function windowFade(t, s, e, fi = 0.35, fo = 0.3) {
+  if (t < s || t > e) return 0;
+  const a = easeOutCubic((t - s) / fi);
+  const b = 1 - easeOutCubic((t - (e - fo)) / fo);
+  return Math.min(a, b);
+}
+
+window.setFrame = function(frame, fps = 30) {
+  const dur = window.AUDIO_ENV.duration || 36.91;
+  const t = clamp(frame / fps, 0, dur);
+  const rmsArr = window.AUDIO_ENV.rms || [0];
+  const rmsIdx = Math.min(rmsArr.length - 1, Math.max(0, Math.round(t * (window.AUDIO_ENV.fps || 30))));
+  const rms = rmsArr[rmsIdx] || 0;
+
+  document.getElementById("progress-fill").style.width = `${(t / dur) * 100}%`;
+
+  DUST.forEach((d, idx) => {
+    const el = document.getElementById("dust-" + idx);
+    const dx = Math.sin(t * d.speed + d.phase) * 18;
+    const dy = -((t * 14 * d.speed) % 180) + Math.cos(t * 0.7 + d.phase) * 10;
+    el.setAttribute("cx", d.x + dx);
+    el.setAttribute("cy", d.y + dy);
+  });
+
+  const bShift = Math.sin(t * 0.45) * 1.4;
+  document.getElementById("beam1").style.transform = `rotate(${-18 + bShift}deg)`;
+  document.getElementById("beam2").style.transform = `rotate(${16 - bShift}deg)`;
+
+  const camScale = 1.0 + 0.045 * easeInOutCubic(t / dur);
+  document.getElementById("hero-camera").style.transform = `scale(${camScale.toFixed(4)})`;
+
+  const breathe = Math.sin(t * 2.15);
+  const sy = 1 + breathe * 0.018 + rms * 0.014;
+  const sx = 1 - breathe * 0.010 - rms * 0.008;
+  document.getElementById("cat-body-group").style.transform = `scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+  document.getElementById("cat-head-group").style.transform = `translateY(${(-breathe * 3.5 - rms * 3.2).toFixed(2)}px) rotate(${(Math.sin(t * 0.9) * 1.8).toFixed(2)}deg)`;
+
+  const tailRot = Math.sin(t * 1.7) * 9;
+  document.getElementById("cat-tail").style.transform = `rotate(${tailRot.toFixed(2)}deg)`;
+  const scarfRot = Math.sin(t * 1.7 - 0.55) * 4.5 + rms * 2.0;
+  document.getElementById("scarf-tail").style.transform = `rotate(${scarfRot.toFixed(2)}deg)`;
+
+  const wingFlap = Math.sin(t * 2.9) * 6.5;
+  document.getElementById("wing-left").style.transform = `rotate(${(-wingFlap).toFixed(2)}deg)`;
+  document.getElementById("wing-right").style.transform = `rotate(${wingFlap.toFixed(2)}deg)`;
+
+  document.getElementById("cat-halo").style.transform = `translateY(${(Math.sin(t * 1.8 + 0.8) * 5).toFixed(2)}px)`;
+
+  const blinkPhase = t % 3.4;
+  const blinkScaleY = (blinkPhase > 3.18 && blinkPhase < 3.36) ? 0.12 : 1.0;
+  document.getElementById("eye-left").style.transform = `scaleY(${blinkScaleY})`;
+  document.getElementById("eye-right").style.transform = `scaleY(${blinkScaleY})`;
+
+  let hurtMix = 0;
+  if (t >= 5.5 && t <= 26.5) {
+    hurtMix = windowFade(t, 5.5, 9.2, 0.45, 0.5) * 0.9 + windowFade(t, 12.2, 26.5, 0.6, 0.7) * 0.55;
+  }
+  hurtMix = clamp(hurtMix, 0, 0.92);
+  const heartCol = lerpHex("#F4C045", "#6B7C88", hurtMix);
+  const heartScale = 1.0 + rms * 0.14 + Math.sin(t * 4.2) * 0.03;
+  document.getElementById("heart-path").setAttribute("fill", heartCol);
+  document.getElementById("hgStop0").setAttribute("stop-color", lerpHex("#FFE082", "#9FB2BF", hurtMix));
+  document.getElementById("hgStop1").setAttribute("stop-color", heartCol);
+  document.getElementById("heart-icon").style.transform = `scale(${heartScale.toFixed(3)})`;
+  document.getElementById("heart-aura").setAttribute("r", (72 + rms * 28).toFixed(1));
+
+  const smileAmt = lerp(10, -4, hurtMix);
+  const mouthOpen = rms * 7;
+  document.getElementById("cat-mouth").setAttribute("d", `M 264 268 Q 280 ${(268 + smileAmt + mouthOpen).toFixed(1)} 296 268`);
+  const browLift = lerp(0, -6, hurtMix);
+  document.getElementById("brow-l").setAttribute("d", `M 218 ${(196 - browLift * 0.5).toFixed(1)} Q 238 ${(188 + browLift).toFixed(1)} 254 ${(196 + browLift * 0.3).toFixed(1)}`);
+  document.getElementById("brow-r").setAttribute("d", `M 306 ${(196 + browLift * 0.3).toFixed(1)} Q 322 ${(188 + browLift).toFixed(1)} 342 ${(196 - browLift * 0.5).toFixed(1)}`);
+
+  const hookOp = windowFade(t, 0.0, 3.05, 0.30, 0.28);
+  const hookIn = springPop(t / 0.55);
+  const hookEl = document.getElementById("hook-block");
+  hookEl.style.opacity = hookOp.toFixed(3);
+  hookEl.style.transform = `translateY(${((1 - hookIn) * 44).toFixed(1)}px) scale(${(0.92 + 0.08 * hookIn).toFixed(3)})`;
+  document.getElementById("hook-underline").style.width = `${(easeOutCubic((t - 0.25) / 0.55) * 280).toFixed(1)}px`;
+
+  const cmpOp = windowFade(t, 2.95, 9.05, 0.30, 0.30);
+  const cmpEl = document.getElementById("compare-block");
+  cmpEl.style.opacity = cmpOp.toFixed(3);
+  const gIn = springPop((t - 3.0) / 0.55);
+  const sIn = springPop((t - 5.55) / 0.55);
+  const gCard = document.getElementById("cmp-guilt");
+  const sCard = document.getElementById("cmp-shame");
+  gCard.style.opacity = (t >= 2.95 ? clamp(gIn) * (t > 5.65 ? 0.72 : 1.0) : 0).toFixed(3);
+  gCard.style.transform = `translateY(${((1 - gIn) * 42).toFixed(1)}px) scale(${(0.92 + 0.08 * gIn * (t > 5.65 ? 0.96 : 1.0)).toFixed(3)})`;
+  sCard.style.opacity = (t >= 5.55 ? clamp(sIn) : 0).toFixed(3);
+  sCard.style.transform = `translateY(${((1 - sIn) * 42).toFixed(1)}px) scale(${(0.92 + 0.08 * sIn).toFixed(3)})`;
+
+  const signsOp = windowFade(t, 9.0, 26.6, 0.35, 0.35);
+  document.getElementById("signs-block").style.opacity = signsOp.toFixed(3);
+  const signTimes = [
+    { id: "sign-1", start: 12.15, end: 17.0 },
+    { id: "sign-2", start: 17.0,  end: 21.9 },
+    { id: "sign-3", start: 21.9,  end: 26.6 }
+  ];
+  signTimes.forEach((st) => {
+    const el = document.getElementById(st.id);
+    const localIn = springPop((t - st.start) / 0.52);
+    const active = t >= st.start && t < st.end;
+    const past = t >= st.end;
+    const showOp = t >= st.start ? (active ? clamp(localIn) : 0.56) : 0.0;
+    el.className = active ? "sign-card active" : "sign-card";
+    el.style.opacity = showOp.toFixed(3);
+    const scale = active ? (0.94 + 0.06 * localIn) : (past ? 0.98 : 0.94);
+    el.style.transform = `translateY(${((1 - clamp(localIn)) * 34).toFixed(1)}px) scale(${scale.toFixed(3)})`;
+  });
+
+  const qOp = windowFade(t, 26.5, 32.75, 0.35, 0.32);
+  const qIn = springPop((t - 26.5) / 0.55);
+  const qEl = document.getElementById("quote-block");
+  qEl.style.opacity = qOp.toFixed(3);
+  qEl.style.transform = `translateY(${((1 - qIn) * 44).toFixed(1)}px) scale(${(0.92 + 0.08 * qIn).toFixed(3)})`;
+
+  const ctaOp = windowFade(t, 32.65, 36.95, 0.35, 0.10);
+  const ctaIn = springPop((t - 32.65) / 0.55);
+  const ctaEl = document.getElementById("cta-block");
+  ctaEl.style.opacity = ctaOp.toFixed(3);
+  ctaEl.style.transform = `translateY(${((1 - ctaIn) * 44).toFixed(1)}px) scale(${(0.92 + 0.08 * ctaIn).toFixed(3)})`;
+  const btnPulse = 1 + Math.sin(t * 5.2) * 0.032;
+  document.getElementById("cta-btn").style.transform = `scale(${btnPulse.toFixed(3)})`;
+
+  const capEl = document.getElementById("caption-pill");
+  const activeCue = CUES.find(c => t >= c.s && t <= c.e);
+  if (activeCue) {
+    const words = activeCue.text.split(" ");
+    const prog = clamp((t - activeCue.s) / Math.max(0.1, activeCue.e - activeCue.s));
+    const activeIdx = Math.min(words.length - 1, Math.floor(prog * words.length));
+    const cFade = windowFade(t, activeCue.s, activeCue.e, 0.14, 0.12);
+    capEl.style.opacity = cFade.toFixed(3);
+    capEl.innerHTML = words.map((w, i) => {
+      const cls = i === activeIdx ? "w hi" : (i < activeIdx ? "w" : "w dim");
+      return `<span class="${cls}">${w}</span>`;
+    }).join(" ");
+  } else {
+    capEl.style.opacity = "0";
+  }
+};
+window.setFrame(0, 30);
+</script>
+</body>
+</html>
