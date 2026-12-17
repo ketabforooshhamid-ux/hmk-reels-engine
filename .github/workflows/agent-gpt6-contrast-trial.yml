@@ -8,6 +8,7 @@ on:
       - "src/AgentContrastRoot.tsx"
       - "src/agent-contrast-index.ts"
       - "scripts/agent_trial_audio.py"
+      - "scripts/agent_edge_tts.py"
       - "scripts/qa_gate_agent_trial.py"
       - "scripts/ig_publish.py"
       - "docs/scripts/agent_contrast_trial_01_tts.txt"
@@ -43,12 +44,11 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npx remotion browser ensure
-      - name: Generate Persian voice with free-tier Gemini TTS
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GEMINI || secrets.Gemini }}
+      - name: Generate Persian voice with free Edge Neural TTS
         run: |
-          if [ -z "$GEMINI_API_KEY" ]; then echo "BLOCKED: Gemini free-tier key missing; no paid voice fallback." >&2; exit 1; fi
-          python3 scripts/tts_gemini.py --voice Iapetus --tempo 1.08 --text-file docs/scripts/agent_contrast_trial_01_tts.txt --output-wav public/audio/agent_contrast_trial_01_tts_raw.wav
+          pip install -q edge-tts
+          python3 scripts/agent_edge_tts.py --text-file docs/scripts/agent_contrast_trial_01_tts.txt --output-mp3 public/audio/agent_contrast_trial_01_tts_raw.mp3
+          ffmpeg -y -i public/audio/agent_contrast_trial_01_tts_raw.mp3 -ar 44100 -ac 1 -c:a pcm_s16le public/audio/agent_contrast_trial_01_tts_raw.wav
       - name: Master audio and extract envelope
         run: |
           python3 scripts/agent_trial_audio.py --input-wav public/audio/agent_contrast_trial_01_tts_raw.wav --output-wav public/audio/agent_contrast_trial_01_mix.wav --cues-json public/audio/agent_contrast_trial_01_silences.json --envelope-json public/audio/agent_contrast_trial_01_env.json
