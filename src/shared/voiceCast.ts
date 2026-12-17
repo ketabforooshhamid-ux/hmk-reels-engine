@@ -1,6 +1,7 @@
 /**
  * SINGLE SOURCE OF TRUTH (SSOT): Story-World Multi-Voice Cast Registry
- * Narrator ("narrator"): Gemini Iapetus -> RVC HMK_v3 (0.55/0.72/0.50, 1.04x, -13.0 LUFS).
+ * Narrator ("narrator"): display label strictly "حمید کتابفروش".
+ * Voice: Gemini Iapetus -> RVC HMK_v3 (0.55/0.72/0.50, 1.04x, -13.0 LUFS).
  * Characters: pure Google Gemini voices (no RVC).
  */
 export interface VoiceCastMember {
@@ -16,7 +17,7 @@ export interface VoiceCastMember {
 export const HMK_VOICE_CAST: Record<string, VoiceCastMember> = {
   narrator: {
     id: "narrator",
-    displayFa: "حمید (راوی)",
+    displayFa: "حمید کتابفروش",
     geminiVoice: "Iapetus",
     useRvc: true,
     accentColor: "#E6B84C",
