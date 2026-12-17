@@ -2,15 +2,14 @@ import { HMK_BRAND_PALETTE } from "./brandTokens";
 
 /**
  * SINGLE SOURCE OF TRUTH (SSOT): Unified Character, Compass & Heart-Light DNA
- * Any update to heart glow, compass gold, ink stroke, or proportions
- * automatically updates both Track A (Solo Adamak) and Track B (Story-World).
+ * Coat fill removed per L-006; aligned with Warm Cream Studio identity.
  */
 export const HMK_CHARACTER_DNA = {
   identity: {
     brandHandle: "HAMIDHMK.IR",
     heartHookSymbol: "golden_heart_compass",
     eyeCount: 2,
-    geometry: "stylized_editorial_ink_and_gold_leaf",
+    geometry: "clay_stop_motion_cat_and_couple_studio",
   },
   colors: {
     inkStroke: HMK_BRAND_PALETTE.espressoInk,
@@ -20,7 +19,6 @@ export const HMK_CHARACTER_DNA = {
     heartHalo: HMK_BRAND_PALETTE.sunlitOchre,
     heartWarmth: HMK_BRAND_PALETTE.warmHoney,
     compassAccent: HMK_BRAND_PALETTE.terracotta,
-    coatFill: HMK_BRAND_PALETTE.sageSlate,
     warmWhite: HMK_BRAND_PALETTE.warmWhite,
   },
   proportions: {
