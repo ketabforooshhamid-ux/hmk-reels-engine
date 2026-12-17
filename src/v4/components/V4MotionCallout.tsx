@@ -1,5 +1,7 @@
 import React from "react";
 import { interpolate, spring, useVideoConfig } from "remotion";
+import { HMK_FONT_FAMILY, HMK_SAFE_ZONES, HMK_TYPE_SCALE } from "../../shared/brandTokens";
+import { HMK_SPRING } from "../../shared/motionTokens";
 import { V4PaletteConfig } from "../types";
 
 interface V4MotionCalloutProps {
@@ -21,15 +23,15 @@ export const V4MotionCallout: React.FC<V4MotionCalloutProps> = ({
   sceneDuration,
   palette,
   isNight = false,
-  topPx = 190,
-  rightPx = 48,
+  topPx = HMK_SAFE_ZONES.contentTopMinPx,
+  rightPx = HMK_SAFE_ZONES.calloutHorizontalInsetPx,
 }) => {
   const { fps } = useVideoConfig();
   const enterFrame = Math.max(0, localFrame - 4);
   const pop = spring({
     frame: enterFrame,
     fps,
-    config: { damping: 12, stiffness: 260, mass: 0.65 },
+    config: HMK_SPRING.cardOvershoot,
   });
 
   const fadeIn = interpolate(localFrame, [4, 12], [0, 1], {
@@ -121,8 +123,8 @@ export const V4MotionCallout: React.FC<V4MotionCalloutProps> = ({
         />
         <span
           style={{
-            fontFamily: "'Vazirmatn', 'VazirmatnLocal', sans-serif",
-            fontSize: isNight ? 42 : 40,
+            fontFamily: HMK_FONT_FAMILY,
+            fontSize: isNight ? HMK_TYPE_SCALE.calloutNightPx : HMK_TYPE_SCALE.calloutPx,
             fontWeight: 900,
             lineHeight: 1.38,
             color: isNight ? palette.goldenCream : palette.espressoInk,
