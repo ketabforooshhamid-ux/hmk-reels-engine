@@ -5,7 +5,6 @@ on:
     branches:
       - agent/obsidian-trial-competition
     paths:
-      - ".github/workflows/agent-obsidian-trial.yml"
       - "src/AgentObsidianTrial01.tsx"
       - "src/HmkSceneStageV2.tsx"
       - "src/HmkKineticTypeV2.tsx"
@@ -22,12 +21,19 @@ on:
         type: boolean
         required: true
         default: false
+      upload_existing_artifact_run_id:
+        description: "Upload an already-rendered artifact to WordPress media; leave blank to render"
+        type: string
+        required: false
+        default: ""
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
   render-trial:
+    if: ${{ !inputs.upload_existing_artifact_run_id }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -134,3 +140,32 @@ jobs:
           fi
           python3 scripts/ig_publish.py --mp4 out/agent_obsidian_trial_01_ig.mp4 --caption-file docs/scripts/agent_obsidian_trial_01_caption.txt --trial | tee out/trial_publish.log
           grep -q "PUBLISHED_MEDIA_ID=" out/trial_publish.log
+
+  upload-existing-artifact:
+    if: ${{ inputs.upload_existing_artifact_run_id }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download the completed Trial candidate artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: agent-obsidian-trial-01
+          path: artifact
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.upload_existing_artifact_run_id }}
+
+      - name: Upload MP4 to WordPress one-time media endpoint
+        env:
+          WP_TRIAL_UPLOAD_URL: ${{ secrets.WP_TRIAL_UPLOAD_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$WP_TRIAL_UPLOAD_URL" ]; then echo "BLOCKED: one-time WordPress upload URL secret is missing." >&2; exit 1; fi
+          MP4="$(find artifact -type f -name '*.mp4' -print -quit)"
+          if [ -z "$MP4" ]; then echo "BLOCKED: no MP4 found in downloaded artifact." >&2; exit 1; fi
+          SIZE=$(stat -c%s "$MP4")
+          SHA=$(sha256sum "$MP4" | awk '{print $1}')
+          echo "Uploading MP4 bytes=$SIZE sha256=$SHA"
+          RESPONSE=$(curl --fail --silent --show-error --retry 2 --retry-delay 2 -T "$MP4" "$WP_TRIAL_UPLOAD_URL")
+          echo "$RESPONSE" | grep -q '\"received\":true'
+          echo "WORDPRESS_MEDIA_UPLOAD_RECEIVED=true"
