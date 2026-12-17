@@ -3,6 +3,16 @@
  * Warm Cream Studio is the ONLY active background identity for both STORY and SOLO.
  * Dark charcoal / obsidian backgrounds are banned for active episodes.
  */
+export const HMK_FONT_FAMILY = "'Vazirmatn', 'VazirmatnLocal', sans-serif";
+
+export const HMK_TYPE_SCALE = {
+  speakerBadgePx: 30,
+  captionPx: 44,
+  captionEmphasisPx: 48,
+  calloutPx: 40,
+  calloutNightPx: 42,
+} as const;
+
 export const HMK_BRAND_PALETTE = {
   studioWallLight: "#F2ECE0",
   studioWallMid: "#EAE3D5",
@@ -29,5 +39,7 @@ export const HMK_SAFE_ZONES = {
   bottomClearPx: 290,
   bottomMaxPx: 1630,
   rightMarginPx: 120,
-  subtitleBottomPx: 290,
+  captionHorizontalInsetPx: 104,
+  calloutHorizontalInsetPx: 48,
+  subtitleBottomPx: 305,
 } as const;
