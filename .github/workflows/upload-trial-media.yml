@@ -1,0 +1,43 @@
+name: Upload Trial MP4 to WordPress Media
+
+on:
+  workflow_dispatch:
+    inputs:
+      artifact_run_id:
+        description: "Completed render workflow run ID"
+        type: string
+        required: true
+        default: "50153959614"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  upload-media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download the completed Trial candidate artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: agent-obsidian-trial-01
+          path: artifact
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.artifact_run_id }}
+
+      - name: Upload MP4 to WordPress one-time media endpoint
+        env:
+          WP_TRIAL_UPLOAD_URL: ${{ secrets.WP_TRIAL_UPLOAD_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$WP_TRIAL_UPLOAD_URL" ]; then echo "BLOCKED: one-time WordPress upload URL secret is missing." >&2; exit 1; fi
+          MP4="$(find artifact -type f -name '*.mp4' -print -quit)"
+          if [ -z "$MP4" ]; then echo "BLOCKED: no MP4 found in downloaded artifact." >&2; exit 1; fi
+          SIZE=$(stat -c%s "$MP4")
+          SHA=$(sha256sum "$MP4" | awk '{print $1}')
+          echo "Uploading MP4 bytes=$SIZE sha256=$SHA"
+          RESPONSE=$(curl --fail --silent --show-error --retry 2 --retry-delay 2 -T "$MP4" "$WP_TRIAL_UPLOAD_URL")
+          echo "$RESPONSE" | grep -q '"received":true'
+          echo "WORDPRESS_MEDIA_UPLOAD_RECEIVED=true"
