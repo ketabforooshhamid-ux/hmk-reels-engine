@@ -1,6 +1,18 @@
 name: Agent Obsidian — Trial Only
 
 on:
+  push:
+    branches:
+      - agent/obsidian-trial-competition
+    paths:
+      - ".github/workflows/agent-obsidian-trial.yml"
+      - "src/AgentObsidianTrial01.tsx"
+      - "src/AgentRoot.tsx"
+      - "src/agent-index.ts"
+      - "scripts/agent_trial_audio.py"
+      - "scripts/agent_edge_tts.py"
+      - "docs/scripts/agent_obsidian_trial_01_tts.txt"
+      - "docs/scripts/agent_obsidian_trial_01_caption.txt"
   workflow_dispatch:
     inputs:
       publish:
@@ -40,12 +52,11 @@ jobs:
           npm install --no-audit --no-fund
           npx remotion browser ensure
 
-      - name: Generate Persian voice with free-tier Gemini TTS
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GEMINI || secrets.Gemini }}
+      - name: Generate Persian voice with free Edge Neural TTS
         run: |
-          if [ -z "$GEMINI_API_KEY" ]; then echo "BLOCKED: Gemini free-tier API key is missing; no paid voice fallback will be used." >&2; exit 1; fi
-          python3 scripts/tts_gemini.py --voice Iapetus --tempo 1.10 --text-file docs/scripts/agent_obsidian_trial_01_tts.txt --output-wav public/audio/agent_obsidian_trial_01_tts_raw.wav
+          pip install -q edge-tts
+          python3 scripts/agent_edge_tts.py --text-file docs/scripts/agent_obsidian_trial_01_tts.txt --output-mp3 public/audio/agent_obsidian_trial_01_tts_raw.mp3
+          ffmpeg -y -i public/audio/agent_obsidian_trial_01_tts_raw.mp3 -ar 44100 -ac 1 -c:a pcm_s16le public/audio/agent_obsidian_trial_01_tts_raw.wav
 
       - name: Master free-tier voice and generate audio envelope
         run: |
