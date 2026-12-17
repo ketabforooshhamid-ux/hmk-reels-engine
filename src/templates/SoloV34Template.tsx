@@ -1,3 +1,15 @@
+/**
+ * ============================================================================
+ * @deprecated ARCHIVED & LOCKED (2026-12-16) — DO NOT MODIFY OR USE FOR NEW REELS
+ * ============================================================================
+ * Replaced by the canonical two-track standard:
+ *   1. Solo Clay V4 (Default):  src/templates/SoloClayV4Template.tsx
+ *   2. V4 Studio (Opt-in):      src/templates/V4StudioTemplate.tsx
+ *
+ * Kept strictly for backward compatibility with legacy compositions.
+ * ============================================================================
+ */
+
 import React from "react";
 import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
 import { ActorV2Keyframe } from "../HmkActorRigV2";
