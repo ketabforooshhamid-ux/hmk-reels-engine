@@ -1,21 +1,24 @@
 ---
 name: persian-voice-and-copy
-description: Locked voice identity mapping, mandatory HMK_v3 RVC release gate, zero-harakat rule, and natural Persian anti-translationese guardrail.
+description: Locked Persian copywriting, pronunciation, and Iapetus + HMK_v3 (-13.0 LUFS) voiceover rules for hamidhmk.ir Reels on branch lego-solo-story.
 ---
 
-# Persian Voice Identity & Natural Copy Guardrail
+# Persian Voice & Copy (`lego-solo-story`)
 
-## Locked Voice Mapping (`src/v4/config/voiceIdentity.ts`)
-- **Cat / Narrator (`narrator`):** Gemini TTS `Charon` → **MANDATORY RVC `HMK_v3`** (`-13.5 LUFS`).
-  - Raw `Charon` without RVC is **`TEMPORARY_VOICE`** and must NEVER be presented or released as Hamid's real voice.
-- **Mina (`mina`):** Gemini TTS `Aoede` (`-13.0 LUFS`).
-- **Arash (`arash`):** Gemini TTS `Fenrir` (`-13.0 LUFS`).
-- **Zero Diacritics:** Never add Persian short vowels (harakat) to TTS scripts (`allowHarakat: false`).
+> All legacy `Charon` and `-13.5 LUFS` instructions are retired. Use **`Iapetus` + `HMK_v3` at `-13.0 LUFS`**.
 
-## Banned Translationese (Calques)
-Never use literal English-to-Persian translations in dialogue, narration, cards, or captions:
+## 1. Narrator Identity & Voice Lock (`OWNER_VOICE`)
+- **On-Screen Label:** Strictly **`حمید کتابفروش`** (never `راوی`).
+- **TTS Engine:** Gemini TTS **`Iapetus`** ONLY (no `Charon`, `edge-tts`, `gTTS`).
+- **Diacritics Rule:** **Zero** full-text diacritics (harakat). Write natural, unvocalized Tehrani Persian.
+- **Ambiguous Words:** Apply `scripts/pronunciation_map.json` (15 mapped words) prior to TTS synthesis.
+- **Articulation Check:** Always verify crisp «بود» pronunciation (`[L-013]`).
+- **Resilience:** Retry with API key rotation. CI secret: `GEMINI_API_KEY: ${{ secrets.GEMINI || secrets.GEMINI_API_KEY }}`.
 
-- ❌ `تعمیر کردن` / `تعمیرم کنه` / `تعمیرکار` (for humans/feelings) → ✅ `روبه‌راه کردن`, `نسخه پیچیدن`, `جمع‌وجور کردن قضیه`, `راه‌حل‌فروش`
-- ❌ `فضا نگه داشتن` (*holding space*) → ✅ `کنارش موندن و شنیدن`, `بدون قضاوت گوش دادن`
-- ❌ `آگاهانه عمل کردن` (*be mindful*) → ✅ `حواست باشه`, `با دقت ببینی`, `قبلش یه مکث کنی`
-- ❌ `به صورت مؤثر` (*effectively*) → ✅ `واقعاً`, `طوری که جواب بده`
+## 2. Locked RVC & Mastering Specs
+- Pre-gate: `agate=-38dB`, `-6dB`
+- Local RVC: `downloads/rvc_model_v3/HMK_v3.pth` + `HMK_v3.index`
+  - `rmvpe`, `pitch=0`, `index_rate=0.55`, `rms_mix_rate=0.72`, `protect=0.50`, CI chunk `20s`
+- Tempo: `atempo=1.04`
+- Post-gate: `-40dB`
+5. **Studio EQ:** 180Hz +2.5dB, 420Hz -1.5dB, 3200Hz +2.0dB
