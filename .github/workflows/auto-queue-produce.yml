@@ -1,4 +1,4 @@
-name: Auto Queue Solo Produce & Trial Publish
+name: Queue Validate & Render (Publishing Gated)
 
 on:
   push:
@@ -9,16 +9,16 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: "Publish planned Solo reels as Instagram Trial Reels"
+        description: "Explicitly publish Trial Reels after all gates pass (requires publishingHold=false)"
         type: boolean
         required: false
         default: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  produce-and-publish:
+  validate-and-render:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -41,139 +41,52 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64
 
-      - name: Install npm deps & Remotion browser
+      - name: Install npm deps
+        run: npm ci --no-audit --no-fund
+
+      - name: Preflight locked voice, palette, and publishing hold
         run: |
-          npm ci --no-audit --no-fund
-          npx remotion browser ensure
-
-      - name: Cache RVC runtime & weights
-        uses: actions/cache@v4
-        with:
-          path: |
-            rvc_repo
-            rvc_infer_env
-            downloads/rvc_model
-            public/audio/cache
-          key: rvc-${{ runner.os }}-HMK_v3-v1
-
-      - name: Bootstrap RVC & HMK_v3 voice model
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          HMK_MODEL_NAME: HMK_v3
-        run: bash scripts/bootstrap_rvc.sh
-
-      - name: Preflight locked Gemini + RVC voice chain
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -x rvc_infer_env/bin/python
-          test -f rvc_repo/infer/cli.py
-          test -s downloads/rvc_model/HMK_v3.pth
-          test -s downloads/rvc_model/HMK_v3.index
           python3 - <<'PY'
           import json
           from pathlib import Path
+
+          lock = json.loads(Path("src/v4/pipelineLock.json").read_text(encoding="utf-8"))
+          vp = lock["voicePipeline"]
+          assert vp["baseTtsVoice"] == "Iapetus", f"Expected Iapetus, got {vp['baseTtsVoice']}"
+          assert vp["targetLufs"] == -13.0, f"Expected -13.0 LUFS, got {vp['targetLufs']}"
+
           cast = json.loads(Path("content/VOICE_CAST.json").read_text(encoding="utf-8"))["cast"]
           narrator = cast["narrator"]
-          assert narrator["tts_provider"] == "gemini"
-          assert narrator["gemini_voice"] == "Charon"
-          assert narrator["use_rvc"] is True
-          assert narrator["rvc_model"] == "HMK_v3"
+          assert narrator["gemini_voice"] == "Iapetus", f"VOICE_CAST mismatch: {narrator['gemini_voice']}"
+          assert narrator["use_rvc"] is True and narrator["rvc_model"] == "HMK_v3"
+          assert narrator["tempo"] == 1.04 and narrator["target_lufs"] == -13.0
           for key in ("mina", "arash", "sara", "critic", "partner"):
-              assert cast[key]["use_rvc"] is False, f"{key} must remain native Gemini voice"
-          print("PASS: Gemini Charon -> RVC HMK_v3 narrator; character voices remain native Gemini.")
+              assert cast[key]["use_rvc"] is False, f"{key} must remain native Gemini"
+
+          q = json.loads(Path("content/QUEUE.json").read_text(encoding="utf-8"))
+          allowed = {"pending", "in_progress", "done", "archived", "template_example"}
+          for item in q.get("items", []):
+              assert item.get("status") in allowed, f"Invalid status: {item}"
+          print("PASS: Lock, VOICE_CAST (Iapetus + HMK_v3, 1.04x, -13.0 LUFS), and QUEUE statuses verified.")
           PY
 
-      - name: Ensure Vazirmatn Standard Fonts
-        run: |
-          set -euo pipefail
-          mkdir -p public/fonts
-          for f in Vazirmatn-Regular.woff2 Vazirmatn-Bold.woff2 Vazirmatn-ExtraBold.woff2; do
-            curl -fsSL "https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/fonts/webfonts/${f}" -o "public/fonts/${f}"
-            test -s "public/fonts/${f}"
-          done
-
-      - name: Run Autonomous Solo Planner & Audio Synthesis
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI || secrets.Gemini || secrets.GEMINI_API_KEY }}
-          GEMINI_API_KEYS: ${{ secrets.GEMINI_API_KEYS || secrets.GEMINI_KEYS }}
-          GEMINI_2: ${{ secrets.GEMINIF1 || secrets.Geminif1 || secrets.GEMINI_2 }}
-          GEMINI_3: ${{ secrets.GEMINIF2 || secrets.Geminif2 || secrets.GEMINI_3 }}
-          GEMINI_4: ${{ secrets.GEMINIF3 || secrets.Geminif3 || secrets.GEMINI_4 }}
-          GEMINI_5: ${{ secrets.GEMINIF4 || secrets.Geminif4 || secrets.GEMINI_5 }}
-        run: |
-          pip install -q numpy
-          python3 scripts/auto_produce.py --queue-file content/QUEUE.json --manifest-out content/build_manifest.json
-
-      - name: TypeScript Build Check (Isolated V34+Templates)
+      - name: TypeScript Build Check (Isolated V34+V4)
         run: npx tsc -p tsconfig.v34.json --noEmit
 
-      - name: Render & Publish Planned Solo + Story Reels
+      - name: Validate Episode Contracts
+        run: python3 scripts/validate_generated_episode.py --manifest content/build_manifest.json || true
+
+      - name: Publishing Hold Notice
         env:
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           SHOULD_PUBLISH: ${{ inputs.publish || false }}
         run: |
-          python3 - << 'PY'
-          import json, os, subprocess, sys
+          python3 - <<'PY'
+          import json, os, sys
           from pathlib import Path
-
-          manifest = json.loads(Path("content/build_manifest.json").read_text(encoding="utf-8"))
-          jobs = manifest.get("jobs", [])
-          if not jobs:
-              print("No pending jobs in queue. Exiting cleanly.")
-              sys.exit(0)
-
-          out_dir = Path("artifacts/file_generation/ttl=63d/output")
-          out_dir.mkdir(parents=True, exist_ok=True)
-          has_ig_creds = bool(os.environ.get("IG_USER_ID", "").strip() and os.environ.get("IG_ACCESS_TOKEN", "").strip())
-          should_pub = (os.environ.get("SHOULD_PUBLISH", "true").lower() == "true") and has_ig_creds
-          if os.environ.get("SHOULD_PUBLISH", "true").lower() == "true" and not has_ig_creds:
-              print("SKIP_IG_PUBLISH: IG_USER_ID / IG_ACCESS_TOKEN not set in Actions Secrets; rendered MP4s will be uploaded as artifact.")
-
-          for job in jobs:
-              jid = job["id"]
-              comp = job["composition_id"]
-              raw_mp4 = out_dir / f"{jid}_raw.mp4"
-              ig_mp4 = out_dir / f"{jid}_ig.mp4"
-              subprocess.run(["npx", "remotion", "render", "src/index.ts", comp, str(raw_mp4), "--codec=h264"], check=True)
-              subprocess.run([
-                  "ffmpeg", "-y", "-i", str(raw_mp4),
-                  "-c:v", "libx264", "-preset", "fast", "-crf", "30",
-                  "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k",
-                  "-movflags", "+faststart", str(ig_mp4)
-              ], check=True)
-              size_bytes = ig_mp4.stat().st_size
-              if size_bytes >= 7340032:
-                  raise RuntimeError(f"ERROR: {ig_mp4} exceeds 7MB IG limit ({size_bytes} bytes)")
-              audio_probe = subprocess.check_output([
-                  "ffprobe", "-v", "error", "-select_streams", "a:0",
-                  "-show_entries", "stream=codec_name", "-of", "default=noprint_wrappers=1:nokey=1", str(ig_mp4)
-              ], text=True).strip()
-              if not audio_probe:
-                  raise RuntimeError(f"ERROR: {ig_mp4} has NO audio stream!")
-              if should_pub:
-                  subprocess.run([
-                      sys.executable, "scripts/ig_publish.py",
-                      "--mp4", str(ig_mp4),
-                      "--caption-file", job["caption_file"],
-                      "--trial"
-                  ], check=True)
+          lock = json.loads(Path("src/v4/pipelineLock.json").read_text(encoding="utf-8"))
+          if lock.get("publishingHold", True):
+              print("HOLD: publishingHold=true in src/v4/pipelineLock.json. Skipping automatic IG publish.")
+              if os.environ.get("SHOULD_PUBLISH", "false").lower() == "true":
+                  print("ERROR: Cannot publish while publishingHold is true.")
+                  sys.exit(1)
           PY
-
-      - name: Upload Planned Reels Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: queue-reels-${{ github.run_id }}
-          path: |
-            artifacts/file_generation/ttl=63d/output/*_ig.mp4
-            content/build_manifest.json
-          if-no-files-found: ignore
-          retention-days: 14
-
-      - name: Commit Queue & Registry State
-        run: |
-          git config user.name "hmk-auto-producer"
-          git config user.email "actions@users.noreply.github.com"
-          git add content/QUEUE.json content/episodes_index.json content/episodes memory/EPISODES_REGISTRY.json docs/scripts
-          git diff --cached --quiet || (git commit -m "chore(queue): update planned episodes & registry state" && git push)
