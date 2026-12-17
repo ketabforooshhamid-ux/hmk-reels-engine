@@ -1,20 +1,32 @@
 ---
 name: design-taste-guardrail
-description: Anti-slop layout, safe-zone, typography, and motion craft guardrail for 1080x1920 vertical Persian psychology Reels.
+description: Anti-slop UI, typography, forbidden on-screen labels, safe-zone, and brand-signature guardrails for hamidhmk.ir Reels on branch lego-solo-story.
 ---
 
-# Design Taste & Anti-Slop Guardrail (9:16 Vertical Reels)
+# Design Taste Guardrail (`lego-solo-story`)
 
-## Safe Zones (IG Reels & YT Shorts)
-- **Top Headroom:** Keep top `28–30%` visually calm so callout pills (`topPx: 195`) never collide with characters' faces or heads.
-- **Side Margins:** Equal `104px` left/right margins on `V4CaptionTrack.tsx` (`textWrap: "balance"`) to clear right-side action icons while remaining centered.
-- **Bottom Margin:** Lift caption bar to `bottomOffsetPx: 305–310` and inset progress bar to `bottom: 24, left: 56, right: 56`.
+Prevents visual clutter, broken Persian wrapping, forbidden meta labels, and performance regressions.
 
-## Zero Internal Labels on Viewer-Facing Frames
-- Never display `"استودیو V4"`, `"V4 STUDIO"`, `"Solo Clay V4"`, or `"سولو خمیری"` in titles, pills, covers, or captions.
-- Use only viewer-meaningful Persian titles (`قسمت ۱ از ۲`, `تلهٔ راه‌حل‌فروشی`).
+## 1. Forbidden On-Screen Labels (STRICT)
+**Never** render any of the following strings anywhere on screen (titles, pills, subtitles, debug tags, or footers):
+- `لگو` / `لوگو`
+- `قسمت ۱` / `قسمت ۲` / `قسمت ۱ از ۲` (all episode-numbering badges are REMOVED)
+- `راوی` (always use `حمید کتابفروش`)
+- `استودیو V4` / `V4 STUDIO`
+- `Solo Clay V4` / `سولو خمیری`
 
-## Dynamic Scale & Motion Restraint
-- Follow *The Illusion of Life* restraint: silky `22`-frame cubic crossfades, slow-in/slow-out push-in (`1.0 -> 1.055`), zero sudden zooms or violent shakes.
-- Make active popups unmistakably legible: Callout pills `40–42px` (`0.84 -> 1.09 -> 1.02`, breathing `±2.2%`), Captions `48–52px`, Solo comparison active card `1.085 ± 2.2%` vs inactive `0.93`.
-- Always visually inspect `npx remotion still` frames at every scene boundary before publishing.
+## 2. Brand Signature & Header
+- Single subtle brand pill top-left: **`HAMIDHMK.IR`** with minimal golden heart SVG (`top: 56px, left: 60px`).
+- Zero stacked pills, zero eyebrow clutter, zero competing headers.
+
+## 3. Caption Typography & Safe Zones
+- **Visibility:** Mandatory from **frame 1** (`[L-003]`).
+- **Fonts:** `HmkFonts` / `VazirmatnLocal` (`48–52px`).
+- **Layout Engine:** **`display: block`** (NEVER `display: flex` on RTL Persian text containers — prevents broken spacing/wrapping) with `textWrap: "balance"`.
+- **Safe Margins:** `104px` left/right, `bottom >= 305px`, `right >= 120px`, top `28–30%` headroom.
+
+## 4. Visual Restraint & Render Performance
+- Warm sunlit studio palette (`#F3EBD9`–`#E0CFB4`) with crisp figure-ground contrast for golden (`#f4c045`) and cool-gray (`#6b7c88`) heart lights.
+- Keep all 2D HUD overlays outside the 3D camera.
+- Zero per-frame full-screen `backdropFilter: blur(...)`.
+- QA gate requires **`>= 85/100`** and inspection of **`6+` `remotion still` frames**.
