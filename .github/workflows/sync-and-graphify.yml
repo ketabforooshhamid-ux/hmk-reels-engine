@@ -1,0 +1,40 @@
+name: Sync & Graphify Gate
+
+on:
+  push:
+    branches:
+      - feat/hmk-v3-plus-v4
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: feat/hmk-v3-plus-v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Graphify sync, calque gate & TypeScript build
+        run: npm run sync:all
+
+      - name: Auto-commit updated graphify index
+        run: |
+          if [ -n "$(git status --porcelain graphify/)" ]; then
+            git config user.name "hmk-graphify-bot"
+            git config user.email "bot@hamidhmk.ir"
+            git add graphify/GRAPH.json graphify/INDEX.md
+            git commit -m "chore(graphify): auto-sync knowledge graph [skip ci]"
+            git push
+          fi
