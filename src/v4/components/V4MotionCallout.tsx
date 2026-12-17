@@ -12,24 +12,27 @@ interface V4MotionCalloutProps {
   rightPx?: number;
 }
 
+/**
+ * Bold, eye-catching frosted callout pill with dynamic active zoom-in/out pop.
+ */
 export const V4MotionCallout: React.FC<V4MotionCalloutProps> = ({
   text,
   localFrame,
   sceneDuration,
   palette,
   isNight = false,
-  topPx = 205,
-  rightPx = 68,
+  topPx = 190,
+  rightPx = 48,
 }) => {
   const { fps } = useVideoConfig();
-  const enterFrame = Math.max(0, localFrame - 6);
+  const enterFrame = Math.max(0, localFrame - 4);
   const pop = spring({
     frame: enterFrame,
     fps,
-    config: { damping: 14, stiffness: 220, mass: 0.72 },
+    config: { damping: 12, stiffness: 260, mass: 0.65 },
   });
 
-  const fadeIn = interpolate(localFrame, [6, 15], [0, 1], {
+  const fadeIn = interpolate(localFrame, [4, 12], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -45,16 +48,16 @@ export const V4MotionCallout: React.FC<V4MotionCalloutProps> = ({
     return null;
   }
 
-  // Smooth active zoom-in / breathe pulse matching SoloClayV4Template
-  const enterScale = interpolate(pop, [0, 0.72, 1], [0.88, 1.04, 1]);
-  const breatheScale = 1 + 0.014 * Math.sin(enterFrame * 0.14);
+  // Eye-catching spring overshoot pop + active breathing scale pulse
+  const enterScale = interpolate(pop, [0, 0.72, 1], [0.84, 1.09, 1.02]);
+  const breatheScale = 1 + 0.022 * Math.sin(enterFrame * 0.16);
   const scale = enterScale * breatheScale;
-  const translateY = interpolate(pop, [0, 1], [18, 0]);
-  const shimmerPct = interpolate(localFrame, [10, 48], [0, 100], {
+  const translateY = interpolate(pop, [0, 1], [22, 0]);
+  const shimmerPct = interpolate(localFrame, [8, 44], [0, 100], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
-  const dotPulse = 1 + 0.14 * Math.sin(localFrame * 0.16);
+  const dotPulse = 1 + 0.22 * Math.sin(localFrame * 0.18);
 
   return (
     <div
@@ -78,38 +81,38 @@ export const V4MotionCallout: React.FC<V4MotionCalloutProps> = ({
           position: "relative",
           display: "inline-flex",
           alignItems: "center",
-          gap: 16,
-          maxWidth: 920,
+          gap: 18,
+          maxWidth: 960,
           background: isNight
-            ? "rgba(26, 32, 41, 0.76)"
-            : "rgba(255, 246, 220, 0.82)",
+            ? "rgba(22, 28, 38, 0.84)"
+            : "rgba(255, 246, 220, 0.90)",
           backdropFilter: "blur(14px)",
           WebkitBackdropFilter: "blur(14px)",
           border: isNight
-            ? "1.5px solid rgba(246, 196, 83, 0.48)"
-            : "1px solid rgba(35, 26, 22, 0.11)",
-          borderRadius: 24,
-          padding: "18px 28px 20px 28px",
+            ? "2px solid rgba(246, 196, 83, 0.62)"
+            : "1.5px solid rgba(217, 138, 43, 0.34)",
+          borderRadius: 28,
+          padding: "22px 34px 24px 34px",
           boxShadow: isNight
-            ? "0 18px 40px rgba(0, 0, 0, 0.36)"
-            : "0 20px 46px rgba(120, 82, 34, 0.14), 0 3px 10px rgba(35, 26, 22, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.65)",
+            ? "0 20px 44px rgba(0, 0, 0, 0.42)"
+            : "0 22px 48px rgba(120, 82, 34, 0.20), 0 4px 12px rgba(35, 26, 22, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72)",
           overflow: "hidden",
         }}
       >
         <div
           style={{
-            width: 8,
+            width: 10,
             alignSelf: "stretch",
-            borderRadius: 6,
+            borderRadius: 8,
             backgroundColor: palette.sunlitOchre,
-            boxShadow: "0 0 12px rgba(246, 196, 83, 0.55)",
+            boxShadow: "0 0 14px rgba(246, 196, 83, 0.65)",
             flexShrink: 0,
           }}
         />
         <div
           style={{
-            width: 11,
-            height: 11,
+            width: 13,
+            height: 13,
             borderRadius: "50%",
             backgroundColor: isNight ? palette.warmHoney : palette.terracotta,
             transform: `scale(${dotPulse})`,
@@ -119,9 +122,9 @@ export const V4MotionCallout: React.FC<V4MotionCalloutProps> = ({
         <span
           style={{
             fontFamily: "'Vazirmatn', 'VazirmatnLocal', sans-serif",
-            fontSize: isNight ? 36 : 34,
-            fontWeight: 800,
-            lineHeight: 1.4,
+            fontSize: isNight ? 42 : 40,
+            fontWeight: 900,
+            lineHeight: 1.38,
             color: isNight ? palette.goldenCream : palette.espressoInk,
             letterSpacing: 0,
             textAlign: "right",
@@ -134,10 +137,10 @@ export const V4MotionCallout: React.FC<V4MotionCalloutProps> = ({
             position: "absolute",
             right: 0,
             bottom: 0,
-            height: 3.5,
+            height: 4.5,
             width: `${shimmerPct}%`,
             background: `linear-gradient(90deg, ${palette.warmHoney}, ${palette.sunlitOchre})`,
-            opacity: 0.9,
+            opacity: 0.95,
           }}
         />
       </div>
