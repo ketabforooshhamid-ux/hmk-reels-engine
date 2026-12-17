@@ -30,11 +30,21 @@ export const LEGO_REEL_TOTAL_FRAMES = LEGO_REEL_FPS * LEGO_REEL_DURATION_SEC;
 const DEFAULT_STORY_CUES: ReelCaptionCue[] = [
   { startSec: 0, endSec: 3.5, text: "گربه هم می‌فهمه کی حال یکی بدتره." },
   { startSec: 3.5, endSec: 7.5, text: "وقتی سریع راه‌حل می‌دیم، شنیدن قطع می‌شه." },
-  { startSec: 7.5, endSec: 12.0, text: "نیاز واقعی، فقط یک لحظه دیده‌شدنه." },
+  { startSec: 7.5, endSec: 12.0, text: "نیاز واقعی، فقط یه لحظه دیده شدنه." },
   { startSec: 12.0, endSec: 17.0, text: "اگه الان فقط گوش بدی، چی تغییر می‌کنه؟" },
   { startSec: 17.0, endSec: 23.0, text: "وقتی عجله‌ی قضاوت بخوابه، نور دوباره برمی‌گرده." },
-  { startSec: 23.0, endSec: 28.5, text: "این دقیقاً همون جاییه که رابطه نفس می‌کشه." },
+  { startSec: 23.0, endSec: 28.5, text: "این دقیقاً همون جاییه که رابطه‌ نفس می‌کشه." },
   { startSec: 28.5, endSec: 34.0, text: "حالا از خودت بپرس، الان کی نیاز داره شنیده شه؟" },
+];
+
+const DEFAULT_STORY_02_CUES: ReelCaptionCue[] = [
+  { startSec: 0, endSec: 4.2, text: "گربه توی سکوت بعد از دعوا، سمت اونی می‌ره که صداش درنمیاد." },
+  { startSec: 4.2, endSec: 8.6, text: "نه چون حق با اونه، چون نور سینه‌اش زودتر خاموش شده." },
+  { startSec: 8.6, endSec: 13.8, text: "خیلی وقت‌ها سکوت یعنی ترس از خراب‌تر شدن، نه بی‌تفاوتی." },
+  { startSec: 13.8, endSec: 18.6, text: "اگه الان توی همین سکوت گیر کردی، خودت رو مقصر ندون." },
+  { startSec: 18.6, endSec: 23.8, text: "فقط بگو الان چه حسی داری، نه اینکه کی اشتباه کرد." },
+  { startSec: 23.8, endSec: 28.8, text: "سکوت با یه جمله آروم می‌شکنه و فاصله کم می‌شه." },
+  { startSec: 28.8, endSec: 34.0, text: "توی دعواهای تو، سکوت معمولا نشونه چیه؟" },
 ];
 
 const DEFAULT_SOLO_CUES: ReelCaptionCue[] = [
@@ -224,22 +234,12 @@ export const StorySoloReel: React.FC<StorySoloReelProps> = ({
 };
 
 export const LegoStory01Reel: React.FC = () => (
-  <StorySoloReel mode="story" speakerLabel="حمید کتابفروش" cues={DEFAULT_STORY_CUES} />
+  <StorySoloReel mode="story" speakerLabel="حمید کتابفروش" cues={DEFAULT_STORY_02_CUES} />
 );
 
 export const LegoSolo01Reel: React.FC = () => (
   <StorySoloReel mode="solo" speakerLabel="حمید کتابفروش" cues={DEFAULT_SOLO_CUES} />
 );
-
-const DEFAULT_STORY_02_CUES: ReelCaptionCue[] = [
-  { startSec: 0, endSec: 4.2, text: "گربه توی سکوت بعد از دعوا، سمت اونی می‌ره که صداش درنمیاد." },
-  { startSec: 4.2, endSec: 8.6, text: "نه چون حق با اونه، چون نور سینه‌اش زودتر خاموش شده." },
-  { startSec: 8.6, endSec: 13.8, text: "خیلی وقت‌ها سکوت یعنی ترس از خراب‌تر شدن، نه بی‌تفاوتی." },
-  { startSec: 13.8, endSec: 18.6, text: "اگه الان توی همین سکوت گیر کردی، خودت رو مقصر ندون." },
-  { startSec: 18.6, endSec: 23.8, text: "فقط بگو الان چه حسی داری، نه اینکه کی اشتباه کرد." },
-  { startSec: 23.8, endSec: 28.8, text: "سکوت با یه جمله آروم می‌شکنه و فاصله کم می‌شه." },
-  { startSec: 28.8, endSec: 34.0, text: "توی دعواهای تو، سکوت معمولا نشونه چیه؟" },
-];
 
 export const LegoStory02Reel: React.FC = () => (
   <StorySoloReel mode="story" speakerLabel="حمید کتابفروش" cues={DEFAULT_STORY_02_CUES} />
