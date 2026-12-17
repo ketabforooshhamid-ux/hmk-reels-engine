@@ -187,6 +187,28 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
       >
         <V4Backgrounds shotSize={shotSize} palette={palette} localFrame={localFrame} />
 
+        {/* Dedicated SVG stage for sculpted matte clay characters (<g> elements require <svg>) */}
+        <svg
+          width="1080"
+          height="1920"
+          viewBox="0 0 1080 1920"
+          style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 25 }}
+        >
+          {arashVisible ? (
+            <V4CharacterArash
+              x={shotSize === "OTS_SPLIT_DEPTH" ? 260 : 300}
+              y={shotSize === "COUCH_CONVERSATION" ? 870 : 845}
+              scale={shotSize === "OTS_SPLIT_DEPTH" ? 1.05 : 0.96}
+              opacity={arashSpeaking ? 1 : 0.9}
+              palette={palette}
+              isSpeaking={arashSpeaking}
+              audioEnergy={arashEnergy}
+            />
+          ) : null}
+
+          <V4CharacterMina pose={minaPose} palette={palette} audioEnergy={minaEnergy} />
+        </svg>
+
         {/* Permanent passive observer cat grounded inside the scene corner */}
         <V4ObserverCat
           isNight={isNight}
@@ -194,20 +216,6 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
           rightPx={catSpot.rightPx}
           sizePx={catSpot.sizePx}
         />
-
-        {arashVisible ? (
-          <V4CharacterArash
-            x={shotSize === "OTS_SPLIT_DEPTH" ? 260 : 300}
-            y={shotSize === "COUCH_CONVERSATION" ? 870 : 845}
-            scale={shotSize === "OTS_SPLIT_DEPTH" ? 1.05 : 0.96}
-            opacity={arashSpeaking ? 1 : 0.9}
-            palette={palette}
-            isSpeaking={arashSpeaking}
-            audioEnergy={arashEnergy}
-          />
-        ) : null}
-
-        <V4CharacterMina pose={minaPose} palette={palette} audioEnergy={minaEnergy} />
       </AbsoluteFill>
 
       <V4PaperAtmosphere
