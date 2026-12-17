@@ -82,8 +82,8 @@ const POSE_BY_EMOTION: Record<ActorEmotion, PoseState> = {
     leftArm: 8,
     rightArm: -8,
     heartGlow: DNA.proportions.heartGlowMin,
-    heartColor: DNA.colors.coatFill,
-    coatAccent: DNA.colors.coatFill,
+    heartColor: DNA.colors.inkSoft,
+    coatAccent: DNA.colors.inkSoft,
     tremor: 0,
   },
   numb: {
@@ -94,8 +94,8 @@ const POSE_BY_EMOTION: Record<ActorEmotion, PoseState> = {
     leftArm: 6,
     rightArm: -6,
     heartGlow: DNA.proportions.heartGlowMin,
-    heartColor: DNA.colors.coatFill,
-    coatAccent: DNA.colors.coatFill,
+    heartColor: DNA.colors.inkSoft,
+    coatAccent: DNA.colors.inkSoft,
     tremor: 0,
   },
   clarity: {
