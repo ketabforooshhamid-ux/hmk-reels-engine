@@ -1,8 +1,7 @@
 /**
  * SINGLE SOURCE OF TRUTH (SSOT): Story-World Multi-Voice Cast Registry
- * - Narrator ("narrator") ALWAYS uses Hamid's voice (Gemini Charon + RVC HMK_v3).
- * - Other characters use pure Google Gemini voices (no RVC) and can be enriched
- *   later with custom tone profiles & catchphrases (تیکه‌کلام).
+ * Narrator ("narrator"): Gemini Iapetus -> RVC HMK_v3 (0.55/0.72/0.50, 1.04x, -13.0 LUFS).
+ * Characters: pure Google Gemini voices (no RVC).
  */
 export interface VoiceCastMember {
   id: string;
@@ -18,10 +17,10 @@ export const HMK_VOICE_CAST: Record<string, VoiceCastMember> = {
   narrator: {
     id: "narrator",
     displayFa: "حمید (راوی)",
-    geminiVoice: "Charon",
+    geminiVoice: "Iapetus",
     useRvc: true,
-    accentColor: "#FBBF24",
-    toneProfile: "گرم، صمیمی، تهرانیِ طبیعی، مطمئن و درمانگرانه",
+    accentColor: "#E6B84C",
+    toneProfile: "گرم، صمیمی، تهرانی طبیعی، بدون مکث مصنوعی",
     catchphrases: [],
   },
   mina: {
@@ -29,7 +28,7 @@ export const HMK_VOICE_CAST: Record<string, VoiceCastMember> = {
     displayFa: "مینا",
     geminiVoice: "Aoede",
     useRvc: false,
-    accentColor: "#C86D51",
+    accentColor: "#C96846",
     toneProfile: "زنانه، دغدغه‌مند، محاوره‌ای تهرانی",
     catchphrases: [],
   },
@@ -39,7 +38,7 @@ export const HMK_VOICE_CAST: Record<string, VoiceCastMember> = {
     geminiVoice: "Fenrir",
     useRvc: false,
     accentColor: "#4E6166",
-    toneProfile: "مردانه، تهرانیِ محاوره‌ای",
+    toneProfile: "مردانه، تهرانی محاوره‌ای",
     catchphrases: [],
   },
   sara: {
@@ -48,7 +47,7 @@ export const HMK_VOICE_CAST: Record<string, VoiceCastMember> = {
     geminiVoice: "Kore",
     useRvc: false,
     accentColor: "#F6C453",
-    toneProfile: "دوستانه، صمیمی، تهرانیِ محاوره‌ای",
+    toneProfile: "دوستانه، صمیمی، تهرانی محاوره‌ای",
     catchphrases: [],
   },
   critic: {
