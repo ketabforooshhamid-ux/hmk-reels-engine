@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>Raqib Logo Story — Two Characters Interacting</title>
+<style>
+  :root {
+    --bg-top: #F7EFE0;
+    --bg-mid: #EADDC6;
+    --bg-bot: #D9C4A4;
+    --terracotta: #C96846;
+    --terracotta-deep: #A54E31;
+    --gold: #F4C045;
+    --gold-soft: #FFF4CE;
+    --slate-hurt: #6B7C88;
+    --slate-deep: #3E4C58;
+    --ink: #231A16;
+    --ink-soft: #5A493E;
+    --cream-card: rgba(255, 250, 240, 0.94);
+    --font-display: 'Noto Kufi Arabic', 'Noto Sans Arabic', 'DejaVu Sans', sans-serif;
+    --font-body: 'Noto Naskh Arabic', 'Noto Kufi Arabic', 'DejaVu Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: var(--bg-mid);
+    font-family: var(--font-display);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: linear-gradient(170deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+  }
+
+  .beam { position: absolute; pointer-events: none; transform-origin: top center; }
+  #beam1 {
+    top: -120px; left: -120px; width: 680px; height: 1500px;
+    background: linear-gradient(180deg, rgba(255,248,226,0.62) 0%, rgba(255,240,198,0.16) 55%, rgba(255,240,198,0) 100%);
+    transform: rotate(-18deg);
+  }
+  #beam2 {
+    top: -140px; right: -80px; width: 520px; height: 1380px;
+    background: linear-gradient(180deg, rgba(255,245,214,0.42) 0%, rgba(255,235,180,0.08) 60%, rgba(255,235,180,0) 100%);
+    transform: rotate(16deg);
+  }
+  #halo-spotlight {
+    position: absolute;
+    left: 50%; top: 1030px;
+    width: 960px; height: 760px;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,246,214,0.68) 0%, rgba(244,192,69,0.14) 45%, rgba(244,192,69,0) 74%);
+    pointer-events: none;
+  }
+
+  #studio-arch {
+    position: absolute;
+    left: 50%; top: 235px;
+    width: 960px; height: 1185px;
+    transform: translateX(-50%);
+    border-radius: 480px 480px 0 0;
+    background: linear-gradient(180deg, rgba(255,249,237,0.46) 0%, rgba(233,217,192,0.18) 100%);
+    border: 2px solid rgba(255,250,240,0.58);
+    pointer-events: none;
+  }
+  #floor-plane {
+    position: absolute;
+    left: 0; right: 0; bottom: 0; height: 590px;
+    background: linear-gradient(180deg, rgba(213,189,154,0.0) 0%, rgba(198,171,134,0.45) 36%, rgba(176,145,108,0.62) 100%);
+    pointer-events: none;
+  }
+  #floor-rug {
+    position: absolute;
+    left: 50%; top: 1368px;
+    width: 860px; height: 148px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(201,104,70,0.22) 0%, rgba(201,104,70,0.11) 58%, rgba(201,104,70,0.0) 100%);
+    border: 2px solid rgba(201,104,70,0.18);
+    pointer-events: none;
+  }
+
+  #fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 26; }
+
+  #hero-camera {
+    position: absolute; inset: 0; transform-origin: 540px 1150px;
+    pointer-events: none; z-index: 20;
+  }
+  .actor-wrap {
+    position: absolute; top: 855px; width: 460px; height: 580px;
+    transform-origin: 230px 510px;
+  }
+  #mina-wrap { left: 66px; }
+  #arash-wrap { right: 66px; }
+
+  .speaker-ring {
+    position: absolute; top: 1388px; width: 310px; height: 54px;
+    border-radius: 50%; pointer-events: none; z-index: 15; opacity: 0;
+  }
+  #ring-mina { left: 142px; background: radial-gradient(ellipse, rgba(244,192,69,0.52) 0%, rgba(244,192,69,0) 72%); }
+  #ring-arash { right: 142px; background: radial-gradient(ellipse, rgba(107,124,136,0.48) 0%, rgba(107,124,136,0) 72%); }
+
+  #brand-pill {
+    position: absolute; top: 56px; left: 60px;
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 22px 11px 18px; border-radius: 999px;
+    background: rgba(35, 26, 22, 0.88);
+    border: 1.5px solid rgba(244, 192, 69, 0.45);
+    box-shadow: 0 10px 28px rgba(35, 26, 22, 0.16);
+    direction: ltr; z-index: 40;
+  }
+  #brand-pill span {
+    font-family: 'DejaVu Sans', sans-serif;
+    font-size: 22px; font-weight: 700; letter-spacing: 0.08em; color: #FFF6DC;
+  }
+  #topic-pill {
+    position: absolute; top: 58px; right: 60px;
+    padding: 10px 22px; border-radius: 999px;
+    background: rgba(255, 250, 240, 0.86);
+    border: 1.5px solid rgba(201, 104, 70, 0.28);
+    box-shadow: 0 8px 24px rgba(35, 26, 22, 0.08);
+    font-size: 22px; font-weight: 700; color: var(--terracotta-deep); z-index: 40;
+  }
+
+  #content-zone {
+    position: absolute; top: 195px; left: 60px; right: 60px; height: 660px; z-index: 32;
+  }
+
+  #hook-block {
+    position: absolute; top: 105px; left: 10px; right: 10px;
+    text-align: center; opacity: 0;
+  }
+  .hook-eyebrow {
+    display: inline-block; padding: 8px 22px; border-radius: 999px;
+    background: rgba(201, 104, 70, 0.14);
+    border: 1.5px solid rgba(201, 104, 70, 0.34);
+    color: var(--terracotta-deep); font-size: 26px; font-weight: 700; margin-bottom: 24px;
+  }
+  .hook-title {
+    font-size: 52px; line-height: 1.48; font-weight: 700;
+    color: var(--ink); text-shadow: 0 4px 18px rgba(255,248,230,0.92);
+  }
+  .hook-accent { color: var(--terracotta); }
+  #hook-underline {
+    margin: 22px auto 0; height: 8px; width: 0px; border-radius: 999px;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--terracotta) 100%);
+  }
+
+  .bubble {
+    position: absolute; max-width: 680px; padding: 30px 36px; border-radius: 34px;
+    box-shadow: 0 22px 48px rgba(35, 26, 22, 0.14); opacity: 0;
+  }
+  .bubble-name {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 22px; font-weight: 700; padding: 5px 16px; border-radius: 999px; margin-bottom: 14px;
+  }
+  .bubble-text { font-size: 36px; line-height: 1.52; font-weight: 700; color: var(--ink); }
+  .bubble-tail { position: absolute; bottom: -20px; width: 34px; height: 34px; transform: rotate(45deg); }
+
+  #bubble-mina {
+    left: 24px; top: 240px;
+    background: linear-gradient(160deg, #FFFDF7 0%, #FFF4D6 100%);
+    border: 3px solid rgba(244, 192, 69, 0.80);
+    transform-origin: 180px 100%;
+  }
+  #bubble-mina .bubble-name { background: rgba(201, 104, 70, 0.16); color: var(--terracotta-deep); }
+  #bubble-mina .bubble-tail {
+    left: 158px; background: #FFF6DD;
+    border-right: 3px solid rgba(244, 192, 69, 0.80);
+    border-bottom: 3px solid rgba(244, 192, 69, 0.80);
+  }
+  #bubble-mina.hurt {
+    background: linear-gradient(160deg, #F6F8F9 0%, #E7EEF2 100%);
+    border-color: rgba(107, 124, 136, 0.68);
+  }
+  #bubble-mina.hurt .bubble-tail {
+    background: #EAF0F3;
+    border-right-color: rgba(107, 124, 136, 0.68);
+    border-bottom-color: rgba(107, 124, 136, 0.68);
+  }
+
+  #bubble-arash {
+    right: 24px; top: 240px;
+    background: linear-gradient(160deg, #F2F5F8 0%, #E1E8EE 100%);
+    border: 3px solid rgba(107, 124, 136, 0.78);
+    transform-origin: calc(100% - 180px) 100%;
+  }
+  #bubble-arash .bubble-name { background: rgba(62, 76, 88, 0.14); color: var(--slate-deep); }
+  #bubble-arash .bubble-tail {
+    right: 158px; background: #E4EBF0;
+    border-right: 3px solid rgba(107, 124, 136, 0.78);
+    border-bottom: 3px solid rgba(107, 124, 136, 0.78);
+  }
+
+  #beat-tag {
+    position: absolute; top: 120px; left: 50%; transform: translateX(-50%);
+    padding: 9px 26px; border-radius: 999px; font-size: 24px; font-weight: 700;
+    background: rgba(35, 26, 22, 0.80); color: #FFF6DC;
+    border: 1.5px solid rgba(244, 192, 69, 0.42); opacity: 0;
+  }
+
+  #cta-block {
+    position: absolute; top: 120px; left: 26px; right: 26px;
+    text-align: center; opacity: 0;
+  }
+  .cta-card {
+    padding: 44px 38px; border-radius: 34px;
+    background: rgba(35, 26, 22, 0.90);
+    border: 2px solid rgba(244, 192, 69, 0.52);
+    box-shadow: 0 26px 62px rgba(35, 26, 22, 0.24);
+  }
+  .cta-title { font-size: 40px; line-height: 1.52; font-weight: 700; color: #FFF6DC; margin-bottom: 26px; }
+  .cta-btn {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 18px 42px; border-radius: 999px;
+    background: linear-gradient(135deg, var(--terracotta) 0%, #DF7F58 100%);
+    color: #FFF6DC; font-size: 30px; font-weight: 700;
+    box-shadow: 0 14px 32px rgba(201, 104, 70, 0.42);
+  }
+
+  #caption-wrap {
+    position: absolute; left: 104px; right: 104px; bottom: 305px;
+    display: flex; justify-content: center; align-items: center; min-height: 112px; z-index: 45;
+  }
+  #caption-pill {
+    display: inline-block; max-width: 100%; padding: 18px 34px; border-radius: 26px;
+    background: rgba(35, 26, 22, 0.88);
+    border: 1.5px solid rgba(244, 192, 69, 0.36);
+    box-shadow: 0 16px 38px rgba(35, 26, 22, 0.22);
+    text-align: center; font-size: 34px; line-height: 1.56; font-weight: 700;
+    color: #FFF6DC; opacity: 0;
+  }
+  #caption-pill .w { display: inline-block; margin: 0 4px; }
+  #caption-pill .w.hi { color: #FFD970; transform: translateY(-2px) scale(1.06); }
+  #caption-pill .w.hi-slate { color: #B8D0E0; transform: translateY(-2px) scale(1.06); }
+  #caption-pill .w.dim { color: rgba(255, 246, 220, 0.72); }
+
+  #vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at center, rgba(35,26,22,0) 56%, rgba(35,26,22,0.16) 100%);
+    z-index: 55;
+  }
+  #progress-track {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 10px;
+    background: rgba(35, 26, 22, 0.14); z-index: 60;
+  }
+  #progress-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--gold) 0%, var(--terracotta) 100%);
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="beam1" class="beam"></div>
+  <div id="beam2" class="beam"></div>
+  <div id="halo-spotlight"></div>
+  <div id="studio-arch"></div>
+  <div id="floor-plane"></div>
+  <div id="floor-rug"></div>
+
+  <svg id="fx-layer" width="1080" height="1920" viewBox="0 0 1080 1920">
+    <defs>
+      <filter id="fxGlow" x="-60%" y="-60%" width="220%" height="220%">
+        <feGaussianBlur stdDeviation="7" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+    <path id="emotion-thread" d="M 325 1230 Q 540 1160 755 1230" fill="none" stroke="#F4C045" stroke-width="5" stroke-dasharray="14 10" stroke-linecap="round" opacity="0" filter="url(#fxGlow)"/>
+    <circle id="reject-wave" cx="690" cy="1210" r="30" fill="none" stroke="#6B7C88" stroke-width="8" opacity="0"/>
+  </svg>
+
+  <div id="ring-mina" class="speaker-ring"></div>
+  <div id="ring-arash" class="speaker-ring"></div>
+
+  <div id="hero-camera">
+    <!-- LEFT CHARACTER: MINA -->
+    <div id="mina-wrap" class="actor-wrap">
+      <svg width="460" height="580" viewBox="0 0 460 580" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="mFur" cx="42%" cy="32%" r="70%">
+            <stop offset="0%" stop-color="#7A8E9E"/>
+            <stop offset="55%" stop-color="#586A79"/>
+            <stop offset="100%" stop-color="#3E4C58"/>
+          </radialGradient>
+          <linearGradient id="mScarf" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#DA7A56"/>
+            <stop offset="55%" stop-color="#C96846"/>
+            <stop offset="100%" stop-color="#9F4A2E"/>
+          </linearGradient>
+          <radialGradient id="mHeartGlow" cx="50%" cy="50%" r="50%">
+            <stop id="mhStop0" offset="0%" stop-color="#FFE082" stop-opacity="0.95"/>
+            <stop id="mhStop1" offset="52%" stop-color="#F4C045" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#F4C045" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="mWing" x1="100%" y1="20%" x2="0%" y2="85%">
+            <stop offset="0%" stop-color="#FFF9E6" stop-opacity="0.92"/>
+            <stop offset="70%" stop-color="#FBE3A2" stop-opacity="0.68"/>
+            <stop offset="100%" stop-color="#F4C045" stop-opacity="0.22"/>
+          </linearGradient>
+          <filter id="mGlow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="7" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <ellipse cx="230" cy="532" rx="126" ry="22" fill="rgba(35,26,22,0.22)"/>
+        <g id="m-wing-l" style="transform-origin: 162px 340px;">
+          <path d="M 162 335 C 90 278, 36 258, 22 292 C 12 318, 56 344, 96 350 C 56 356, 38 380, 60 398 C 82 416, 126 398, 160 374 Z"
+                fill="url(#mWing)" stroke="#F4C045" stroke-width="2" stroke-opacity="0.6"/>
+        </g>
+        <g id="m-wing-r" style="transform-origin: 298px 340px;">
+          <path d="M 298 335 C 370 278, 424 258, 438 292 C 448 318, 404 344, 364 350 C 404 356, 422 380, 400 398 C 378 416, 334 398, 300 374 Z"
+                fill="url(#mWing)" stroke="#F4C045" stroke-width="2" stroke-opacity="0.6"/>
+        </g>
+        <g id="m-tail" style="transform-origin: 158px 482px;">
+          <path d="M 164 492 C 98 486, 68 438, 84 394 C 92 372, 118 380, 112 404 C 106 432, 130 458, 168 462"
+                fill="#4C5D6B" stroke="#36424C" stroke-width="2"/>
+        </g>
+        <g id="m-halo" style="transform-origin: 230px 104px;">
+          <ellipse cx="230" cy="104" rx="64" ry="15" fill="none" stroke="#F4C045" stroke-width="5.5" filter="url(#mGlow)" opacity="0.9"/>
+          <ellipse cx="230" cy="104" rx="64" ry="15" fill="none" stroke="#FFF6DC" stroke-width="2" opacity="0.95"/>
+        </g>
+        <g id="m-body" style="transform-origin: 230px 510px;">
+          <path d="M 142 482 C 132 408, 150 322, 230 322 C 310 322, 328 408, 318 482 C 310 518, 284 528, 230 528 C 176 528, 150 518, 142 482 Z"
+                fill="url(#mFur)"/>
+          <ellipse cx="230" cy="436" rx="58" ry="66" fill="#7D90A0" opacity="0.48"/>
+          <ellipse cx="182" cy="518" rx="28" ry="17" fill="#4E5F6E"/>
+          <ellipse cx="278" cy="518" rx="28" ry="17" fill="#4E5F6E"/>
+          <circle id="m-heart-aura" cx="238" cy="416" r="66" fill="url(#mHeartGlow)"/>
+          <g id="m-heart" style="transform-origin: 238px 416px;">
+            <path id="m-heart-path"
+                  d="M 238 442 C 238 442, 200 418, 200 392 C 200 376, 212 366, 225 366 C 232 366, 238 372, 238 372 C 238 372, 244 366, 251 366 C 264 366, 276 376, 276 392 C 276 418, 238 442, 238 442 Z"
+                  fill="#F4C045" stroke="#FFF6DC" stroke-width="2.6" filter="url(#mGlow)"/>
+          </g>
+          <g id="m-scarf-tail" style="transform-origin: 274px 330px;">
+            <path d="M 262 328 L 296 332 L 308 412 C 294 417, 280 417, 268 412 Z" fill="url(#mScarf)"/>
+            <line x1="268" y1="356" x2="299" y2="358" stroke="#F4C045" stroke-width="3.5" opacity="0.55"/>
+            <line x1="270" y1="382" x2="303" y2="384" stroke="#F4C045" stroke-width="3.5" opacity="0.55"/>
+          </g>
+          <path d="M 152 318 C 176 346, 284 346, 308 318 C 318 308, 314 288, 296 290 C 274 314, 186 314, 164 290 C 146 288, 142 308, 152 318 Z"
+                fill="url(#mScarf)" stroke="#9F4A2E" stroke-width="2"/>
+          <g id="m-head" style="transform-origin: 230px 274px;">
+            <path d="M 150 206 L 144 134 C 144 126, 156 124, 162 130 L 200 168 Z" fill="#526473"/>
+            <path d="M 158 194 L 156 146 L 188 174 Z" fill="#CFA199" opacity="0.72"/>
+            <path d="M 310 206 L 316 134 C 316 126, 304 124, 298 130 L 260 168 Z" fill="#526473"/>
+            <path d="M 302 194 L 304 146 L 272 174 Z" fill="#CFA199" opacity="0.72"/>
+            <ellipse cx="230" cy="230" rx="96" ry="82" fill="url(#mFur)"/>
+            <ellipse cx="178" cy="250" rx="18" ry="10" fill="#E69B84" opacity="0.34"/>
+            <ellipse cx="292" cy="250" rx="18" ry="10" fill="#E69B84" opacity="0.34"/>
+            <path id="m-brow-l" d="M 186 202 Q 202 195 216 202" stroke="#2D3942" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+            <path id="m-brow-r" d="M 260 202 Q 274 195 290 202" stroke="#2D3942" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+            <g id="m-eye-l" style="transform-origin: 202px 230px;">
+              <circle cx="202" cy="230" r="15" fill="#1F282E"/>
+              <circle cx="205" cy="230" r="10.5" fill="#639873"/>
+              <circle cx="207" cy="230" r="6" fill="#171E22"/>
+              <circle cx="202" cy="224" r="4" fill="#FFFDF6"/>
+            </g>
+            <g id="m-eye-r" style="transform-origin: 274px 230px;">
+              <circle cx="274" cy="230" r="15" fill="#1F282E"/>
+              <circle cx="277" cy="230" r="10.5" fill="#639873"/>
+              <circle cx="279" cy="230" r="6" fill="#171E22"/>
+              <circle cx="274" cy="224" r="4" fill="#FFFDF6"/>
+            </g>
+            <path id="m-tear" d="M 196 248 C 192 256, 192 264, 196 266 C 200 264, 200 256, 196 248 Z" fill="#A9D2EA" opacity="0"/>
+            <path d="M 232 248 L 248 248 L 240 257 Z" fill="#D58A82"/>
+            <path id="m-mouth" d="M 226 267 Q 240 278 254 267" stroke="#231A16" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+            <g stroke="#DCE4EA" stroke-width="2.2" stroke-linecap="round" opacity="0.65">
+              <line x1="168" y1="246" x2="124" y2="238"/>
+              <line x1="166" y1="256" x2="122" y2="258"/>
+              <line x1="300" y1="246" x2="342" y2="238"/>
+              <line x1="302" y1="256" x2="344" y2="258"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- RIGHT CHARACTER: ARASH -->
+    <div id="arash-wrap" class="actor-wrap">
+      <svg width="460" height="580" viewBox="0 0 460 580" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="aFur" cx="58%" cy="32%" r="70%">
+            <stop offset="0%" stop-color="#8A7A6F"/>
+            <stop offset="55%" stop-color="#6B5C53"/>
+            <stop offset="100%" stop-color="#4A3F39"/>
+          </radialGradient>
+          <linearGradient id="aSweater" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#536675"/>
+            <stop offset="60%" stop-color="#3E4C58"/>
+            <stop offset="100%" stop-color="#2D3842"/>
+          </linearGradient>
+          <radialGradient id="aHeartGlow" cx="50%" cy="50%" r="50%">
+            <stop id="ahStop0" offset="0%" stop-color="#9FB2BF" stop-opacity="0.82"/>
+            <stop id="ahStop1" offset="55%" stop-color="#6B7C88" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#6B7C88" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="230" cy="532" rx="126" ry="22" fill="rgba(35,26,22,0.22)"/>
+        <g id="a-tail" style="transform-origin: 302px 482px;">
+          <path d="M 296 492 C 362 486, 392 438, 376 394 C 368 372, 342 380, 348 404 C 354 432, 330 458, 292 462"
+                fill="#5B4D45" stroke="#3F3530" stroke-width="2"/>
+        </g>
+        <g id="a-body" style="transform-origin: 230px 510px;">
+          <path d="M 138 482 C 128 404, 148 318, 230 318 C 312 318, 332 404, 322 482 C 314 518, 286 528, 230 528 C 174 528, 146 518, 138 482 Z"
+                fill="url(#aSweater)"/>
+          <rect x="192" y="286" width="76" height="48" rx="18" fill="#5C4E46"/>
+          <path d="M 168 320 C 194 348, 266 348, 292 320 C 300 310, 294 294, 278 296 C 258 318, 202 318, 182 296 C 166 294, 160 310, 168 320 Z"
+                fill="#445462" stroke="#2D3842" stroke-width="2"/>
+          <path d="M 184 316 Q 230 336 276 316" stroke="#D9C4A4" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round" fill="none" opacity="0.52"/>
+          <line x1="168" y1="454" x2="292" y2="454" stroke="#6B7C88" stroke-width="4" opacity="0.35"/>
+          <ellipse cx="182" cy="518" rx="30" ry="17" fill="#5A4E46"/>
+          <ellipse cx="278" cy="518" rx="30" ry="17" fill="#5A4E46"/>
+          <circle id="a-heart-aura" cx="222" cy="414" r="56" fill="url(#aHeartGlow)"/>
+          <g id="a-heart" style="transform-origin: 222px 414px;">
+            <path id="a-heart-path"
+                  d="M 222 436 C 222 436, 190 416, 190 394 C 190 380, 200 371, 211 371 C 217 371, 222 376, 222 376 C 222 376, 227 371, 233 371 C 244 371, 254 380, 254 394 C 254 416, 222 436, 222 436 Z"
+                  fill="#6B7C88" stroke="#DCE6EC" stroke-width="2.4"/>
+          </g>
+          <g id="a-head" style="transform-origin: 230px 272px;">
+            <path d="M 150 202 L 144 128 C 144 120, 156 118, 162 124 L 200 164 Z" fill="#5C4E46"/>
+            <path d="M 158 190 L 156 142 L 188 170 Z" fill="#B69588" opacity="0.65"/>
+            <path d="M 310 202 L 316 128 C 316 120, 304 118, 298 124 L 260 164 Z" fill="#5C4E46"/>
+            <path d="M 302 190 L 304 142 L 272 170 Z" fill="#B69588" opacity="0.65"/>
+            <ellipse cx="230" cy="226" rx="98" ry="84" fill="url(#aFur)"/>
+            <path id="a-brow-l" d="M 172 196 Q 190 198 206 204" stroke="#2D2522" stroke-width="5.2" stroke-linecap="round" fill="none"/>
+            <path id="a-brow-r" d="M 248 204 Q 264 198 282 196" stroke="#2D2522" stroke-width="5.2" stroke-linecap="round" fill="none"/>
+            <g id="a-eye-l" style="transform-origin: 188px 228px;">
+              <circle cx="188" cy="228" r="15" fill="#1F282E"/>
+              <circle cx="185" cy="228" r="10.5" fill="#C49A4B"/>
+              <circle cx="183" cy="228" r="6" fill="#171E22"/>
+              <circle cx="188" cy="222" r="3.8" fill="#FFFDF6"/>
+            </g>
+            <g id="a-eye-r" style="transform-origin: 260px 228px;">
+              <circle cx="260" cy="228" r="15" fill="#1F282E"/>
+              <circle cx="257" cy="228" r="10.5" fill="#C49A4B"/>
+              <circle cx="255" cy="228" r="6" fill="#171E22"/>
+              <circle cx="260" cy="222" r="3.8" fill="#FFFDF6"/>
+            </g>
+            <path d="M 212 246 L 228 246 L 220 255 Z" fill="#C0887A"/>
+            <path id="a-mouth" d="M 206 268 Q 220 264 234 268" stroke="#231A16" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+            <g stroke="#E3D9D0" stroke-width="2.2" stroke-linecap="round" opacity="0.62">
+              <line x1="160" y1="244" x2="118" y2="236"/>
+              <line x1="158" y1="254" x2="116" y2="256"/>
+              <line x1="292" y1="244" x2="334" y2="236"/>
+              <line x1="294" y1="254" x2="336" y2="256"/>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div id="brand-pill">
+    <svg width="24" height="22" viewBox="0 0 24 22" fill="none">
+      <path d="M12 20C12 20 2 13.4 2 6.8C2 3.6 4.5 1.2 7.5 1.2C9.4 1.2 11.1 2.2 12 3.6C12.9 2.2 14.6 1.2 16.5 1.2C19.5 1.2 22 3.6 22 6.8C22 13.4 12 20 12 20Z" fill="#F4C045"/>
+    </svg>
+    <span>HAMIDHMK.IR</span>
+  </div>
+  <div id="topic-pill">گفتگوی واقعی</div>
+
+  <div id="content-zone">
+    <div id="hook-block">
+      <div class="hook-eyebrow">روانشناسی روابط</div>
+      <div class="hook-title">وقتی با ذوق خبر میدی و<br/><span class="hook-accent">تو ذوقت می‌زنن</span>…</div>
+      <div id="hook-underline"></div>
+    </div>
+    <div id="beat-tag"></div>
+    <div id="bubble-mina" class="bubble">
+      <div class="bubble-name">● مینا</div>
+      <div id="bubble-mina-text" class="bubble-text"></div>
+      <div class="bubble-tail"></div>
+    </div>
+    <div id="bubble-arash" class="bubble">
+      <div class="bubble-name">● آرش</div>
+      <div id="bubble-arash-text" class="bubble-text"></div>
+      <div class="bubble-tail"></div>
+    </div>
+    <div id="cta-block">
+      <div class="cta-card">
+        <div class="cta-title">تا حالا شده<br/>ذوقت رو کور کنن؟</div>
+        <div id="cta-btn" class="cta-btn">تجربه‌ت رو برام بنویس</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="caption-wrap"><div id="caption-pill"></div></div>
+  <div id="vignette"></div>
+  <div id="progress-track"><div id="progress-fill"></div></div>
+</div>
+
+<script>
+window.STORY_ENV = __STORY_ENV__;
+
+const CUES = [
+  { s: 0.10, e: 6.95, speaker: "narrator", text: "وقتی با ذوق یه خبری رو میدی و طرف مقابل تو ذوقت می‌زنه، دقیقاً تو وجود هر دوتاتون چی می‌گذره؟" },
+  { s: 7.25, e: 12.35, speaker: "mina", mood: "joy", text: "آرش ببین! بالاخره اون پروژه‌ای که ماه‌ها براش زحمت کشیدم قبول شد!" },
+  { s: 12.62, e: 19.00, speaker: "arash", mood: "dismiss", text: "خب که چی؟ حالا مگه چقدر حقوق میدن؟ الکی جوگیر نشو هنوز که اولشه." },
+  { s: 19.30, e: 25.25, speaker: "mina", mood: "hurt", text: "هیچی… فقط خواستم باهات خوشحال شم. انگار همیشه اشتباه می‌کنم میام پیشت." },
+  { s: 25.57, e: 31.58, speaker: "mina", mood: "longing", text: "دلم می‌خواست فقط یه لحظه کنارم خوشحال باشی، نه اینکه قضاوتم کنی." },
+  { s: 31.91, e: 39.65, speaker: "narrator", text: "تو ادامه میگیم ریشه‌ی این واکنش چیه و چطور باید برخورد کرد. تا حالا شده ذوقت رو کور کنن؟" }
+];
+
+const SPARKS = Array.from({ length: 16 }, (_, i) => ({
+  baseX: ((i * 173) % 920) + 80,
+  baseY: ((i * 257) % 1300) + 200,
+  r: 3 + (i % 3) * 1.5,
+  phase: i * 1.13
+}));
+const fxSvg = document.getElementById("fx-layer");
+SPARKS.forEach((s, idx) => {
+  const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+  c.setAttribute("id", "spk-" + idx);
+  c.setAttribute("r", s.r);
+  c.setAttribute("fill", idx % 2 === 0 ? "#F4C045" : "#FFF8E1");
+  c.setAttribute("opacity", "0.35");
+  fxSvg.appendChild(c);
+});
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const easeOutCubic = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const easeInOutCubic = (x) => { const t = clamp(x); return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2; };
+const springPop = (x) => { const t = clamp(x); if (t === 0 || t === 1) return t; return 1 - Math.exp(-6.2 * t) * Math.cos(8.5 * t); };
+const lerp = (a, b, t) => a + (b - a) * clamp(t);
+const lerpHex = (hexA, hexB, t) => {
+  const c = clamp(t);
+  const pa = [parseInt(hexA.slice(1,3),16), parseInt(hexA.slice(3,5),16), parseInt(hexA.slice(5,7),16)];
+  const pb = [parseInt(hexB.slice(1,3),16), parseInt(hexB.slice(3,5),16), parseInt(hexB.slice(5,7),16)];
+  return "#" + [0,1,2].map(i => Math.round(pa[i] + (pb[i]-pa[i])*c).toString(16).padStart(2,"0")).join("");
+};
+function windowFade(t, s, e, fi = 0.28, fo = 0.25) {
+  if (t < s || t > e) return 0;
+  return Math.min(easeOutCubic((t - s) / fi), 1 - easeOutCubic((t - (e - fo)) / fo));
+}
+
+window.setFrame = function(frame, fps = 30) {
+  const dur = window.STORY_ENV.duration || 39.86;
+  const t = clamp(frame / fps, 0, dur);
+  const rmsArr = window.STORY_ENV.rms || [0];
+  const rmsIdx = Math.min(rmsArr.length - 1, Math.max(0, Math.round(t * (window.STORY_ENV.fps || 30))));
+  const rms = rmsArr[rmsIdx] || 0;
+
+  document.getElementById("progress-fill").style.width = `${(t / dur) * 100}%`;
+  document.getElementById("hero-camera").style.transform = `scale(${(1.0 + 0.032 * easeInOutCubic(t / dur)).toFixed(4)})`;
+
+  SPARKS.forEach((s, idx) => {
+    const el = document.getElementById("spk-" + idx);
+    let x = s.baseX + Math.sin(t * 0.65 + s.phase) * 20;
+    let y = s.baseY - ((t * 16) % 140) + Math.cos(t * 0.8 + s.phase) * 12;
+    let op = 0.22 + 0.16 * Math.sin(t * 1.8 + s.phase);
+    if (t >= 7.25 && t <= 12.4 && idx < 8) {
+      const p = ((t - 7.25) * 0.65 + idx * 0.14) % 1.0;
+      x = lerp(310, 740, p);
+      y = lerp(1240, 1185, p) - Math.sin(p * Math.PI) * 90;
+      op = Math.sin(p * Math.PI) * 0.92;
+    }
+    el.setAttribute("cx", x.toFixed(1));
+    el.setAttribute("cy", y.toFixed(1));
+    el.setAttribute("opacity", op.toFixed(2));
+  });
+
+  const waveEl = document.getElementById("reject-wave");
+  if (t >= 12.62 && t <= 16.5) {
+    const p = ((t - 12.62) * 0.58) % 1.0;
+    waveEl.setAttribute("r", (45 + p * 340).toFixed(1));
+    waveEl.setAttribute("opacity", ((1 - p) * 0.58).toFixed(2));
+  } else {
+    waveEl.setAttribute("opacity", "0");
+  }
+
+  const threadEl = document.getElementById("emotion-thread");
+  const thOp = windowFade(t, 25.8, 31.6, 0.7, 0.5) * 0.85;
+  threadEl.setAttribute("opacity", thOp.toFixed(2));
+  threadEl.setAttribute("stroke-dashoffset", (-t * 48).toFixed(1));
+
+  const activeCue = CUES.find(c => t >= c.s && t <= c.e);
+  const sp = activeCue ? activeCue.speaker : "none";
+  const mood = activeCue ? (activeCue.mood || "neutral") : "neutral";
+  const minaSpeaking = sp === "mina";
+  const arashSpeaking = sp === "arash";
+  const minaRms = minaSpeaking ? rms : 0;
+  const arashRms = arashSpeaking ? rms : 0;
+
+  let mScale = 0.96, mTx = 0, mTy = 0, mTilt = 0;
+  let aScale = 0.96, aTx = 0, aTy = 0, aTilt = 0;
+
+  if (mood === "joy") {
+    mScale = 1.06; mTx = 26; mTy = -Math.abs(Math.sin(t * 6.5)) * 12; mTilt = 2.5;
+    aScale = 0.94; aTx = 10;
+  } else if (mood === "dismiss") {
+    aScale = 1.07; aTx = -24; aTilt = -2.0;
+    mScale = 0.91; mTx = -22; mTilt = -3.0;
+  } else if (mood === "hurt") {
+    mScale = 0.98; mTx = -28; mTilt = -5.5; mTy = 8;
+    aScale = 0.92; aTx = 12;
+  } else if (mood === "longing") {
+    mScale = 1.04; mTx = 18; mTilt = 2.0;
+    aScale = 0.96; aTx = -8;
+  }
+
+  document.getElementById("mina-wrap").style.transform =
+    `translate(${mTx.toFixed(1)}px, ${mTy.toFixed(1)}px) scale(${mScale.toFixed(3)}) rotate(${mTilt.toFixed(1)}deg)`;
+  document.getElementById("arash-wrap").style.transform =
+    `translate(${aTx.toFixed(1)}px, ${aTy.toFixed(1)}px) scale(${aScale.toFixed(3)}) rotate(${aTilt.toFixed(1)}deg)`;
+
+  document.getElementById("ring-mina").style.opacity = minaSpeaking ? "0.95" : "0.18";
+  document.getElementById("ring-arash").style.opacity = arashSpeaking ? "0.95" : "0.18";
+
+  const bM = Math.sin(t * 2.2);
+  const bA = Math.sin(t * 1.9 + 1.1);
+  document.getElementById("m-body").style.transform = `scale(${(1 - bM*0.01).toFixed(4)}, ${(1 + bM*0.018 + minaRms*0.016).toFixed(4)})`;
+  document.getElementById("a-body").style.transform = `scale(${(1 - bA*0.01).toFixed(4)}, ${(1 + bA*0.016 + arashRms*0.016).toFixed(4)})`;
+  document.getElementById("m-head").style.transform = `translateY(${(-bM*3 - minaRms*3).toFixed(1)}px)`;
+  document.getElementById("a-head").style.transform = `translateY(${(12 - bA*2.5 - arashRms*3).toFixed(1)}px)`;
+
+  const wingSpd = mood === "joy" ? 5.6 : (mood === "hurt" ? 1.4 : 2.8);
+  const wingAmp = mood === "joy" ? 11 : (mood === "hurt" ? 3 : 6);
+  const wF = Math.sin(t * wingSpd) * wingAmp;
+  document.getElementById("m-wing-l").style.transform = `rotate(${(-wF).toFixed(1)}deg)`;
+  document.getElementById("m-wing-r").style.transform = `rotate(${wF.toFixed(1)}deg)`;
+  document.getElementById("m-halo").style.transform = `translateY(${(Math.sin(t*1.8)*4).toFixed(1)}px)`;
+  document.getElementById("m-tail").style.transform = `rotate(${(Math.sin(t*2.0)*8).toFixed(1)}deg)`;
+  document.getElementById("a-tail").style.transform = `rotate(${(Math.sin(t*1.5 + 0.6)*7).toFixed(1)}deg)`;
+  document.getElementById("m-scarf-tail").style.transform = `rotate(${(Math.sin(t*2.1 - 0.5)*5).toFixed(1)}deg)`;
+
+  const mBlink = (t % 3.5 > 3.28 && t % 3.5 < 3.45) ? 0.12 : 1.0;
+  const aBlink = ((t + 1.4) % 4.1 > 3.88 && (t + 1.4) % 4.1 < 4.05) ? 0.12 : 1.0;
+  document.getElementById("m-eye-l").style.transform = `scaleY(${mBlink})`;
+  document.getElementById("m-eye-r").style.transform = `scaleY(${mBlink})`;
+  document.getElementById("a-eye-l").style.transform = `scaleY(${aBlink})`;
+  document.getElementById("a-eye-r").style.transform = `scaleY(${aBlink})`;
+
+  let mHurt = 0;
+  if (t >= 13.0 && t <= 25.4) mHurt = clamp(windowFade(t, 13.0, 25.4, 0.8, 0.6) * 0.92);
+  else if (t > 25.4 && t <= 31.6) mHurt = lerp(0.55, 0.18, (t - 25.4) / 6.0);
+  const mHeartCol = lerpHex("#F4C045", "#6B7C88", mHurt);
+  document.getElementById("m-heart-path").setAttribute("fill", mHeartCol);
+  document.getElementById("mhStop0").setAttribute("stop-color", lerpHex("#FFE082", "#A4B6C3", mHurt));
+  document.getElementById("mhStop1").setAttribute("stop-color", mHeartCol);
+  document.getElementById("m-heart").style.transform = `scale(${(1 + minaRms*0.16 + Math.sin(t*4)*0.03).toFixed(3)})`;
+  document.getElementById("m-heart-aura").setAttribute("r", (62 + minaRms*26).toFixed(1));
+
+  const aWarm = windowFade(t, 28.0, 39.8, 2.0, 0.1) * 0.55;
+  document.getElementById("a-heart-path").setAttribute("fill", lerpHex("#6B7C88", "#D9A84E", aWarm));
+  document.getElementById("a-heart").style.transform = `scale(${(1 + arashRms*0.14).toFixed(3)})`;
+
+  document.getElementById("m-tear").setAttribute("opacity", (windowFade(t, 19.6, 25.5, 0.5, 0.5) * 0.92).toFixed(2));
+
+  const mSmile = mood === "joy" ? 13 : (mood === "hurt" ? -7 : (mood === "longing" ? -1 : 9));
+  document.getElementById("m-mouth").setAttribute("d", `M 226 267 Q 240 ${(267 + mSmile + minaRms*7).toFixed(1)} 254 267`);
+  const aSmile = mood === "dismiss" ? -7 : (aWarm > 0.2 ? 3 : -2);
+  document.getElementById("a-mouth").setAttribute("d", `M 206 268 Q 220 ${(268 + aSmile + arashRms*7).toFixed(1)} 234 268`);
+
+  const mSadBrow = (mood === "hurt" || mood === "longing") ? 1 : 0;
+  document.getElementById("m-brow-l").setAttribute("d", mSadBrow ? "M 186 208 Q 202 202 216 196" : "M 186 202 Q 202 195 216 202");
+  document.getElementById("m-brow-r").setAttribute("d", mSadBrow ? "M 260 196 Q 274 202 290 208" : "M 260 202 Q 274 195 290 202");
+
+  const aAngry = mood === "dismiss" ? 1 : 0;
+  document.getElementById("a-brow-l").setAttribute("d", aAngry ? "M 172 192 Q 190 199 206 207" : "M 172 198 Q 190 196 206 199");
+  document.getElementById("a-brow-r").setAttribute("d", aAngry ? "M 248 207 Q 264 199 282 192" : "M 248 199 Q 264 196 282 198");
+
+  const hOp = windowFade(t, 0.0, 7.1, 0.35, 0.3);
+  const hIn = springPop(t / 0.55);
+  const hEl = document.getElementById("hook-block");
+  hEl.style.opacity = hOp.toFixed(3);
+  hEl.style.transform = `translateY(${((1 - hIn) * 42).toFixed(1)}px) scale(${(0.92 + 0.08 * hIn).toFixed(3)})`;
+  document.getElementById("hook-underline").style.width = `${(easeOutCubic((t - 0.3) / 0.55) * 300).toFixed(1)}px`;
+
+  const bt = document.getElementById("beat-tag");
+  if (sp === "mina" && mood === "joy") { bt.textContent = "ذوق و اشتیاق"; bt.style.opacity = windowFade(t, 7.25, 12.35).toFixed(2); }
+  else if (sp === "arash") { bt.textContent = "بی‌اعتنایی و سردی"; bt.style.opacity = windowFade(t, 12.62, 19.0).toFixed(2); }
+  else if (mood === "hurt") { bt.textContent = "دلخوری و عقب‌نشینی"; bt.style.opacity = windowFade(t, 19.3, 25.25).toFixed(2); }
+  else if (mood === "longing") { bt.textContent = "نیاز واقعی"; bt.style.opacity = windowFade(t, 25.57, 31.58).toFixed(2); }
+  else { bt.style.opacity = "0"; }
+
+  const bm = document.getElementById("bubble-mina");
+  if (minaSpeaking && activeCue) {
+    const p = springPop((t - activeCue.s) / 0.48);
+    bm.className = (mood === "hurt") ? "bubble hurt" : "bubble";
+    bm.style.opacity = windowFade(t, activeCue.s, activeCue.e, 0.22, 0.20).toFixed(3);
+    bm.style.transform = `translateY(${((1 - p) * 28).toFixed(1)}px) scale(${(0.88 + 0.12 * p).toFixed(3)})`;
+    document.getElementById("bubble-mina-text").textContent = activeCue.text;
+  } else {
+    bm.style.opacity = "0";
+  }
+
+  const ba = document.getElementById("bubble-arash");
+  if (arashSpeaking && activeCue) {
+    const p = springPop((t - activeCue.s) / 0.48);
+    ba.style.opacity = windowFade(t, activeCue.s, activeCue.e, 0.22, 0.20).toFixed(3);
+    ba.style.transform = `translateY(${((1 - p) * 28).toFixed(1)}px) scale(${(0.88 + 0.12 * p).toFixed(3)})`;
+    document.getElementById("bubble-arash-text").textContent = activeCue.text;
+  } else {
+    ba.style.opacity = "0";
+  }
+
+  const ctaEl = document.getElementById("cta-block");
+  const cOp = windowFade(t, 31.85, 39.86, 0.35, 0.10);
+  const cIn = springPop((t - 31.85) / 0.55);
+  ctaEl.style.opacity = cOp.toFixed(3);
+  ctaEl.style.transform = `translateY(${((1 - cIn) * 40).toFixed(1)}px) scale(${(0.92 + 0.08 * cIn).toFixed(3)})`;
+  document.getElementById("cta-btn").style.transform = `scale(${(1 + Math.sin(t * 5.2) * 0.032).toFixed(3)})`;
+
+  const capEl = document.getElementById("caption-pill");
+  if (activeCue) {
+    const words = activeCue.text.split(" ");
+    const prog = clamp((t - activeCue.s) / Math.max(0.1, activeCue.e - activeCue.s));
+    const activeIdx = Math.min(words.length - 1, Math.floor(prog * words.length));
+    const hiCls = sp === "arash" ? "hi-slate" : "hi";
+    capEl.style.opacity = windowFade(t, activeCue.s, activeCue.e, 0.14, 0.12).toFixed(3);
+    capEl.innerHTML = words.map((w, i) => `<span class="w ${i === activeIdx ? hiCls : (i < activeIdx ? "" : "dim")}">${w}</span>`).join(" ");
+  } else {
+    capEl.style.opacity = "0";
+  }
+};
+window.setFrame(0, 30);
+</script>
+</body>
+</html>
