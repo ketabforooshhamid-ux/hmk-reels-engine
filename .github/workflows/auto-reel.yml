@@ -7,11 +7,6 @@ on:
         description: "Episode ID from memory/EPISODES_REGISTRY.json (leave blank to pick next ready_to_publish)"
         required: false
         default: ""
-      publish:
-        description: "Publish directly to Instagram (@hamidhmk.ir)"
-        type: boolean
-        required: false
-        default: false
       voice_model:
         description: "RVC voice model name in GitHub Releases (e.g. HMK_v2 or HMK_v3)"
         required: false
@@ -36,7 +31,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-          cache: "npm"
 
       - name: Setup Python 3.12
         uses: actions/setup-python@v5
@@ -50,7 +44,7 @@ jobs:
 
       - name: Install npm dependencies & Remotion Chromium
         run: |
-          npm ci --no-audit --no-fund
+          npm install --no-audit --no-fund
           npx remotion browser ensure
 
       - name: Cache RVC runtime & weights
@@ -173,16 +167,8 @@ jobs:
             artifacts/file_generation/ttl=63d/output/qa_${{ steps.select_ep.outputs.out_name }}/*.png
           retention-days: 14
 
-      - name: Publish to Instagram (@hamidhmk.ir)
-        if: steps.select_ep.outputs.skip == 'false' && (github.event_name == 'schedule' || inputs.publish == true)
-        env:
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+      - name: Trial-only publishing gate
+        if: steps.select_ep.outputs.skip == 'false'
         run: |
-          IG_MP4="artifacts/file_generation/ttl=63d/output/${{ steps.select_ep.outputs.out_name }}_ig.mp4"
-          CAP_FILE="${{ steps.select_ep.outputs.caption_file }}"
-          if [ -n "${CAP_FILE}" ] && [ -f "${CAP_FILE}" ]; then
-            python3 scripts/ig_publish.py --mp4 "${IG_MP4}" --caption-file "${CAP_FILE}"
-          else
-            python3 scripts/ig_publish.py --mp4 "${IG_MP4}" --caption "تست انتشار خودکار"
-          fi
+          echo "Render and QA complete. Artifact is ready for native Instagram Trial Reel publishing."
+          echo "Direct Graph API publishing is disabled because the current publisher cannot set Instagram's Trial Reel flag."
