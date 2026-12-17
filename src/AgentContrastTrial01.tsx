@@ -13,18 +13,26 @@ const f = (sec: number) => Math.round(sec * 30 * scale);
 const FONT = "'Noto Sans Arabic', 'DejaVu Sans', sans-serif";
 
 export const AGENT_CONTRAST_CUES: CaptionCue[] = [
- {startSec:0.05,endSec:2.55,text:"چرا گفتنِ «کمکم کن» این‌قدر سخته؟",emphasis:true},
- {startSec:2.8,endSec:5.25,text:"شاید از پسِ همه‌چی برمیای؛",emphasis:true},
- {startSec:5.45,endSec:8.2,text:"اما کمک گرفتن، یه حسِ خطر میاره."},
- {startSec:8.5,endSec:11.6,text:"قبل از اینکه کسی ناامیدت کنه،",emphasis:true},
- {startSec:11.8,endSec:14.2,text:"خودت نیازت رو پنهان می‌کنی."},
- {startSec:14.55,endSec:17.0,text:"وقتی خسته‌ای؛ می‌گی چیزی نیست."},
- {startSec:17.2,endSec:20.0,text:"وقتی ناراحتی؛ شوخی می‌کنی."},
- {startSec:20.2,endSec:23.35,text:"وقتی همه به تو تکیه می‌کنن،",emphasis:true},
- {startSec:23.55,endSec:26.2,text:"اما تو کسی رو برای تکیه نداری."},
- {startSec:26.55,endSec:29.4,text:"این تشخیص نیست؛ یه الگوه.",emphasis:true},
- {startSec:29.65,endSec:33.0,text:"دفعهٔ بعد که گفتی «خودم»، مکث کن."},
- {startSec:33.25,endSec:38.0,text:"نمی‌خوام کمک بگیرم، یا می‌ترسم؟",emphasis:true},
+ {startSec:0.05,endSec:1.55,text:"همیشه «خودم» گفتن،",emphasis:true},
+ {startSec:1.95,endSec:3.45,text:"نشونهٔ استقلال نیست.",emphasis:true},
+ {startSec:3.85,endSec:5.65,text:"شاید از پسِ همه‌چی برمیای؛",emphasis:true},
+ {startSec:6.05,endSec:7.45,text:"اما کمک گرفتن،"},
+ {startSec:7.85,endSec:9.25,text:"حسِ خطر میاره."},
+ {startSec:9.65,endSec:10.95,text:"قبل از ناامیدی،",emphasis:true},
+ {startSec:11.35,endSec:13.35,text:"نیازت رو پنهان می‌کنی."},
+ {startSec:13.75,endSec:15.0,text:"وقتی خسته‌ای،"},
+ {startSec:15.4,endSec:16.8,text:"می‌گی «چیزی نیست»."},
+ {startSec:17.2,endSec:18.4,text:"وقتی ناراحتی،"},
+ {startSec:18.8,endSec:20.2,text:"شوخی می‌کنی."},
+ {startSec:20.6,endSec:22.4,text:"همه به تو تکیه می‌کنن؛",emphasis:true},
+ {startSec:22.8,endSec:24.0,text:"اما تو تنهایی."},
+ {startSec:24.4,endSec:25.8,text:"این تشخیص نیست؛"},
+ {startSec:26.2,endSec:27.4,text:"فقط یه الگوه."},
+ {startSec:27.8,endSec:29.1,text:"دفعهٔ بعد، مکث کن."},
+ {startSec:29.5,endSec:31.0,text:"قبل از «خودم» گفتن،"},
+ {startSec:31.4,endSec:33.0,text:"از خودت بپرس:"},
+ {startSec:33.4,endSec:35.0,text:"نمی‌خوام کمک بگیرم،",emphasis:true},
+ {startSec:35.4,endSec:38.0,text:"یا می‌ترسم؟",emphasis:true},
 ];
 const ACTOR_KEYFRAMES: ActorV2Keyframe[] = [
  {frame:0,emotion:"anxious",stageX:22,stageY:2,facingDeg:-7,handPose:"closed",heartGlow:0.9},
@@ -41,7 +49,7 @@ const SceneLabel: React.FC<{frame:number;start:number;end:number;eyebrow:string;
  if(frame<start||frame>end)return null;
  const enter=spring({frame:frame-start,fps,config:{damping:17,stiffness:170}});
  const exit=interpolate(frame,[end-8,end],[1,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
- return <div style={{position:"absolute",top:190,left:62,right:62,opacity:enter*exit,transform:"translateY("+interpolate(enter,[0,1],[22,0])+"px)",direction:"rtl",textAlign:"center",fontFamily:FONT,zIndex:30}}>
+ return <div style={{position:"absolute",top:230,left:62,right:62,opacity:enter*exit,transform:"translateY("+interpolate(enter,[0,1],[22,0])+"px)",direction:"rtl",textAlign:"center",fontFamily:FONT,zIndex:30}}>
   <div style={{color:accent,fontSize:24,fontWeight:800,marginBottom:14,letterSpacing:0.3}}>{eyebrow}</div>
   <div style={{background:"rgba(5,10,20,0.91)",border:"1px solid rgba(94,234,212,0.36)",borderRadius:28,padding:"26px 24px",boxShadow:"0 22px 64px rgba(0,0,0,0.5)"}}>
    <div style={{color:"#F8FAFC",fontSize:40,lineHeight:1.45,fontWeight:900}}>{headline}</div>
@@ -56,7 +64,7 @@ const ThreeMoments: React.FC<{frame:number}> = ({frame}) => {
  const moments=[{label:"خسته‌ای",answer:"«چیزی نیست»",n:"۱"},{label:"ناراحتی",answer:"شوخی می‌کنی",n:"۲"},{label:"همه به تو تکیه می‌کنن",answer:"اما تو تنهایی",n:"۳"}];
  const active=frame<f(18.1)?0:frame<f(21.7)?1:2;
  const enter=spring({frame:frame-start,fps,config:{damping:18,stiffness:150}});
- return <div style={{position:"absolute",top:185,left:68,right:68,direction:"rtl",zIndex:32,opacity:enter,fontFamily:FONT}}>
+ return <div style={{position:"absolute",top:225,left:68,right:68,direction:"rtl",zIndex:32,opacity:enter,fontFamily:FONT}}>
   <div style={{textAlign:"center",color:"#5EEAD4",fontSize:25,fontWeight:900,marginBottom:18}}>سه لحظهٔ آشنا</div>
   {moments.map((m,i)=>{const on=i===active;return <div key={m.n} style={{display:"flex",alignItems:"center",gap:16,marginBottom:13,padding:on?"18px 20px":"12px 18px",borderRadius:20,background:on?"rgba(13,45,51,0.96)":"rgba(7,13,25,0.78)",border:on?"2px solid #5EEAD4":"1px solid rgba(148,163,184,0.2)",opacity:on?1:0.48,transform:on?"scale(1.02)":"scale(0.98)"}}>
    <div style={{width:42,height:42,borderRadius:14,display:"grid",placeItems:"center",background:on?"#5EEAD4":"rgba(148,163,184,0.15)",color:"#07111B",fontSize:23,fontWeight:900}}>{m.n}</div>
@@ -80,7 +88,7 @@ const FinalQuestion: React.FC<{frame:number}> = ({frame}) => {
  const enter=spring({frame:frame-start,fps,config:{damping:16,stiffness:140}});
  return <div style={{position:"absolute",top:1190,left:76,right:76,zIndex:36,opacity:enter,transform:"translateY("+(1-enter)*28+"px)",padding:"22px 24px",borderRadius:24,border:"1px solid rgba(94,234,212,.6)",background:"rgba(5,18,27,.94)",boxShadow:"0 18px 48px rgba(0,0,0,.5)",textAlign:"center",direction:"rtl",fontFamily:FONT}}>
   <div style={{fontSize:22,color:"#5EEAD4",fontWeight:800,marginBottom:8}}>فقط یک سؤال از خودت بپرس</div>
-  <div style={{fontSize:32,color:"#FFFFFF",fontWeight:900,lineHeight:1.5}}>نمی‌خوام کمک بگیرم، یا می‌ترسم؟</div>
+  <div style={{fontSize:32,color:"#FFFFFF",fontWeight:900,lineHeight:1.5}}>واقعاً نمی‌خوام کمک بگیرم، یا می‌ترسم؟</div>
  </div>;
 };
 
@@ -104,7 +112,7 @@ export const AgentContrastTrial01: React.FC = () => {
     <HmkActorRigV2 keyframes={ACTOR_KEYFRAMES} audioEnvelope={envData}/>
    </div>
   </div>
-  <SceneLabel frame={frame} start={0} end={f(4.4)} eyebrow="یه سؤالِ صادقانه" headline="چرا گفتنِ «کمکم کن»" subline="این‌قدر سخته؟" accent="#FB7185"/>
+  <SceneLabel frame={frame} start={0} end={f(4.4)} eyebrow="یک بازنگری کوتاه" headline="همیشه «خودم» گفتن" subline="نشونهٔ استقلال نیست." accent="#FB7185"/>
   <SceneLabel frame={frame} start={f(4.4)} end={f(14.4)} eyebrow="شاید مسئله این نیست که قوی‌ای" headline="شاید کمک گرفتن،" subline="برای تو بویِ خطر می‌ده." accent="#FB7185"/>
   <ThreeMoments frame={frame}/>
   <SceneLabel frame={frame} start={f(26.4)} end={f(33)} eyebrow="این تشخیص نیست؛ فقط یک الگوست" headline="استقلال یا ترس؟" subline="این دو تا همیشه یکی نیستن." accent="#5EEAD4"/>

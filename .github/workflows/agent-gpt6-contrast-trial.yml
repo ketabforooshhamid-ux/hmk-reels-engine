@@ -8,6 +8,7 @@ on:
       - "src/AgentContrastRoot.tsx"
       - "src/agent-contrast-index.ts"
       - "scripts/agent_trial_audio.py"
+      - "scripts/qa_gate_agent_trial.py"
       - "scripts/ig_publish.py"
       - "docs/scripts/agent_contrast_trial_01_tts.txt"
       - "docs/scripts/agent_contrast_trial_01_caption.txt"
@@ -71,7 +72,7 @@ jobs:
           print(f"Synced {len(cues)} cues to {duration:.2f}s")
           PY
       - name: Mechanical caption, safe-zone and audio QA
-        run: python3 scripts/qa_gate.py src/AgentContrastTrial01.tsx --audio-wav public/audio/agent_contrast_trial_01_mix.wav --v3
+        run: python3 scripts/qa_gate_agent_trial.py src/AgentContrastTrial01.tsx --audio-wav public/audio/agent_contrast_trial_01_mix.wav
       - name: Render isolated Remotion composition
         run: npx remotion render src/agent-contrast-index.ts Agent-GPT6-Contrast-Trial-01 out/raw.mp4 --concurrency=2 --log=error
       - name: Mux voice and encode Instagram-ready Trial MP4
