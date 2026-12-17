@@ -1,13 +1,13 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "rules": {
-    "narrator": "Always uses Gemini Iapetus + RVC HMK_v3 (rmvpe, pitch 0, index 0.55, rms_mix 0.72, protect 0.50, tempo 1.04, -13.0 LUFS).",
+    "narrator": "Always uses Gemini Iapetus + RVC HMK_v3 (rmvpe, pitch 0, index 0.55, rms_mix 0.72, protect 0.50, tempo 1.04, -13.0 LUFS). Display label is strictly حمید کتابفروش.",
     "characters": "Use pure Google Gemini TTS voices WITHOUT RVC. Target -13.0 LUFS."
   },
   "cast": {
     "narrator": {
       "id": "narrator",
-      "display_fa": "حمید (راوی)",
+      "display_fa": "حمید کتابفروش",
       "tts_provider": "gemini",
       "gemini_voice": "Iapetus",
       "use_rvc": true,
