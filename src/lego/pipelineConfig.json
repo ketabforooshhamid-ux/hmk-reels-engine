@@ -1,0 +1,90 @@
+{
+  "branch": "lego-solo-story",
+  "status": "active_foundation",
+  "archivedBaseCommit": "0ac953e6d15c2b31e571410c42aa3eabab0a2c9c",
+  "archivedBaseBranch": "feat/hmk-v3-plus-v4",
+  "voiceLock": {
+    "displayLabel": "حمید کتابفروش",
+    "forbiddenLabels": [
+      "راوی"
+    ],
+    "ttsEngine": "gemini-tts",
+    "ttsVoice": "Iapetus",
+    "rvcModel": "downloads/rvc_model_v3/HMK_v3.pth",
+    "rvcIndex": "downloads/rvc_model_v3/HMK_v3.index",
+    "f0Method": "rmvpe",
+    "pitch": 0,
+    "indexRate": 0.55,
+    "rmsMixRate": 0.72,
+    "protect": 0.5,
+    "atempo": 1.04,
+    "postGateDb": -40,
+    "loudnorm": "I=-13.0:TP=-1.0:LRA=9",
+    "noDiacritics": true,
+    "instagramPublishMode": "TRIAL_REEL_ONLY"
+  },
+  "onScreenRules": {
+    "forbiddenWords": [
+      "لگو",
+      "لوگو",
+      "قسمت ۱",
+      "قسمت ۲",
+      "قسمت 1",
+      "قسمت 2"
+    ],
+    "brandPill": {
+      "text": "HAMIDHMK.IR",
+      "icon": "golden_heart",
+      "position": "top-left-safe-zone"
+    },
+    "captionDisplay": "block"
+  },
+  "visualEngine": {
+    "renderer": "remotion-three",
+    "geometry": "RoundedBoxGeometry",
+    "cameraLocked": true,
+    "backgroundShakeAllowed": false,
+    "aiImagesPerEpisode": 0,
+    "lighting": [
+      "warm_window_key",
+      "hemisphere_fill",
+      "golden_rim",
+      "contact_ao_shadow",
+      "window_gobo_dust_motes"
+    ]
+  },
+  "characters": {
+    "humans": [
+      "mina",
+      "arash"
+    ],
+    "boneHierarchy": [
+      "hipBone",
+      "spineBone",
+      "shoulderL",
+      "shoulderR",
+      "headBone"
+    ],
+    "heartEmotions": {
+      "hurt_or_dim": "#6b7c88",
+      "warm_or_heard": "#f4c045"
+    },
+    "catDualForm": {
+      "story": {
+        "form": "quadruped_4_legs",
+        "behavior": "empathy_walk_to_lowest_heart_light",
+        "nonRepetitiveWaypoints": true
+      },
+      "solo": {
+        "form": "bipedal_2_legs_angelic",
+        "wings": "translucent_warm_gold",
+        "heartGlow": true
+      }
+    }
+  },
+  "cadence": [
+    "STORY",
+    "SOLO_SAME_TOPIC",
+    "NEXT_TOPIC"
+  ]
+}
