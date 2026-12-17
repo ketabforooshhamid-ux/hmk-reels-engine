@@ -16,6 +16,7 @@ import { V4CaptionTrack } from "../v4/components/V4CaptionTrack";
 import { V4CharacterArash } from "../v4/components/V4CharacterArash";
 import { V4CharacterMina } from "../v4/components/V4CharacterMina";
 import { V4MotionCallout } from "../v4/components/V4MotionCallout";
+import { V4ObserverCat } from "../v4/components/V4ObserverCat";
 import { V4PaperAtmosphere } from "../v4/components/V4PaperAtmosphere";
 import {
   V4CaptionCue,
@@ -185,6 +186,9 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
         dustCount={14}
         vignetteStrength={isNight ? 0.35 : 0.2}
       />
+
+      {/* Passive clay cat observer quietly witnessing the scene from the corner */}
+      <V4ObserverCat isNight={isNight} bottomPx={110} rightPx={44} sizePx={210} />
 
       <V4BrandWatermark palette={palette} isNight={isNight} />
 
