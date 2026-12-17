@@ -1,32 +1,38 @@
-# AUDIO_PROTOCOL.md — Mandatory Voice & Audio Guide for Stateless Agents
+# Audio & Voice Protocol (`lego-solo-story` — Locked)
 
-> **WHY THIS FILE EXISTS:** Previously, agents rendered good video but broke audio because they fell back to `edge-tts`, used inconsistent Gemini voice settings, committed stale `*_charon_raw.mp3` files, or missed the repository secret name `GEMINI`. Follow this protocol strictly.
+> Replaces all legacy `Charon` / `-13.5 LUFS` instructions. `Iapetus` + `HMK_v3` at `-13.0 LUFS` is the single locked `OWNER_VOICE` standard.
 
-## 1. Strict Forbidden List (NEVER DO THESE)
-- **NEVER** use `edge-tts` or `gTTS` as fallback. The approved narrator source voice is Gemini `Charon`.
-- **NEVER** commit raw `*_charon_raw.mp3` or pre-rendered TTS MP3s to `public/audio/`.
-- **NEVER** put Arabic/Persian diacritics (harakat: فتحه/کسره/ضمه/تنوین) in TTS text; `scripts/tts_gemini.py` strips them and applies `scripts/pronunciation_map.json`.
-- **NEVER** reference only `secrets.GEMINI_API_KEY` in GitHub Actions; this repository's secret is `secrets.GEMINI` — always write:
-  `GEMINI_API_KEY: ${{ secrets.GEMINI || secrets.GEMINI_API_KEY }}` and **fail loudly** if empty.
+## 1. Owner Voice (`OWNER_VOICE` — Label: `حمید کتابفروش`)
+- **Never** label the narrator as `راوی`. Always display **`حمید کتابفروش`**.
+- **TTS Model:** Gemini TTS **`Iapetus`** ONLY (no `Charon`, `edge-tts`, or `gTTS`).
+- **Text Prep:** Zero full-text diacritics (natural unvocalized Tehrani Persian). Apply `scripts/pronunciation_map.json` (15 ambiguous words) before synthesis.
+- **Reliability:** Automatic retry with API key rotation. CI secret mapping: `GEMINI_API_KEY: ${{ secrets.GEMINI || secrets.GEMINI_API_KEY }}`.
 
-## 2. Track A (Solo Adamak) Audio Pipeline
-1. Synthesize raw voiceover with Google Gemini TTS (`Charon`):
-   ```bash
-   python3 scripts/tts_gemini.py --voice Charon --tempo 1.10 --text-file docs/scripts/<id>_tts.txt --output-wav public/audio/<id>_tts_raw.wav
-   ```
-2. Convert through Hamid's RVC model (`HMK_v3`) + broadcast mastering (`-13 LUFS`):
-   ```bash
-   python3 scripts/voiceover_pipeline.py      --input-tts public/audio/<id>_tts_raw.wav      --output-wav public/audio/<id>_voice.wav      --cues-json public/audio/<id>_silences.json      --envelope-json public/audio/<id>_env.json
-   ```
+## 2. Locked RVC & Mastering Pipeline
+1. **Pre-Gate:** `agate=-38dB`, `-6dB` cleanup.
+2. **Local RVC (`HMK_v3`):**
+   - Model: `downloads/rvc_model_v3/HMK_v3.pth`
+   - Index: `downloads/rvc_model_v3/HMK_v3.index`
+   - Method: `rmvpe`
+   - `pitch`: `0`
+   - `index_rate`: `0.55`
+   - `rms_mix_rate`: `0.72`
+   - `protect`: `0.50`
+   - CI chunk size: `20s`
+3. **Tempo:** `atempo=1.04`
+4. **Post-Gate:** `-40dB`
+5. **Studio Mic EQ:** `180Hz +2.5dB`, `420Hz -1.5dB`, `3200Hz +2.0dB`
+6. **Loudness Normalization:** `loudnorm=I=-13.0:TP=-1.0:LRA=9`
 
-## 3. Track B (Multi-Voice Story-World) Audio Pipeline
-- **Narrator (`narrator`)**: ALWAYS Hamid's voice (`Charon` + `RVC HMK_v3`).
-- **Other Characters (`mina`, `arash`, `sara`, `critic`, `partner`)**: Pure Google Gemini TTS voices defined in `content/VOICE_CAST.json` (**NO RVC**), normalized to `-13 LUFS`.
-- Run:
-  ```bash
-  python3 scripts/story_audio_pipeline.py     --dialogue-json docs/scripts/<id>_dialogue.json     --output-wav public/audio/<id>_voice.wav     --envelope-json public/audio/<id>_env.json     --timeline-json public/audio/<id>_timeline.json
-  ```
+## 3. Dialogue Cast (`content/VOICE_CAST.json` v1.2 — No RVC, `-13.0 LUFS`)
+- **Mina:** `Aoede`
+- **Arash:** `Fenrir`
+- **Sara:** `Kore`
+- **Critic:** `Orus`
+- **Partner:** `Puck`
 
-## 4. Remotion & Muxing Rule
-- Both `SoloV34Template.tsx` and `StoryV4Template.tsx` embed `<Audio src={staticFile(spec.audioFile)} />` where `spec.audioFile` is `"audio/<id>_voice.wav"`.
-- Workflows must verify that the rendered MP4 has a valid audio stream (`ffprobe`) and stays under `7MB` for Instagram Trial Reel upload.
+## 4. Speech Quality, SFX & Muxing
+- **Articulation:** Verify crisp pronunciation of «بود» (`[L-013]`).
+- **Pacing:** `1.85–2.05` words/sec, `4–5` words/cue, `350–500ms` breathing pauses.
+- **BGM & SFX:** `cueIndex`-anchored (zero lag), `-29dB` bed, `58–115 BPM`, `0.25–0.40s` `silence_drop` before key insight, `-5dB` smart ducking.
+- **Muxing:** Render video **muted** in Remotion; mux externally with `ffmpeg -shortest -movflags +faststart`, final file **`< 7 MB`**.
