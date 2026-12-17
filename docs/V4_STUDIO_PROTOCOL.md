@@ -35,3 +35,14 @@
 
 ## 5. Queue & Single-Episode Mode (`content/QUEUE.json` + `scripts/auto_produce.py`)
 - Default `"status": "pending"` produces **1 Solo episode only**. Add `"include_v4": true` ONLY when a V4 Studio episode is explicitly requested.
+
+## 6. Canonical Track Names & Archived Legacy Templates (Locked 2026-12-16)
+Only **two** templates are active. All earlier templates are **archived & locked** (do not modify or use for new episodes):
+
+- **سولو خمیری (`SoloClayV4Template.tsx`)** — Active **default** single-narrator clay cat template.
+- **استودیو V4 (`V4StudioTemplate.tsx`)** — Active **opt-in** Mina & Arash clay story template (`"include_v4": true`) with the passive observer cat grounded inside each scene corner.
+
+### Archived & Locked (Read-Only)
+- `src/templates/SoloV34Template.tsx` (replaced by `SoloClayV4Template.tsx`)
+- `src/templates/StoryV4Template.tsx` (replaced by `V4StudioTemplate.tsx`)
+- See `src/templates/archive/README.md`.
