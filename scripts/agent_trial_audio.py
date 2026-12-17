@@ -30,9 +30,9 @@ def main():
  detect=run(["ffmpeg","-i",str(out),"-af","silencedetect=noise=-35dB:d=0.12","-f","null","-"])
  silences=[]; start=None
  for line in detect.stderr.splitlines():
-  m=re.search(r"silence_start:\\s*([0-9.]+)",line)
+  m=re.search(r"silence_start:\s*([0-9.]+)",line)
   if m:start=float(m.group(1))
-  m=re.search(r"silence_end:\\s*([0-9.]+)",line)
+  m=re.search(r"silence_end:\s*([0-9.]+)",line)
   if m and start is not None:silences.append({"start":round(start,3),"end":round(float(m.group(1)),3)});start=None
  Path(a.cues_json).write_text(json.dumps({"silences":silences},ensure_ascii=False,indent=2),encoding="utf-8")
  print(f"Audio master ready: {frames/rate:.2f}s; {len(env)} envelope frames; {len(silences)} pauses")

@@ -46,8 +46,8 @@ const ACTOR_KEYFRAMES: ActorV2Keyframe[] = [
 ];
 
 const SceneLabel: React.FC<{frame:number;start:number;end:number;eyebrow:string;headline:string;subline?:string;accent?:string}> = ({frame,start,end,eyebrow,headline,subline,accent="#5EEAD4"}) => {
- if(frame<start||frame>end)return null;
  const {fps}=useVideoConfig();
+ if(frame<start||frame>end)return null;
  const enter=spring({frame:frame-start,fps,config:{damping:17,stiffness:170}});
  const exit=interpolate(frame,[end-8,end],[1,0],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
  return <div style={{position:"absolute",top:205,left:72,right:72,opacity:enter*exit,transform:"translateY("+interpolate(enter,[0,1],[22,0])+"px)",direction:"rtl",textAlign:"center",fontFamily:HMK_V2_FONT,zIndex:30}}>
