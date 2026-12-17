@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at_utc": "2026-12-17T21:21:52Z",
+  "updated_at_utc": "2026-12-17T21:56:30Z",
   "rules": {
     "eligible_publication": "TRIAL_REEL_ONLY",
     "winner_metric": "instagram_views",
@@ -11,8 +11,10 @@
   "integration_status": {
     "instagram_account": "hamidhmk.ir",
     "ig_user_id_secret": "configured",
-    "ig_access_token_secret": "missing",
-    "blocker": "GitHub Actions cannot publish until IG_ACCESS_TOKEN is added as a repository secret. No normal Reel fallback is allowed."
+    "ig_access_token_secret": "not_required_for_connected_composio_proxy",
+    "blocker": null,
+    "publish_route": "Composio connected Instagram API proxy",
+    "trial_only_enforced": true
   },
   "historical_trials": [
     {
@@ -139,12 +141,19 @@
       "artifact_url": "https://github.com/ketabforooshhamid-ux/hmk-reels-engine/actions/artifacts/17166091899",
       "render_status": "success",
       "artifact_status": "uploaded",
-      "trial_publish_status": "blocked_missing_IG_ACCESS_TOKEN",
-      "media_id": null,
-      "views": null,
-      "comparison_status": "unranked_not_published",
+      "trial_publish_status": "published_trial",
+      "media_id": "18391367284240443",
+      "views": 0,
+      "comparison_status": "active_24h_trial",
       "graduation_strategy": "MANUAL",
-      "trial_only": true
+      "trial_only": true,
+      "published_at_utc": "2026-12-17T21:55:48Z",
+      "permalink": "https://www.instagram.com/reel/DhEMTfHPHLj/",
+      "view_snapshot_utc": "2026-12-17T21:56:00Z",
+      "trial_params_sent": {
+        "graduation_strategy": "MANUAL"
+      },
+      "container_id": "17926571124453501"
     }
   ]
 }
