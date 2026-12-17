@@ -5,9 +5,12 @@ import envData from "./ep38_silence_anxiety_env.json";
 export const EP38_FPS = 30;
 export const EP38_TOTAL_FRAMES = 1020; // AUTO_SYNC_CUES_TO_AUDIO
 
-const AUDIO_ENVELOPE: number[] = Array.isArray(envData)
-  ? envData
-  : ((envData as { rms?: number[] }).rms ?? []);
+const rawEnv: unknown = envData;
+const AUDIO_ENVELOPE: number[] = Array.isArray(rawEnv)
+  ? (rawEnv as number[])
+  : Array.isArray((rawEnv as { rms?: unknown } | null)?.rms)
+    ? ((rawEnv as { rms: number[] }).rms)
+    : [];
 
 /**
  * Ep38 — Solo Clay V4 test render (Unified Cat / Iapetus -> HMK_v3).
