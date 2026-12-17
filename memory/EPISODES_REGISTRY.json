@@ -313,6 +313,21 @@
       "status": "planned_from_queue",
       "trial_reel": true,
       "caption_file": "docs/scripts/solo_20261216_punishment_schema_caption.txt"
+    },
+    {
+      "id": "ep38_silence_anxiety",
+      "slug": "SilenceAnxiety",
+      "style": "v34",
+      "track": "solo",
+      "topic_key": "silence_anxiety_mind_reading",
+      "title_fa": "چرا سکوتِ بعد از پیام، وحشتناکه؟",
+      "composition_id": "SoloClay-V4-Ep38-SilenceAnxiety",
+      "source_tsx": "src/ReelEp38_SilenceAnxiety_SoloClay.tsx",
+      "tts_text_file": "docs/scripts/ep38_silence_anxiety_tts.txt",
+      "caption_file": "docs/scripts/ep38_silence_anxiety_caption.txt",
+      "audio_mix_wav": "public/audio/ep38_silence_anxiety_mix.wav",
+      "status": "draft_v34",
+      "trial_reel": true
     }
   ]
 }
