@@ -241,9 +241,9 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
       <V4CaptionTrack cues={captionCues} palette={palette} bottomOffsetPx={370} />
 
       <HmkUnifiedCover
-        title={spec.titleFa}
-        track="story"
-        partLabel={`V4 STUDIO • قسمت ${spec.partNumber} از ${spec.totalParts}`}
+        titleFa={spec.titleFa}
+        trackLabelFa={`استودیو V4 • قسمت ${spec.partNumber} از ${spec.totalParts}`}
+        subtitleFa={spec.sceneSettingFa}
       />
     </AbsoluteFill>
   );
