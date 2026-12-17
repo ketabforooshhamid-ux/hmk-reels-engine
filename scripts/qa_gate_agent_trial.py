@@ -4,7 +4,7 @@ import argparse,re,sys,wave
 from pathlib import Path
 p=argparse.ArgumentParser();p.add_argument('source');p.add_argument('--audio-wav',required=True);a=p.parse_args()
 s=Path(a.source).read_text(encoding='utf-8'); errors=[]; warnings=[]
-cue_re=re.compile(r'startSec:([0-9.]+),endSec:([0-9.]+),text:"([^"]+)"')
+cue_re=re.compile(r'startSec:\s*([0-9.]+),\s*endSec:\s*([0-9.]+),\s*text:"([^"]+)"')
 cues=[(float(x),float(y),z) for x,y,z in cue_re.findall(s)]
 if len(cues)<16: errors.append(f'Expected at least 16 caption cues, found {len(cues)}')
 if not re.search(r'top:(?:19[0-9]|2[0-9]{2}|[3-9][0-9]{2})',s): errors.append('Missing safe-zone-aware top positioning')
