@@ -1,33 +1,34 @@
 {
-  "schema_version": "1.0",
-  "instructions": "این صف به‌صورت پیش‌فرض فقط ویدیوی Solo (آدمک + قطب‌نما + پاپ‌آپ‌های V3.4 + فونت Vazirmatn) می‌سازد. فقط در صورتی که include_v4: true بگذارید، قسمت V4 Studio هم اضافه می‌شود.",
+  "schema_version": "2.0",
+  "allowed_statuses": ["pending", "in_progress", "done", "archived", "template_example"],
+  "cadence_rule": "STORY -> SOLO (same topic) -> NEXT TOPIC STORY",
+  "instructions": "Only items with status 'pending' are processed by CI. Default cadence pairs every STORY (V4StudioTemplate) with a SOLO (SoloClayV4Template) on the same topic.",
   "items": [
     {
       "id": "q_example_boundaries",
       "date": "2026-12-17",
       "topic": "مرزبندی سالم بدون عذاب وجدان",
-      "notes": "چرا نه گفتن به آدم‌های نزدیک برامون سخت میشه و چطور بدون پرخاشگری مرز بذاریم",
-      "story_parts": "auto",
-      "status": "example",
+      "notes": "Ep36 (Story) & Ep37 (Solo) already published as Trial Reels.",
+      "cadence_pair": ["STORY", "SOLO"],
+      "status": "done",
       "cta_keyword": "مرز"
     },
     {
       "id": "q_20261216_punitiveness",
       "date": "2026-12-16",
       "topic": "طرحواره تنبیه",
-      "notes": "چرا با خودمون و دیگران بی‌رحم و سرزنشگر می‌شیم و ریشه طرحواره تنبیه چیه",
-      "story_parts": "auto",
-      "status": "planned",
+      "notes": "Ep35 (Story Part 1) published; paired Solo pending after publishing hold clears.",
+      "cadence_pair": ["STORY", "SOLO"],
+      "status": "archived",
       "cta_keyword": "تنبیه"
     },
     {
       "id": "q_20261216_entitlement_v4",
       "date": "2026-12-16",
       "topic": "طرحواره استحقاق",
-      "notes": "تفاوت استحقاق سالم و طرحواره استحقاق در رابطه بین مینا و آرش (یک قسمت برترموشن V4 Studio)",
-      "story_parts": "1",
-      "v4_parts": 1,
-      "status": "produced_locally",
+      "notes": "Legacy local draft (not reproducible in CI).",
+      "cadence_pair": ["STORY"],
+      "status": "archived",
       "cta_keyword": "استحقاق"
     }
   ]
