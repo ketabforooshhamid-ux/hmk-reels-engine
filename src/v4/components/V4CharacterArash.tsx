@@ -14,8 +14,9 @@ interface V4CharacterArashProps {
 }
 
 /**
- * Secondary 2D-illustrated character: Arash (آرش)
- * Studio-grade 3/4 profile with both eyes, articulated arm/hand, tailored overshirt, and audioEnergy lip-sync.
+ * Handcrafted Matte Clay & Felted Wool character: Arash (آرش)
+ * Sage-slate felted cardigan over warm cream tee, terracotta collar scarf accent,
+ * sculpted matte clay face & neat beard, glossy bead eyes with catchlights, zero harsh outlines.
  */
 export const V4CharacterArash: React.FC<V4CharacterArashProps> = ({
   x,
@@ -28,258 +29,153 @@ export const V4CharacterArash: React.FC<V4CharacterArashProps> = ({
   foregroundBlurPx = 0,
 }) => {
   const frame = useCurrentFrame();
-  const breathY = Math.sin(frame * 0.055 + 1.4) * 2;
-  const headNod = isSpeaking ? Math.sin(frame * 0.35) * 2.2 : 0;
+  const breathY = Math.sin(frame * 0.05 + 1.4) * 2.0;
+  const headNod = isSpeaking ? Math.sin(frame * 0.32) * 2.0 : 0;
 
-  // Natural blink cycle
   const blinkCycle = frame % 150;
   const eyeScaleY = blinkCycle >= 145 && blinkCycle <= 149 ? 0.14 : 1;
-
-  const speakingOpen = isSpeaking ? 3.2 + Math.min(6.5, audioEnergy * 7.5) : 0;
-
-  const ink = palette.espressoInk;
-  const shirt = palette.sageSlate;
-  const shirtShadow = "#38474B";
-  const shirtHighlight = "#60777D";
-  const skin = "#E6B38E";
-  const skinShadow = "#CF9770";
-  const hair = "#1E1918";
-  const hairHighlight = "#38302E";
+  const speakingOpen = isSpeaking ? 3.2 + Math.min(6.5, audioEnergy * 8.0) : 0;
 
   return (
     <g
       transform={`translate(${x}, ${y + breathY}) scale(${scale})`}
       opacity={opacity}
-      style={foregroundBlurPx > 0 ? { filter: `blur(${foregroundBlurPx}px)` } : undefined}
+      style={{
+        filter:
+          foregroundBlurPx > 0
+            ? `blur(${foregroundBlurPx}px) drop-shadow(0 18px 26px rgba(48, 34, 22, 0.2))`
+            : "drop-shadow(0 18px 26px rgba(48, 34, 22, 0.22))",
+      }}
     >
-      {/* Tailored Shoulders & Slate-Teal Overshirt */}
-      <path
-        d="M -108 118 C -126 168, -130 305, -126 500 L 126 500 C 132 305, 126 168, 108 118 C 72 92, -72 92, -108 118 Z"
-        fill={shirt}
-        stroke={ink}
-        strokeWidth="3.2"
-        strokeLinejoin="round"
-      />
-      {/* Subtle Shoulder Rim & Center Placket */}
-      <path
-        d="M -104 120 C -70 96, 70 96, 104 120"
-        fill="none"
-        stroke={shirtHighlight}
-        strokeWidth="2.5"
-        opacity="0.55"
-      />
-      <line x1="6" y1="185" x2="8" y2="500" stroke={shirtShadow} strokeWidth="2.4" opacity="0.65" />
-      {/* Chest Pocket Detail */}
-      <path
-        d="M -78 195 L -34 195 L -34 242 Q -56 250, -78 242 Z"
-        fill={shirtShadow}
-        opacity="0.35"
-        stroke={ink}
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
+      <defs>
+        <radialGradient id="arashClaySkin" cx="42%" cy="32%" r="70%">
+          <stop offset="0%" stopColor="#EAC19E" />
+          <stop offset="68%" stopColor="#D8A67D" />
+          <stop offset="100%" stopColor="#BD885F" />
+        </radialGradient>
+        <linearGradient id="arashFeltedCardigan" x1="0" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stopColor="#60767B" />
+          <stop offset="55%" stopColor={palette.sageSlate} />
+          <stop offset="100%" stopColor="#354448" />
+        </linearGradient>
+        <linearGradient id="arashClayHair" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#3D322E" />
+          <stop offset="100%" stopColor="#1F1917" />
+        </linearGradient>
+        <linearGradient id="arashTerracottaScarf" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#D4785B" />
+          <stop offset="100%" stopColor="#A6533B" />
+        </linearGradient>
+      </defs>
 
-      {/* Inner Crewneck Tee & Structured Collar */}
+      {/* Cozy Sage-Slate Felted Cardigan */}
       <path
-        d="M -32 96 L 2 186 L 34 96 Z"
+        d="M -108 122 C -126 172, -130 308, -126 502 L 126 502 C 132 308, 126 172, 108 122 C 72 94, -72 94, -108 122 Z"
+        fill="url(#arashFeltedCardigan)"
+      />
+      {/* Warm Cream Inner Clay Shirt */}
+      <path
+        d="M -32 98 L 2 225 L 34 98 Z"
         fill={palette.goldenCream}
-        opacity="0.9"
-        stroke={ink}
-        strokeWidth="2.4"
-        strokeLinejoin="round"
+        opacity="0.92"
+      />
+      {/* Subtle Cardigan Pocket */}
+      <path
+        d="M -78 212 L -34 212 L -34 256 Q -56 264, -78 256 Z"
+        fill="#3B4C50"
+        opacity="0.45"
+      />
+      {/* Warm Terracotta Scarf Collar Accent (echoes Clay Cat & Mina!) */}
+      <path
+        d="M -68 112 C -30 148, 30 148, 68 112 C 56 92, -56 92, -68 112 Z"
+        fill="url(#arashTerracottaScarf)"
       />
       <path
-        d="M -42 98 L -10 156 L -48 152 Z"
-        fill={shirtShadow}
-        stroke={ink}
-        strokeWidth="2.4"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M 42 98 L 14 156 L 50 152 Z"
-        fill={shirtShadow}
-        stroke={ink}
-        strokeWidth="2.4"
-        strokeLinejoin="round"
+        d="M 18 124 L 38 128 L 28 196 C 22 200, 12 198, 10 190 Z"
+        fill="url(#arashTerracottaScarf)"
       />
 
-      {/* Neck with Chin Shadow */}
-      <path
-        d="M -21 56 L -22 110 C -8 118, 10 118, 22 110 L 20 56 Z"
-        fill={skinShadow}
-        stroke={ink}
-        strokeWidth="2.8"
-      />
+      {/* Sculpted Clay Neck */}
+      <rect x="-21" y="56" width="42" height="52" rx="18" fill="#C49169" />
 
-      {/* Head Group (3/4 Profile facing slightly right toward Mina) */}
-      <g transform={`rotate(${headNod - 3}, 0, 40)`}>
-        {/* Back Ear with Inner Contour */}
-        <ellipse cx="-52" cy="8" rx="9" ry="15" fill={skinShadow} stroke={ink} strokeWidth="2.5" />
-        <path
-          d="M -54 2 C -50 2, -49 14, -54 15"
-          fill="none"
-          stroke={ink}
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        />
+      {/* Head Group (3/4 profile gently turned toward Mina) */}
+      <g transform={`rotate(${headNod - 2.5}, 0, 40)`}>
+        {/* Clay Ears */}
+        <ellipse cx="-52" cy="10" rx="10" ry="15" fill="#C8956D" />
+        <ellipse cx="52" cy="12" rx="9" ry="14" fill="#D8A67D" />
 
-        {/* Face Silhouette */}
+        {/* Soft Sculpted Clay Face */}
         <path
           d="M -50 -35 C -52 24, -34 66, 8 70 C 42 66, 54 20, 50 -35 C 46 -78, -46 -78, -50 -35 Z"
-          fill={skin}
-          stroke={ink}
-          strokeWidth="3"
-        />
-        {/* Subtle Cheekbone / Jaw Shadow */}
-        <path
-          d="M -44 18 C -38 46, -16 62, 6 64 C -10 56, -32 40, -40 16 Z"
-          fill={skinShadow}
-          opacity="0.45"
+          fill="url(#arashClaySkin)"
         />
 
-        {/* Structured Hair + Highlight */}
+        {/* Neat Sculpted Matte Clay Beard */}
         <path
-          d="M -53 -36 C -54 -86, 52 -84, 52 -34 C 36 -54, -14 -56, -40 -36 L -42 -2 L -55 -10 Z"
-          fill={hair}
-          stroke={ink}
-          strokeWidth="2.8"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M -32 -56 C -8 -66, 22 -64, 38 -50"
-          fill="none"
-          stroke={hairHighlight}
-          strokeWidth="3.5"
-          strokeLinecap="round"
+          d="M -38 22 C -34 56, -12 72, 10 72 C 30 70, 46 54, 46 22 C 38 42, 24 50, 8 50 C -10 50, -28 40, -38 22 Z"
+          fill="url(#arashClayHair)"
+          opacity="0.92"
         />
 
-        {/* Both Eyes in 3/4 Perspective (Far Eye + Near Eye) */}
-        <g transform="translate(-8, -3)">
-          <ellipse
-            cx="0"
-            cy="0"
-            rx="7"
-            ry={5.6 * eyeScaleY}
-            fill="#FFFDF8"
-            stroke={ink}
-            strokeWidth="2.1"
-          />
-          {eyeScaleY > 0.25 && (
+        {/* Sculpted Clay Hair */}
+        <path
+          d="M -53 -36 C -54 -88, 52 -86, 52 -34 C 36 -56, -14 -58, -40 -36 L -42 -2 L -55 -10 Z"
+          fill="url(#arashClayHair)"
+        />
+
+        {/* Soft Warm Cheek Blush */}
+        <ellipse cx="32" cy="20" rx="11" ry="6" fill={palette.terracotta} opacity="0.24" />
+
+        {/* Glossy Dark Bead Eyes with Soft White Catchlight */}
+        <g transform="translate(-8, -2)">
+          {eyeScaleY < 0.25 ? (
+            <path d="M -7 0 Q 0 4, 7 0" fill="none" stroke="#231A16" strokeWidth="3.2" strokeLinecap="round" />
+          ) : (
             <>
-              <circle cx="1.8" cy="0" r="3.4" fill="#2B1D17" />
-              <circle cx="2.9" cy="-1.2" r="1.1" fill="#FFFFFF" />
+              <ellipse cx="0" cy="0" rx="6.8" ry={7.4 * eyeScaleY} fill="#231A16" />
+              <circle cx="2" cy="-2.2" r="2.2" fill="#FFFFFF" opacity="0.9" />
+            </>
+          )}
+        </g>
+        <g transform="translate(24, -2)">
+          {eyeScaleY < 0.25 ? (
+            <path d="M -7.5 0 Q 0 4, 7.5 0" fill="none" stroke="#231A16" strokeWidth="3.2" strokeLinecap="round" />
+          ) : (
+            <>
+              <ellipse cx="0" cy="0" rx="7.6" ry={8 * eyeScaleY} fill="#231A16" />
+              <circle cx="2.3" cy="-2.4" r="2.4" fill="#FFFFFF" opacity="0.92" />
             </>
           )}
         </g>
 
-        <g transform="translate(24, -3)">
-          <ellipse
-            cx="0"
-            cy="0"
-            rx="8.5"
-            ry={6.2 * eyeScaleY}
-            fill="#FFFDF8"
-            stroke={ink}
-            strokeWidth="2.2"
-          />
-          {eyeScaleY > 0.25 && (
-            <>
-              <circle cx="1.8" cy="0" r="3.8" fill="#2B1D17" />
-              <circle cx="3.1" cy="-1.3" r="1.3" fill="#FFFFFF" />
-            </>
-          )}
-        </g>
+        {/* Soft Sculpted Brows */}
+        <path d="M -18 -16 Q -8 -21, 2 -15" fill="none" stroke="#2C221E" strokeWidth="4.2" strokeLinecap="round" />
+        <path d="M 12 -16 Q 24 -21, 36 -15" fill="none" stroke="#2C221E" strokeWidth="4.2" strokeLinecap="round" />
 
-        {/* Expressive Brows */}
-        <path
-          d="M -18 -15 Q -8 -19, 2 -14"
-          fill="none"
-          stroke={ink}
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
-        <path
-          d="M 12 -15 Q 24 -20, 36 -14"
-          fill="none"
-          stroke={ink}
-          strokeWidth="3.2"
-          strokeLinecap="round"
-        />
-
-        {/* 3/4 Nose Bridge & Tip */}
-        <path
-          d="M 9 -2 C 15 12, 16 20, 7 24"
-          fill="none"
-          stroke={ink}
-          strokeWidth="2.3"
-          strokeLinecap="round"
-        />
+        {/* Subtle Clay Nose */}
+        <ellipse cx="10" cy="14" rx="5.5" ry="7" fill="#C7926A" opacity="0.7" />
 
         {/* Mouth */}
         {isSpeaking ? (
-          <ellipse
-            cx="14"
-            cy="43"
-            rx="7.5"
-            ry={Math.max(2.6, speakingOpen * 0.68)}
-            fill="#5A2A24"
-            stroke={ink}
-            strokeWidth="2.2"
-          />
+          <ellipse cx="14" cy="43" rx="8" ry={Math.max(2.8, speakingOpen * 0.65)} fill="#4E2620" />
         ) : (
-          <path d="M 4 43 Q 14 44, 24 41" fill="none" stroke={ink} strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M 4 43 Q 14 45, 24 41" fill="none" stroke="#5A332A" strokeWidth="3" strokeLinecap="round" />
         )}
       </g>
 
-      {/* Articulated Arm, Sleeve Cuff & Hand Holding Smartphone */}
+      {/* Soft Clay Arm & Hand Holding Phone */}
       <path
         d="M 104 148 C 124 198, 118 242, 86 244"
         fill="none"
-        stroke={ink}
-        strokeWidth="34"
+        stroke="url(#arashFeltedCardigan)"
+        strokeWidth="32"
         strokeLinecap="round"
       />
-      <path
-        d="M 104 148 C 124 198, 118 242, 86 244"
-        fill="none"
-        stroke={shirtShadow}
-        strokeWidth="27"
-        strokeLinecap="round"
-      />
-      <rect
-        x="76"
-        y="228"
-        width="16"
-        height="30"
-        rx="5"
-        transform="rotate(8, 84, 243)"
-        fill={shirt}
-        stroke={ink}
-        strokeWidth="2.4"
-      />
-
-      {/* Smartphone */}
       <g transform="translate(74, 218) rotate(-12)">
-        <rect x="-18" y="-33" width="36" height="66" rx="7" fill="#1F2933" stroke={ink} strokeWidth="2.5" />
-        <rect x="-13" y="-25" width="26" height="48" rx="3" fill="#CBD5E1" opacity="0.72" />
-        <line x1="-6" y1="-29" x2="6" y2="-29" stroke="#475569" strokeWidth="2" strokeLinecap="round" />
+        <rect x="-18" y="-33" width="36" height="66" rx="8" fill="#2B3A4A" />
+        <rect x="-13" y="-25" width="26" height="48" rx="4" fill="#CBD5E1" opacity="0.72" />
       </g>
-
-      {/* Articulated Hand & Thumb */}
-      <path
-        d="M 70 236 C 78 232, 88 236, 88 246 C 88 254, 76 256, 68 250 Z"
-        fill={skin}
-        stroke={ink}
-        strokeWidth="2.4"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M 66 226 C 60 226, 58 234, 66 236"
-        fill={skin}
-        stroke={ink}
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
+      <ellipse cx="78" cy="242" rx="13" ry="11" fill="url(#arashClaySkin)" />
     </g>
   );
 };
