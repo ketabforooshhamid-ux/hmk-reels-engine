@@ -2,7 +2,7 @@
   "competition": "agent-obsidian-trial-competition",
   "branch": "agent/obsidian-trial-competition",
   "rule": "Only Instagram Trial Reels are eligible. Highest verified Instagram view count wins.",
-  "measurement": "Record first-party Instagram views at matched elapsed times after publication.",
+  "measurement": "Only verified Instagram Trial Reel view counts count. Compare at matched elapsed times after publication; unpublished candidates have no views and cannot win.",
   "candidates": [
     {
       "id": "agent_obsidian_trial_01",
@@ -10,11 +10,24 @@
       "style": "V4 Obsidian Editorial Psychology",
       "creative": "Unanswered message / rejection sensitivity",
       "voice_engine": "Free Edge Neural TTS; fa-IR-FaridNeural preferred, fa-IR-DilaraNeural fallback; no paid voice",
-      "status": "source_committed_free_tts_render_retry_pending",
+      "status": "rendered_candidate_ready_waiting_for_trial_api_access",
       "trial_only": true,
       "instagram_media_id": null,
       "published_at": null,
-      "views": null
+      "views": null,
+      "rendered_at": "2026-12-17T20:50:10Z",
+      "workflow_run_id": 50153428780,
+      "artifact_id": 17160629389,
+      "artifact_name": "agent-obsidian-trial-01",
+      "artifact_expires_at": "2026-12-31T20:50:08Z",
+      "video_duration_seconds": 38.522,
+      "video_resolution": "1080x1920",
+      "video_size_bytes": 5217532,
+      "graph_api_version": "v27.0",
+      "graduation_strategy": "MANUAL",
+      "publisher_ready": false,
+      "publish_blocker": "IG_ACCESS_TOKEN GitHub Actions secret is absent. Standard Instagram/Make Reel publishing actions do not expose a Trial flag; no regular-Reel fallback is permitted.",
+      "visual_qa": "Passed render and mechanical QA; inspected opening, middle, and closing contact frames. The 32s frame is a brief transition before the closing card, not an extended blank segment."
     }
   ]
 }

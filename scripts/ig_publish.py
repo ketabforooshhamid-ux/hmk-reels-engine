@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Direct Instagram Reels Publisher via Meta Graph API Resumable Upload (upload_type=resumable).
+Direct Instagram Trial Reels Publisher only via Meta Graph API Resumable Upload (upload_type=resumable).
 Zero Google Drive or third-party connector dependency; works from private GitHub Actions runners.
 """
 import argparse
@@ -13,7 +13,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-GRAPH_VERSION = "v21.0"
+GRAPH_VERSION = "v27.0"
 
 
 def http_json(url: str, method: str = "GET", params: dict | None = None, headers: dict | None = None, body: bytes | None = None):
@@ -33,11 +33,11 @@ def http_json(url: str, method: str = "GET", params: dict | None = None, headers
 
 
 def main():
-    p = argparse.ArgumentParser(description="Publish MP4 Reel directly to Instagram via Meta Resumable Upload")
+    p = argparse.ArgumentParser(description="Publish MP4 Trial Reel only via Meta Graph API")
     p.add_argument("--mp4", required=True, help="Path to IG-ready MP4 (<7MB recommended)")
     p.add_argument("--caption", default="", help="Reel caption text")
     p.add_argument("--caption-file", default="", help="Optional UTF-8 caption file")
-    p.add_argument("--trial", action="store_true", help="Publish as Instagram Trial Reel (graduation_strategy=MANUAL)")
+    p.add_argument("--trial", action="store_true", required=True, help="Required: publish as Instagram Trial Reel only (graduation_strategy=MANUAL)")
     p.add_argument("--dry-run", action="store_true", help="Validate inputs without calling Meta API")
     args = p.parse_args()
 
@@ -70,10 +70,8 @@ def main():
         "caption": caption,
         "access_token": token,
     }
-    if args.trial:
-        init_params["trial_params"] = json.dumps({"graduation_strategy": "MANUAL"})
-    else:
-        init_params["share_to_feed"] = "true"
+    # Trial is mandatory. Never create a regular Reel from this competitor branch.
+    init_params["trial_params"] = json.dumps({"graduation_strategy": "MANUAL"})
     init_res = http_json(
         init_url,
         method="POST",
