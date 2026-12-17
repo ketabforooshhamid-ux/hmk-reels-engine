@@ -4,6 +4,7 @@ import {
   Audio,
   Easing,
   interpolate,
+  OffthreadVideo,
   staticFile,
   useCurrentFrame,
   useVideoConfig,
@@ -43,6 +44,7 @@ function mapSpeaker(raw: string): "narrator" | "mina" | "arash" {
   return "narrator";
 }
 
+/** Strips any internal engine/version tags from viewer-facing copy */
 function sanitizeViewerLabel(text: string): string {
   return text
     .replace(/استودیو\s*V\d+/gi, "")
@@ -54,25 +56,47 @@ function sanitizeViewerLabel(text: string): string {
     .trim();
 }
 
+/**
+ * Stop-Motion 9:16 Scene Stage (Canonical Method 1 + Hybrid I2V Video Support)
+ *
+ * - When `videoSrc` is supplied (Hybrid Phase: Image-to-Video animated claymation clip),
+ *   plays the muted looping `<OffthreadVideo>` so characters genuinely talk, blink, gesture,
+ *   and the natural-sized cat walks through the room.
+ * - Falls back gracefully to the handcrafted matte-clay 9:16 keyframe (`imageSrc`) with
+ *   calm Illusion-of-Life push-in, gentle alternating drift, and audio-synced breathing.
+ */
 const StopMotionSceneStage: React.FC<{
   imageSrc: string;
   prevImageSrc: string | null;
+  videoSrc?: string | null;
   fade: number;
   sceneIndex: number;
   progress: number;
   audioEnergy: number;
   isNight: boolean;
-}> = ({ imageSrc, prevImageSrc, fade, sceneIndex, progress, audioEnergy, isNight }) => {
+}> = ({
+  imageSrc,
+  prevImageSrc,
+  videoSrc,
+  fade,
+  sceneIndex,
+  progress,
+  audioEnergy,
+  isNight,
+}) => {
   const frame = useCurrentFrame();
   const eased = Easing.inOut(Easing.cubic)(progress);
-  const camZoom =
-    interpolate(eased, [0, 1], [1.0, 1.055]) + Math.min(0.006, audioEnergy * 0.008);
-  const panDir = sceneIndex % 2 === 0 ? 1 : -1;
-  const camPanX = interpolate(eased, [0, 1], [panDir * 10, -panDir * 10]);
-  const camPanY = interpolate(eased, [0, 1], [0, -8]);
-  const breath = Math.sin(frame * 0.036) * 1.6;
 
-  const imgBase: React.CSSProperties = {
+  // Subtle calm cinema push-in (1.0 -> 1.055) + gentle alternating drift
+  const camZoom = videoSrc
+    ? 1.015 + Math.min(0.008, audioEnergy * 0.01)
+    : interpolate(eased, [0, 1], [1.0, 1.055]) + Math.min(0.006, audioEnergy * 0.008);
+  const panDir = sceneIndex % 2 === 0 ? 1 : -1;
+  const camPanX = videoSrc ? 0 : interpolate(eased, [0, 1], [panDir * 10, -panDir * 10]);
+  const camPanY = videoSrc ? 0 : interpolate(eased, [0, 1], [0, -8]);
+  const breath = videoSrc ? 0 : Math.sin(frame * 0.036) * 1.6;
+
+  const mediaBase: React.CSSProperties = {
     position: "absolute",
     inset: 0,
     width: "100%",
@@ -87,9 +111,19 @@ const StopMotionSceneStage: React.FC<{
   return (
     <AbsoluteFill style={{ overflow: "hidden", backgroundColor: isNight ? "#1A2029" : "#F3E8D2" }}>
       {prevImageSrc && fade < 1 ? (
-        <img src={staticFile(prevImageSrc)} alt="" style={{ ...imgBase, opacity: 1 - fade }} />
+        <img src={staticFile(prevImageSrc)} alt="" style={{ ...mediaBase, opacity: 1 - fade }} />
       ) : null}
-      <img src={staticFile(imageSrc)} alt="" style={{ ...imgBase, opacity: fade }} />
+      {videoSrc ? (
+        <OffthreadVideo
+          src={staticFile(videoSrc)}
+          muted
+          style={{ ...mediaBase, opacity: fade }}
+        />
+      ) : (
+        <img src={staticFile(imageSrc)} alt="" style={{ ...mediaBase, opacity: fade }} />
+      )}
+
+      {/* Delicate top/bottom cinema legibility gradient so captions & title pop cleanly */}
       <div
         style={{
           position: "absolute",
@@ -116,7 +150,8 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
       ? spec.shotSequence
       : DEFAULT_SHOTS;
   const images = spec.sceneImages ?? [];
-  const sceneCount = Math.max(1, images.length > 0 ? images.length : shots.length);
+  const videos = spec.sceneVideos ?? [];
+  const sceneCount = Math.max(1, Math.max(images.length, videos.length, shots.length));
   const framesPerScene = Math.max(45, Math.floor(durationInFrames / sceneCount));
   const sceneIndex = Math.min(sceneCount - 1, Math.floor(frame / framesPerScene));
   const sceneStart = sceneIndex * framesPerScene;
@@ -126,6 +161,7 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
   const sceneDuration = Math.max(1, sceneEnd - sceneStart);
   const progress = Math.min(1, Math.max(0, localFrame / sceneDuration));
 
+  // Silky 22-frame cubic crossfade between stop-motion scenes
   const fade =
     sceneIndex > 0
       ? interpolate(localFrame, [0, 22], [0, 1], {
@@ -161,6 +197,7 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
 
   const currentImage = images[sceneIndex] ?? images[0] ?? "assets/clay_cat_916_explaining.jpg";
   const prevImage = sceneIndex > 0 ? (images[sceneIndex - 1] ?? null) : null;
+  const currentVideo = videos[sceneIndex] ?? null;
 
   return (
     <AbsoluteFill
@@ -175,6 +212,7 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
       <StopMotionSceneStage
         imageSrc={currentImage}
         prevImageSrc={prevImage}
+        videoSrc={currentVideo}
         fade={fade}
         sceneIndex={sceneIndex}
         progress={progress}
@@ -204,6 +242,7 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
 
       <V4CaptionTrack cues={captionCues} palette={palette} bottomOffsetPx={310} />
 
+      {/* Inset rounded progress bar lifted clear of Instagram mobile bottom UI */}
       <div
         style={{
           position: "absolute",
@@ -227,6 +266,7 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
         />
       </div>
 
+      {/* Strictly viewer-facing title & episode number — zero internal engine labels */}
       <HmkUnifiedCover
         titleFa={spec.titleFa}
         trackLabelFa={`قسمت ${spec.partNumber} از ${spec.totalParts}`}
