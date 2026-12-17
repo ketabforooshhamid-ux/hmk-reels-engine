@@ -10,7 +10,7 @@ import {
 } from "remotion";
 import { HmkFonts } from "../shared/HmkFonts";
 import { HmkUnifiedCover } from "../shared/HmkUnifiedCover";
-import { V4Backgrounds } from "../v4/components/V4Backgrounds";
+import { V4Backgrounds, V4ForegroundProps } from "../v4/components/V4Backgrounds";
 import { V4BrandWatermark } from "../v4/components/V4BrandWatermark";
 import { V4CaptionTrack } from "../v4/components/V4CaptionTrack";
 import { V4CharacterArash } from "../v4/components/V4CharacterArash";
@@ -53,24 +53,35 @@ function mapSpeaker(raw: string): "narrator" | "mina" | "arash" {
   return "narrator";
 }
 
-/** Per-scene grounded coordinates so the observer cat sits naturally IN the room corner */
-function getCatScenePlacement(shotSize: V4ShotSize): {
-  bottomPx: number;
-  rightPx: number;
-  sizePx: number;
+function getCatWorldPlacement(shotSize: V4ShotSize): {
+  x: number;
+  y: number;
+  scale: number;
+  lookX: number;
 } {
   switch (shotSize) {
+    case "WIDE_ASYMMETRIC":
+      return { x: 895, y: 1126, scale: 0.88, lookX: -0.7 };
     case "COUCH_CONVERSATION":
-      return { bottomPx: 500, rightPx: 38, sizePx: 185 };
-    case "OTS_SPLIT_DEPTH":
-      return { bottomPx: 490, rightPx: 26, sizePx: 170 };
+      return { x: 865, y: 1200, scale: 0.86, lookX: -0.65 };
     case "NIGHT_PHONE_ROOM":
-      return { bottomPx: 470, rightPx: 54, sizePx: 180 };
+      return { x: 880, y: 1210, scale: 0.88, lookX: -0.6 };
     case "CAR_INTERIOR_EVENING":
-      return { bottomPx: 510, rightPx: 48, sizePx: 165 };
+      return { x: 885, y: 1235, scale: 0.82, lookX: -0.6 };
     default:
-      return { bottomPx: 485, rightPx: 44, sizePx: 190 };
+      return { x: 845, y: 1245, scale: 1.05, lookX: -0.35 };
   }
+}
+
+function sanitizeViewerLabel(text: string): string {
+  return text
+    .replace(/استودیو\s*V\d+/gi, "")
+    .replace(/V\d+\s*STUDIO/gi, "")
+    .replace(/Solo\s*Clay\s*V\d+/gi, "")
+    .replace(/سولو\s*خمیری/gi, "")
+    .replace(/\s*[•—–-]\s*[•—–-]\s*/g, " • ")
+    .replace(/^[•—–\s-]+|[•—–\s-]+$/g, "")
+    .trim();
 }
 
 export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec }) => {
@@ -97,15 +108,15 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
 
   const shotSize = shots[sceneIndex];
   const isNight = shotSize === "NIGHT_PHONE_ROOM" || shotSize === "CAR_INTERIOR_EVENING";
-  const catSpot = getCatScenePlacement(shotSize);
+  const catSpot = getCatWorldPlacement(shotSize);
 
-  const camZoom = interpolate(eased, [0, 1], [1.0, sceneIndex % 2 === 0 ? 1.05 : 1.04]);
+  const camZoom = interpolate(eased, [0, 1], [1.0, sceneIndex % 2 === 0 ? 1.045 : 1.038]);
   const camPanX = interpolate(
     eased,
     [0, 1],
-    [sceneIndex % 2 === 0 ? 10 : -10, sceneIndex % 2 === 0 ? -10 : 10]
+    [sceneIndex % 2 === 0 ? 8 : -8, sceneIndex % 2 === 0 ? -8 : 8]
   );
-  const camPanY = interpolate(eased, [0, 1], [0, -6]);
+  const camPanY = interpolate(eased, [0, 1], [0, -5]);
 
   const activeLine = spec.lines.find(
     (l) => currentSec >= l.startSec && currentSec <= l.endSec
@@ -118,7 +129,7 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
   const arashEnergy = getAudioEnergyAtFrame(env, frame, arashSpeaking);
 
   const blinkWave = Math.sin(frame * 0.08 + 1.2);
-  const eyeOpen = blinkWave > 0.96 ? 0.12 : 0.92;
+  const eyeOpen = blinkWave > 0.96 ? 0.12 : 0.94;
   const emotion = activeLine?.emotion ?? "neutral";
 
   const minaGesture: V4HandGesture =
@@ -133,11 +144,11 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
             : "mug_hold";
 
   const minaPose: V4CharacterPose = {
-    x: shotSize === "OTS_SPLIT_DEPTH" ? 640 : 620,
-    y: shotSize === "COUCH_CONVERSATION" ? 860 : 835,
-    scale: shotSize === "ECU_COLLAGE" ? 1.15 : 1.02,
-    headTiltDeg: minaSpeaking ? -3 : 2,
-    spineLeanDeg: emotion === "depressed" ? 8 : minaSpeaking ? -2 : 1,
+    x: shotSize === "OTS_SPLIT_DEPTH" ? 650 : 645,
+    y: shotSize === "COUCH_CONVERSATION" ? 865 : 830,
+    scale: shotSize === "ECU_COLLAGE" ? 1.14 : 1.04,
+    headTiltDeg: minaSpeaking ? -3 : 1.5,
+    spineLeanDeg: emotion === "depressed" ? 6 : minaSpeaking ? -1.8 : 0.8,
     gazeX: arashSpeaking ? -6 : 2,
     gazeY: 2,
     eyeOpen,
@@ -161,11 +172,12 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
     emphasis: l.emotion === "clarity" || l.emotion === "angry",
   }));
 
+  const cleanSetting = sanitizeViewerLabel(spec.sceneSettingFa || spec.titleFa);
   const calloutText =
     sceneIndex === 0
-      ? spec.sceneSettingFa || spec.titleFa
+      ? cleanSetting
       : sceneIndex === sceneCount - 1
-        ? spec.bridgeBackFa || `${spec.ctaKeyword} رو کامنت کن`
+        ? sanitizeViewerLabel(spec.bridgeBackFa || `${spec.ctaKeyword} رو کامنت کن`)
         : "";
 
   return (
@@ -178,7 +190,6 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
       <HmkFonts />
       {spec.audioFile ? <Audio src={staticFile(spec.audioFile)} /> : null}
 
-      {/* Camera-transformed scene world: characters & observer cat move WITH the room */}
       <AbsoluteFill
         style={{
           transform: `scale(${camZoom}) translate3d(${camPanX}px, ${camPanY}px, 0)`,
@@ -187,7 +198,6 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
       >
         <V4Backgrounds shotSize={shotSize} palette={palette} localFrame={localFrame} />
 
-        {/* Dedicated SVG stage for sculpted matte clay characters (<g> elements require <svg>) */}
         <svg
           width="1080"
           height="1920"
@@ -196,10 +206,10 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
         >
           {arashVisible ? (
             <V4CharacterArash
-              x={shotSize === "OTS_SPLIT_DEPTH" ? 260 : 300}
-              y={shotSize === "COUCH_CONVERSATION" ? 870 : 845}
-              scale={shotSize === "OTS_SPLIT_DEPTH" ? 1.05 : 0.96}
-              opacity={arashSpeaking ? 1 : 0.9}
+              x={shotSize === "OTS_SPLIT_DEPTH" ? 285 : 315}
+              y={shotSize === "COUCH_CONVERSATION" ? 875 : 835}
+              scale={shotSize === "OTS_SPLIT_DEPTH" ? 1.06 : 1.0}
+              opacity={arashSpeaking ? 1 : 0.94}
               palette={palette}
               isSpeaking={arashSpeaking}
               audioEnergy={arashEnergy}
@@ -207,22 +217,22 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
           ) : null}
 
           <V4CharacterMina pose={minaPose} palette={palette} audioEnergy={minaEnergy} />
+          <V4ForegroundProps shotSize={shotSize} palette={palette} />
+          <V4ObserverCat
+            x={catSpot.x}
+            y={catSpot.y}
+            scale={catSpot.scale}
+            isNight={isNight}
+            lookX={catSpot.lookX}
+          />
         </svg>
-
-        {/* Permanent passive observer cat grounded inside the scene corner */}
-        <V4ObserverCat
-          isNight={isNight}
-          bottomPx={catSpot.bottomPx}
-          rightPx={catSpot.rightPx}
-          sizePx={catSpot.sizePx}
-        />
       </AbsoluteFill>
 
       <V4PaperAtmosphere
         palette={palette}
-        sunbeamOpacity={isNight ? 0.16 : 0.6}
+        sunbeamOpacity={isNight ? 0.16 : 0.56}
         dustCount={14}
-        vignetteStrength={isNight ? 0.35 : 0.2}
+        vignetteStrength={isNight ? 0.34 : 0.18}
       />
 
       <V4BrandWatermark palette={palette} isNight={isNight} />
@@ -234,7 +244,7 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
           sceneDuration={sceneDuration}
           palette={palette}
           isNight={isNight}
-          topPx={205}
+          topPx={220}
         />
       ) : null}
 
@@ -242,8 +252,8 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
 
       <HmkUnifiedCover
         titleFa={spec.titleFa}
-        trackLabelFa={`استودیو V4 • قسمت ${spec.partNumber} از ${spec.totalParts}`}
-        subtitleFa={spec.sceneSettingFa}
+        trackLabelFa={`قسمت ${spec.partNumber} از ${spec.totalParts}`}
+        subtitleFa={cleanSetting}
       />
     </AbsoluteFill>
   );
