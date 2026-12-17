@@ -6,6 +6,11 @@ import {
   EP12_FPS,
   EP12_TOTAL_FRAMES,
 } from "./ReelV34_Ep12_Deservingness";
+import {
+  ReelEp38_SilenceAnxiety_SoloClay,
+  EP38_FPS,
+  EP38_TOTAL_FRAMES,
+} from "./ReelEp38_SilenceAnxiety_SoloClay";
 import { SoloV34Template } from "./templates/SoloV34Template";
 import { V4StudioTemplate } from "./templates/V4StudioTemplate";
 import { SoloEpisodeSpec, V4StudioEpisodeSpec } from "./templates/types";
@@ -58,6 +63,14 @@ export const RemotionRoot: React.FC = () => {
           height={1920}
         />
       ))}
+      <Composition
+        id="SoloClay-V4-Ep38-SilenceAnxiety"
+        component={ReelEp38_SilenceAnxiety_SoloClay}
+        durationInFrames={EP38_TOTAL_FRAMES}
+        fps={EP38_FPS}
+        width={1080}
+        height={1920}
+      />
     </>
   );
 };
