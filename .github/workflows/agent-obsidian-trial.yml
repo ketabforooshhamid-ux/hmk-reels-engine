@@ -1,0 +1,138 @@
+name: Agent Obsidian — Trial Only
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish the rendered video as an Instagram Trial Reel only"
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  render-trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout this isolated competitor branch
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg and Remotion system dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64
+
+      - name: Install Node dependencies and Remotion Chromium
+        run: |
+          npm ci --no-audit --no-fund
+          npx remotion browser ensure
+
+      - name: Bootstrap HMK_v3 RVC voice model
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HMK_MODEL_NAME: HMK_v3
+        run: bash scripts/bootstrap_rvc.sh
+
+      - name: Generate Persian voice with free-tier Gemini TTS
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GEMINI || secrets.Gemini }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then echo "BLOCKED: Gemini free-tier API key is missing; no paid voice fallback will be used." >&2; exit 1; fi
+          python3 scripts/tts_gemini.py --voice Iapetus --tempo 1.10 --text-file docs/scripts/agent_obsidian_trial_01_tts.txt --output-wav public/audio/agent_obsidian_trial_01_tts_raw.wav
+
+      - name: Convert to HMK voice and generate audio envelope
+        env:
+          HMK_MODEL_PATH: ./downloads/rvc_model/HMK_v3.pth
+          HMK_INDEX_FILE: ./downloads/rvc_model/HMK_v3.index
+          HMK_INDEX_RATE: "0.58"
+          HMK_RMS_MIX_RATE: "0.68"
+          HMK_PROTECT: "0.46"
+          PYTHONUNBUFFERED: "1"
+        run: |
+          pip install -q numpy
+          python3 scripts/voiceover_pipeline.py \
+            --input-tts public/audio/agent_obsidian_trial_01_tts_raw.wav \
+            --output-wav public/audio/agent_obsidian_trial_01_mix.wav \
+            --cues-json public/audio/agent_obsidian_trial_01_silences.json \
+            --envelope-json public/audio/agent_obsidian_trial_01_env.json
+
+      - name: Sync captions and visual envelope to actual voice duration
+        run: |
+          python3 - <<'PY'
+          import json, re, shutil, wave
+          from pathlib import Path
+          wav = Path("public/audio/agent_obsidian_trial_01_mix.wav")
+          with wave.open(str(wav), "rb") as w:
+              duration = w.getnframes() / float(w.getframerate())
+          src = Path("src/AgentObsidianTrial01.tsx")
+          text = src.read_text(encoding="utf-8")
+          cues = re.findall(r"startSec:\s*([0-9.]+),\s*endSec:\s*([0-9.]+)", text)
+          if not cues:
+              raise SystemExit("BLOCKED: no Persian caption cues found")
+          original_end = max(float(end) for _, end in cues)
+          scale = max(0.2, (duration - 0.12) / original_end)
+          def scale_cue(m):
+              start = round(float(m.group(1)) * scale, 2)
+              end = round(float(m.group(2)) * scale, 2)
+              return f"startSec: {start}, endSec: {end}"
+          text = re.sub(r"startSec:\s*([0-9.]+),\s*endSec:\s*([0-9.]+)", scale_cue, text)
+          src.write_text(text, encoding="utf-8")
+          shutil.copy2("public/audio/agent_obsidian_trial_01_env.json", "src/agent_obsidian_trial_01_env.json")
+          print(f"Synced {len(cues)} caption cues to {duration:.2f}s audio; envelope frames={len(json.loads(Path('src/agent_obsidian_trial_01_env.json').read_text()))}")
+          PY
+
+      - name: Mechanical caption, safe-zone and audio QA
+        run: python3 scripts/qa_gate.py src/AgentObsidianTrial01.tsx --audio-wav public/audio/agent_obsidian_trial_01_mix.wav --v3
+
+      - name: Render isolated Remotion composition
+        run: |
+          mkdir -p out/qa
+          npx remotion render src/agent-index.ts Agent-Obsidian-Trial-01 out/raw.mp4 --concurrency=2 --log=error
+
+      - name: Mux HMK voice and encode Instagram-ready MP4
+        run: |
+          ffmpeg -y -i out/raw.mp4 -i public/audio/agent_obsidian_trial_01_mix.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k -shortest out/mux.mp4
+          ffmpeg -y -i out/mux.mp4 -c:v libx264 -preset fast -b:v 1000k -maxrate 1200k -bufsize 2000k -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart out/agent_obsidian_trial_01_ig.mp4
+          SIZE=$(stat -c%s out/agent_obsidian_trial_01_ig.mp4)
+          if [ "$SIZE" -gt 7340032 ]; then echo "BLOCKED: IG-ready MP4 exceeds 7 MiB ($SIZE bytes)." >&2; exit 1; fi
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 out/agent_obsidian_trial_01_ig.mp4
+
+      - name: Extract visual QA frames
+        run: |
+          for t in 1.5 8 20 32; do ffmpeg -y -ss "$t" -i out/agent_obsidian_trial_01_ig.mp4 -frames:v 1 "out/qa/qa_${t}s.png" -loglevel error; done
+
+      - name: Upload Trial candidate artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-obsidian-trial-01
+          path: |
+            out/agent_obsidian_trial_01_ig.mp4
+            out/qa/*.png
+          retention-days: 14
+
+      - name: Publish as Instagram Trial Reel — never regular Reel
+        if: inputs.publish == true
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$IG_USER_ID" ] || [ -z "$IG_ACCESS_TOKEN" ]; then
+            echo "BLOCKED: Trial publish requires IG_USER_ID and IG_ACCESS_TOKEN GitHub secrets. No regular Reel fallback is permitted." >&2
+            exit 1
+          fi
+          python3 scripts/ig_publish.py --mp4 out/agent_obsidian_trial_01_ig.mp4 --caption-file docs/scripts/agent_obsidian_trial_01_caption.txt --trial | tee out/trial_publish.log
+          grep -q "PUBLISHED_MEDIA_ID=" out/trial_publish.log

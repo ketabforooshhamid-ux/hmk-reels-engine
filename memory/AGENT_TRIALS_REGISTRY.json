@@ -1,0 +1,19 @@
+{
+  "competition": "agent-obsidian-trial-competition",
+  "branch": "agent/obsidian-trial-competition",
+  "rule": "Only Instagram Trial Reels are eligible. Highest verified Instagram views wins.",
+  "measurement": "Record first-party Instagram views at matched elapsed times after publication.",
+  "candidates": [
+    {
+      "id": "agent_obsidian_trial_01",
+      "composition_id": "Agent-Obsidian-Trial-01",
+      "style": "V4 Obsidian Editorial Psychology",
+      "creative": "Unanswered message / rejection sensitivity",
+      "status": "source_committed_render_not_yet_run",
+      "trial_only": true,
+      "instagram_media_id": null,
+      "published_at": null,
+      "views": null
+    }
+  ]
+}
