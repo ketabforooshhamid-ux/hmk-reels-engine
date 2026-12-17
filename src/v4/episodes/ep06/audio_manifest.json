@@ -1,0 +1,104 @@
+{
+  "episode_id": "ep06",
+  "style_id": "v4-sunlit-studio",
+  "composition_id": "HmkV4-Ep06-DampeningJoyPart2",
+  "duration_sec": 83.5,
+  "narrator": {
+    "speaker_id": "narrator",
+    "mode": "rvc_hmk_v3",
+    "gemini_model": "gemini-2.5-flash-preview-tts",
+    "gemini_voice": "Iapetus",
+    "style_prompt": "با لحن صمیمی، گرم، مطمئن و ریتم روان و طبیعی تهرانی روایت کن:"
+  },
+  "characters": {
+    "mina": {
+      "gemini_model": "gemini-2.5-flash-preview-tts",
+      "gemini_voice": "Kore",
+      "style_prompt": "با لحن آرام، شفاف و صمیمی یک زن جوان تهرانی صحبت کن:"
+    },
+    "arash": {
+      "gemini_model": "gemini-2.5-flash-preview-tts",
+      "gemini_voice": "Fenrir",
+      "style_prompt": "با لحن صادق، کمی شرمنده و آرام یک مرد جوان تهرانی صحبت کن:"
+    }
+  },
+  "scene_transitions_sec": [
+    14.5,
+    37.8,
+    64.0
+  ],
+  "dialogue_lines": [
+    {
+      "id": "line_01_narrator",
+      "speaker_id": "narrator",
+      "scene_index": 0,
+      "start_sec": 0.5,
+      "end_sec": 6.72,
+      "text_fa": "چرا بعضی آدما نمی‌تونن با خوشحالی تو خوشحال بشن و حتما باید یه جوری سردش کنن؟"
+    },
+    {
+      "id": "line_02_narrator",
+      "speaker_id": "narrator",
+      "scene_index": 0,
+      "start_sec": 7.1,
+      "end_sec": 14.19,
+      "text_fa": "تو قسمت دوم می‌ریم سراغ ریشه‌های پنهان این رفتار و اینکه هر دو طرف چطور باید از این چرخه بیان بیرون."
+    },
+    {
+      "id": "line_03_narrator",
+      "speaker_id": "narrator",
+      "scene_index": 1,
+      "start_sec": 14.8,
+      "end_sec": 26.33,
+      "text_fa": "دو تا ریشه اصلی وجود داره؛ اول، تربیتی که توش شادی زیاد مساوی چشم خوردن یا خطر بوده و طرف یاد گرفته ذوق رو سرکوب کنه."
+    },
+    {
+      "id": "line_04_narrator",
+      "speaker_id": "narrator",
+      "scene_index": 1,
+      "start_sec": 26.7,
+      "end_sec": 37.33,
+      "text_fa": "دوم، حس ناخودآگاه مقایسه؛ وقتی موفقیت تو زنگ خطر ناکافی بودن رو تو ذهن طرف مقابل روشن می‌کنه و با منطق‌بازی دفاع می‌کنه."
+    },
+    {
+      "id": "line_05_arash",
+      "speaker_id": "arash",
+      "scene_index": 2,
+      "start_sec": 38.1,
+      "end_sec": 45.87,
+      "text_fa": "راستش وقتی گفتی قبول شدی، یه لحظه حس کردم دارم عقب می‌مونم و ناخودآگاه گارد گرفتم."
+    },
+    {
+      "id": "line_06_mina",
+      "speaker_id": "mina",
+      "scene_index": 2,
+      "start_sec": 46.25,
+      "end_sec": 54.43,
+      "text_fa": "منم وقتی اونجوری گفتی، حس کردم اشتباه کردم ذوقمو باهات شریک شدم، در حالی که فقط همراهی می‌خواستم."
+    },
+    {
+      "id": "line_07_narrator",
+      "speaker_id": "narrator",
+      "scene_index": 2,
+      "start_sec": 54.8,
+      "end_sec": 63.6,
+      "text_fa": "اگر تو ذوقت زدن، ذوقتو قایم نکن؛ خیلی شفاف بگو من الان نصیحت نمی‌خوام، فقط دلم می‌خواست با هم خوشحال شیم."
+    },
+    {
+      "id": "line_08_narrator",
+      "speaker_id": "narrator",
+      "scene_index": 3,
+      "start_sec": 64.3,
+      "end_sec": 74.12,
+      "text_fa": "و اگر خودت گاهی تو ذوق بقیه می‌زنی، قبل از اینکه ایراد بگیری یه مکث کن و ببین چه ترسی پشت این سردیت قایم شده."
+    },
+    {
+      "id": "line_09_narrator",
+      "speaker_id": "narrator",
+      "scene_index": 3,
+      "start_sec": 74.5,
+      "end_sec": 82.87,
+      "text_fa": "حفظ ذوق آدم‌ها یکی از مهم‌ترین پایه‌های صمیمیته. این دو قسمت رو برای کسی که باید ببینه بفرست و نظرتو برام بنویس."
+    }
+  ]
+}
