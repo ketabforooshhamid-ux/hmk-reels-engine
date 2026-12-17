@@ -1,10 +1,12 @@
 {
   "name": "hmk-reels-engine",
-  "version": "2.2.0",
-  "description": "hamidhmk.ir V2.2 Remotion Reels Engine",
+  "version": "2.3.0",
+  "description": "hamidhmk.ir V4 Remotion Reels Engine (Method 1 + Hybrid I2V + Graphify Sync)",
   "main": "src/index.ts",
   "scripts": {
-    "build": "tsc --noEmit"
+    "build": "tsc --noEmit",
+    "graphify": "node scripts/sync_graphify.mjs",
+    "sync:all": "node scripts/sync_graphify.mjs && npm run build"
   },
   "dependencies": {
     "@remotion/cli": "4.0.549",
