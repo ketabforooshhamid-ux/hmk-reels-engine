@@ -1,0 +1,67 @@
+{
+  "activeBranch": "feat/hmk-v3-plus-v4",
+  "voicePipeline": {
+    "status": "LOCKED_APPROVED_BY_OWNER",
+    "approvedAt": "2026-12-17",
+    "baseTtsVoice": "Iapetus",
+    "rvcModel": "HMK_v3.pth",
+    "rvcIndex": "HMK_v3.index",
+    "f0Method": "rmvpe",
+    "pitch": 0,
+    "indexRate": 0.55,
+    "rmsMixRate": 0.72,
+    "protect": 0.5,
+    "tempo": 1.04,
+    "targetLufs": -13.0,
+    "characterVoices": {
+      "mina": "Aoede",
+      "arash": "Fenrir"
+    }
+  },
+  "visualLock": {
+    "studioPalette": {
+      "wallLight": "#F2ECE0",
+      "wallMid": "#EAE3D5",
+      "terracottaAccent": "#C96846",
+      "goldenHeart": "#E6B84C",
+      "bannedBackgrounds": ["#121518", "dark_charcoal_night_kitchen"]
+    },
+    "canonicalStoryAnchors": [
+      "public/assets/v4_scenes/ep33_s1_entry.jpg",
+      "public/assets/v4_scenes/ep35_s1_spill.jpg"
+    ],
+    "safeZones": {
+      "brandPillPosition": "top-left",
+      "brandPillTopPx": 56,
+      "brandPillLeftPx": 60,
+      "rightEdgeClearPx": 120,
+      "bottomClearPx": 290
+    },
+    "aiVideoGenerationAllowed": false,
+    "motionGraphicsMode": "100_percent_remotion_code_on_stills"
+  },
+  "alternatingCadence": {
+    "rule": "STORY -> SOLO (same topic) -> NEXT TOPIC STORY",
+    "lastPublishedEpisode": {
+      "episode": "ep36",
+      "topic": "مرزبندی و نه گفتن",
+      "track": "STORY",
+      "reelUrl": "https://www.instagram.com/reel/DhDEtWbvRgn/",
+      "note": "Voice OK (HMK_v3). Visual drift flagged by owner (dark kitchen + outfit change + top-right pill)."
+    },
+    "nextRequiredEpisode": {
+      "episode": "ep37",
+      "topic": "مرزبندی و نه گفتن",
+      "track": "SOLO",
+      "template": "SoloClayV4Template",
+      "mustMatchStoryCatIdentity": true
+    },
+    "pendingPairedSolo": [
+      {
+        "forStoryEpisode": "ep35",
+        "topic": "طرحواره تنبیه"
+      }
+    ],
+    "upcomingTopicAfterPair": "شرم درونی‌شده vs گناه"
+  }
+}
