@@ -237,7 +237,7 @@ jobs:
               target_env = (tsx_path.parent / env_match.group(1)).resolve()
               shutil.copy2(env_path, target_env)
 
-          if sfx_path.exists():
+          if str(sys.argv[4]).strip() and sfx_path.is_file():
               sfx = json.loads(sfx_path.read_text(encoding="utf-8"))
               if sfx.get("heartbeat"):
                   sfx["heartbeat"][-1]["end_sec"] = round(dur, 2)
