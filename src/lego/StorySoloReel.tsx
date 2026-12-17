@@ -1,1 +1,209 @@
-aW1wb3J0IFJlYWN0IGZyb20gInJlYWN0IjsKaW1wb3J0IHsgVGhyZWVDYW52YXMgfSBmcm9tICJAcmVtb3Rpb24vdGhyZWUiOwppbXBvcnQgeyBBYnNvbHV0ZUZpbGwsIHVzZUN1cnJlbnRGcmFtZSwgdXNlVmlkZW9Db25maWcgfSBmcm9tICJyZW1vdGlvbiI7CmltcG9ydCB7CiAgQW5nZWxDYXQsCiAgTEVHT19QQUxFVFRFLAogIFF1YWRDYXQsCiAgUmlnZ2VkSHVtYW4sCiAgU3R1ZGlvU3RhZ2UsCn0gZnJvbSAiLi9jb21wb25lbnRzIjsKCmV4cG9ydCBpbnRlcmZhY2UgUmVlbENhcHRpb25DdWUgewogIHN0YXJ0U2VjOiBudW1iZXI7CiAgZW5kU2VjOiBudW1iZXI7CiAgdGV4dDogc3RyaW5nOwp9CgpleHBvcnQgaW50ZXJmYWNlIFN0b3J5U29sb1JlZWxQcm9wcyB7CiAgbW9kZTogInN0b3J5IiB8ICJzb2xvIjsKICAvKiogUGVyc2lhbiBuYXJyYXRvciBsYWJlbCBsb2NrZWQgc3RyaWN0bHkgdG8gYNit2YXbjNivINqp2KrYp9io2YHYsdmI2LRgLiAqLwogIHNwZWFrZXJMYWJlbD86ICLYrdmF24zYryDaqdiq2KfYqNmB2LHZiNi0IjsKICAvKiogTWFuZGF0b3J5IGNhcHRpb25zIGZyb20gZnJhbWUgMSAoYFtMLTAwM11gKS4gKi8KICBjdWVzOiBSZWVsQ2FwdGlvbkN1ZVtdOwp9CgpleHBvcnQgY29uc3QgTEVHT19SRUVMX0ZQUyA9IDMwOwpleHBvcnQgY29uc3QgTEVHT19SRUVMX0RVUkFUSU9OX1NFQyA9IDM0OwpleHBvcnQgY29uc3QgTEVHT19SRUVMX1RPVEFMX0ZSQU1FUyA9IExFR09fUkVFTF9GUFMgKiBMRUdPX1JFRUxfRFVSQVRJT05fU0VDOwoKY29uc3QgREVGQVVMVF9TVE9SWV9DVUVTOiBSZWVsQ2FwdGlvbkN1ZVtdID0gWwogIHsgc3RhcnRTZWM6IDAsIGVuZFNlYzogMy41LCB0ZXh0OiAi2q/Ysdio2Ycg2YfZhSDZhduM4oCM2YHZh9mF2Ycg2qnbjCDYrdin2YQg24zaqduMINio2K/Yqtix2YcuIiB9LAogIHsgc3RhcnRTZWM6IDMuNSwgZW5kU2VjOiA3LjUsIHRleHQ6ICLZiNmC2KrbjCDYs9ix24zYuSDYsdin2YfigIzYrdmEINmF24zigIzYr9uM2YXYjCDYtNmG24zYr9mGINmC2LfYuSDZhduM4oCM2LTZhy4iIH0sCiAgeyBzdGFydFNlYzogNy41LCBlbmRTZWM6IDEyLjAsIHRleHQ6ICLZhtuM2KfYsiDZiNin2YLYuduM2Iwg2YHZgti3INuM2qkg2YTYrdi42Ycg2K/bjNiv2YfigIzYtNiv2YbZhy4iIH0sCiAgeyBzdGFydFNlYzogMTIuMCwgZW5kU2VjOiAxNy4wLCB0ZXh0OiAi2Kfar9mHINin2YTYp9mGINmB2YLYtyDar9mI2LQg2KjYr9uM2Iwg2obbjCDYqti624zbjNixINmF24zigIzaqdmG2YfYnyIgfSwKICB7IHN0YXJ0U2VjOiAxNy4wLCBlbmRTZWM6IDIzLjAsIHRleHQ6ICLZiNmC2KrbjCDYudis2YTZh+KAjNuMINmC2LbYp9mI2Kog2KjYrtmI2KfYqNmH2Iwg2YbZiNixINiv2YjYqNin2LHZhyDYqNix2YXbjOKAjNqv2LHYr9mHLiIgfSwKICB7IHN0YXJ0U2VjOiAyMy4wLCBlbmRTZWM6IDI4LjUsIHRleHQ6ICLYp9uM2YYg2K/ZgtuM2YLYp9mLINmH2YXZiNmGINis2KfbjNuM2Ycg2qnZhyDYsdin2KjYt9mHINmG2YHYsyDZhduM4oCM2qnYtNmHLiIgfSwKICB7IHN0YXJ0U2VjOiAyOC41LCBlbmRTZWM6IDM0LjAsIHRleHQ6ICLYrdin2YTYpyDYp9iyINiu2YjYr9iqINio2b7Ysdiz2Iwg2KfZhNin2YYg2qnbjCDZhtuM2KfYsiDYr9in2LHZhyDYtNmG24zYr9mHINi02YfYnyIgfSwKXTsKCmNvbnN0IERFRkFVTFRfU09MT19DVUVTOiBSZWVsQ2FwdGlvbkN1ZVtdID0gWwogIHsgc3RhcnRTZWM6IDAsIGVuZFNlYzogMy41LCB0ZXh0OiAi2YjZgtiq24wg2LPaqdmI2Kog2YXbjOKAjNqp2YbbjNiMINiw2YfZhiDYs9ix24zYuSDZgti22KfZiNiqINmF24zigIzYs9in2LLZhy4iIH0sCiAgeyBzdGFydFNlYzogMy41LCBlbmRTZWM6IDcuNSwgdGV4dDogItmC2LHYp9ixINmG24zYs9iqINmH2YXbjNi02Ycg2YfZhdmH4oCM2obbjNiyINix2Ygg2KrZiNi224zYrSDYqNiv24wuIiB9LAogIHsgc3RhcnRTZWM6IDcuNSwgZW5kU2VjOiAxMi41LCB0ZXh0OiAi24zZhyDZhtmB2LMg2qnZiNiq2KfZh9iMINmC2KjZhCDYp9iyINmI2KfaqdmG2LTYjCDZhdiz24zYsSDYsdmIINi52YjYtiDZhduM4oCM2qnZhtmHLiIgfSwKICB7IHN0YXJ0U2VjOiAxMi41LCBlbmRTZWM6IDE4LjAsIHRleHQ6ICLZgtmE2KjYqiDYr9mG2KjYp9mEINis2YbaryDZhtuM2LPYqtiMINiv2YbYqNin2YQg2KLYsdin2YXYtCDYp9mF2YbZhy4iIH0sCiAgeyBzdGFydFNlYzogMTguMCwgZW5kU2VjOiAyNC4wLCB0ZXh0OiAi2Kfar9mHINin2YTYp9mGINuM2Ycg2KzZhdmE2Ycg2KjYsdin24wg2K7ZiNiv2Kog2K/Yp9i02KrbjNiMINqG24wg2KjZiNiv2J8iIH0sCiAgeyBzdGFydFNlYzogMjQuMCwgZW5kU2VjOiAyOS4wLCB0ZXh0OiAi2YfZhduM2YYg2YXaqdirINqp2YjahtuM2qnYjCDYtNix2YjYuSDYqti624zbjNixINmI2KfZgti524zZhy4iIH0sCiAgeyBzdGFydFNlYzogMjkuMCwgZW5kU2VjOiAzNC4wLCB0ZXh0OiAi2KjYsdin24wg2YfZhduM2YYg2q/Yp9mH24wg2KjZh9iq2LHbjNmGINis2YjYp9io2Iwg24zZhyDYs9qp2YjYqiDar9ix2YXZhy4iIH0sCl07CgpleHBvcnQgY29uc3QgU3RvcnlTb2xvUmVlbDogUmVhY3QuRkM8U3RvcnlTb2xvUmVlbFByb3BzPiA9ICh7CiAgbW9kZSwKICBzcGVha2VyTGFiZWwgPSAi2K3ZhduM2K8g2qnYqtin2KjZgdix2YjYtCIsCiAgY3VlcywKfSkgPT4gewogIGNvbnN0IGZyYW1lID0gdXNlQ3VycmVudEZyYW1lKCk7CiAgY29uc3QgeyBmcHMsIHdpZHRoLCBoZWlnaHQgfSA9IHVzZVZpZGVvQ29uZmlnKCk7CiAgY29uc3QgdCA9IGZyYW1lIC8gZnBzOwoKICBjb25zdCBhY3RpdmVDdWUgPQogICAgY3Vlcy5maW5kKChjKSA9PiB0ID49IGMuc3RhcnRTZWMgJiYgdCA8IGMuZW5kU2VjKSA/PyBjdWVzWzBdOwoKICAvLyBTbW9vdGggZW1vdGlvbmFsIGhlYXJ0LWxpZ2h0IHByb2dyZXNzaW9uIGFjcm9zcyB0aGUgY2xpcAogIGNvbnN0IGhlYWxlZFByb2dyZXNzID0gTWF0aC5taW4oMSwgTWF0aC5tYXgoMCwgKHQgLSAxMCkgLyAxNCkpOwogIGNvbnN0IG1pbmFNb29kID0gMC4yMiArIGhlYWxlZFByb2dyZXNzICogMC43MjsKICBjb25zdCBhcmFzaE1vb2QgPSAwLjg2IC0gTWF0aC5zaW4odCAqIDAuMjUpICogMC4wODsKCiAgcmV0dXJuICgKICAgIDxBYnNvbHV0ZUZpbGwgc3R5bGU9e3sgYmFja2dyb3VuZENvbG9yOiBMRUdPX1BBTEVUVEUuc3R1ZGlvQmdUb3AgfX0+CiAgICAgIHsvKiBMYXllciAxOiAxMDAlIGNvZGUtZHJpdmVuIDNEIHN0YWdlIChOTyBBSSBpbWFnZXMvdmlkZW8pICovfQogICAgICA8VGhyZWVDYW52YXMKICAgICAgICB3aWR0aD17d2lkdGh9CiAgICAgICAgaGVpZ2h0PXtoZWlnaHR9CiAgICAgICAgc2hhZG93cwogICAgICAgIGNhbWVyYT17ewogICAgICAgICAgcG9zaXRpb246IG1vZGUgPT09ICJzdG9yeSIgPyBbMCwgMi4zNSwgNi4yXSA6IFswLCAxLjg1LCA0LjldLAogICAgICAgICAgZm92OiAzOCwKICAgICAgICB9fQogICAgICA+CiAgICAgICAgPFN0dWRpb1N0YWdlPgogICAgICAgICAge21vZGUgPT09ICJzdG9yeSIgPyAoCiAgICAgICAgICAgIDw+CiAgICAgICAgICAgICAgPFJpZ2dlZEh1bWFuCiAgICAgICAgICAgICAgICBwb3NpdGlvbj17Wy0xLjA4LCAwLCAtMC4xNV19CiAgICAgICAgICAgICAgICByb3RhdGlvblk9ezAuMjh9CiAgICAgICAgICAgICAgICBtb29kPXttaW5hTW9vZH0KICAgICAgICAgICAgICAgIHBvc2U9e2hlYWxlZFByb2dyZXNzIDwgMC40NSA/ICJkaXN0cmVzc2VkIiA6ICJjb21mb3J0ZWQifQogICAgICAgICAgICAgICAgcGhhc2VPZmZzZXQ9ezB9CiAgICAgICAgICAgICAgICB0b3Jzb0NvbG9yPXtMRUdPX1BBTEVUVEUuc2hpcnRDcmVhbX0KICAgICAgICAgICAgICAgIGxlZ3NDb2xvcj17TEVHT19QQUxFVFRFLnBhbnRzRGVuaW19CiAgICAgICAgICAgICAgICBoYWlyQ29sb3I9e0xFR09fUEFMRVRURS5oYWlyQnJvd259CiAgICAgICAgICAgICAgLz4KICAgICAgICAgICAgICA8UmlnZ2VkSHVtYW4KICAgICAgICAgICAgICAgIHBvc2l0aW9uPXtbMS4wOCwgMCwgLTAuMTVdfQogICAgICAgICAgICAgICAgcm90YXRpb25ZPXstMC4yOH0KICAgICAgICAgICAgICAgIG1vb2Q9e2FyYXNoTW9vZH0KICAgICAgICAgICAgICAgIHBv\nc2U9e3QgPCAxMSA/ICJ0YWxrIiA6ICJsaXN0ZW4ifQogICAgICAgICAgICAgICAgcGhhc2VPZmZzZXQ9ezEuOX0KICAgICAgICAgICAgICAgIHRvcnNvQ29sb3I9e0xFR09fUEFMRVRURS5zaGlydFRlYWx9CiAgICAgICAgICAgICAgICBsZWdzQ29sb3I9e0xFR09fUEFMRVRURS5wYW50c1NsYXRlfQogICAgICAgICAgICAgICAgaGFpckNvbG9yPXtMRUdPX1BBTEVUVEUuaGFpckRhcmt9CiAgICAgICAgICAgICAgLz4KICAgICAgICAgICAgICA8UXVhZENhdAogICAgICAgICAgICAgICAgdGFyZ2V0cz17WwogICAgICAgICAgICAgICAgICB7IHg6IC0xLjA4LCB6OiAtMC4xNSwgbW9vZDogbWluYU1vb2QgfSwKICAgICAgICAgICAgICAgICAgeyB4OiAxLjA4LCB6OiAtMC4xNSwgbW9vZDogYXJhc2hNb29kIH0sCiAgICAgICAgICAgICAgICBdfQogICAgICAgICAgICAgICAgc3RhcnRQb3NpdGlvbj17WzAuMTUsIDAsIDEuMDVdfQogICAgICAgICAgICAgICAgd2Fsa0R1cmF0aW9uU2VjPXs0LjV9CiAgICAgICAgICAgICAgLz4KICAgICAgICAgICAgPC8+CiAgICAgICAgICApIDogKAogICAgICAgICAgICA8QW5nZWxDYXQgcG9zaXRpb249e1swLCAwLjA1LCAwXX0gc2NhbGU9ezEuMTh9IC8+CiAgICAgICAgICApfQogICAgICAgIDwvU3R1ZGlvU3RhZ2U+CiAgICAgIDwvVGhyZWVDYW52YXM+CgogICAgICB7LyogTGF5ZXIgMjogMkQgSFVEIHN0cmljdGx5IG91dHNpZGUgM0QgY2FtZXJhIChubyBmb3JiaWRkZW4gbWV0YSBsYWJlbHMpICovfQogICAgICA8ZGl2CiAgICAgICAgc3R5bGU9e3sKICAgICAgICAgIHBvc2l0aW9uOiAiYWJzb2x1dGUiLAogICAgICAgICAgdG9wOiA1NiwKICAgICAgICAgIGxlZnQ6IDYwLAogICAgICAgICAgZGlzcGxheTogImlubGluZS1mbGV4IiwKICAgICAgICAgIGFsaWduSXRlbXM6ICJjZW50ZXIiLAogICAgICAgICAgZ2FwOiAxMCwKICAgICAgICAgIHBhZGRpbmc6ICIxMHB4IDIwcHgiLAogICAgICAgICAgYm9yZGVyUmFkaXVzOiA5OTksCiAgICAgICAgICBiYWNrZ3JvdW5kQ29sb3I6ICJyZ2JhKDQyLCAzNiwgMzAsIDAuODYpIiwKICAgICAgICAgIGNvbG9yOiAiI0Y4RjNFOCIsCiAgICAgICAgICBmb250RmFtaWx5OiAiVmF6aXJtYXRuLCBzYW5zLXNlcmlmIiwKICAgICAgICAgIGZvbnRTaXplOiAyMiwKICAgICAgICAgIGZvbnRXZWlnaHQ6IDcwMCwKICAgICAgICAgIGxldHRlclNwYWNpbmc6ICIwLjA2ZW0iLAogICAgICAgIH19CiAgICAgID4KICAgICAgICA8c3ZnIHdpZHRoPSIxOCIgaGVpZ2h0PSIxOCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPXtMRUdPX1BBTEVUVEUuaGVhcnRXYXJtfSBhcmlhLWhpZGRlbj0idHJ1ZSI+CiAgICAgICAgICA8cGF0aCBkPSJNMTIgMjEuMzVsLTEuNDUtMS4zMkM1LjQgMTUuMzYgMiAxMi4yOCAyIDguNSAyIDUuNDIgNC40MiAzIDcuNSAzYzEuNzQgMCAzLjQxLjgxIDQuNSAyLjA5QzEzLjA5IDMuODEgMTQuNzYgMyAxNi41IDMgMTkuNTggMyAyMiA1LjQyIDIyIDguNWMwIDMuNzgtMy40IDYuODYtOC41NSAxMS41NEwxMiAyMS4zNXoiIC8+CiAgICAgICAgPC9zdmc+CiAgICAgICAgPHNwYW4+SEFNSURITUsuSVI8L3NwYW4+CiAgICAgIDwvZGl2PgoKICAgICAgey8qIExheWVyIDM6IFNhZmUtem9uZSBSVEwgUGVyc2lhbiBjYXB0aW9ucyAoYGRpc3BsYXk6IGJsb2NrYCwgZnJhbWUgMSBtYW5kYXRvcnkpICovfQogICAgICA8ZGl2CiAgICAgICAgZGlyPSJydGwiCiAgICAgICAgc3R5bGU9e3sKICAgICAgICAgIHBvc2l0aW9uOiAiYWJzb2x1dGUiLAogICAgICAgICAgbGVmdDogMTA0LAogICAgICAgICAgcmlnaHQ6IDEyMCwKICAgICAgICAgIGJvdHRvbTogMzA1LAogICAgICAgICAgdGV4dEFsaWduOiAiY2VudGVyIiwKICAgICAgICAgIGZvbnRGYW1pbHk6ICJWYXppcm1hdG4sIHNhbnMtc2VyaWYiLAogICAgICAgIH19CiAgICAgID4KICAgICAgICA8ZGl2CiAgICAgICAgICBzdHlsZT17ewogICAgICAgICAgICBkaXNwbGF5OiAiaW5saW5lLWJsb2NrIiwKICAgICAgICAgICAgbWFyZ2luQm90dG9tOiAxNCwKICAgICAgICAgICAgcGFkZGluZzogIjZweCAxOHB4IiwKICAgICAgICAgICAgYm9yZGVyUmFkaXVzOiA5OTksCiAgICAgICAgICAgIGJhY2tncm91bmRDb2xvcjogInJnYmEoNDIsIDM2LCAzMCwgMC45MikiLAogICAgICAgICAgICBjb2xvcjogTEVHT19QQUxFVFRFLmhlYXJ0V2FybSwKICAgICAgICAgICAgZm9udFNpemU6IDI0LAogICAgICAgICAgICBmb250V2VpZ2h0OiA3MDAsCiAgICAgICAgICB9fQogICAgICAgID4KICAgICAgICAgIHtzcGVha2VyTGFiZWx9CiAgICAgICAgPC9kaXY+CiAgICAgICAgPGRpdgogICAgICAgICAgc3R5bGU9e3sKICAgICAgICAgICAgZGlzcGxheTogImJsb2NrIiwKICAgICAgICAgICAgYmFja2dyb3VuZENvbG9yOiAicmdiYSgzMiwgMjcsIDIzLCAwLjg4KSIsCiAgICAgICAgICAgIGJvcmRlcjogYDJweCBzb2xpZCByZ2JhKDI0NCwgMTkyLCA2OSwgMC40MilgLAogICAgICAgICAgICBib3JkZXJSYWRpdXM6IDI0LAogICAgICAgICAgICBwYWRkaW5nOiAiMjBweCAyOHB4IiwKICAgICAgICAgICAgY29sb3I6ICIjRkZGQkYyIiwKICAgICAgICAgICAgZm9udFNpemU6IDQ4LAogICAgICAgICAgICBsaW5lSGVpZ2h0OiAxLjQ4LAogICAgICAgICAgICBm\nb250V2VpZ2h0OiA4MDAsCiAgICAgICAgICAgIHRleHRXcmFwOiAiYmFsYW5jZSIgYXMgUmVhY3QuQ1NTUHJvcGVydGllc1sidGV4dFdyYXAiXSwKICAgICAgICAgIH19CiAgICAgICAgPgogICAgICAgICAge2FjdGl2ZUN1ZS50ZXh0fQogICAgICAgIDwvZGl2PgogICAgICA8L2Rpdj4KICAgIDwvQWJzb2x1dGVGaWxsPgogICk7Cn07CgpleHBvcnQgY29uc3QgTGVnb1N0b3J5MDFSZWVsOiBSZWFj\ndC5GQyA9ICgpID0+ICgKICA8U3RvcnlTb2xvUmVlbCBtb2RlPSJzdG9yeSIg\nc3BlYWtlckxhYmVsPSLYrdmF24zYryDaqdiq2KfYqNmB2LHZiNi0IiBjdWVz\nPXtERUZBVUxUX1NUT1JZX0NVRVN9IC8+Cik7CgpleHBvcnQgY29uc3QgTGVn\nb1NvbG8wMVJlZWw6IFJlYWN0LkZDID0gKCkgPT4gKAogIDxTdG9yeVNvbG9S\nZWVsIG1vZGU9InNvbG8iIHNwZWFrZXJMYWJlbD0i2K3ZhduM2K8g2qnYqtin\n2KjZgdix2YjYtCIgY3Vlcz17REVGQVVMVF9TT0xPX0NVRVN9IC8+Cik7Cgpj\nb25zdCBERUZBVUxUX1NUT1JZXzAyX0NVRVM6IFJlZWxDYXB0aW9uQ3VlW10g\nPSBbCiAgeyBzdGFydFNlYzogMCwgZW5kU2VjOiA0LjIsIHRleHQ6ICLar9ix\n2KjZhyDYqtmI24wg2LPaqdmI2Kog2KjYudivINin2LIg2K/YudmI2KfYjCDY\ns9mF2Kog2KfZiNmG24wg2YXbjOKAjNix2Ycg2qnZhyDYtdiv2KfYtCDYr9ix\n2YbZhduM2KfYry4iIH0sCiAgeyBzdGFydFNlYzogNC4yLCBlbmRTZWM6IDgu\nNiwgdGV4dDogItmG2Ycg2obZiNmGINit2YIg2KjYpyDYp9mI2YbZh9iMINqG\n2YjZhiDZhtmI2LEg2LPbjNmG2YfigIzYp9i0INiy2YjYr9iq2LEg2K7Yp9mF\n2YjYtCDYtNiv2YcuIiB9LAogIHsgc3RhcnRTZWM6IDguNiwgZW5kU2VjOiAx\nMy44LCB0ZXh0OiAi2K7bjNmE24wg2YjZgtiq4oCM2YfYpyDYs9qp2YjYqiDb\njNi52YbbjCDYqtix2LMg2KfYsiDYrtix2KfYqOKAjNiq2LEg2LTYr9mG2Iwg\n2YbZhyDYqNuM4oCM2KrZgdin2YjYqtuMLiIgfSwKICB7IHN0YXJ0U2VjOiAx\nMy44LCBlbmRTZWM6IDE4LjYsIHRleHQ6ICLYp9qv2Ycg2KfZhNin2YYg2KrZ\niNuMINmH2YXbjNmGINiz2qnZiNiqINqv24zYsSDaqdix2K/bjNiMINiu2YjY\nr9iqINix2Ygg2YXZgti12LEg2YbYr9mI2YYuIiB9LAogIHsgc3RhcnRTZWM6\nIDE4LjYsIGVuZFNlYzogMjMuOCwgdGV4dDogItmB2YLYtyDYqNqv2Ygg2KfZ\nhNin2YYg2obZhyDYrdiz24wg2K/Yp9ix24zYjCDZhtmHINin24zZhtqp2Ycg\n2qnbjCDYp9i02KrYqNin2Ycg2qnYsdivLiIgfSwKICB7IHN0YXJ0U2VjOiAy\nMy44LCBlbmRTZWM6IDI4LjgsIHRleHQ6ICLYs9qp2YjYqiDYqNinINuM2Ycg\n2KzZhdmE2Ycg2KLYsdmI2YUg2YXbjOKAjNi02qnZhtmHINmIINmB2KfYtdmE\n2Ycg2qnZhSDZhduM4oCM2LTZhy4iIH0sCiAgeyBzdGFydFNlYzogMjguOCwg\nZW5kU2VjOiAzNC4wLCB0ZXh0OiAi2KrZiNuMINiv2LnZiNin2YfYp9uMINiq\n2YjYjCDYs9qp2YjYqiDZhdi52YXZiNmE2Kcg2YbYtNmI2YbZhyDahtuM2YfY\nnyIgfSwKXTsKCmV4cG9ydCBjb25zdCBMZWdvU3RvcnkwMlJlZWw6IFJlYWN0\nLkZDID0gKCkgPT4gKAogIDxTdG9yeVNvbG9SZWVsIG1vZGU9InN0b3J5IiBz\ncGVha2VyTGFiZWw9Itit2YXbjNivINqp2KrYp9io2YHYsdmI2LQiIGN1ZXM9\ne0RFRkFVTFRfU1RPUllfMDJfQ1VFU30gLz4KKTsK
+import React from "react";
+import { ThreeCanvas } from "@remotion/three";
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
+import {
+  AngelCat,
+  LEGO_PALETTE,
+  QuadCat,
+  RiggedHuman,
+  StudioStage,
+} from "./components";
+
+export interface ReelCaptionCue {
+  startSec: number;
+  endSec: number;
+  text: string;
+}
+
+export interface StorySoloReelProps {
+  mode: "story" | "solo";
+  /** Persian narrator label locked strictly to `حمید کتابفروش`. */
+  speakerLabel?: "حمید کتابفروش";
+  /** Mandatory captions from frame 1 (`[L-003]`). */
+  cues: ReelCaptionCue[];
+}
+
+export const LEGO_REEL_FPS = 30;
+export const LEGO_REEL_DURATION_SEC = 34;
+export const LEGO_REEL_TOTAL_FRAMES = LEGO_REEL_FPS * LEGO_REEL_DURATION_SEC;
+
+const DEFAULT_STORY_CUES: ReelCaptionCue[] = [
+  { startSec: 0, endSec: 3.5, text: "گربه هم می‌فهمه کی حال یکی بدتره." },
+  { startSec: 3.5, endSec: 7.5, text: "وقتی سریع راه‌حل می‌دیم، شنیدن قطع می‌شه." },
+  { startSec: 7.5, endSec: 12.0, text: "نیاز واقعی، فقط یک لحظه دیده‌شدنه." },
+  { startSec: 12.0, endSec: 17.0, text: "اگه الان فقط گوش بدی، چی تغییر می‌کنه؟" },
+  { startSec: 17.0, endSec: 23.0, text: "وقتی عجله‌ی قضاوت بخوابه، نور دوباره برمی‌گرده." },
+  { startSec: 23.0, endSec: 28.5, text: "این دقیقاً همون جاییه که رابطه نفس می‌کشه." },
+  { startSec: 28.5, endSec: 34.0, text: "حالا از خودت بپرس، الان کی نیاز داره شنیده شه؟" },
+];
+
+const DEFAULT_SOLO_CUES: ReelCaptionCue[] = [
+  { startSec: 0, endSec: 3.5, text: "وقتی سکوت می‌کنی، ذهن سریع قضاوت می‌سازه." },
+  { startSec: 3.5, endSec: 7.5, text: "قرار نیست همیشه همه‌چیز رو توضیح بدی." },
+  { startSec: 7.5, endSec: 12.5, text: "یه نفس کوتاه، قبل از واکنش، مسیر رو عوض می‌کنه." },
+  { startSec: 12.5, endSec: 18.0, text: "قلبت دنبال جنگ نیست، دنبال آرامش امنه." },
+  { startSec: 18.0, endSec: 24.0, text: "اگه الان یه جمله برای خودت داشتی، چی بود؟" },
+  { startSec: 24.0, endSec: 29.0, text: "همین مکث کوچیک، شروع تغییر واقعیه." },
+  { startSec: 29.0, endSec: 34.0, text: "برای همین گاهی بهترین جواب، یه سکوت گرمه." },
+];
+
+export const StorySoloReel: React.FC<StorySoloReelProps> = ({
+  mode,
+  speakerLabel = "حمید کتابفروش",
+  cues,
+}) => {
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const t = frame / fps;
+
+  const activeCue =
+    cues.find((c) => t >= c.startSec && t < c.endSec) ?? cues[0];
+
+  // Smooth emotional heart-light progression across the clip
+  const healedProgress = Math.min(1, Math.max(0, (t - 10) / 14));
+  const minaMood = 0.22 + healedProgress * 0.72;
+  const arashMood = 0.86 - Math.sin(t * 0.25) * 0.08;
+
+  return (
+    <AbsoluteFill style={{ backgroundColor: LEGO_PALETTE.studioBgTop }}>
+      {/* Layer 1: 100% code-driven 3D stage (NO AI images/video) */}
+      <ThreeCanvas
+        width={width}
+        height={height}
+        shadows
+        camera={{
+          position: mode === "story" ? [0, 2.35, 6.2] : [0, 1.85, 4.9],
+          fov: 38,
+        }}
+      >
+        <StudioStage>
+          {mode === "story" ? (
+            <>
+              <RiggedHuman
+                position={[-1.08, 0, -0.15]}
+                rotationY={0.28}
+                mood={minaMood}
+                pose={healedProgress < 0.45 ? "distressed" : "comforted"}
+                phaseOffset={0}
+                torsoColor={LEGO_PALETTE.shirtCream}
+                legsColor={LEGO_PALETTE.pantsDenim}
+                hairColor={LEGO_PALETTE.hairBrown}
+              />
+              <RiggedHuman
+                position={[1.08, 0, -0.15]}
+                rotationY={-0.28}
+                mood={arashMood}
+                pose={t < 11 ? "talk" : "listen"}
+                phaseOffset={1.9}
+                torsoColor={LEGO_PALETTE.shirtTeal}
+                legsColor={LEGO_PALETTE.pantsSlate}
+                hairColor={LEGO_PALETTE.hairDark}
+              />
+              <QuadCat
+                targets={[
+                  { x: -1.08, z: -0.15, mood: minaMood },
+                  { x: 1.08, z: -0.15, mood: arashMood },
+                ]}
+                startPosition={[0.15, 0, 1.05]}
+                walkDurationSec={4.5}
+              />
+            </>
+          ) : (
+            <AngelCat position={[0, 0.05, 0]} scale={1.18} />
+          )}
+        </StudioStage>
+      </ThreeCanvas>
+
+      {/* Layer 2: 2D HUD strictly outside 3D camera (no forbidden meta labels) */}
+      <div
+        style={{
+          position: "absolute",
+          top: 56,
+          left: 60,
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 10,
+          padding: "10px 20px",
+          borderRadius: 999,
+          backgroundColor: "rgba(42, 36, 30, 0.86)",
+          color: "#F8F3E8",
+          fontFamily: "Vazirmatn, sans-serif",
+          fontSize: 22,
+          fontWeight: 700,
+          letterSpacing: "0.06em",
+        }}
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill={LEGO_PALETTE.heartWarm} aria-hidden="true">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+        </svg>
+        <span>HAMIDHMK.IR</span>
+      </div>
+
+      {/* Layer 3: Safe-zone RTL Persian captions (`display: block`, frame 1 mandatory) */}
+      <div
+        dir="rtl"
+        style={{
+          position: "absolute",
+          left: 104,
+          right: 120,
+          bottom: 305,
+          textAlign: "center",
+          fontFamily: "Vazirmatn, sans-serif",
+        }}
+      >
+        <div
+          style={{
+            display: "inline-block",
+            marginBottom: 14,
+            padding: "6px 18px",
+            borderRadius: 999,
+            backgroundColor: "rgba(42, 36, 30, 0.92)",
+            color: LEGO_PALETTE.heartWarm,
+            fontSize: 24,
+            fontWeight: 700,
+          }}
+        >
+          {speakerLabel}
+        </div>
+        <div
+          style={{
+            display: "block",
+            backgroundColor: "rgba(32, 27, 23, 0.88)",
+            border: `2px solid rgba(244, 192, 69, 0.42)`,
+            borderRadius: 24,
+            padding: "20px 28px",
+            color: "#FFFBF2",
+            fontSize: 48,
+            lineHeight: 1.48,
+            fontWeight: 800,
+            textWrap: "balance" as React.CSSProperties["textWrap"],
+          }}
+        >
+          {activeCue.text}
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+export const LegoStory01Reel: React.FC = () => (
+  <StorySoloReel mode="story" speakerLabel="حمید کتابفروش" cues={DEFAULT_STORY_CUES} />
+);
+
+export const LegoSolo01Reel: React.FC = () => (
+  <StorySoloReel mode="solo" speakerLabel="حمید کتابفروش" cues={DEFAULT_SOLO_CUES} />
+);
+
+const DEFAULT_STORY_02_CUES: ReelCaptionCue[] = [
+  { startSec: 0, endSec: 4.2, text: "گربه توی سکوت بعد از دعوا، سمت اونی می‌ره که صداش درنمیاد." },
+  { startSec: 4.2, endSec: 8.6, text: "نه چون حق با اونه، چون نور سینه‌اش زودتر خاموش شده." },
+  { startSec: 8.6, endSec: 13.8, text: "خیلی وقت‌ها سکوت یعنی ترس از خراب‌تر شدن، نه بی‌تفاوتی." },
+  { startSec: 13.8, endSec: 18.6, text: "اگه الان توی همین سکوت گیر کردی، خودت رو مقصر ندون." },
+  { startSec: 18.6, endSec: 23.8, text: "فقط بگو الان چه حسی داری، نه اینکه کی اشتباه کرد." },
+  { startSec: 23.8, endSec: 28.8, text: "سکوت با یه جمله آروم می‌شکنه و فاصله کم می‌شه." },
+  { startSec: 28.8, endSec: 34.0, text: "توی دعواهای تو، سکوت معمولا نشونه چیه؟" },
+];
+
+export const LegoStory02Reel: React.FC = () => (
+  <StorySoloReel mode="story" speakerLabel="حمید کتابفروش" cues={DEFAULT_STORY_02_CUES} />
+);
