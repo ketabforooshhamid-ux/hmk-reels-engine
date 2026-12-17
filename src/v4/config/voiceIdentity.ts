@@ -1,14 +1,13 @@
 /**
  * Locked Canonical Voice Identity Mapping for HMK Reels Engine
- * Branch: feat/hmk-v3-plus-v4 (MAIN & ONLY ACTIVE BRANCH)
+ * Branch: feat/hmk-v3-plus-v4 (SINGLE ACTIVE BRANCH)
  *
- * CRITICAL RULES:
- * 1. Zero Persian diacritics (harakat) in all TTS scripts (allowHarakat: false).
+ * 1. Zero Persian diacritics (harakat) in all TTS scripts.
  * 2. Natural unvocalized Tehrani Persian only — zero literal translationese.
- * 3. Cat / Narrator ALWAYS uses Hamid's voice (Charon -> MANDATORY RVC HMK_v3).
- *    Raw `Charon` without RVC is STRICTLY `TEMPORARY_VOICE` and MUST NOT be
- *    published as final owner voice.
- * 4. Mina (Aoede) and Arash (Fenrir) ALWAYS keep their own distinct character voices.
+ * 3. Narrator/Cat ALWAYS uses Hamid's approved voice:
+ *    Gemini Iapetus -> RVC HMK_v3 (rmvpe, pitch 0, index 0.55,
+ *    rms_mix 0.72, protect 0.50, atempo 1.04, -13.0 LUFS).
+ * 4. Mina (Aoede) and Arash (Fenrir) stay native Gemini TTS (no RVC).
  */
 export type VoiceReleaseStatus = "OWNER_VOICE" | "TEMPORARY_VOICE" | "BLOCKED";
 
@@ -16,28 +15,42 @@ export interface VoiceIdentitySpec {
   role: "narrator" | "mina" | "arash";
   displayNameFa: string;
   ttsModel: "gemini-tts";
-  ttsVoice: "Charon" | "Aoede" | "Fenrir";
+  ttsVoice: "Iapetus" | "Aoede" | "Fenrir";
   useRvcClone: boolean;
-  /** Hard gate: if true, publishing without passing RVC is NOT allowed for final owner voice */
   requireRvcBeforePublish: boolean;
   rvcModelName?: string;
+  rvcParams?: {
+    f0Method: "rmvpe";
+    pitch: number;
+    indexRate: number;
+    rmsMixRate: number;
+    protect: number;
+    tempo: number;
+  };
   targetLufs: number;
+  referenceSample?: string;
   allowHarakat: false;
 }
 
-export const LOCKED_VOICE_IDENTITY: Record<
-  "narrator" | "mina" | "arash",
-  VoiceIdentitySpec
-> = {
+export const LOCKED_VOICE_IDENTITY: Record<"narrator" | "mina" | "arash", VoiceIdentitySpec> = {
   narrator: {
     role: "narrator",
     displayNameFa: "راوی (گربه / حمید)",
     ttsModel: "gemini-tts",
-    ttsVoice: "Charon",
+    ttsVoice: "Iapetus",
     useRvcClone: true,
     requireRvcBeforePublish: true,
     rvcModelName: "HMK_v3",
-    targetLufs: -13.5,
+    rvcParams: {
+      f0Method: "rmvpe",
+      pitch: 0,
+      indexRate: 0.55,
+      rmsMixRate: 0.72,
+      protect: 0.5,
+      tempo: 1.04,
+    },
+    targetLufs: -13.0,
+    referenceSample: "public/audio/ep37_voice.wav",
     allowHarakat: false,
   },
   mina: {
@@ -68,18 +81,18 @@ export const BANNED_PERSIAN_CALQUES: ReadonlyArray<{
   reason: string;
 }> = [
   {
-    banned: "تعمیر کردن / تعمیرم کنه / تعمیرکار",
+    banned: "تعمیر کردن / تعمیرات کنه / تعمیرکار",
     naturalReplacementsFa: ["روبه‌راه کردن", "نسخه پیچیدن", "جمع‌وجور کردن قضیه", "راه‌حل‌فروش"],
     reason: "در فارسی «تعمیر» برای ماشین و اشیا به کار می‌رود، نه انسان و احساسات.",
   },
   {
     banned: "فضا نگه داشتن",
     naturalReplacementsFa: ["کنارش موندن و شنیدن", "بدون قضاوت گوش دادن"],
-    reason: "ترجمه تحت‌اللفظی holding space است و لحن طبیعی تهرانی ندارد.",
+    reason: "ترجمه تحت‌اللفظی holding space است و معادل طبیعی فارسی ندارد.",
   },
   {
     banned: "آگاهانه عمل کردن",
-    naturalReplacementsFa: ["حواست باشه", "با دقت ببینی", "قبلش یه مکث کنی"],
+    naturalReplacementsFa: ["حواست باشه", "به دقت ببینی", "قبلش یه مکث کنی"],
     reason: "عبارت ترجمه‌ای خشک برای be mindful است.",
   },
   {
