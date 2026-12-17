@@ -1,0 +1,111 @@
+name: Agent GPT-6 Contrast — Trial Only
+on:
+  push:
+    branches: [agent/gpt6-cinematic-contrast-trial]
+    paths:
+      - ".github/workflows/agent-gpt6-contrast-trial.yml"
+      - "src/AgentContrastTrial01.tsx"
+      - "src/AgentContrastRoot.tsx"
+      - "src/agent-contrast-index.ts"
+      - "scripts/agent_trial_audio.py"
+      - "scripts/ig_publish.py"
+      - "docs/scripts/agent_contrast_trial_01_tts.txt"
+      - "docs/scripts/agent_contrast_trial_01_caption.txt"
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publish this render as an Instagram Trial Reel only"
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+jobs:
+  render-trial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout isolated competitor branch
+        uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install FFmpeg and Remotion dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64
+      - name: Install Node dependencies and Remotion Chromium
+        run: |
+          npm install --no-audit --no-fund
+          npx remotion browser ensure
+      - name: Generate Persian voice with free-tier Gemini TTS
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GEMINI || secrets.Gemini }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then echo "BLOCKED: Gemini free-tier key missing; no paid voice fallback." >&2; exit 1; fi
+          python3 scripts/tts_gemini.py --voice Iapetus --tempo 1.08 --text-file docs/scripts/agent_contrast_trial_01_tts.txt --output-wav public/audio/agent_contrast_trial_01_tts_raw.wav
+      - name: Master audio and extract envelope
+        run: |
+          python3 scripts/agent_trial_audio.py --input-wav public/audio/agent_contrast_trial_01_tts_raw.wav --output-wav public/audio/agent_contrast_trial_01_mix.wav --cues-json public/audio/agent_contrast_trial_01_silences.json --envelope-json public/audio/agent_contrast_trial_01_env.json
+      - name: Sync visual envelope and caption timing to real voice
+        run: |
+          python3 - <<'PY'
+          import json, re, shutil, wave
+          from pathlib import Path
+          wav=Path("public/audio/agent_contrast_trial_01_mix.wav")
+          with wave.open(str(wav),"rb") as w: duration=w.getnframes()/float(w.getframerate())
+          src=Path("src/AgentContrastTrial01.tsx")
+          text=src.read_text(encoding="utf-8")
+          cues=re.findall(r"startSec:\\s*([0-9.]+),\\s*endSec:\\s*([0-9.]+)",text)
+          if not cues: raise SystemExit("BLOCKED: caption cues missing")
+          original=max(float(e) for _,e in cues)
+          factor=max(0.2,(duration-0.12)/original)
+          def scale_pair(m): return f"startSec: {float(m.group(1))*factor:.2f}, endSec: {float(m.group(2))*factor:.2f}"
+          text=re.sub(r"startSec:\\s*([0-9.]+),\\s*endSec:\\s*([0-9.]+)",scale_pair,text)
+          src.write_text(text,encoding="utf-8")
+          shutil.copy2("public/audio/agent_contrast_trial_01_env.json","src/agent_contrast_trial_01_env.json")
+          print(f"Synced {len(cues)} cues to {duration:.2f}s")
+          PY
+      - name: Mechanical caption, safe-zone and audio QA
+        run: python3 scripts/qa_gate.py src/AgentContrastTrial01.tsx --audio-wav public/audio/agent_contrast_trial_01_mix.wav --v3
+      - name: Render isolated Remotion composition
+        run: npx remotion render src/agent-contrast-index.ts Agent-GPT6-Contrast-Trial-01 out/raw.mp4 --concurrency=2 --log=error
+      - name: Mux voice and encode Instagram-ready Trial MP4
+        run: |
+          ffmpeg -y -i out/raw.mp4 -i public/audio/agent_contrast_trial_01_mix.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 160k -shortest out/mux.mp4
+          ffmpeg -y -i out/mux.mp4 -c:v libx264 -preset fast -b:v 1000k -maxrate 1200k -bufsize 2000k -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart out/agent_gpt6_contrast_trial_01_ig.mp4
+          SIZE=$(stat -c%s out/agent_gpt6_contrast_trial_01_ig.mp4)
+          if [ "$SIZE" -gt 7340032 ]; then echo "BLOCKED: MP4 exceeds 7 MiB ($SIZE bytes)." >&2; exit 1; fi
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 out/agent_gpt6_contrast_trial_01_ig.mp4
+      - name: Extract visual QA frames
+        run: |
+          mkdir -p out/qa
+          ffmpeg -y -ss 1.5 -i out/agent_gpt6_contrast_trial_01_ig.mp4 -frames:v 1 out/qa/qa_1.png -loglevel error
+          ffmpeg -y -ss 5 -i out/agent_gpt6_contrast_trial_01_ig.mp4 -frames:v 1 out/qa/qa_5.png -loglevel error
+          ffmpeg -y -ss 12 -i out/agent_gpt6_contrast_trial_01_ig.mp4 -frames:v 1 out/qa/qa_12.png -loglevel error
+          ffmpeg -y -ss 18 -i out/agent_gpt6_contrast_trial_01_ig.mp4 -frames:v 1 out/qa/qa_18.png -loglevel error
+          ffmpeg -y -ss 24 -i out/agent_gpt6_contrast_trial_01_ig.mp4 -frames:v 1 out/qa/qa_24.png -loglevel error
+          ffmpeg -y -ss 31 -i out/agent_gpt6_contrast_trial_01_ig.mp4 -frames:v 1 out/qa/qa_31.png -loglevel error
+          ffmpeg -y -ss 36 -i out/agent_gpt6_contrast_trial_01_ig.mp4 -frames:v 1 out/qa/qa_36.png -loglevel error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agent-gpt6-contrast-trial-01
+          path: |
+            out/agent_gpt6_contrast_trial_01_ig.mp4
+            out/qa/*.png
+          retention-days: 14
+      - name: Publish as Instagram Trial Reel — never ordinary Reel
+        if: inputs.publish == true
+        env:
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: |
+          if [ -z "$IG_USER_ID" ] || [ -z "$IG_ACCESS_TOKEN" ]; then
+            echo "BLOCKED: Trial-only publishing requires IG_USER_ID and IG_ACCESS_TOKEN. No ordinary Reel fallback." >&2
+            exit 1
+          fi
+          python3 scripts/ig_publish.py --mp4 out/agent_gpt6_contrast_trial_01_ig.mp4 --caption-file docs/scripts/agent_contrast_trial_01_caption.txt --trial | tee out/trial_publish.log
+          grep -q "PUBLISHED_TRIAL_MEDIA_ID=" out/trial_publish.log

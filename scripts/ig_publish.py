@@ -1,122 +1,39 @@
 #!/usr/bin/env python3
-"""
-Direct Instagram Reels Publisher via Meta Graph API Resumable Upload (upload_type=resumable).
-Zero Google Drive or third-party connector dependency; works from private GitHub Actions runners.
-"""
-import argparse
-import json
-import os
-import sys
-import time
-import urllib.error
-import urllib.parse
-import urllib.request
+"""Trial-only Instagram publisher. Refuses ordinary Reel publishing."""
+import argparse,json,os,sys,time,urllib.error,urllib.parse,urllib.request
 from pathlib import Path
-
-GRAPH_VERSION = "v21.0"
-
-
-def http_json(url: str, method: str = "GET", params: dict | None = None, headers: dict | None = None, body: bytes | None = None):
-    if params and method == "GET":
-        url = f"{url}?{urllib.parse.urlencode(params)}"
-    elif params and body is None:
-        body = urllib.parse.urlencode(params).encode("utf-8")
-        headers = {**(headers or {}), "Content-Type": "application/x-www-form-urlencoded"}
-
-    req = urllib.request.Request(url, data=body, headers=headers or {}, method=method)
-    try:
-        with urllib.request.urlopen(req, timeout=180) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        err_body = e.read().decode("utf-8", errors="replace")
-        sys.exit(f"ERROR: Meta API HTTP {e.code} on {url}: {err_body}")
-
-
+VERSION="v21.0"
+def request(url,method="GET",params=None,headers=None,body=None):
+ if params and method=="GET":url+="?"+urllib.parse.urlencode(params)
+ elif params and body is None:
+  body=urllib.parse.urlencode(params).encode();headers={**(headers or {}),"Content-Type":"application/x-www-form-urlencoded"}
+ req=urllib.request.Request(url,data=body,headers=headers or {},method=method)
+ try:
+  with urllib.request.urlopen(req,timeout=180) as res:return json.loads(res.read().decode())
+ except urllib.error.HTTPError as e:sys.exit(f"Meta API HTTP {e.code}: {e.read().decode(errors='replace')}")
 def main():
-    p = argparse.ArgumentParser(description="Publish MP4 Reel directly to Instagram via Meta Resumable Upload")
-    p.add_argument("--mp4", required=True, help="Path to IG-ready MP4 (<7MB recommended)")
-    p.add_argument("--caption", default="", help="Reel caption text")
-    p.add_argument("--caption-file", default="", help="Optional UTF-8 caption file")
-    p.add_argument("--dry-run", action="store_true", help="Validate inputs without calling Meta API")
-    args = p.parse_args()
-
-    mp4_path = Path(args.mp4).resolve()
-    if not mp4_path.exists():
-        sys.exit(f"ERROR: MP4 not found: {mp4_path}")
-
-    caption = args.caption
-    if args.caption_file:
-        caption = Path(args.caption_file).read_text(encoding="utf-8").strip()
-
-    file_size = mp4_path.stat().st_size
-    print(f"Prepared MP4: {mp4_path.name} ({file_size / (1024 * 1024):.2f} MB)")
-
-    if args.dry_run:
-        print("DRY RUN: skipping Meta Graph API upload.")
-        return
-
-    ig_user_id = os.environ.get("IG_USER_ID", "").strip()
-    token = os.environ.get("IG_ACCESS_TOKEN", "").strip()
-    if not ig_user_id or not token:
-        sys.exit("ERROR: IG_USER_ID and IG_ACCESS_TOKEN environment variables are required.")
-
-    # 1. Initialize Resumable Upload Container
-    init_url = f"https://graph.facebook.com/{GRAPH_VERSION}/{ig_user_id}/media"
-    init_res = http_json(
-        init_url,
-        method="POST",
-        params={
-            "media_type": "REELS",
-            "upload_type": "resumable",
-            "caption": caption,
-            "share_to_feed": "true",
-            "access_token": token,
-        },
-    )
-    container_id = init_res.get("id")
-    upload_uri = init_res.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{GRAPH_VERSION}/{container_id}"
-    if not container_id:
-        sys.exit(f"ERROR: Failed to create container: {init_res}")
-    print(f"Created IG container: {container_id}")
-
-    # 2. Upload binary MP4 bytes directly to rupload.facebook.com
-    mp4_bytes = mp4_path.read_bytes()
-    upload_res = http_json(
-        upload_uri,
-        method="POST",
-        headers={
-            "Authorization": f"OAuth {token}",
-            "offset": "0",
-            "file_size": str(file_size),
-            "Content-Type": "application/octet-stream",
-        },
-        body=mp4_bytes,
-    )
-    print(f"Uploaded bytes to Meta: {upload_res}")
-
-    # 3. Poll container status until FINISHED
-    status_url = f"https://graph.facebook.com/{GRAPH_VERSION}/{container_id}"
-    for attempt in range(24):
-        st = http_json(status_url, method="GET", params={"fields": "status_code,status", "access_token": token})
-        code = st.get("status_code")
-        print(f"Container status [{attempt + 1}/24]: {code}")
-        if code == "FINISHED":
-            break
-        if code in ("ERROR", "EXPIRED"):
-            sys.exit(f"ERROR: Container failed: {st}")
-        time.sleep(5)
-    else:
-        sys.exit("ERROR: Timed out waiting for IG container processing.")
-
-    # 4. Publish Reel
-    pub_url = f"https://graph.facebook.com/{GRAPH_VERSION}/{ig_user_id}/media_publish"
-    pub_res = http_json(
-        pub_url,
-        method="POST",
-        params={"creation_id": container_id, "access_token": token},
-    )
-    print(f"PUBLISHED_MEDIA_ID={pub_res.get('id')}")
-
-
-if __name__ == "__main__":
-    main()
+ p=argparse.ArgumentParser();p.add_argument("--mp4",required=True);p.add_argument("--caption-file",required=True);p.add_argument("--trial",action="store_true");p.add_argument("--dry-run",action="store_true");a=p.parse_args()
+ if not a.trial:sys.exit("BLOCKED: This branch permits Trial Reels only. --trial is mandatory.")
+ mp4=Path(a.mp4)
+ if not mp4.is_file():sys.exit("MP4 not found")
+ caption=Path(a.caption_file).read_text(encoding="utf-8").strip();size=mp4.stat().st_size
+ if size>7340032:sys.exit(f"BLOCKED: MP4 exceeds 7 MiB ({size} bytes)")
+ if a.dry_run:print(f"DRY_RUN_OK trial_only=true size={size}");return
+ uid=os.environ.get("IG_USER_ID","").strip();token=os.environ.get("IG_ACCESS_TOKEN","").strip()
+ if not uid or not token:sys.exit("BLOCKED: IG_USER_ID and IG_ACCESS_TOKEN secrets required")
+ base=f"https://graph.facebook.com/{VERSION}/{uid}"
+ init=request(base+"/media","POST",{"media_type":"REELS","upload_type":"resumable","caption":caption,"trial_params":json.dumps({"graduation_strategy":"MANUAL"}),"access_token":token})
+ cid=init.get("id");uri=init.get("uri") or f"https://rupload.facebook.com/ig-api-upload/{VERSION}/{cid}"
+ if not cid:sys.exit(f"Container creation failed: {init}")
+ data=mp4.read_bytes();uploaded=request(uri,"POST",headers={"Authorization":f"OAuth {token}","offset":"0","file_size":str(size),"Content-Type":"application/octet-stream"},body=data)
+ print(f"UPLOAD={uploaded}")
+ for n in range(36):
+  st=request(f"https://graph.facebook.com/{VERSION}/{cid}",params={"fields":"status_code,status","access_token":token});code=st.get("status_code");print(f"CONTAINER_STATUS={code}")
+  if code=="FINISHED":break
+  if code in ("ERROR","EXPIRED"):sys.exit(f"Container failed: {st}")
+  time.sleep(5)
+ else:sys.exit("Timed out waiting for container")
+ pub=request(base+"/media_publish","POST",{"creation_id":cid,"access_token":token});mid=pub.get("id")
+ if not mid:sys.exit(f"Publish failed: {pub}")
+ print(f"PUBLISHED_TRIAL_MEDIA_ID={mid}")
+if __name__=="__main__":main()
