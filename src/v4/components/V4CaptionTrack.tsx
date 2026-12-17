@@ -15,12 +15,13 @@ const SPEAKER_LABELS: Record<"narrator" | "mina" | "arash", string> = {
 };
 
 /**
- * Bold, mobile-first Persian caption bar with crisp active spring pop & breathe pulse.
+ * Bold, mobile-first Persian caption bar with IG Reels / YT Shorts safe-zone margins
+ * (equal left/right inset clears the right-side icon rail while staying balanced).
  */
 export const V4CaptionTrack: React.FC<V4CaptionTrackProps> = ({
   cues,
   palette,
-  bottomOffsetPx = 300,
+  bottomOffsetPx = 305,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -64,8 +65,8 @@ export const V4CaptionTrack: React.FC<V4CaptionTrackProps> = ({
     <div
       style={{
         position: "absolute",
-        left: 44,
-        right: 44,
+        left: 104,
+        right: 104,
         bottom: bottomOffsetPx,
         display: "flex",
         flexDirection: "column",
@@ -85,15 +86,15 @@ export const V4CaptionTrack: React.FC<V4CaptionTrackProps> = ({
             alignItems: "center",
             gap: 10,
             fontFamily: "'VazirmatnLocal', 'Vazirmatn', sans-serif",
-            fontSize: 32,
+            fontSize: 30,
             fontWeight: 900,
             color: palette.goldenCream,
             background:
               activeCue.speaker === "arash" ? palette.sageSlate : palette.terracotta,
             border: "2px solid rgba(255, 246, 210, 0.45)",
-            padding: "7px 24px",
+            padding: "6px 22px",
             borderRadius: 16,
-            marginBottom: 12,
+            marginBottom: 10,
             boxShadow: "0 8px 20px rgba(20, 15, 12, 0.36)",
           }}
         >
@@ -114,12 +115,13 @@ export const V4CaptionTrack: React.FC<V4CaptionTrackProps> = ({
         style={{
           display: "flex",
           alignItems: "stretch",
-          gap: isEmphasis ? 16 : 0,
+          gap: isEmphasis ? 14 : 0,
           fontFamily: "'VazirmatnLocal', 'Vazirmatn', sans-serif",
-          fontSize: isEmphasis ? 52 : 48,
+          fontSize: isEmphasis ? 48 : 44,
           fontWeight: 900,
           lineHeight: 1.44,
           textAlign: "center",
+          textWrap: "balance",
           color: isEmphasis ? "#FFF9E8" : palette.goldenCream,
           background: isEmphasis
             ? "linear-gradient(135deg, rgba(35, 26, 22, 0.96) 0%, rgba(62, 40, 24, 0.95) 100%)"
@@ -128,7 +130,7 @@ export const V4CaptionTrack: React.FC<V4CaptionTrackProps> = ({
             ? `3px solid ${palette.sunlitOchre}`
             : "2px solid rgba(251, 225, 146, 0.50)",
           borderRadius: 26,
-          padding: "18px 34px",
+          padding: "16px 30px",
           textShadow: "0 3px 10px rgba(0, 0, 0, 0.48)",
           boxShadow: isEmphasis
             ? "0 18px 42px rgba(20, 15, 12, 0.48), 0 0 28px rgba(246, 196, 83, 0.30)"
