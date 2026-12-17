@@ -1,17 +1,6 @@
 name: Agent Obsidian — Trial Only
 
 on:
-  push:
-    branches:
-      - agent/obsidian-trial-competition
-    paths:
-      - ".github/workflows/agent-obsidian-trial.yml"
-      - "src/AgentObsidianTrial01.tsx"
-      - "src/AgentRoot.tsx"
-      - "src/agent-index.ts"
-      - "docs/scripts/agent_obsidian_trial_01_tts.txt"
-      - "docs/scripts/agent_obsidian_trial_01_caption.txt"
-      - "scripts/ig_publish.py"
   workflow_dispatch:
     inputs:
       publish:
@@ -35,7 +24,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-          cache: npm
 
       - name: Setup Python 3.12
         uses: actions/setup-python@v5
@@ -49,7 +37,7 @@ jobs:
 
       - name: Install Node dependencies and Remotion Chromium
         run: |
-          npm ci --no-audit --no-fund
+          npm install --no-audit --no-fund
           npx remotion browser ensure
 
       - name: Bootstrap HMK_v3 RVC voice model
