@@ -9,7 +9,9 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { HMK_BRAND_PALETTE, HMK_FONT_FAMILY, HMK_SAFE_ZONES } from "../shared/brandTokens";
 import { HmkFonts } from "../shared/HmkFonts";
+import { HMK_EASING } from "../shared/motionTokens";
 import { HmkUnifiedCover } from "../shared/HmkUnifiedCover";
 import { V4BrandWatermark } from "../v4/components/V4BrandWatermark";
 import { V4CaptionTrack } from "../v4/components/V4CaptionTrack";
@@ -20,14 +22,14 @@ import { getAudioEnergyAtFrame } from "../v4/utils/audioSync";
 import { V4StudioEpisodeSpec } from "./types";
 
 const V4_STUDIO_PALETTE: V4PaletteConfig = {
-  sunlitOchre: "#F6C453",
-  warmHoney: "#FBE192",
-  goldenCream: "#FFF6DC",
+  sunlitOchre: HMK_BRAND_PALETTE.sunlitOchre,
+  warmHoney: HMK_BRAND_PALETTE.warmHoney,
+  goldenCream: HMK_BRAND_PALETTE.goldenCream,
   amberShadow: "#D98A2B",
-  espressoInk: "#231A16",
-  terracotta: "#C86D51",
-  sageSlate: "#4E6166",
-  paperBase: "#F3E8D2",
+  espressoInk: HMK_BRAND_PALETTE.espressoInk,
+  terracotta: HMK_BRAND_PALETTE.terracotta,
+  sageSlate: HMK_BRAND_PALETTE.sageSlate,
+  paperBase: HMK_BRAND_PALETTE.studioWallLight,
 };
 
 const DEFAULT_SHOTS: V4ShotSize[] = [
@@ -85,7 +87,7 @@ const StopMotionSceneStage: React.FC<{
   isNight,
 }) => {
   const frame = useCurrentFrame();
-  const eased = Easing.inOut(Easing.cubic)(progress);
+  const eased = HMK_EASING.cameraPush(progress);
 
   // Subtle calm cinema push-in (1.0 -> 1.055) + gentle alternating drift
   const camZoom = videoSrc
@@ -203,7 +205,7 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
     <AbsoluteFill
       style={{
         backgroundColor: isNight ? "#1A2029" : palette.paperBase,
-        fontFamily: "'VazirmatnLocal', 'Vazirmatn', sans-serif",
+        fontFamily: HMK_FONT_FAMILY,
       }}
     >
       <HmkFonts />
@@ -236,11 +238,11 @@ export const V4StudioTemplate: React.FC<{ spec: V4StudioEpisodeSpec }> = ({ spec
           sceneDuration={sceneDuration}
           palette={palette}
           isNight={isNight}
-          topPx={195}
+          topPx={HMK_SAFE_ZONES.contentTopMinPx}
         />
       ) : null}
 
-      <V4CaptionTrack cues={captionCues} palette={palette} bottomOffsetPx={310} />
+      <V4CaptionTrack cues={captionCues} palette={palette} bottomOffsetPx={HMK_SAFE_ZONES.subtitleBottomPx} />
 
       {/* Inset rounded progress bar lifted clear of Instagram mobile bottom UI */}
       <div
