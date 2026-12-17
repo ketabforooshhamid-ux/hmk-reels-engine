@@ -55,6 +55,7 @@ export interface V4StudioEpisodeSpec {
   bridgeBackFa: string;
   ctaKeyword: string;
   shotSequence?: V4ShotSize[];
+  sceneImages?: string[];
   lines: V4StudioDialogueLine[];
   audioEnvelope?: number[];
 }
