@@ -1,30 +1,29 @@
 # BOOT_AND_HANDOFF.md — Stateless Agent Entrypoint (`feat/hmk-v3-plus-v4`)
 
-> **STOP & READ THIS FIRST:** If you are a new chat/agent with zero memory, read this file, `docs/AUDIO_PROTOCOL.md`, and `docs/ARCHITECTURE_5555_DUAL_ENGINE.md` BEFORE making any edit.
+Read this file, `AGENTS.md`, and `src/v4/pipelineLock.json` BEFORE making any edit.
 
-## 1. Current Architecture Status (Autonomous Dual-Track Engine Founded ✅)
-- **Active Branch:** `feat/hmk-v3-plus-v4`
-- **Stage 1 — Voice SSOT & Secret Fix (DONE ✅):**
-  - `scripts/tts_gemini.py` (`Charon`, `HARAKAT_RE` stripped, `pronunciation_map.json`, `--tempo 1.10`)
-  - `scripts/voiceover_pipeline.py` (`HMK_v3`, `--index-rate 0.58 --rms-mix-rate 0.68 --protect 0.46`, `-12.5 LUFS`)
-  - `.github/workflows/render-v34-trial.yml` reads `${{ secrets.GEMINI || secrets.GEMINI_API_KEY }}` and fails loudly instead of falling back to `edge-tts`.
-- **Stage 2 — Shared SSOT & Isolated Typecheck (DONE ✅):**
-  - `src/shared/brandTokens.ts` (Palette & Safe Zones SSOT)
-  - `src/shared/characterDNA.ts` (Character, Compass & Golden Heart DNA SSOT)
-  - `tsconfig.v34.json` (Isolated typecheck so archived legacy files never block active builds)
-- **Stage 3 — Character DNA Auto-Propagation (DONE ✅):**
-  - `src/v34/HmkStylizedActorV34.tsx` & `src/v34/HmkStageV34.tsx` now read heart glow, compass geometry, stroke widths, and colors directly from `src/shared/characterDNA.ts`.
-- **Stage 4 — Multi-Voice Story Engine + Deterministic Templates + Autonomous Queue (DONE ✅):**
-  - **Voice Cast SSOT:** `content/VOICE_CAST.json` & `src/shared/voiceCast.ts`
-    - `narrator` (راوی) = **Hamid's voice** (`Gemini Charon` + `RVC HMK_v3`).
-    - Story characters (`mina`, `arash`, `sara`, `critic`, `partner`) = **Pure Google Gemini TTS voices** (NO RVC), with `tone_profile` & `catchphrases` hooks ready for future character enrichment.
-  - **Multi-Voice Story Audio Pipeline:** `scripts/story_audio_pipeline.py` (synthesizes per-speaker audio, runs RVC only on `narrator`, normalizes characters to `-13 LUFS`, outputs combined WAV + `env.json` + 0-lag `timeline.json`).
-  - **Deterministic Templates:** `src/templates/SoloV34Template.tsx` (Track A: Solo with golden-heart compass, 3 signs, 1-question Therapeutic Rescuer) & `src/templates/StoryV4Template.tsx` (Track B: Multi-character Story dramatizing Solo examples), dynamically registered in `src/Root.tsx` via `content/episodes_index.json`.
-  - **Autonomous Queue & CI:** `content/QUEUE.json` + `scripts/auto_produce.py` + `.github/workflows/auto-queue-produce.yml`. Adding an item with `"status": "pending"` to `content/QUEUE.json` automatically plans 1 Solo + 2–3 Story episodes, synthesizes audio, renders, QAs, and publishes Trial Reels.
-- **Next Verification Step (Stage 5):**
-  - Add a real `"pending"` topic to `content/QUEUE.json` (or trigger `.github/workflows/auto-queue-produce.yml` / `.github/workflows/render-v34-trial.yml` on `ep12`) to verify end-to-end audio quality (`Charon + HMK_v3` & Google character voices) and Instagram Trial Reel publishing.
+## 1. Current Single-Branch Architecture
+- **Active Branch:** `feat/hmk-v3-plus-v4` (ONLY active branch).
+- **Publishing Gate:** `publishingHold: true` in `src/v4/pipelineLock.json`. No Instagram publishing until a clean CI run passes all fail-closed checks and the owner approves.
+- **Canonical Tracks & Cadence:** **`STORY -> SOLO (same topic) -> NEXT TOPIC STORY`**
+  - `STORY`: `V4StudioTemplate` (Mina & Arash stop-motion clay scene + unified blue-grey clay cat narrator).
+  - `SOLO`: `SoloClayV4Template` (unified blue-grey clay cat narrator, terracotta scarf, golden heart, warm cream studio).
+  - `LEGACY_V34_STICKMAN`: `SoloV34Template` (archived; excluded from active cadence).
 
-## 2. Strict DO-NOT-TOUCH Archive Rules
-- **NEVER modify or delete** legacy archived episodes (`src/ReelEp*.tsx`, `src/ReelRumination60s.tsx`, `src/ReelFailureShame_60s.tsx`, `src/ReelGhosting*.tsx`, `src/ReelNotifPalpitationV24_60s.tsx`, `src/ReelBreadcrumbingV22_60s.tsx`, `src/ReelSabotageV2_60s.tsx`).
-- **NEVER** commit raw `*_charon_raw.mp3` or `edge-tts` audio.
-- **NEVER** run `npm run build` (`tsc` across legacy files) in V34/Queue workflows; always use `npx tsc -p tsconfig.v34.json --noEmit`.
+## 2. Locked Voice SSOT (Owner Approved 2026-12-17)
+- **Narrator / Cat:** Gemini **`Iapetus`** -> RVC **`HMK_v3.pth` + `HMK_v3.index`**
+  - `f0_method`: `rmvpe`, `pitch`: `0`, `index_rate`: `0.55`, `rms_mix_rate`: `0.72`, `protect`: `0.50`
+  - Post-master: `atempo=1.04`, post-gate `-40dB`, **`-13.0 LUFS`**, true peak `-1.0 dBFS`
+  - Reference sample: `public/audio/ep37_voice.wav`
+- **Characters (native Gemini TTS, NO RVC):** `mina` (`Aoede`), `arash` (`Fenrir`), `sara` (`Kore`), `critic` (`Orus`), `partner` (`Puck`) — all `-13.0 LUFS`.
+- **Zero harakat, zero translationese.**
+
+## 3. Locked Visual Universe & Safe Zones
+- **Palette:** Warm cream studio (`#F2ECE0`–`#EAE3D5`), terracotta (`#C96846`), golden heart (`#E6B84C`). Dark/obsidian backgrounds (`#121518`, `#070B14`) are banned.
+- **Safe Zones (`1080x1920`, `30fps`):** Brand pill top-left (`top: 56`, `left: 60`), content top min `190px`, right clear `120px`, bottom clear `290px`.
+- **Motion Standard:** Stepped stop-motion character cadence (`Math.floor(frame / 2) * 2`), hard pose cuts with 3-frame squash (no ghosting crossfades), `cameraRig` zoom `1.0 -> 1.08`, clay soft shadows (no glassmorphism `blur(14px)`), smooth UI cards & captions using `HMK_SPRING` / `HMK_EASING`.
+
+## 4. Known Blockers Before Clean CI Render
+- Binary assets under `public/` (local Vazirmatn `.woff2` fonts, `v4_scenes/*.jpg`, clay cat stills, `public/audio/ep37_voice.wav`) must be committed to the repo or fetched from verified storage before a clean runner can render MP4s.
+- Duplicate `content/episodes/` punishment schema sets await owner selection before deletion.
+- `fix/hmk-v3-plus-v4-verified-pipeline` is diverged/stale (still uses `Charon`); await owner confirmation to archive/delete.
