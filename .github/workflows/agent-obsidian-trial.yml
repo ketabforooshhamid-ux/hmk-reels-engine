@@ -1,6 +1,17 @@
 name: Agent Obsidian — Trial Only
 
 on:
+  push:
+    branches:
+      - agent/obsidian-trial-competition
+    paths:
+      - ".github/workflows/agent-obsidian-trial.yml"
+      - "src/AgentObsidianTrial01.tsx"
+      - "src/AgentRoot.tsx"
+      - "src/agent-index.ts"
+      - "docs/scripts/agent_obsidian_trial_01_tts.txt"
+      - "docs/scripts/agent_obsidian_trial_01_caption.txt"
+      - "scripts/ig_publish.py"
   workflow_dispatch:
     inputs:
       publish:
