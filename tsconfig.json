@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": [],
+    "strict": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "forceConsistentCasingInFileNames": true,
+    "noEmit": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "src/**/*.d.ts"
+  ],
+  "exclude": [
+    "src/ReelEp12_FaleHame_60s.tsx",
+    "src/ReelEp13_ProtestBehavior_60s.tsx",
+    "src/ReelEp14_PeoplePleasing_60s.tsx",
+    "src/ReelEp1_FrictionAI_60s.tsx",
+    "src/ReelEp2_DopamineLoop_60s.tsx",
+    "src/ReelEp5_GhostingPart2_60s.tsx",
+    "src/ReelEp9_LoveBombingDef_60s.tsx",
+    "src/ReelFailureShame_60s.tsx",
+    "src/ReelFrictionMaxxing_60s.tsx",
+    "src/ReelGhostingV23_60s.tsx",
+    "src/ReelNotifPalpitationV24_60s.tsx",
+    "src/ReelRumination60s.tsx"
+  ]
+}
