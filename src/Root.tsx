@@ -1,3 +1,10 @@
+import {
+  LegoSolo01Reel,
+  LegoStory01Reel,
+  LegoStory02Reel,
+  LEGO_REEL_FPS,
+  LEGO_REEL_TOTAL_FRAMES,
+} from "./lego/StorySoloReel";
 import { Ep28_PriceTagTrap, EP28_PRICE_TAG_FPS, EP28_PRICE_TAG_TOTAL_FRAMES } from "./Ep28_PriceTagTrap";
 import { Ep27_HyperIndependence, EP27_FPS, EP27_TOTAL_FRAMES } from "./Ep27_HyperIndependence";
 import { Ep26_OverExplaining, EP26_FPS, EP26_TOTAL_FRAMES } from "./Ep26_OverExplaining";
@@ -190,6 +197,10 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="Ep26-OverExplaining" component={Ep26_OverExplaining} durationInFrames={EP26_TOTAL_FRAMES} fps={EP26_FPS} width={1080} height={1920} />
       <Composition id="Ep27-HyperIndependence" component={Ep27_HyperIndependence} durationInFrames={EP27_TOTAL_FRAMES} fps={EP27_FPS} width={1080} height={1920} />
       <Composition id="Ep28-PriceTagTrap" component={Ep28_PriceTagTrap} durationInFrames={EP28_PRICE_TAG_TOTAL_FRAMES} fps={EP28_PRICE_TAG_FPS} width={1080} height={1920} />
+      {/* Unified Active lego-3d Compositions (main) */}
+      <Composition id="Lego-Story-01" component={LegoStory01Reel} durationInFrames={LEGO_REEL_TOTAL_FRAMES} fps={LEGO_REEL_FPS} width={1080} height={1920} />
+      <Composition id="Lego-Solo-01" component={LegoSolo01Reel} durationInFrames={LEGO_REEL_TOTAL_FRAMES} fps={LEGO_REEL_FPS} width={1080} height={1920} />
+      <Composition id="Lego-Story-02" component={LegoStory02Reel} durationInFrames={LEGO_REEL_TOTAL_FRAMES} fps={LEGO_REEL_FPS} width={1080} height={1920} />
     </>
   );
 };
