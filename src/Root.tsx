@@ -9,8 +9,8 @@ import { Ep28_PriceTagTrap, EP28_PRICE_TAG_FPS, EP28_PRICE_TAG_TOTAL_FRAMES } fr
 import { Ep27_HyperIndependence, EP27_FPS, EP27_TOTAL_FRAMES } from "./Ep27_HyperIndependence";
 import { Ep26_OverExplaining, EP26_FPS, EP26_TOTAL_FRAMES } from "./Ep26_OverExplaining";
 import { ReelEp28_HyperIndependenceV2_60s, EP28_FPS, EP28_TOTAL_FRAMES } from "./ReelEp28_HyperIndependenceV2_60s";
-import { ReelEp27_Stonewalling_60s, EP27_FPS, EP27_TOTAL_FRAMES } from "./ReelEp27_Stonewalling_60s";
-import { ReelEp26_HyperIndependence_60s, EP26_FPS, EP26_TOTAL_FRAMES } from "./ReelEp26_HyperIndependence_60s";
+import { ReelEp27_Stonewalling_60s, EP27_FPS as EP27_STONEWALL_FPS, EP27_TOTAL_FRAMES as EP27_STONEWALL_TOTAL_FRAMES } from "./ReelEp27_Stonewalling_60s";
+import { ReelEp26_HyperIndependence_60s, EP26_FPS as EP26_HYPER_FPS, EP26_TOTAL_FRAMES as EP26_HYPER_TOTAL_FRAMES } from "./ReelEp26_HyperIndependence_60s";
 import { Ep25_OverExplaining, EP25_FPS, EP25_TOTAL_FRAMES } from "./Ep25_OverExplaining";
 import { Composition } from "remotion";
 import { ReelGhostingV24_60s } from "./ReelGhostingV24_60s";
@@ -173,16 +173,16 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="Reel-Ep26-HyperIndependence-60s"
         component={ReelEp26_HyperIndependence_60s}
-        durationInFrames={EP26_TOTAL_FRAMES}
-        fps={EP26_FPS}
+        durationInFrames={EP26_HYPER_TOTAL_FRAMES}
+        fps={EP26_HYPER_FPS}
         width={1080}
         height={1920}
       />
       <Composition
         id="Reel-Ep27-Stonewalling-60s"
         component={ReelEp27_Stonewalling_60s}
-        durationInFrames={EP27_TOTAL_FRAMES}
-        fps={EP27_FPS}
+        durationInFrames={EP27_STONEWALL_TOTAL_FRAMES}
+        fps={EP27_STONEWALL_FPS}
         width={1080}
         height={1920}
       />
