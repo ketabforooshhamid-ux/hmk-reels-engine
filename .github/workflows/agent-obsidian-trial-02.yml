@@ -18,13 +18,13 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: "Publish the rendered video as an Instagram Trial Reel only"
+        description: "Publish only after topic proposal and league gate pass"
         type: boolean
         required: true
         default: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   render-trial:
@@ -122,16 +122,46 @@ jobs:
             out/qa/*.png
           retention-days: 14
 
+      - name: Initialize shared league ledger
+        if: github.event_name == 'workflow_dispatch' && inputs.publish == true
+        run: python3 competition/league.py init
+
+      - name: Propose this episode topic and capture TOPIC_ID
+        if: github.event_name == 'workflow_dispatch' && inputs.publish == true
+        env:
+          LEAGUE_PUSH: "1"
+          LEAGUE_CANDIDATE: obsidian-editorial
+        run: |
+          set -euo pipefail
+          python3 competition/league.py propose-topic --file competition/proposals/obsidian_trial_02.json | tee out/topic_proposal.log
+          TOPIC_ID=$(sed -n 's/^TOPIC_ID=//p' out/topic_proposal.log | tail -n 1)
+          if [ -z "$TOPIC_ID" ]; then echo "BLOCKED: league did not issue TOPIC_ID." >&2; exit 1; fi
+          echo "LEAGUE_TOPIC_ID=$TOPIC_ID" >> "$GITHUB_ENV"
+
+      - name: League gate — must pass immediately before Trial publish
+        if: github.event_name == 'workflow_dispatch' && inputs.publish == true
+        env:
+          LEAGUE_CANDIDATE: obsidian-editorial
+        run: python3 competition/league.py gate --topic-id "$LEAGUE_TOPIC_ID"
+
       - name: Publish as Instagram Trial Reel — never regular Reel
         if: github.event_name == 'workflow_dispatch' && inputs.publish == true
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
         run: |
+          set -euo pipefail
           if [ -z "$IG_USER_ID" ] || [ -z "$IG_ACCESS_TOKEN" ]; then
             echo "BLOCKED: Trial publish requires IG_USER_ID and IG_ACCESS_TOKEN GitHub secrets. No regular Reel fallback is permitted." >&2
             exit 1
           fi
           python3 scripts/ig_publish.py --mp4 out/agent_obsidian_trial_02_ig.mp4 --caption-file docs/scripts/agent_obsidian_trial_02_caption.txt --trial | tee out/trial_publish.log
-          grep -q "PUBLISHED_MEDIA_ID=" out/trial_publish.log
+          grep -Eq "PUBLISHED(_TRIAL)?_MEDIA_ID=" out/trial_publish.log
+
+      - name: Register successful Trial from publication log
+        if: github.event_name == 'workflow_dispatch' && inputs.publish == true && success()
+        env:
+          LEAGUE_PUSH: "1"
+          LEAGUE_CANDIDATE: obsidian-editorial
+        run: python3 competition/league.py register --topic-id "$LEAGUE_TOPIC_ID" --log out/trial_publish.log
 

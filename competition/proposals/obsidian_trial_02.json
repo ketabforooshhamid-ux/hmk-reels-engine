@@ -1,0 +1,19 @@
+{
+  "topic": "چرا وقتی می‌خواهی نه بگویی، اول شروع به توجیه کردن می‌کنی؟",
+  "category": "relationship",
+  "hook": "وقتی می‌خواهی نه بگویی، چرا اول ده تا دلیل می‌آوری؟",
+  "angle": "فشار پیش‌بینی‌شده برای رد شدن یا ناراحت کردن دیگری می‌تواند نه گفتن را دشوار کند؛ روایت، تفاوت میان توضیح محترمانه و توجیه فرساینده را نشان می‌دهد، بدون برچسب‌زنی یا ادعای تشخیصی.",
+  "hook_type": "question",
+  "discovery_type": "web_search",
+  "discovery_method": "Cross-check peer-reviewed research on refusal expectations and self-silencing in close relationships; select a distinct topic from the two earlier episodes on rejection rumination and emotional minimization.",
+  "evidence": [
+    {
+      "type": "web_search",
+      "ref": "https://doi.org/10.1037/pspi0000443 — Givi & Kirk (2023), Journal of Personality and Social Psychology; study on perceived negative consequences of declining invitations."
+    },
+    {
+      "type": "web_search",
+      "ref": "https://escholarship.org/uc/item/8kc2p7m7 — Carrillo (2022), UC Berkeley dissertation; four studies, total N=1,601, on self-silencing and relationship conflict outcomes."
+    }
+  ]
+}
