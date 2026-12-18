@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Direct Instagram Reels Publisher via Meta Graph API Resumable Upload (upload_type=resumable).
+Direct Instagram TRIAL-ONLY Reels Publisher (hard-locked: share_to_feed=False, graduation_strategy=MANUAL).
 Zero Google Drive or third-party connector dependency; works from private GitHub Actions runners.
 """
 import argparse
@@ -67,6 +67,8 @@ def main():
         method="POST",
         params={
             "media_type": "REELS",
+            "share_to_feed": False,
+            "trial_params": {"graduation_strategy": "MANUAL"},
             "upload_type": "resumable",
             "caption": caption,
             "share_to_feed": "true",
