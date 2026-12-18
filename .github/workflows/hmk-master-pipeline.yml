@@ -98,6 +98,9 @@ jobs:
               "src/lego/StorySoloReel.tsx",
               "src/lego/pipelineConfig.json",
               "src/lego/components/materials.ts",
+              "src/lego/index.ts",
+              "src/lego/LegoRoot.tsx",
+              "tsconfig.lego.json",
           ]
           missing = [p for p in required_docs if not Path(p).is_file()]
           if missing:
@@ -115,11 +118,11 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Install dependencies & TypeScript check
+      - name: Install dependencies & isolated lego-3d TypeScript check
         if: inputs.stage == 'typecheck' || inputs.stage == 'render_only' || inputs.stage == 'trial_publish'
         run: |
           npm install --no-audit --no-fund --legacy-peer-deps
-          npx tsc --noEmit
+          npx tsc -p tsconfig.lego.json --noEmit
 
       - name: Render Remotion 3D Composition (Video-Only + <7MB H.264)
         if: inputs.stage == 'render_only' || inputs.stage == 'trial_publish'
@@ -129,12 +132,12 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
           mkdir -p out
-          npx remotion render src/index.ts "$COMP_ID" "out/${EPISODE_ID}_raw.mp4"             --muted             --gl=angle             --angle=swiftshader             --concurrency=2             --codec=h264
+          npx remotion render src/lego/index.ts "$COMP_ID" "out/${EPISODE_ID}_raw.mp4"             --muted             --gl=angle             --angle=swiftshader             --concurrency=2             --codec=h264
           ffmpeg -y -i "out/${EPISODE_ID}_raw.mp4"             -c:v libx264 -preset fast -crf 24 -pix_fmt yuv420p             -movflags +faststart             "out/${EPISODE_ID}_ig.mp4"
           ls -lh "out/${EPISODE_ID}_ig.mp4"
-          npx remotion still src/index.ts "$COMP_ID" "out/${EPISODE_ID}_f015.png" --frame=15 --gl=angle --angle=swiftshader
-          npx remotion still src/index.ts "$COMP_ID" "out/${EPISODE_ID}_f240.png" --frame=240 --gl=angle --angle=swiftshader
-          npx remotion still src/index.ts "$COMP_ID" "out/${EPISODE_ID}_f800.png" --frame=800 --gl=angle --angle=swiftshader
+          npx remotion still src/lego/index.ts "$COMP_ID" "out/${EPISODE_ID}_f015.png" --frame=15 --gl=angle --angle=swiftshader
+          npx remotion still src/lego/index.ts "$COMP_ID" "out/${EPISODE_ID}_f240.png" --frame=240 --gl=angle --angle=swiftshader
+          npx remotion still src/lego/index.ts "$COMP_ID" "out/${EPISODE_ID}_f800.png" --frame=800 --gl=angle --angle=swiftshader
 
       - name: Upload Rendered Trial Video & QA Stills
         if: inputs.stage == 'render_only' || inputs.stage == 'trial_publish'
