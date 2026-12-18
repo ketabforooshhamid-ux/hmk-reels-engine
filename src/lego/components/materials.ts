@@ -77,3 +77,17 @@ export function createHeartShape(scale = 0.12): THREE.Shape {
   shape.bezierCurveTo(1.2 * s, 0.85 * s, 1.1 * s, -0.15 * s, 0, -0.85 * s);
   return shape;
 }
+
+/**
+ * Owner-locked V2.3 emotion color tokens (2026-12-18).
+ * Blue is reserved strictly for genuine depression / grief / numbness.
+ */
+export const EMOTION_PALETTE_V23 = {
+  anxious: "#F59E0B",
+  angry: "#DC2626",
+  depressed: "#2563EB",
+  numb: "#2563EB",
+  clarity: "#FBBF24",
+  heard: "#f4c045",
+  hurt: "#6b7c88",
+} as const;
