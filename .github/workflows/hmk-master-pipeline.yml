@@ -130,10 +130,19 @@ jobs:
           COMP_ID: ${{ inputs.composition_id || 'Lego-Trial-V1V23-Hybrid' }}
           EPISODE_ID: ${{ inputs.episode_id }}
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+          sudo apt-get update -qq
+          PKGS="ffmpeg libnss3 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1"
+          for p in libatk1.0-0 libatk-bridge2.0-0 libcups2 libasound2; do
+            if apt-cache show "${p}t64" >/dev/null 2>&1; then
+              PKGS="$PKGS ${p}t64"
+            else
+              PKGS="$PKGS $p"
+            fi
+          done
+          sudo apt-get install -y -qq $PKGS
           mkdir -p out
-          npx remotion render src/lego/index.ts "$COMP_ID" "out/${EPISODE_ID}_raw.mp4"             --muted             --gl=angle             --angle=swiftshader             --concurrency=2             --codec=h264
-          ffmpeg -y -i "out/${EPISODE_ID}_raw.mp4"             -c:v libx264 -preset fast -crf 24 -pix_fmt yuv420p             -movflags +faststart             "out/${EPISODE_ID}_ig.mp4"
+          npx remotion render src/lego/index.ts "$COMP_ID" "out/${EPISODE_ID}_raw.mp4" --muted --gl=angle --angle=swiftshader --concurrency=2 --codec=h264
+          ffmpeg -y -i "out/${EPISODE_ID}_raw.mp4" -c:v libx264 -preset fast -crf 24 -pix_fmt yuv420p -movflags +faststart "out/${EPISODE_ID}_ig.mp4"
           ls -lh "out/${EPISODE_ID}_ig.mp4"
           npx remotion still src/lego/index.ts "$COMP_ID" "out/${EPISODE_ID}_f015.png" --frame=15 --gl=angle --angle=swiftshader
           npx remotion still src/lego/index.ts "$COMP_ID" "out/${EPISODE_ID}_f240.png" --frame=240 --gl=angle --angle=swiftshader
