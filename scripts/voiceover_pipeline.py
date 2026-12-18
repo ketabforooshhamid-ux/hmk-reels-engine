@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Mandatory Voiceover Pipeline for hamidhmk.ir Reels Engine (V2.8).
-Enforces: Google TTS (Charon) -> -38dB Pre-Gate -> RVC HMK_v3
+Enforces: Gemini TTS (Iapetus, unvocalized Tehrani Persian) -> -38dB Pre-Gate -> RVC HMK_v3 (-13.0 LUFS)
           -> Post-Gate (-40dB) + Highpass (85Hz) + Lowpass (12kHz) + -16 LUFS
           -> silencedetect JSON + 30fps vocal amplitude envelope JSON.
 Never use raw gTTS / edge-tts / un-converted TTS.
@@ -96,14 +96,14 @@ def extract_audio_envelope(wav_path: Path, fps: int = 30) -> list:
 
 
 def main():
-    p = argparse.ArgumentParser(description="HMK_v3 RVC + Post-Gate/EQ/-16 LUFS Voiceover Pipeline (V2.8)")
+    p = argparse.ArgumentParser(description="HMK_v3 RVC + Post-Gate/EQ/-13.0 LUFS Voiceover Pipeline (V2.8)")
     p.add_argument("--input-tts", help="Path to raw Google TTS (Charon) WAV")
     p.add_argument("--from-rvc-raw", default="", help="Optional existing *_rvc_raw.wav to master without re-running RVC")
     p.add_argument("--output-wav", required=True, help="Path to final mastered -16 LUFS WAV")
     p.add_argument("--rvc-repo", default=os.environ.get("HMK_RVC_REPO", "./rvc_repo"))
     p.add_argument("--rvc-python", default=os.environ.get("HMK_RVC_PYTHON", "./rvc_infer_env/bin/python"))
-    p.add_argument("--model-pth", default=os.environ.get("HMK_MODEL_PTH", "./downloads/rvc_model/HMK_v3.pth"))
-    p.add_argument("--index-file", default=os.environ.get("HMK_INDEX_FILE", "./downloads/rvc_model/HMK_v3.index"))
+    p.add_argument("--model-pth", default=os.environ.get("HMK_MODEL_PTH", "./downloads/rvc_model_v3/HMK_v3.pth"))
+    p.add_argument("--index-file", default=os.environ.get("HMK_INDEX_FILE", "./downloads/rvc_model_v3/HMK_v3.index"))
     p.add_argument("--index-rate", default=os.environ.get("HMK_INDEX_RATE", "0.58"))
     p.add_argument("--rms-mix-rate", default=os.environ.get("HMK_RMS_MIX_RATE", "0.68"))
     p.add_argument("--protect", default=os.environ.get("HMK_PROTECT", "0.46"))
