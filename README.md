@@ -1,3 +1,20 @@
-# HMK Reels Engine (V2.2)
+# HMK Reels Engine — Unified Master (`main`)
 
-Autonomous vertical psychological Reel production engine for : hamidhmk.ir
+> **تنها شاخه فعال:** `main`  
+> **تنها ورک‌فلوی فعال:** `.github/workflows/hmk-master-pipeline.yml` (فقط دستی `workflow_dispatch` و قفل‌شده روی **Trial Reel**)  
+> **تاریخ یکپارچه‌سازی:** `2026-12-18` (با تأیید مستقیم حمید کتابفروش)
+
+این مخزن به یک شاخه اصلی (`main`)، یک استایل قفل‌شده (`lego-3d` V1.0) و یک پایپ‌لاین واحد تبدیل شده است. تمام ۱۵ شاخه دیگر با تگ‌های تغییرناپذیر `refs/tags/archive/*` بایگانی و فقط‌خواندنی شده‌اند و هر ۱۵ ورک‌فلوی قدیمی غیرفعال (`disabled`) شده‌اند تا هیچ رقابت بی‌چهارچوب یا انتشار تصادفی روی فید عمومی اتفاق نیفتد.
+
+## نقطه شروع (اسناد مرجع)
+1. [سند قفل‌شده معماری نهایی (`docs/MASTER_SPEC_FINAL_LOCKED.md`)](docs/MASTER_SPEC_FINAL_LOCKED.md) — کل تصمیمات فنی، بصری، صوتی، ریتم و گیت کیفیت.
+2. [پروفایل استایل رسمی (`STYLE_PROFILE.md`)](STYLE_PROFILE.md) — استیج روشن کرم-چوبی، پالت احساسات V2.3 و برندینگ مینیمال.
+3. [دفتر بایگانی ۱۵ شاخه قدیمی (`docs/LEGACY_ARCHIVE.md`)](docs/LEGACY_ARCHIVE.md) — نگاشت کامل شاخه‌های فریز‌شده، تگ‌های `archive/*` و میراث منتقل‌شده.
+4. [رجیستری یکپارچه آمار و ریل‌ها (`memory/TRIAL_COMPETITION_REGISTRY.json`)](memory/TRIAL_COMPETITION_REGISTRY.json) — داده‌های واقعی Trial Reel (از جمله رکوردهای تاریخی `ep21` تا `Lego-Solo-01 V2` و موارد `pending`).
+
+## قوانین غیرقابل‌تخطی
+- **انتشار:** فقط دستی از طریق `workflow_dispatch` و فقط به حالت **Trial Reel** (`is_shared_to_feed: false`). انتشار عمومی خودکار ممنوع است.
+- **امضای برند:** فقط نام **`حمید کتابفروش`**. استفاده از واژه‌های `راوی`، `لگو`، `لوگو`، `قسمت ۱`، `قسمت ۲` در خروجی ممنوع است.
+- **CTA:** دعوت نرم و مینیمال به `hamidhmk.ir` در کپشن.
+- **صدا:** `Gemini TTS Iapetus` (فارسی محاوره‌ای تهرانی بدون اعراب‌گذاری) → `RVC HMK_v3`.
+- **صداقت فنی:** مرج کامل کدهای `lego-solo-story` به `main` به دلیل تعارض فایل‌ها (`409 Merge conflict`) انجام نشد؛ بنابراین تغییر مستقیم روی کامپوننت‌های TypeScript تا وقتی بیلد/رندر Remotion پاس نشده در وضعیت `Pending Runtime Test` نگه داشته شده است.
