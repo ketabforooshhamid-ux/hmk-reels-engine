@@ -1,17 +1,28 @@
 {
   "name": "hmk-reels-engine",
-  "version": "2.2.0",
-  "description": "hamidhmk.ir V2.2 Remotion Reels Engine",
+  "version": "2.4.0",
+  "description": "hamidhmk.ir Unified 3D Remotion Reels Engine (main / lego-3d V1.0)",
   "main": "src/index.ts",
   "scripts": {
-    "build": "tsc --noEmit"
+    "build": "tsc --noEmit",
+    "graphify": "node scripts/sync_graphify.mjs",
+    "sync:all": "node scripts/sync_graphify.mjs && npm run build"
   },
   "dependencies": {
+    "@react-three/fiber": "^9.1.0",
     "@remotion/cli": "4.0.549",
     "@remotion/google-fonts": "4.0.549",
+    "@remotion/three": "4.0.549",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "remotion": "4.0.549",
+    "three": "^0.174.0",
     "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.174.0",
+    "typescript": "^5.9.3"
   }
 }
