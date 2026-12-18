@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "name": "HMK Trial League",
+  "ledger_branch": "league-ledger",
+  "posts_per_round": 1,
+  "snapshot_hours": 24,
+  "slots_utc": [
+    "06:30",
+    "09:30",
+    "12:30",
+    "15:30",
+    "18:30"
+  ],
+  "slot_tolerance_min": 120,
+  "slot_enforcement": "warn",
+  "primary_metric": "views",
+  "record_metrics": [
+    "views",
+    "reach",
+    "saved",
+    "shares",
+    "likes",
+    "comments",
+    "ig_reels_avg_watch_time",
+    "ig_reels_video_view_total_time"
+  ],
+  "baseline_views": [
+    155,
+    310,
+    1254,
+    1353,
+    1375,
+    1520,
+    1585,
+    4281
+  ],
+  "baseline_note": "Historical Trial views from memory/TRIAL_COMPETITION_REGISTRY.json (measured days after posting, so it only calibrates scale; decisions use round-relative score).",
+  "decision": {
+    "min_posts_each": 3,
+    "margin": 1.5,
+    "require_crossover_lead": true
+  },
+  "rounds": [
+    {
+      "n": 1,
+      "type": "free"
+    },
+    {
+      "n": 2,
+      "type": "free"
+    },
+    {
+      "n": 3,
+      "type": "crossover"
+    }
+  ],
+  "topic_rules": {
+    "max_proposals_per_round": 3,
+    "min_evidence": 2,
+    "dedupe_days": 21,
+    "jaccard_reject": 0.5,
+    "containment_reject": 0.8,
+    "discovery_types": [
+      "web_search",
+      "trend_scan",
+      "audience_signal",
+      "own_data",
+      "clinical_pattern",
+      "other"
+    ],
+    "hook_types": [
+      "identity_reframe",
+      "question",
+      "story",
+      "stat",
+      "warning",
+      "other"
+    ]
+  },
+  "candidates": [
+    {
+      "id": "clay-editorial",
+      "branch": "feat/hmk-v3-plus-v4",
+      "agent": "V3+V4 Clay",
+      "style": "clay",
+      "voice": "hmk_v3",
+      "active": true
+    },
+    {
+      "id": "lego-3d",
+      "branch": "lego-solo-story",
+      "agent": "Lego 3D",
+      "style": "lego3d",
+      "voice": "hmk_v3",
+      "active": true
+    },
+    {
+      "id": "gpt6-human-tension",
+      "branch": "agent/gpt6-human-tension-trial",
+      "agent": "GPT-6 Human Tension",
+      "style": "human_tension",
+      "voice": "hmk_v3",
+      "active": true
+    },
+    {
+      "id": "gpt6-cinematic-contrast",
+      "branch": "agent/gpt6-cinematic-contrast-trial",
+      "agent": "GPT-6 Cinematic Contrast",
+      "style": "cinematic_contrast",
+      "voice": "edge_tts",
+      "active": true
+    },
+    {
+      "id": "obsidian-editorial",
+      "branch": "agent/obsidian-trial-competition",
+      "agent": "Obsidian Editorial",
+      "style": "obsidian",
+      "voice": "edge_tts",
+      "active": true
+    }
+  ],
+  "motion_signatures": {
+    "clay-editorial": {
+      "primary_move": "stepped_clay_squash",
+      "camera": "slow_push_1.00_to_1.08",
+      "timing": "on_twos_with_seeded_jitter",
+      "transition": "hard_cut_on_beat",
+      "signature_gag": "golden heart pulses once on the key sentence"
+    },
+    "lego-3d": {
+      "primary_move": "rigid_body_bounce_with_bone_follow_through",
+      "camera": "orbit_dolly_with_rack_focus",
+      "timing": "smooth_motion_blur",
+      "transition": "brick_slide_wipe",
+      "signature_gag": "bricks assemble into the topic keyword"
+    },
+    "gpt6-human-tension": {
+      "primary_move": "micro_reaction_closeups",
+      "camera": "handheld_micro_shake_slow_push",
+      "timing": "long_holds_then_snap",
+      "transition": "silence_beat_cut",
+      "signature_gag": "one unfinished sentence on screen that completes only at the end"
+    },
+    "gpt6-cinematic-contrast": {
+      "primary_move": "light_dark_contrast_reveal",
+      "camera": "whip_pan_match_cut",
+      "timing": "accelerating_cut_rhythm",
+      "transition": "shadow_wipe",
+      "signature_gag": "a single beam of light travels to the diagnosis word"
+    },
+    "obsidian-editorial": {
+      "primary_move": "kinetic_typography_led",
+      "camera": "snap_zoom_on_stressed_word",
+      "timing": "beat_locked_word_pops",
+      "transition": "glass_slab_slide",
+      "signature_gag": "the false belief is struck through live and replaced by the truth"
+    }
+  }
+}

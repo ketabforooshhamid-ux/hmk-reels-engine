@@ -16,13 +16,18 @@ on:
       - "docs/scripts/agent_contrast_trial_01_caption.txt"
   workflow_dispatch:
     inputs:
+      league_topic_id:
+        description: "League topic id (TOPIC_ID from competition/league.py propose-topic)"
+        type: string
+        required: false
+        default: ""
       publish:
         description: "Publish this render as an Instagram Trial Reel only"
         type: boolean
         required: true
         default: false
 permissions:
-  contents: read
+  contents: write
 jobs:
   render-trial:
     runs-on: ubuntu-latest
@@ -100,6 +105,14 @@ jobs:
             out/agent_gpt6_contrast_trial_01_ig.mp4
             out/qa/*.png
           retention-days: 14
+      - name: League gate (round, topic, quota, slot)
+        if: inputs.publish == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEAGUE_TOPIC_ID: ${{ inputs.league_topic_id }}
+        run: |
+          python3 competition/league.py init
+          python3 competition/league.py gate --topic-id "$LEAGUE_TOPIC_ID"
       - name: Publish as Instagram Trial Reel — never ordinary Reel
         if: inputs.publish == true
         env:
@@ -112,3 +125,11 @@ jobs:
           fi
           python3 scripts/ig_publish.py --mp4 out/agent_gpt6_contrast_trial_01_ig.mp4 --caption-file docs/scripts/agent_contrast_trial_01_caption.txt --trial | tee out/trial_publish.log
           grep -q "PUBLISHED_TRIAL_MEDIA_ID=" out/trial_publish.log
+      - name: League register (ledger)
+        if: success() && hashFiles('out/trial_publish.log') != ''
+        env:
+          LEAGUE_PUSH: "1"
+          GH_TOKEN: ${{ github.token }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          LEAGUE_TOPIC_ID: ${{ inputs.league_topic_id }}
+        run: python3 competition/league.py register --topic-id "$LEAGUE_TOPIC_ID" --log out/trial_publish.log
