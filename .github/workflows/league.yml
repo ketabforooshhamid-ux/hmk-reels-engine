@@ -1,0 +1,73 @@
+name: League (topics, quota, metrics, report)
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "League action (round-*/crossover are owner-only)"
+        type: choice
+        required: true
+        options: [status, propose-topic, collect, report, motion-lint, round-open, round-close, crossover]
+        default: status
+      round:
+        description: "Round number (round-open, round-close, crossover)"
+        type: string
+        required: false
+        default: "1"
+      proposal_json:
+        description: "Topic proposal JSON (propose-topic only; see competition/README.md)"
+        type: string
+        required: false
+        default: ""
+      topic:
+        description: "Crossover topic text (blank = best free-round topic by round-relative score)"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: league-ledger
+  cancel-in-progress: false
+
+jobs:
+  league:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch ledger branch
+        run: python3 competition/league.py init
+      - name: Run league action
+        env:
+          LEAGUE_PUSH: "1"
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          ACTION: ${{ inputs.action }}
+          ROUND: ${{ inputs.round }}
+          PROPOSAL_JSON: ${{ inputs.proposal_json }}
+          TOPIC: ${{ inputs.topic }}
+        run: |
+          set -euo pipefail
+          L="python3 competition/league.py"
+          case "$ACTION" in
+            status) $L status ;;
+            motion-lint) $L motion-lint ;;
+            collect) $L collect ;;
+            report) $L report ;;
+            round-open) $L round open "$ROUND" ;;
+            round-close) $L round close "$ROUND" ;;
+            crossover)
+              if [ -n "$TOPIC" ]; then $L crossover --round "$ROUND" --topic "$TOPIC"; else $L crossover --round "$ROUND"; fi ;;
+            propose-topic)
+              if [ -z "$PROPOSAL_JSON" ]; then echo "proposal_json is required" >&2; exit 1; fi
+              printf '%s' "$PROPOSAL_JSON" > /tmp/proposal.json
+              $L propose-topic --file /tmp/proposal.json ;;
+            *) echo "unknown action" >&2; exit 1 ;;
+          esac
