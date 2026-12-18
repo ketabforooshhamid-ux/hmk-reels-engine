@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { ThreeCanvas } from "@remotion/three";
+import { useThree } from "@react-three/fiber";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import {
   AngelCat,
@@ -57,9 +58,8 @@ const DEFAULT_SOLO_CUES: ReelCaptionCue[] = [
 ];
 
 /**
- * Unified V1 (warm sunlit cream & wood room, clean brand signature)
- * + V2.3 (owner-locked emotion heart/aura palette)
- * + V3.1/V3.2 (single therapeutic rescuer question & seamless CTA-to-hook loop).
+ * Unified V3.3 (V1 sunlit room + V2.3 emotion palette + physical silence wall
+ * + expressive brows/blinks/acting + foreground clear-lane cat + zero dead void).
  */
 const HYBRID_V1_V23_CUES: ReelCaptionCue[] = [
   { startSec: 0.0, endSec: 3.4, text: "این بی‌تفاوتی نیست؛ ترس از دوباره شنیده نشدنه.", emotion: "hurt" },
@@ -68,7 +68,7 @@ const HYBRID_V1_V23_CUES: ReelCaptionCue[] = [
   { startSec: 11.4, endSec: 15.8, text: "تا وقتی فقط دنبال مقصری، هر دو طرف تنهاتر می‌شن.", emotion: "depressed" },
   { startSec: 15.8, endSec: 20.6, text: "توقف کن؛ لازم نیست همین الان همه‌چیز رو حل کنی.", emotion: "clarity" },
   { startSec: 20.6, endSec: 25.4, text: "یه جمله ساده و آروم، راه شنیدن رو باز می‌کنه.", emotion: "heard" },
-  { startSec: 25.4, endSec: 29.8, text: "از خودت بپرس: الان واقعاً از چی می‌ترسی؟", emotion: "clarity" },
+  { startSec: 25.4, endSec: 29.8, text: "یه لحظه فقط با خودت روراست باش...", emotion: "clarity" },
   { startSec: 29.8, endSec: 34.0, text: "اگه می‌خوای پیجمو گم نکنی فالو کن... چون", emotion: "heard" },
 ];
 
@@ -80,18 +80,48 @@ function hexToRgba(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
 }
 
+/**
+ * Deterministic slow breathing camera rig (ZERO sudden zooms or cuts).
+ * Frames characters larger & lower to eliminate the dead beige center slab.
+ */
+const CameraRig: React.FC<{ mode: "story" | "solo"; t: number; totalSec: number }> = ({
+  mode,
+  t,
+  totalSec,
+}) => {
+  const { camera } = useThree();
+
+  useEffect(() => {
+    const p = Math.min(1, Math.max(0, t / Math.max(1, totalSec)));
+    // Subtle continuous emotional arc: slightly closer on conflict, calm breathe-out on clarity
+    const arcDriftZ = mode === "story" ? -Math.sin(p * Math.PI) * 0.42 : -Math.sin(p * Math.PI) * 0.25;
+    const swayX = Math.sin(t * 0.24) * 0.22;
+    const swayY = Math.cos(t * 0.19) * 0.08;
+
+    const baseZ = mode === "story" ? 7.35 : 6.4;
+    const baseY = mode === "story" ? 1.88 : 1.72;
+    const targetY = mode === "story" ? 1.15 : 0.9;
+
+    camera.position.set(swayX, baseY + swayY, baseZ + arcDriftZ);
+    camera.lookAt(swayX * 0.18, targetY, 0);
+  }, [camera, mode, t, totalSec]);
+
+  return null;
+};
+
 export const StorySoloReel: React.FC<StorySoloReelProps> = ({
   mode,
   speakerLabel = "حمید کتابفروش",
   cues,
   enableV23Hybrid = false,
   rescuerQuestion,
-  rescuerStartSec = 25.0,
+  rescuerStartSec = 25.4,
   rescuerEndSec = 29.8,
 }) => {
   const frame = useCurrentFrame();
   const { fps, width, height, durationInFrames } = useVideoConfig();
   const t = frame / fps;
+  const totalSec = durationInFrames / fps;
 
   const activeCue =
     cues.find((c) => t >= c.startSec && t < c.endSec) ?? cues[cues.length - 1];
@@ -101,124 +131,155 @@ export const StorySoloReel: React.FC<StorySoloReelProps> = ({
     ? EMOTION_PALETTE_V23[activeEmotion]
     : LEGO_PALETTE.heartWarm;
 
+  // Snappy 0.18s cue entrance (zero sluggish fade)
   const cueAge = Math.max(0, t - activeCue.startSec);
-  const cueEase = Math.min(1, cueAge / 0.2);
-  const cueOpacity = 0.78 + cueEase * 0.22;
-  const cueTranslateY = (1 - cueEase) * 8;
+  const cueEase = Math.min(1, cueAge / 0.18);
+  const cueOpacity = 0.82 + cueEase * 0.18;
+  const cueTranslateY = (1 - cueEase) * 10;
 
-  const totalSec = durationInFrames / fps;
   const progressPct = Math.min(100, Math.max(0, (t / Math.max(1, totalSec)) * 100));
+  const auraPulse = 0.15 + Math.sin(t * 1.5) * 0.045;
 
-  const auraPulse = 0.13 + Math.sin(t * 1.45) * 0.04;
+  // V1.0 bold compass iris signature (0–2.0s, high contrast & unmistakable)
+  const hookProgress = Math.min(1, Math.max(0, t / 1.8));
+  const compassAngleDeg = (1 - Math.pow(1 - hookProgress, 3)) * 22;
+  const hookOpacity = t < 1.8 ? 1 : Math.max(0, 1 - (t - 1.8) / 0.55);
 
-  const hookProgress = Math.min(1, Math.max(0, t / 2.4));
-  const compassAngleDeg = (1 - Math.pow(1 - hookProgress, 3)) * 14;
-  const hookOpacity = t < 2.4 ? 0.92 : Math.max(0, 0.92 - (t - 2.4) / 0.6);
+  // Smooth emotional & physical arc: closed silence (0–12s) -> opening clarity (15–34s)
+  const healedProgress = Math.min(1, Math.max(0, (t - 12.0) / 11.5));
+  const smoothOpen = healedProgress * healedProgress * (3 - 2 * healedProgress);
+  const minaMood = 0.18 + smoothOpen * 0.78;
+  const arashMood = 0.78 + smoothOpen * 0.16;
 
-  const healedProgress = Math.min(1, Math.max(0, (t - 10) / 14));
-  const minaMood = 0.22 + healedProgress * 0.72;
-  const arashMood = 0.86 - Math.sin(t * 0.25) * 0.08;
-
+  // 1-Question Therapeutic Rescuer (dedicated hero card above caption — ZERO hair overlap & ZERO duplicate!)
   const showRescuer =
     Boolean(rescuerQuestion) && t >= rescuerStartSec && t <= rescuerEndSec;
   const rescuerEase = showRescuer
-    ? Math.min(1, (t - rescuerStartSec) / 0.25)
+    ? Math.min(1, (t - rescuerStartSec) / 0.22)
     : 0;
 
   return (
     <AbsoluteFill style={{ backgroundColor: LEGO_PALETTE.studioBgTop }}>
+      {/* Layer 1: 100% code-driven 3D stage with architectural depth & silence wall metaphor */}
       <ThreeCanvas
         width={width}
         height={height}
         shadows
         camera={{
-          position: mode === "story" ? [0, 2.45, 8.6] : [0, 2.1, 7.2],
-          fov: 42,
+          position: mode === "story" ? [0, 1.88, 7.35] : [0, 1.72, 6.4],
+          fov: 46,
         }}
       >
-        <StudioStage>
+        <CameraRig mode={mode} t={t} totalSec={totalSec} />
+        <StudioStage wallOpenness={smoothOpen} emotionColor={emotionHex}>
           {mode === "story" ? (
             <>
               <RiggedHuman
-                position={[-1.08, 0, -0.15]}
-                rotationY={0.28}
+                position={[-1.02, 0, -0.15]}
+                rotationY={0.14}
+                side={-1}
+                openness={smoothOpen}
                 mood={minaMood}
                 emotionColor={enableV23Hybrid ? emotionHex : undefined}
-                pose={healedProgress < 0.45 ? "distressed" : "comforted"}
+                pose={
+                  t < 11.4
+                    ? "distressed"
+                    : t < 15.8
+                      ? "idle"
+                      : "comforted"
+                }
                 phaseOffset={0}
                 torsoColor={LEGO_PALETTE.shirtCream}
                 legsColor={LEGO_PALETTE.pantsDenim}
                 hairColor={LEGO_PALETTE.hairBrown}
+                scale={1.06}
               />
               <RiggedHuman
-                position={[1.08, 0, -0.15]}
-                rotationY={-0.28}
+                position={[1.02, 0, -0.15]}
+                rotationY={-0.14}
+                side={1}
+                openness={0.3 + smoothOpen * 0.7}
                 mood={arashMood}
-                emotionColor={enableV23Hybrid ? EMOTION_PALETTE_V23.heard : undefined}
-                pose={t < 11 ? "talk" : "listen"}
+                emotionColor={
+                  enableV23Hybrid ? EMOTION_PALETTE_V23.heard : undefined
+                }
+                pose={t < 11.4 ? "talk" : "listen"}
                 phaseOffset={1.9}
                 torsoColor={LEGO_PALETTE.shirtTeal}
                 legsColor={LEGO_PALETTE.pantsSlate}
                 hairColor={LEGO_PALETTE.hairDark}
+                scale={1.06}
               />
+              {/* Clear foreground lane — zero leg clipping! */}
               <QuadCat
                 targets={[
-                  { x: -1.08, z: -0.15, mood: minaMood },
-                  { x: 1.08, z: -0.15, mood: arashMood },
+                  { x: -1.02, z: -0.15, mood: minaMood },
+                  { x: 1.02, z: -0.15, mood: arashMood },
                 ]}
-                startPosition={[0.15, 0, 1.05]}
-                walkDurationSec={4.5}
+                startPosition={[0.1, 0, 1.48]}
+                walkDurationSec={4.6}
+                scale={1.05}
               />
             </>
           ) : (
-            <AngelCat position={[0, 0.05, 0]} scale={1.18} />
+            <AngelCat position={[0, 0.05, 0]} scale={1.22} />
           )}
         </StudioStage>
       </ThreeCanvas>
 
+      {/* Layer 1.5: V2.3 emotion-reactive radial aura */}
       <div
         style={{
           position: "absolute",
           inset: 0,
           pointerEvents: "none",
-          background: `radial-gradient(circle at 50% 34%, ${hexToRgba(emotionHex, auraPulse)} 0%, ${hexToRgba(emotionHex, 0)} 44%)`,
+          background: `radial-gradient(circle at 50% 42%, ${hexToRgba(emotionHex, auraPulse)} 0%, ${hexToRgba(emotionHex, 0)} 48%)`,
         }}
       />
 
-      {enableV23Hybrid && hookOpacity > 0.01 && (
+      {/* Layer 1.8: Bold V1 opening compass signature (0–2.0s, unmistakable scroll-stopper) */}
+      {enableV23Hybrid && hookOpacity > 0.02 && (
         <div
           style={{
             position: "absolute",
-            top: 196,
+            top: 430,
             left: "50%",
-            width: 320,
-            height: 320,
-            marginLeft: -160,
+            width: 340,
+            height: 340,
+            marginLeft: -170,
             borderRadius: "50%",
-            border: `2px solid ${hexToRgba(EMOTION_PALETTE_V23.clarity, 0.45 * hookOpacity)}`,
+            border: `3.5px solid ${hexToRgba("#B88212", 0.72 * hookOpacity)}`,
+            boxShadow: `0 0 42px ${hexToRgba(EMOTION_PALETTE_V23.clarity, 0.35 * hookOpacity)}`,
             transform: `rotate(${compassAngleDeg.toFixed(2)}deg)`,
             pointerEvents: "none",
           }}
-        />
+        >
+          <div style={{ position: "absolute", top: -10, left: "50%", marginLeft: -3, width: 6, height: 22, backgroundColor: "#B88212", borderRadius: 3 }} />
+          <div style={{ position: "absolute", bottom: -10, left: "50%", marginLeft: -3, width: 6, height: 22, backgroundColor: "#B88212", borderRadius: 3 }} />
+          <div style={{ position: "absolute", left: -10, top: "50%", marginTop: -3, width: 22, height: 6, backgroundColor: "#B88212", borderRadius: 3 }} />
+          <div style={{ position: "absolute", right: -10, top: "50%", marginTop: -3, width: 22, height: 6, backgroundColor: "#B88212", borderRadius: 3 }} />
+        </div>
       )}
 
+      {/* Layer 2: Clean top brand signature (generous safe gap above hair) */}
       <div
         style={{
           position: "absolute",
-          top: 56,
-          left: 60,
+          top: 52,
+          left: 52,
           display: "inline-flex",
           alignItems: "center",
           gap: 10,
-          padding: "10px 20px",
+          padding: "11px 22px",
           borderRadius: 999,
-          backgroundColor: "rgba(42, 36, 30, 0.88)",
+          backgroundColor: "rgba(32, 28, 24, 0.92)",
           color: "#F8F3E8",
           fontFamily: "Vazirmatn, sans-serif",
           fontSize: 22,
-          fontWeight: 700,
-          letterSpacing: "0.06em",
-          border: `1.5px solid ${hexToRgba(emotionHex, 0.55)}`,
+          fontWeight: 800,
+          letterSpacing: "0.08em",
+          border: `1.5px solid ${hexToRgba(emotionHex, 0.65)}`,
+          boxShadow: "0 8px 24px rgba(0,0,0,0.16)",
         }}
       >
         <svg width="18" height="18" viewBox="0 0 24 24" fill={emotionHex} aria-hidden="true">
@@ -227,88 +288,89 @@ export const StorySoloReel: React.FC<StorySoloReelProps> = ({
         <span>HAMIDHMK.IR</span>
       </div>
 
+      {/* Layer 2.5: Dedicated 1-Question Therapeutic Rescuer card (empty middle-lower zone, ZERO hair overlap, ZERO duplicate) */}
       {showRescuer && (
         <div
-          dir="rtl"
           style={{
             position: "absolute",
-            top: 156,
-            left: 104,
-            right: 120,
+            bottom: 430,
+            left: 72,
+            right: 72,
+            direction: "rtl",
             textAlign: "center",
+            padding: "22px 28px",
+            borderRadius: 24,
+            backgroundColor: "rgba(24, 21, 18, 0.95)",
+            border: `2.5px solid ${EMOTION_PALETTE_V23.clarity}`,
+            boxShadow: `0 18px 46px ${hexToRgba(EMOTION_PALETTE_V23.clarity, 0.28)}`,
+            color: EMOTION_PALETTE_V23.clarity,
             fontFamily: "Vazirmatn, sans-serif",
+            fontSize: 40,
+            fontWeight: 900,
+            lineHeight: 1.35,
             opacity: rescuerEase,
-            transform: `translateY(${((1 - rescuerEase) * -10).toFixed(1)}px)`,
+            transform: `translateY(${((1 - rescuerEase) * 16).toFixed(1)}px)`,
           }}
         >
-          <div
-            style={{
-              display: "inline-block",
-              backgroundColor: "rgba(32, 27, 23, 0.92)",
-              border: `2px solid ${hexToRgba(EMOTION_PALETTE_V23.clarity, 0.8)}`,
-              borderRadius: 20,
-              padding: "14px 26px",
-              color: "#FFFBF2",
-              fontSize: 34,
-              fontWeight: 800,
-              lineHeight: 1.4,
-            }}
-          >
-            {rescuerQuestion}
-          </div>
+          {rescuerQuestion}
         </div>
       )}
 
+      {/* Layer 3: Crisp RTL caption card (single clear band at bottom) */}
       <div
-        dir="rtl"
         style={{
           position: "absolute",
-          left: 104,
-          right: 120,
-          bottom: 305,
-          textAlign: "center",
-          fontFamily: "Vazirmatn, sans-serif",
-          opacity: cueOpacity,
-          transform: `translateY(${cueTranslateY.toFixed(1)}px)`,
+          bottom: 132,
+          left: 64,
+          right: 64,
+          direction: "rtl",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 12,
         }}
       >
         <div
           style={{
-            display: "inline-block",
-            marginBottom: 14,
-            padding: "6px 18px",
+            padding: "7px 20px",
             borderRadius: 999,
-            backgroundColor: "rgba(42, 36, 30, 0.92)",
+            backgroundColor: "rgba(32, 28, 24, 0.92)",
             color: emotionHex,
-            fontSize: 24,
+            fontFamily: "Vazirmatn, sans-serif",
+            fontSize: 22,
             fontWeight: 700,
+            border: `1px solid ${hexToRgba(emotionHex, 0.45)}`,
           }}
         >
           {speakerLabel}
         </div>
         <div
           style={{
-            display: "block",
             position: "relative",
             overflow: "hidden",
-            backgroundColor: "rgba(32, 27, 23, 0.90)",
-            border: `2px solid ${hexToRgba(emotionHex, 0.56)}`,
-            borderRadius: 24,
-            padding: "20px 28px 26px",
-            color: "#FFFBF2",
-            fontSize: 48,
-            lineHeight: 1.48,
+            width: "100%",
+            padding: "24px 30px 30px",
+            borderRadius: 26,
+            backgroundColor: "rgba(26, 23, 20, 0.93)",
+            color: "#FFFDF8",
+            fontFamily: "Vazirmatn, sans-serif",
+            fontSize: 42,
             fontWeight: 800,
-            textWrap: "balance" as React.CSSProperties["textWrap"],
+            lineHeight: 1.42,
+            textAlign: "center",
+            border: `1.5px solid ${hexToRgba(emotionHex, 0.55)}`,
+            boxShadow: "0 18px 42px rgba(0,0,0,0.22)",
+            opacity: cueOpacity,
+            transform: `translateY(${cueTranslateY.toFixed(1)}px)`,
           }}
         >
           {activeCue.text}
           <div
             style={{
               position: "absolute",
-              right: 0,
               bottom: 0,
-              height: 5,
+              right: 0,
+              height: 6,
               width: `${progressPct.toFixed(2)}%`,
               backgroundColor: emotionHex,
             }}
@@ -319,26 +381,24 @@ export const StorySoloReel: React.FC<StorySoloReelProps> = ({
   );
 };
 
-export const LegoStory01Reel: React.FC = () => (
-  <StorySoloReel mode="story" speakerLabel="حمید کتابفروش" cues={DEFAULT_STORY_02_CUES} />
-);
-
-export const LegoSolo01Reel: React.FC = () => (
-  <StorySoloReel mode="solo" speakerLabel="حمید کتابفروش" cues={DEFAULT_SOLO_CUES} />
-);
-
 export const LegoStory02Reel: React.FC = () => (
-  <StorySoloReel mode="story" speakerLabel="حمید کتابفروش" cues={DEFAULT_STORY_02_CUES} />
+  <StorySoloReel mode="story" cues={DEFAULT_STORY_02_CUES} />
+);
+
+export const LegoSoloReel: React.FC = () => (
+  <StorySoloReel mode="solo" cues={DEFAULT_SOLO_CUES} />
 );
 
 export const LegoTrialV1V23HybridReel: React.FC = () => (
   <StorySoloReel
     mode="story"
-    speakerLabel="حمید کتابفروش"
     cues={HYBRID_V1_V23_CUES}
     enableV23Hybrid={true}
     rescuerQuestion="الان واقعاً از چی می‌ترسی؟"
-    rescuerStartSec={25.0}
+    rescuerStartSec={25.4}
     rescuerEndSec={29.8}
   />
 );
+
+export const LegoStory01Reel = LegoStory02Reel;
+export const LegoSolo01Reel = LegoSoloReel;
