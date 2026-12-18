@@ -73,15 +73,15 @@ resolve_path() {
   if [ -e "$1" ]; then echo "$1"; elif [ -e "../$1" ]; then echo "../$1"; else echo "$1"; fi
 }
 
-MODEL_PTH="${HMK_MODEL_PTH:-$(resolve_path downloads/rvc_model/HMK_v2.pth)}"
-INDEX_FILE="${HMK_INDEX_FILE:-$(resolve_path downloads/rvc_model/HMK_v2.index)}"
+MODEL_PTH="${HMK_MODEL_PTH:-$(resolve_path downloads/rvc_model_v3/HMK_v2.pth)}"
+INDEX_FILE="${HMK_INDEX_FILE:-$(resolve_path downloads/rvc_model_v3/HMK_v2.index)}"
 RVC_REPO="${HMK_RVC_REPO:-$(resolve_path rvc_repo)}"
 RVC_PY="${HMK_RVC_PYTHON:-$(resolve_path rvc_infer_env/bin/python)}"
 
 if [ ! -f "$MODEL_PTH" ] || [ ! -f "$INDEX_FILE" ]; then
   echo "ACTION REQUIRED: HMK_v2 RVC voice model missing at $MODEL_PTH"
   echo "  1) Download Drive File ID '15JYDWCg-K73GltOugozpHOgfhC-XuPNB' (HMK_v2_model.zip) via Drive tool"
-  echo "  2) Unzip into ./downloads/rvc_model/ (must contain HMK_v2.pth and HMK_v2.index)"
+  echo "  2) Unzip into ./downloads/rvc_model_v3/ (must contain HMK_v2.pth and HMK_v2.index)"
   echo "  3) NEVER fall back to raw TTS or Fish Audio."
 else
   echo "OK: RVC HMK_v2 model + index verified at $MODEL_PTH"
