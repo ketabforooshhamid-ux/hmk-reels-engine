@@ -3,6 +3,11 @@ name: Render & Publish V3+V4 Trial Reel
 on:
   workflow_dispatch:
     inputs:
+      league_topic_id:
+        description: "League topic id (TOPIC_ID from competition/league.py propose-topic)"
+        type: string
+        required: false
+        default: ""
       episode_id:
         description: "Episode ID from memory/EPISODES_REGISTRY.json (leave blank for latest ready_to_publish v34 episode, or trial_v34)"
         required: false
@@ -281,12 +286,24 @@ jobs:
             artifacts/file_generation/ttl=63d/output/qa_${{ steps.select_ep.outputs.out_name }}/*.png
           retention-days: 14
 
+      - name: League gate (round, topic, quota, slot)
+        if: steps.select_ep.outputs.skip == 'false' && github.event_name == 'workflow_dispatch' && inputs.publish == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEAGUE_TOPIC_ID: ${{ inputs.league_topic_id }}
+          TRIAL_REEL: ${{ steps.select_ep.outputs.trial_reel }}
+        run: |
+          if [ "$TRIAL_REEL" != "true" ]; then echo "League requires a Trial Reel (trial_reel=true)" >&2; exit 1; fi
+          python3 competition/league.py init
+          python3 competition/league.py gate --topic-id "$LEAGUE_TOPIC_ID"
       - name: Publish to Instagram (@hamidhmk.ir)
         if: steps.select_ep.outputs.skip == 'false' && github.event_name == 'workflow_dispatch' && inputs.publish == true
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
         run: |
+          set -o pipefail
+          mkdir -p out
           IG_MP4="artifacts/file_generation/ttl=63d/output/${{ steps.select_ep.outputs.out_name }}_ig.mp4"
           CAP_FILE="${{ steps.select_ep.outputs.caption_file }}"
           TRIAL_FLAG=""
@@ -294,7 +311,15 @@ jobs:
             TRIAL_FLAG="--trial"
           fi
           if [ -n "${CAP_FILE}" ] && [ -f "${CAP_FILE}" ]; then
-            python3 scripts/ig_publish.py --mp4 "${IG_MP4}" --caption-file "${CAP_FILE}" ${TRIAL_FLAG}
+            python3 scripts/ig_publish.py --mp4 "${IG_MP4}" --caption-file "${CAP_FILE}" ${TRIAL_FLAG} 2>&1 | tee out/trial_publish.log
           else
-            python3 scripts/ig_publish.py --mp4 "${IG_MP4}" --caption "تست نسخه آزمایشی V3+V4" ${TRIAL_FLAG}
+            python3 scripts/ig_publish.py --mp4 "${IG_MP4}" --caption "تست نسخه آزمایشی V3+V4" ${TRIAL_FLAG} 2>&1 | tee out/trial_publish.log
           fi
+      - name: League register (ledger)
+        if: success() && hashFiles('out/trial_publish.log') != ''
+        env:
+          LEAGUE_PUSH: "1"
+          GH_TOKEN: ${{ github.token }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          LEAGUE_TOPIC_ID: ${{ inputs.league_topic_id }}
+        run: python3 competition/league.py register --topic-id "$LEAGUE_TOPIC_ID" --log out/trial_publish.log
