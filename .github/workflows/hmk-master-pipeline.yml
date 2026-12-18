@@ -24,6 +24,7 @@ on:
         type: choice
         options:
           - qa_only
+          - typecheck
           - voice_only
           - render_only
           - trial_publish
@@ -90,16 +91,32 @@ jobs:
               "docs/MASTER_SPEC_FINAL_LOCKED.md",
               "docs/LEGACY_ARCHIVE.md",
               "memory/TRIAL_COMPETITION_REGISTRY.json",
+              "src/lego/StorySoloReel.tsx",
+              "src/lego/pipelineConfig.json",
+              "src/lego/components/materials.ts",
           ]
           missing = [p for p in required_docs if not Path(p).is_file()]
           if missing:
-              print(f"::error::Missing canonical spec file(s) on main: {missing}")
+              print(f"::error::Missing canonical file(s) on main: {missing}")
               sys.exit(1)
 
           reg = json.loads(Path("memory/TRIAL_COMPETITION_REGISTRY.json").read_text(encoding="utf-8"))
-          print(f"Registry schema valid. Episode={os.environ['EPISODE_ID']} Track={os.environ['TRACK']} Entries={len(reg) if isinstance(reg, (list, dict)) else 'unknown'}")
+          cfg = json.loads(Path("src/lego/pipelineConfig.json").read_text(encoding="utf-8"))
+          print(f"Registry OK. pipelineConfig.active_branch={cfg.get('active_branch')} Episode={os.environ['EPISODE_ID']} Track={os.environ['TRACK']}")
           print("Ownership/Brand audit passed (Trial-only locked).")
           PY
+
+      - name: Setup Node.js 20 (for typecheck / render stages)
+        if: inputs.stage == 'typecheck' || inputs.stage == 'render_only' || inputs.stage == 'trial_publish'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies & TypeScript check
+        if: inputs.stage == 'typecheck' || inputs.stage == 'render_only' || inputs.stage == 'trial_publish'
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          npx tsc --noEmit
 
       - name: Stage Contract Summary
         run: |
