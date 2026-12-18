@@ -4,6 +4,10 @@ import { LEGO_PALETTE, createRoundedPart } from "./materials";
 
 export interface StudioStageProps {
   children: React.ReactNode;
+  /** 0 = strong emotional silence wall between characters, 1 = fully dissolved/open */
+  wallOpenness?: number;
+  /** Current emotion hex tinting the translucent silence divider */
+  emotionColor?: string;
 }
 
 const BOKEH_MOTES = [
@@ -18,25 +22,37 @@ const BOKEH_MOTES = [
 ];
 
 /**
- * Seamless warm sunlit studio backdrop with soft grounded shadows
- * and gently drifting golden bokeh motes for continuous motion life.
- * Keeps all 2D HUD overlays and captions strictly OUTSIDE this 3D stage/camera.
+ * Seamless warm sunlit studio backdrop (V3.3).
+ * Adds architectural depth (back panel, baseboard, warm lamp accent, larger rug)
+ * plus a physical metaphor "silence glass divider" between characters that opens
+ * as emotional openness increases.
  */
-export const StudioStage: React.FC<StudioStageProps> = ({ children }) => {
+export const StudioStage: React.FC<StudioStageProps> = ({
+  children,
+  wallOpenness = 1,
+  emotionColor = LEGO_PALETTE.heartWarm,
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
 
-  const floorTile = useMemo(() => createRoundedPart(24, 0.24, 18, 2, 0.04), []);
-  const rugGeo = useMemo(() => createRoundedPart(4.6, 0.05, 2.7, 2, 0.025), []);
+  const floorTile = useMemo(() => createRoundedPart(26, 0.24, 22, 2, 0.04), []);
+  const rugGeo = useMemo(() => createRoundedPart(5.8, 0.045, 4.2, 2, 0.04), []);
+  const wallGeo = useMemo(() => createRoundedPart(16, 7.5, 0.35, 2, 0.08), []);
+  const baseboardGeo = useMemo(() => createRoundedPart(16, 0.26, 0.42, 2, 0.04), []);
+  const windowFrameGeo = useMemo(() => createRoundedPart(2.6, 2.8, 0.14, 2, 0.06), []);
+  const dividerGeo = useMemo(() => createRoundedPart(0.08, 2.45, 1.5, 2, 0.03), []);
+
+  const dividerOpacity = Math.max(0, (1 - wallOpenness) * 0.42);
+  const dividerScaleY = Math.max(0.01, 1 - wallOpenness * 0.96);
 
   return (
     <>
       <color attach="background" args={[LEGO_PALETTE.studioBgTop]} />
-      <fog attach="fog" args={[LEGO_PALETTE.studioBgBottom, 9.5, 22]} />
+      <fog attach="fog" args={[LEGO_PALETTE.studioBgBottom, 11, 26]} />
 
-      {/* Balanced sunlit 3-point rig */}
-      <hemisphereLight args={[LEGO_PALETTE.studioBgTop, LEGO_PALETTE.floorAccent, 1.05]} />
+      {/* Balanced sunlit 3-point rig + subtle rim light for cat silhouette */}
+      <hemisphereLight args={[LEGO_PALETTE.studioBgTop, LEGO_PALETTE.floorAccent, 1.12]} />
       <directionalLight
         position={[4.2, 6.8, 5.2]}
         intensity={1.75}
@@ -46,7 +62,25 @@ export const StudioStage: React.FC<StudioStageProps> = ({ children }) => {
         shadow-mapSize-height={2048}
         shadow-bias={-0.0004}
       />
-      <directionalLight position={[-4.5, 3.2, -3.5]} intensity={0.62} color="#D8E5F2" />
+      <directionalLight position={[-4.5, 3.2, -3.5]} intensity={0.72} color="#D8E5F2" />
+      <directionalLight position={[0, 2.4, -4.2]} intensity={0.48} color="#FFE9C2" />
+
+      {/* Architectural warm cream back wall + wood baseboard */}
+      <mesh geometry={wallGeo} position={[0, 3.6, -2.55]} receiveShadow>
+        <meshStandardMaterial color="#EFE5D1" roughness={0.9} metalness={0.0} />
+      </mesh>
+      <mesh geometry={baseboardGeo} position={[0, 0.13, -2.35]} receiveShadow>
+        <meshStandardMaterial color="#CBB493" roughness={0.72} metalness={0.02} />
+      </mesh>
+
+      {/* Sunlit arched window panel (visual depth anchor) */}
+      <mesh geometry={windowFrameGeo} position={[0, 2.95, -2.36]}>
+        <meshStandardMaterial color="#E2D2B8" roughness={0.75} />
+      </mesh>
+      <mesh position={[0, 2.95, -2.28]}>
+        <planeGeometry args={[2.22, 2.42]} />
+        <meshBasicMaterial color="#FFF7E6" />
+      </mesh>
 
       {/* Soft drifting golden bokeh motes */}
       {BOKEH_MOTES.map((m, i) => {
@@ -61,11 +95,30 @@ export const StudioStage: React.FC<StudioStageProps> = ({ children }) => {
         );
       })}
 
-      {/* Seamless studio floor & subtle warm accent rug */}
+      {/* Physical Metaphor: Translucent "Silence Glass Wall" between characters */}
+      {dividerOpacity > 0.015 && (
+        <mesh
+          geometry={dividerGeo}
+          position={[0, 1.22 * dividerScaleY, -0.1]}
+          scale={[1, dividerScaleY, 1]}
+        >
+          <meshStandardMaterial
+            color={emotionColor}
+            emissive={emotionColor}
+            emissiveIntensity={0.45}
+            transparent
+            opacity={dividerOpacity}
+            roughness={0.12}
+            metalness={0.1}
+          />
+        </mesh>
+      )}
+
+      {/* Seamless studio floor & generous warm accent rug */}
       <mesh geometry={floorTile} position={[0, -0.12, 0]} receiveShadow>
         <meshStandardMaterial color={LEGO_PALETTE.floorBase} roughness={0.82} metalness={0.01} />
       </mesh>
-      <mesh geometry={rugGeo} position={[0, 0.012, 0.1]} receiveShadow>
+      <mesh geometry={rugGeo} position={[0, 0.012, 0.4]} receiveShadow>
         <meshStandardMaterial color={LEGO_PALETTE.floorAccent} roughness={0.88} metalness={0.0} />
       </mesh>
 
