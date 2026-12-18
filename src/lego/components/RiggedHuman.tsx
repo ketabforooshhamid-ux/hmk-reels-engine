@@ -246,7 +246,7 @@ export const RiggedHuman: React.FC<RiggedHumanProps> = ({
           </group>
 
           {/* headBone */}
-          <group name="headBone" position={[0, 1.0, 0]} rotation={[headTiltX, headYawY, 0]}>
+          <group name="headBone" position={[0, 0.94, 0]} rotation={[headTiltX, headYawY, 0]}>
             <mesh geometry={geometries.head} position={[0, 0.28, 0]} castShadow receiveShadow>
               <meshStandardMaterial color={skinColor} {...ABS_MATERIAL_DEFAULTS} />
             </mesh>
