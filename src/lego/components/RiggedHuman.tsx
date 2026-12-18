@@ -28,11 +28,15 @@ export interface RiggedHumanProps {
   scale?: number;
   /** Optional explicit V2.3 emotion hex override for the chest heart core */
   emotionColor?: string;
+  /** Side indicator (-1 = left char, 1 = right char) for turn-away/turn-inward acting */
+  side?: -1 | 1;
+  /** 0 = emotionally closed/turned away, 1 = open/facing partner */
+  openness?: number;
 }
 
 /**
- * Deterministic hierarchical bone-rigged satin-matte ABS human character.
- * Bone hierarchy: `hipBone -> spineBone -> headBone`, plus `shoulderL/R` and `hipL/R`.
+ * Deterministic hierarchical bone-rigged satin-matte ABS human character (V3.3).
+ * Bone hierarchy: `hipBone -> spineBone -> headBone`, plus `shoulderL/R` and expressive brows.
  * Driven strictly by Remotion `useCurrentFrame()` for reproducible frame renders.
  */
 export const RiggedHuman: React.FC<RiggedHumanProps> = ({
@@ -47,62 +51,92 @@ export const RiggedHuman: React.FC<RiggedHumanProps> = ({
   legsColor = LEGO_PALETTE.pantsDenim,
   scale = 1,
   emotionColor,
+  side = -1,
+  openness = 0.5,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps + phaseOffset;
 
   const baseHeartState = getHeartLightState(mood);
-  const heartState = emotionColor ? { ...baseHeartState, color: emotionColor } : baseHeartState;
-  const pulse = 1 + Math.sin(t * (2.6 + mood * 1.4)) * (0.045 + mood * 0.03);
+  const heartState = emotionColor
+    ? { ...baseHeartState, color: emotionColor }
+    : baseHeartState;
+  const pulse = 1 + Math.sin(t * (2.6 + mood * 1.6)) * (0.055 + mood * 0.04);
 
-  // Hierarchical bone angles (radians)
-  const breathe = Math.sin(t * 1.9) * 0.025;
-  const microSway = Math.sin(t * 0.95) * 0.03;
+  // Smooth acting harmonics
+  const breathe = Math.sin(t * 1.9) * 0.032;
+  const microSway = Math.sin(t * 0.92) * 0.035;
+
+  // Dynamic body rotation: closed = turns slightly away; open = turns toward partner
+  const actingTurn = (openness - 0.35) * -side * 0.36;
 
   const spineTiltX =
     pose === "distressed"
-      ? 0.16 + breathe * 0.5
+      ? 0.21 + breathe * 0.55
       : pose === "comforted"
-        ? -0.02 + breathe
+        ? -0.04 + breathe
         : pose === "listen"
-          ? 0.06 + breathe
-          : breathe;
+          ? 0.08 + breathe
+          : pose === "talk"
+            ? 0.04 + Math.sin(t * 3.1) * 0.03 + breathe
+            : breathe;
+
+  const spineTwistY = (openness - 0.4) * -side * 0.16;
 
   const headTiltX =
     pose === "distressed"
-      ? 0.22 + Math.sin(t * 1.1) * 0.025
+      ? 0.25 + Math.sin(t * 1.15) * 0.03
       : pose === "talk"
-        ? -0.04 + Math.sin(t * 5.2) * 0.04
-        : Math.sin(t * 1.3) * 0.03;
+        ? -0.06 + Math.sin(t * 4.8) * 0.055
+        : pose === "comforted"
+          ? -0.03 + Math.sin(t * 1.3) * 0.025
+          : Math.sin(t * 1.25) * 0.03;
 
   const headYawY =
-    pose === "talk"
+    (openness - 0.35) * -side * 0.22 +
+    (pose === "talk"
       ? Math.sin(t * 2.1) * 0.09
       : pose === "listen"
-        ? Math.sin(t * 0.8) * 0.06
-        : Math.sin(t * 0.6) * 0.05;
+        ? Math.sin(t * 0.9) * 0.06
+        : Math.sin(t * 0.65) * 0.05);
 
+  // Expressive arm angles
   const leftArmX =
     pose === "talk"
-      ? -0.35 + Math.sin(t * 4.4) * 0.18
+      ? -0.52 + Math.sin(t * 4.2) * 0.22
       : pose === "comforted"
-        ? -0.18
+        ? -0.22 + Math.sin(t * 1.5) * 0.05
         : pose === "distressed"
-          ? -0.08
-          : Math.sin(t * 1.4) * 0.05;
+          ? -0.28 + Math.sin(t * 1.2) * 0.03
+          : -0.06 + Math.sin(t * 1.4) * 0.05;
 
   const rightArmX =
     pose === "talk"
-      ? -0.28 + Math.cos(t * 4.1) * 0.16
+      ? -0.44 + Math.cos(t * 3.9) * 0.2
       : pose === "comforted"
-        ? -0.18
+        ? -0.22 + Math.cos(t * 1.5) * 0.05
         : pose === "distressed"
-          ? -0.08
-          : -Math.sin(t * 1.4) * 0.05;
+          ? -0.28 + Math.cos(t * 1.2) * 0.03
+          : -0.06 - Math.sin(t * 1.4) * 0.05;
+
+  const shoulderInward = pose === "distressed" ? 0.14 : pose === "comforted" ? -0.04 : 0.04;
+
+  // Expressive eyebrow angles (gives real emotional readability!)
+  const browTilt =
+    pose === "distressed"
+      ? 0.32 // sad/worried inner-up slant
+      : mood < 0.45
+        ? -0.22 // tense/guarded inward slant
+        : 0.05 * (1 - mood); // soft relaxed calm
+  const browY = pose === "distressed" ? 0.405 : mood < 0.45 ? 0.39 : 0.415;
+
+  // Subtle eye blink every ~4.2 seconds (deterministic per character)
+  const blinkPhase = (t * 0.72) % 3.4;
+  const eyeScaleY = blinkPhase > 3.28 ? 0.16 : 1;
 
   const geometries = useMemo(() => {
-    const heartShape = createHeartShape(0.115);
+    const heartShape = createHeartShape(0.125);
     return {
       hip: createRoundedPart(0.76, 0.22, 0.44, 3, 0.05),
       torso: createRoundedPart(0.84, 0.92, 0.48, 4, 0.07),
@@ -111,14 +145,26 @@ export const RiggedHuman: React.FC<RiggedHumanProps> = ({
       arm: createRoundedPart(0.22, 0.72, 0.24, 3, 0.06),
       leg: createRoundedPart(0.32, 0.86, 0.36, 3, 0.06),
       foot: createRoundedPart(0.33, 0.16, 0.44, 3, 0.05),
-      heart: { args: [heartShape, { depth: 0.07, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015, bevelSegments: 2 }] as const },
+      brow: createRoundedPart(0.14, 0.042, 0.04, 2, 0.015),
+      heart: {
+        args: [
+          heartShape,
+          {
+            depth: 0.07,
+            bevelEnabled: true,
+            bevelSize: 0.015,
+            bevelThickness: 0.015,
+            bevelSegments: 2,
+          },
+        ] as const,
+      },
     };
   }, []);
 
   return (
-    <group position={position} rotation={[0, rotationY, 0]} scale={scale}>
+    <group position={position} rotation={[0, rotationY + actingTurn, 0]} scale={scale}>
       {/* Root hipBone */}
-      <group name="hipBone" position={[0, 1.02 + breathe * 0.25, 0]} rotation={[0, microSway, 0]}>
+      <group name="hipBone" position={[0, 1.02 + breathe * 0.28, 0]} rotation={[0, microSway, 0]}>
         <mesh geometry={geometries.hip} castShadow receiveShadow>
           <meshStandardMaterial color={legsColor} {...ABS_MATERIAL_DEFAULTS} />
         </mesh>
@@ -143,34 +189,38 @@ export const RiggedHuman: React.FC<RiggedHumanProps> = ({
         </group>
 
         {/* spineBone -> torso + heart light + shoulders + headBone */}
-        <group name="spineBone" position={[0, 0.12, 0]} rotation={[spineTiltX, 0, 0]}>
+        <group name="spineBone" position={[0, 0.12, 0]} rotation={[spineTiltX, spineTwistY, 0]}>
           <mesh geometry={geometries.torso} position={[0, 0.46, 0]} castShadow receiveShadow>
             <meshStandardMaterial color={torsoColor} {...ABS_MATERIAL_DEFAULTS} />
           </mesh>
 
           {/* Emotional chest heart core */}
-          <group name="heartCore" position={[0, 0.5, 0.24]} scale={pulse}>
+          <group name="heartCore" position={[0, 0.5, 0.245]} scale={pulse}>
             <mesh>
               <extrudeGeometry args={geometries.heart.args} />
               <meshStandardMaterial
                 color={heartState.color}
                 emissive={heartState.color}
-                emissiveIntensity={heartState.emissiveIntensity}
-                roughness={0.22}
+                emissiveIntensity={heartState.emissiveIntensity * 1.15}
+                roughness={0.2}
                 metalness={0.05}
               />
             </mesh>
             <pointLight
               color={heartState.color}
-              intensity={heartState.pointIntensity}
-              distance={2.6}
+              intensity={heartState.pointIntensity * 1.18}
+              distance={3.1}
               decay={2}
-              position={[0, 0, 0.14]}
+              position={[0, 0, 0.18]}
             />
           </group>
 
           {/* shoulderL */}
-          <group name="shoulderL" position={[-0.54, 0.8, 0]} rotation={[leftArmX, 0, 0.08]}>
+          <group
+            name="shoulderL"
+            position={[-0.54, 0.8, 0]}
+            rotation={[leftArmX, 0, shoulderInward + 0.05]}
+          >
             <mesh geometry={geometries.arm} position={[0, -0.32, 0]} castShadow receiveShadow>
               <meshStandardMaterial color={torsoColor} {...ABS_MATERIAL_DEFAULTS} />
             </mesh>
@@ -181,7 +231,11 @@ export const RiggedHuman: React.FC<RiggedHumanProps> = ({
           </group>
 
           {/* shoulderR */}
-          <group name="shoulderR" position={[0.54, 0.8, 0]} rotation={[rightArmX, 0, -0.08]}>
+          <group
+            name="shoulderR"
+            position={[0.54, 0.8, 0]}
+            rotation={[rightArmX, 0, -shoulderInward - 0.05]}
+          >
             <mesh geometry={geometries.arm} position={[0, -0.32, 0]} castShadow receiveShadow>
               <meshStandardMaterial color={torsoColor} {...ABS_MATERIAL_DEFAULTS} />
             </mesh>
@@ -200,14 +254,30 @@ export const RiggedHuman: React.FC<RiggedHumanProps> = ({
               <meshStandardMaterial color={hairColor} {...ABS_MATERIAL_DEFAULTS} />
             </mesh>
 
-            {/* Subtle satin eyes */}
-            <mesh position={[-0.13, 0.3, 0.285]}>
-              <sphereGeometry args={[0.042, 12, 12]} />
-              <meshStandardMaterial color="#1F2429" roughness={0.25} />
+            {/* Expressive eyebrows */}
+            <mesh
+              geometry={geometries.brow}
+              position={[-0.135, browY, 0.285]}
+              rotation={[0, 0, browTilt]}
+            >
+              <meshStandardMaterial color={hairColor} roughness={0.45} />
             </mesh>
-            <mesh position={[0.13, 0.3, 0.285]}>
-              <sphereGeometry args={[0.042, 12, 12]} />
-              <meshStandardMaterial color="#1F2429" roughness={0.25} />
+            <mesh
+              geometry={geometries.brow}
+              position={[0.135, browY, 0.285]}
+              rotation={[0, 0, -browTilt]}
+            >
+              <meshStandardMaterial color={hairColor} roughness={0.45} />
+            </mesh>
+
+            {/* Subtle satin eyes with deterministic blink */}
+            <mesh position={[-0.13, 0.295, 0.285]} scale={[1, eyeScaleY, 1]}>
+              <sphereGeometry args={[0.044, 12, 12]} />
+              <meshStandardMaterial color="#1B2026" roughness={0.2} />
+            </mesh>
+            <mesh position={[0.13, 0.295, 0.285]} scale={[1, eyeScaleY, 1]}>
+              <sphereGeometry args={[0.044, 12, 12]} />
+              <meshStandardMaterial color="#1B2026" roughness={0.2} />
             </mesh>
           </group>
         </group>
