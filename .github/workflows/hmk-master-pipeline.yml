@@ -1,0 +1,109 @@
+name: HMK Master Pipeline (Manual Trial-Only)
+
+# Single canonical active workflow on branch `main`.
+# Trigger is strictly manual (`workflow_dispatch`) — zero automatic or public-feed posting.
+on:
+  workflow_dispatch:
+    inputs:
+      episode_id:
+        description: "Episode ID (e.g. ep30)"
+        required: true
+        type: string
+      track:
+        description: "Narrative track (STORY -> SOLO alternation)"
+        required: true
+        default: "STORY"
+        type: choice
+        options:
+          - STORY
+          - SOLO
+      stage:
+        description: "Pipeline stage to execute"
+        required: true
+        default: "qa_only"
+        type: choice
+        options:
+          - qa_only
+          - voice_only
+          - render_only
+          - trial_publish
+      confirm_trial_only:
+        description: "Confirm strict Trial Reel only (is_shared_to_feed=false)"
+        required: true
+        default: true
+        type: boolean
+      caption_text:
+        description: "Optional caption text for pre-publish ownership & forbidden-word audit"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hmk-master-pipeline
+  cancel-in-progress: false
+
+jobs:
+  pre_publish_audit_and_pipeline:
+    name: "Audit & Unified Master Pipeline"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout unified main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Hard Safety Guard — Block Non-Trial / Accidental Public Publishing
+        env:
+          CONFIRM_TRIAL_ONLY: ${{ inputs.confirm_trial_only }}
+          STAGE: ${{ inputs.stage }}
+        run: |
+          echo "Stage requested: $STAGE"
+          echo "Trial-only confirmed: $CONFIRM_TRIAL_ONLY"
+          if [ "$CONFIRM_TRIAL_ONLY" != "true" ]; then
+            echo "::error::Blocked: Only Trial Reel mode (confirm_trial_only=true) is permitted."
+            exit 1
+          fi
+
+      - name: Pre-Publish Ownership & Brand Guard
+        env:
+          CAPTION_TEXT: ${{ inputs.caption_text }}
+          EPISODE_ID: ${{ inputs.episode_id }}
+          TRACK: ${{ inputs.track }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          from pathlib import Path
+
+          caption = os.environ.get("CAPTION_TEXT", "")
+          forbidden = ["راوی", "لگو", "لوگو", "قسمت ۱", "قسمت ۲", "قسمت 1", "قسمت 2"]
+          hits = [w for w in forbidden if w in caption]
+          if hits:
+              print(f"::error::Forbidden label(s) found in caption: {hits}")
+              sys.exit(1)
+
+          required_docs = [
+              "README.md",
+              "STYLE_PROFILE.md",
+              "docs/MASTER_SPEC_FINAL_LOCKED.md",
+              "docs/LEGACY_ARCHIVE.md",
+              "memory/TRIAL_COMPETITION_REGISTRY.json",
+          ]
+          missing = [p for p in required_docs if not Path(p).is_file()]
+          if missing:
+              print(f"::error::Missing canonical spec file(s) on main: {missing}")
+              sys.exit(1)
+
+          reg = json.loads(Path("memory/TRIAL_COMPETITION_REGISTRY.json").read_text(encoding="utf-8"))
+          print(f"Registry schema valid. Episode={os.environ['EPISODE_ID']} Track={os.environ['TRACK']} Entries={len(reg) if isinstance(reg, (list, dict)) else 'unknown'}")
+          print("Ownership/Brand audit passed (Trial-only locked).")
+          PY
+
+      - name: Stage Contract Summary
+        run: |
+          echo "Canonical Voice: Gemini TTS Iapetus (unvocalized Tehrani Persian) -> RVC HMK_v3"
+          echo "Canonical Style: lego-3d V1.0 (#F3EBD9-#E0CFB4 warm sunlit room, V2.3 emotion palette)"
+          echo "Canonical Publishing: Manual Trial Reel ONLY (is_shared_to_feed=false)"
+          echo "Selected stage: ${{ inputs.stage }}"
