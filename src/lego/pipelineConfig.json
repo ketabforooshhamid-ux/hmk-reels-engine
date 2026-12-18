@@ -1,0 +1,212 @@
+{
+  "schema_version": "2.0.0",
+  "active_branch": "main",
+  "locked_at": "2026-12-18",
+  "voice_lock": {
+    "status": "LOCKED_NON_NEGOTIABLE",
+    "owner_voice_required": true,
+    "speaker_label_fa": "حمید کتابفروش",
+    "forbidden_speaker_labels": [
+      "راوی"
+    ],
+    "tts_provider": "gemini",
+    "base_voice": "Iapetus",
+    "zero_full_diacritics": true,
+    "pronunciation_map_path": "scripts/pronunciation_map.json",
+    "banned_tts_fallbacks": [
+      "edge-tts",
+      "gTTS"
+    ],
+    "tts_retry_and_key_rotation": true,
+    "rvc_model": "downloads/rvc_model_v3/HMK_v3.pth",
+    "rvc_index": "downloads/rvc_model_v3/HMK_v3.index",
+    "rvc_params": {
+      "f0_method": "rmvpe",
+      "pitch": 0,
+      "index_rate": 0.55,
+      "rms_mix_rate": 0.72,
+      "protect": 0.5
+    },
+    "rvc_ci_chunk_seconds": 20,
+    "mastering": {
+      "pre_gate": "agate=threshold=-38dB:ratio=6:attack=5:release=50,volume=-6dB",
+      "atempo": 1.04,
+      "post_gate": "-40dB",
+      "studio_eq": "equalizer=f=180:width_type=o:width=1.2:g=2.5,equalizer=f=420:width_type=o:width=1.2:g=-1.5,equalizer=f=3200:width_type=o:width=1.2:g=2.0",
+      "loudnorm": "I=-13.0:TP=-1.0:LRA=9"
+    },
+    "qa_checks": {
+      "check_bud_articulation": true,
+      "banned_calques": [
+        "تعمیر کردن",
+        "تعمیرم کنه",
+        "تعمیرکار",
+        "فضا نگه داشتن",
+        "آگاهانه عمل کردن",
+        "به صورت مؤثر"
+      ]
+    },
+    "dialogue_cast": {
+      "mina": {
+        "provider": "gemini",
+        "voice": "Aoede",
+        "use_rvc": false,
+        "target_lufs": -13.0
+      },
+      "arash": {
+        "provider": "gemini",
+        "voice": "Fenrir",
+        "use_rvc": false,
+        "target_lufs": -13.0
+      },
+      "sara": {
+        "provider": "gemini",
+        "voice": "Kore",
+        "use_rvc": false,
+        "target_lufs": -13.0
+      },
+      "critic": {
+        "provider": "gemini",
+        "voice": "Orus",
+        "use_rvc": false,
+        "target_lufs": -13.0
+      },
+      "partner": {
+        "provider": "gemini",
+        "voice": "Puck",
+        "use_rvc": false,
+        "target_lufs": -13.0
+      }
+    }
+  },
+  "engine": {
+    "renderer": "@remotion/three + Three.js (100% code-driven, zero AI images or video per episode)",
+    "resolution": "1080x1920",
+    "fps": 30,
+    "max_output_mb": 7,
+    "render_muted_then_ffmpeg_mux": true,
+    "ffmpeg_mux_flags": "-shortest -movflags +faststart",
+    "hud_outside_camera": true,
+    "no_per_frame_backdrop_blur": true,
+    "caption_display": "block",
+    "font_ssot": "HmkFonts / VazirmatnLocal",
+    "palette": {
+      "studio_backdrop": [
+        "#F3EBD9",
+        "#E0CFB4"
+      ],
+      "terracotta_accent": "#C96846",
+      "heart_warm_gold": "#f4c045",
+      "heart_dim_hurt": "#6b7c88",
+      "emotion_v23": {
+        "anxious": "#F59E0B",
+        "angry": "#DC2626",
+        "depressed": "#2563EB",
+        "numb": "#2563EB",
+        "clarity": "#FBBF24",
+        "heard": "#f4c045",
+        "hurt": "#6b7c88"
+      }
+    }
+  },
+  "characters_and_cat": {
+    "rigging": "Hierarchical bones: hipBone -> spineBone -> headBone, shoulderL/R",
+    "motion_principles": [
+      "Illusion of Life",
+      "blink",
+      "breathing squash & stretch",
+      "follow-through (scarf/tail/heart)",
+      "zero sudden zoom"
+    ],
+    "emotional_heart_light": true,
+    "shared_cat_dna": "Russian-Blue slate-gray matte ABS, terracotta knit scarf, golden heart charm",
+    "cat_modes": {
+      "story": "quadruped_4_legs (non-repetitive empathy walker toward lowest heart-light)",
+      "solo": "bipedal_2_legs_angelic (upright with soft translucent golden wings and glowing heart)"
+    },
+    "reusable_visual_kits_to_port": [
+      "CandleCompassPulse",
+      "DynamicEnumeration",
+      "TactileHeartTether"
+    ]
+  },
+  "retention_and_story": {
+    "cadence": "STORY -> SOLO (same topic) -> NEXT TOPIC",
+    "sweet_spot_duration_sec": [
+      32,
+      38
+    ],
+    "speech_wps_target": [
+      1.85,
+      2.05
+    ],
+    "words_per_cue": [
+      4,
+      5
+    ],
+    "inter_cue_pause_ms": [
+      350,
+      500
+    ],
+    "attention_reset_sec": [
+      3,
+      7
+    ],
+    "single_therapeutic_rescuer_question": true,
+    "seamless_cta_to_hook_loop": true,
+    "sfx": {
+      "ambient_bed_db": -29,
+      "heartbeat_bpm_range": [
+        58,
+        115
+      ],
+      "silence_drop_sec": [
+        0.25,
+        0.4
+      ],
+      "smart_ducking_db": -5,
+      "cue_index_anchored": true
+    }
+  },
+  "on_screen_rules": {
+    "brand_pill": {
+      "text": "HAMIDHMK.IR",
+      "position": "top-left",
+      "top_px": 56,
+      "left_px": 60,
+      "icon": "minimal golden heart SVG"
+    },
+    "safe_zones": {
+      "top_headroom_pct": [
+        28,
+        30
+      ],
+      "right_clear_px": 120,
+      "side_margin_px": 104,
+      "bottom_clear_px": 305
+    },
+    "forbidden_on_screen_labels": [
+      "لگو",
+      "لوگو",
+      "قسمت ۱",
+      "قسمت ۲",
+      "راوی",
+      "استودیو V4",
+      "V4 STUDIO",
+      "Solo Clay V4",
+      "سولو خمیری"
+    ]
+  },
+  "qa_and_publish": {
+    "min_quality_score": 85,
+    "require_still_frames_inspection": 6,
+    "style_registry_ci_check": true,
+    "publish_spacing_hours": [
+      4,
+      6
+    ],
+    "instagram_publish_mode": "TRIAL_REEL_ONLY",
+    "is_shared_to_feed": false,
+    "graduation_strategy": "MANUAL"
+  }
+}
