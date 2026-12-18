@@ -1,18 +1,32 @@
 {
-  "schema_version": 1,
-  "updated_at_utc": "2026-12-17T20:22:13Z",
+  "schema_version": 2,
+  "updated_at_utc": "2026-12-18T08:42:00Z",
+  "locked_direction": {
+    "active_flagship_branch": "lego-solo-story",
+    "style_id": "lego-3d",
+    "master_spec_path": "docs/MASTER_SPEC_FINAL_LOCKED.md",
+    "stage_theme": "warm_sunlit_cream_wood (#F3EBD9-#E0CFB4)",
+    "emotion_colors": {
+      "anxious": "#F59E0B",
+      "angry": "#DC2626",
+      "depressed": "#2563EB",
+      "clarity": "#FBBF24"
+    },
+    "frozen_branches_doc": "docs/LEGACY_ARCHIVE.md",
+    "frozen_branch_count": 13
+  },
   "rules": {
     "eligible_publication": "TRIAL_REEL_ONLY",
     "winner_metric": "instagram_views",
-    "tie_breaker": null,
+    "secondary_diagnostic": "saves",
     "comparison_snapshot_hours": 24,
-    "promotion_rule": "The branch with the highest verified Trial Reel views in the active batch is promoted to main."
+    "promotion_rule": "Only promote or alter locked style rules using verified matched-age Trial Reel metrics."
   },
   "integration_status": {
     "instagram_account": "hamidhmk.ir",
     "ig_user_id_secret": "configured",
-    "ig_access_token_secret": "missing",
-    "blocker": "GitHub Actions cannot publish until IG_ACCESS_TOKEN is added as a repository secret. No normal Reel fallback is allowed."
+    "trial_publishing_verified_on_branch": "lego-solo-story",
+    "note": "lego-solo-story has 5 published Trial Reels logged in docs/LEARNING_LOG.md as of 2026-12-18; legacy note about missing IG_ACCESS_TOKEN may be stale."
   },
   "historical_trials": [
     {
@@ -76,6 +90,34 @@
       "permalink": "https://www.instagram.com/reel/Dg-obn2BZcC/"
     },
     {
+      "episode_id": "Lego-Story-01",
+      "title": "Lego Story 01",
+      "branch": "lego-solo-story",
+      "media_id": "18124773452074919",
+      "published_at_utc": "2026-12-18T00:00:00Z",
+      "views": 1115,
+      "reach": 1006,
+      "likes": 4,
+      "saves": 2,
+      "shares": 1,
+      "view_snapshot": "2026-12-18T06:40:49Z",
+      "permalink": "https://www.instagram.com/reel/DhEAThpsvk7/"
+    },
+    {
+      "episode_id": "Lego-Solo-01-V2",
+      "title": "Lego Solo 01 V2",
+      "branch": "lego-solo-story",
+      "media_id": "18122839877002909",
+      "published_at_utc": "2026-12-18T00:00:00Z",
+      "views": 889,
+      "reach": 998,
+      "likes": 9,
+      "saves": 11,
+      "shares": 1,
+      "view_snapshot": "2026-12-18T06:40:49Z",
+      "permalink": "https://www.instagram.com/reel/DhECIyytAMM/"
+    },
+    {
       "episode_id": "ep22",
       "title": "تلهٔ ولش کن، مهم نیست",
       "branch": null,
@@ -104,27 +146,41 @@
     "view_snapshot": "2026-12-17T20:22:13Z",
     "note": "Lifetime views snapshot; not a matched-age causal comparison."
   },
-  "prepared_candidates": [
+  "pending_trials": [
     {
-      "candidate_id": "lego-solo-01",
+      "episode_id": "Ep4-v1",
       "branch": "lego-solo-story",
-      "workflow_run_id": 50144070272,
-      "composition_id": "Lego-Solo-01",
-      "render_status": "success",
-      "artifact_status": "uploaded",
-      "trial_publish_status": "blocked_missing_IG_ACCESS_TOKEN",
-      "media_id": null,
-      "views": null,
-      "graduation_strategy": "MANUAL"
+      "media_id": "18081577961459579",
+      "permalink": "https://www.instagram.com/reel/DhFHVK3B580/",
+      "status": "pending",
+      "logged_at_utc": "2026-12-18T06:40:49Z"
     },
+    {
+      "episode_id": "Story-02",
+      "branch": "lego-solo-story",
+      "media_id": "18024919355732292",
+      "permalink": "https://www.instagram.com/reel/DhFH32WhNCe/",
+      "status": "pending",
+      "logged_at_utc": "2026-12-18T06:40:49Z"
+    },
+    {
+      "episode_id": "Ep4-v2",
+      "branch": "lego-solo-story",
+      "media_id": "17948987160397465",
+      "permalink": "https://www.instagram.com/reel/DhFH6Zhs57a/",
+      "status": "pending",
+      "logged_at_utc": "2026-12-18T06:40:49Z"
+    }
+  ],
+  "prepared_candidates": [
     {
       "candidate_id": "v34-trial-01",
       "branch": "fix/hmk-v3-plus-v4-verified-pipeline",
       "workflow_run_id": 50148115083,
       "episode_id": "trial_v34",
-      "render_status": "in_progress",
-      "artifact_status": "pending",
-      "trial_publish_status": "not_attempted",
+      "render_status": "frozen_archive",
+      "artifact_status": "archived",
+      "trial_publish_status": "archived",
       "media_id": null,
       "views": null,
       "graduation_strategy": "MANUAL"
