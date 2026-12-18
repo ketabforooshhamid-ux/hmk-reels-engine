@@ -1,12 +1,10 @@
 name: HMK Master Pipeline (Manual Trial-Only)
 
-# Single canonical active workflow on branch `main`.
-# Trigger is strictly manual (`workflow_dispatch`) — zero automatic or public-feed posting.
 on:
   workflow_dispatch:
     inputs:
       episode_id:
-        description: "Episode ID (e.g. ep30)"
+        description: "Episode ID (e.g. hybrid-v1-v23-01)"
         required: true
         type: string
       track:
@@ -17,10 +15,15 @@ on:
         options:
           - STORY
           - SOLO
+      composition_id:
+        description: "Remotion composition ID to render"
+        required: false
+        default: "Lego-Trial-V1V23-Hybrid"
+        type: string
       stage:
         description: "Pipeline stage to execute"
         required: true
-        default: "qa_only"
+        default: "render_only"
         type: choice
         options:
           - qa_only
@@ -50,6 +53,7 @@ jobs:
   pre_publish_audit_and_pipeline:
     name: "Audit & Unified Master Pipeline"
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: Checkout unified main
         uses: actions/checkout@v4
@@ -100,7 +104,6 @@ jobs:
               print(f"::error::Missing canonical file(s) on main: {missing}")
               sys.exit(1)
 
-          reg = json.loads(Path("memory/TRIAL_COMPETITION_REGISTRY.json").read_text(encoding="utf-8"))
           cfg = json.loads(Path("src/lego/pipelineConfig.json").read_text(encoding="utf-8"))
           print(f"Registry OK. pipelineConfig.active_branch={cfg.get('active_branch')} Episode={os.environ['EPISODE_ID']} Track={os.environ['TRACK']}")
           print("Ownership/Brand audit passed (Trial-only locked).")
@@ -118,9 +121,34 @@ jobs:
           npm install --no-audit --no-fund --legacy-peer-deps
           npx tsc --noEmit
 
+      - name: Render Remotion 3D Composition (Video-Only + <7MB H.264)
+        if: inputs.stage == 'render_only' || inputs.stage == 'trial_publish'
+        env:
+          COMP_ID: ${{ inputs.composition_id || 'Lego-Trial-V1V23-Hybrid' }}
+          EPISODE_ID: ${{ inputs.episode_id }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+          mkdir -p out
+          npx remotion render src/index.ts "$COMP_ID" "out/${EPISODE_ID}_raw.mp4"             --muted             --gl=angle             --angle=swiftshader             --concurrency=2             --codec=h264
+          ffmpeg -y -i "out/${EPISODE_ID}_raw.mp4"             -c:v libx264 -preset fast -crf 24 -pix_fmt yuv420p             -movflags +faststart             "out/${EPISODE_ID}_ig.mp4"
+          ls -lh "out/${EPISODE_ID}_ig.mp4"
+          npx remotion still src/index.ts "$COMP_ID" "out/${EPISODE_ID}_f015.png" --frame=15 --gl=angle --angle=swiftshader
+          npx remotion still src/index.ts "$COMP_ID" "out/${EPISODE_ID}_f240.png" --frame=240 --gl=angle --angle=swiftshader
+          npx remotion still src/index.ts "$COMP_ID" "out/${EPISODE_ID}_f800.png" --frame=800 --gl=angle --angle=swiftshader
+
+      - name: Upload Rendered Trial Video & QA Stills
+        if: inputs.stage == 'render_only' || inputs.stage == 'trial_publish'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hmk-trial-${{ inputs.episode_id }}
+          path: |
+            out/${{ inputs.episode_id }}_ig.mp4
+            out/${{ inputs.episode_id }}_f*.png
+          retention-days: 14
+
       - name: Stage Contract Summary
         run: |
           echo "Canonical Voice: Gemini TTS Iapetus (unvocalized Tehrani Persian) -> RVC HMK_v3"
-          echo "Canonical Style: lego-3d V1.0 (#F3EBD9-#E0CFB4 warm sunlit room, V2.3 emotion palette)"
+          echo "Canonical Style: V1 sunlit cream/wood room (#F3EBD9-#E0CFB4) + V2.3 emotion palette"
           echo "Canonical Publishing: Manual Trial Reel ONLY (is_shared_to_feed=false)"
           echo "Selected stage: ${{ inputs.stage }}"

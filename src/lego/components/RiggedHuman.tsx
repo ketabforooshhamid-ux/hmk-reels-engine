@@ -26,6 +26,8 @@ export interface RiggedHumanProps {
   torsoColor?: string;
   legsColor?: string;
   scale?: number;
+  /** Optional explicit V2.3 emotion hex override for the chest heart core */
+  emotionColor?: string;
 }
 
 /**
@@ -44,12 +46,14 @@ export const RiggedHuman: React.FC<RiggedHumanProps> = ({
   torsoColor = LEGO_PALETTE.shirtCream,
   legsColor = LEGO_PALETTE.pantsDenim,
   scale = 1,
+  emotionColor,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps + phaseOffset;
 
-  const heartState = getHeartLightState(mood);
+  const baseHeartState = getHeartLightState(mood);
+  const heartState = emotionColor ? { ...baseHeartState, color: emotionColor } : baseHeartState;
   const pulse = 1 + Math.sin(t * (2.6 + mood * 1.4)) * (0.045 + mood * 0.03);
 
   // Hierarchical bone angles (radians)

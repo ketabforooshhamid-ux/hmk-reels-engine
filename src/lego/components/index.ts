@@ -12,8 +12,11 @@ export type { StudioStageProps } from "./StudioStage";
 
 export {
   ABS_MATERIAL_DEFAULTS,
+  EMOTION_PALETTE_V23,
   LEGO_PALETTE,
   createHeartShape,
   createRoundedPart,
+  getEmotionHeartState,
   getHeartLightState,
 } from "./materials";
+export type { EmotionStateV23 } from "./materials";

@@ -91,3 +91,24 @@ export const EMOTION_PALETTE_V23 = {
   heard: "#f4c045",
   hurt: "#6b7c88",
 } as const;
+
+export type EmotionStateV23 = keyof typeof EMOTION_PALETTE_V23;
+
+/**
+ * Returns heart-core color and emissive strength for an owner-locked V2.3 emotion state.
+ */
+export function getEmotionHeartState(
+  emotion: EmotionStateV23,
+  intensity = 0.85
+): {
+  color: string;
+  emissiveIntensity: number;
+  pointIntensity: number;
+} {
+  const k = Math.max(0.15, Math.min(1, intensity));
+  return {
+    color: EMOTION_PALETTE_V23[emotion],
+    emissiveIntensity: 0.45 + k * 1.45,
+    pointIntensity: 0.3 + k * 1.25,
+  };
+}
