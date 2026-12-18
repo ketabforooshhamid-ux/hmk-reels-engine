@@ -186,3 +186,10 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+# Locked brand & ownership check (2026-12-18)
+FORBIDDEN_BRAND_LABELS = ["راوی", "لگو", "لوگو", "قسمت ۱", "قسمت ۲", "قسمت 1", "قسمت 2"]
+
+def check_forbidden_labels(text: str) -> list:
+    """Return any forbidden meta/speaker labels found in captions or on-screen text."""
+    return [label for label in FORBIDDEN_BRAND_LABELS if label in (text or "")]
