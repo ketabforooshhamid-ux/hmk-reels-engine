@@ -3,6 +3,11 @@ name: Render & Publish Lego Story/Solo Trial Reel
 on:
   workflow_dispatch:
     inputs:
+      league_topic_id:
+        description: "League topic id (TOPIC_ID from competition/league.py propose-topic)"
+        type: string
+        required: false
+        default: ""
       composition_id:
         description: "Composition ID"
         required: true
@@ -27,7 +32,7 @@ on:
       - "src/lego/**"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   render-lego-trial:
@@ -150,14 +155,32 @@ jobs:
             public/audio/*_voice.wav
           retention-days: 14
 
+      - name: League gate (round, topic, quota, slot)
+        if: github.event_name == 'push' || inputs.publish == true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LEAGUE_TOPIC_ID: ${{ inputs.league_topic_id }}
+        run: |
+          python3 competition/league.py init
+          python3 competition/league.py gate --topic-id "$LEAGUE_TOPIC_ID"
       - name: Publish Trial Reel (--trial)
         if: github.event_name == 'push' || inputs.publish == true
         env:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
         run: |
+          set -o pipefail
+          mkdir -p out
           if [ -z "$IG_USER_ID" ] || [ -z "$IG_ACCESS_TOKEN" ]; then
             echo "SKIP_PUBLISH: Missing IG_USER_ID or IG_ACCESS_TOKEN secret; MP4 artifact is ready for strict --trial publish once configured."
             exit 0
           fi
-          python3 scripts/ig_publish.py --mp4 "out/${{ steps.target.outputs.comp_id }}_ig.mp4" --caption "${{ steps.target.outputs.caption }}" --trial
+          python3 scripts/ig_publish.py --mp4 "out/${{ steps.target.outputs.comp_id }}_ig.mp4" --caption "${{ steps.target.outputs.caption }}" --trial 2>&1 | tee out/trial_publish.log
+      - name: League register (ledger)
+        if: success() && hashFiles('out/trial_publish.log') != ''
+        env:
+          LEAGUE_PUSH: "1"
+          GH_TOKEN: ${{ github.token }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          LEAGUE_TOPIC_ID: ${{ inputs.league_topic_id }}
+        run: python3 competition/league.py register --topic-id "$LEAGUE_TOPIC_ID" --log out/trial_publish.log
