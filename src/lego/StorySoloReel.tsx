@@ -242,13 +242,13 @@ export const StorySoloReel: React.FC<StorySoloReelProps> = ({
         <div
           style={{
             position: "absolute",
-            top: 430,
+            top: 170,
             left: "50%",
-            width: 340,
-            height: 340,
-            marginLeft: -170,
+            width: 260,
+            height: 260,
+            marginLeft: -130,
             borderRadius: "50%",
-            border: `3.5px solid ${hexToRgba("#B88212", 0.72 * hookOpacity)}`,
+            border: `4.5px solid ${hexToRgba("#B88212", 0.85 * hookOpacity)}`,
             boxShadow: `0 0 42px ${hexToRgba(EMOTION_PALETTE_V23.clarity, 0.35 * hookOpacity)}`,
             transform: `rotate(${compassAngleDeg.toFixed(2)}deg)`,
             pointerEvents: "none",
