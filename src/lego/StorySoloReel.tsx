@@ -1,7 +1,13 @@
 import React, { useEffect } from "react";
 import { ThreeCanvas } from "@remotion/three";
 import { useThree } from "@react-three/fiber";
-import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { loadFont as loadVazirmatn } from "@remotion/google-fonts/Vazirmatn";
+
+const { fontFamily: VAZIR_FONT } = loadVazirmatn("normal", {
+  weights: ["400", "700", "800", "900"],
+  subsets: ["arabic", "latin"],
+});
 import {
   AngelCat,
   EMOTION_PALETTE_V23,
@@ -58,8 +64,8 @@ const DEFAULT_SOLO_CUES: ReelCaptionCue[] = [
 ];
 
 /**
- * Unified V3.3 (V1 sunlit room + V2.3 emotion palette + physical silence wall
- * + expressive brows/blinks/acting + foreground clear-lane cat + zero dead void).
+ * Unified V3.5 (V1 sunlit room + V2.3 emotion palette + Obsidian #070B14 glass pop-ups
+ * + loaded Vazirmatn font + spring physics + physical silence wall + foreground cat).
  */
 const HYBRID_V1_V23_CUES: ReelCaptionCue[] = [
   { startSec: 0.0, endSec: 3.4, text: "این بی‌تفاوتی نیست؛ ترس از دوباره شنیده نشدنه.", emotion: "hurt" },
@@ -131,11 +137,16 @@ export const StorySoloReel: React.FC<StorySoloReelProps> = ({
     ? EMOTION_PALETTE_V23[activeEmotion]
     : LEGO_PALETTE.heartWarm;
 
-  // Snappy 0.18s cue entrance (zero sluggish fade)
-  const cueAge = Math.max(0, t - activeCue.startSec);
-  const cueEase = Math.min(1, cueAge / 0.18);
-  const cueOpacity = 0.82 + cueEase * 0.18;
-  const cueTranslateY = (1 - cueEase) * 10;
+  // Obsidian spring cue entrance (from HmkKineticTypeV2)
+  const cueStartFrame = Math.floor(activeCue.startSec * fps);
+  const cueSpring = spring({
+    frame: Math.max(0, frame - cueStartFrame),
+    fps,
+    config: { damping: 20, stiffness: 135, mass: 0.9 },
+  });
+  const cueOpacity = 0.78 + cueSpring * 0.22;
+  const cueTranslateY = (1 - cueSpring) * 14;
+  const cueScale = 0.97 + cueSpring * 0.03;
 
   const progressPct = Math.min(100, Math.max(0, (t / Math.max(1, totalSec)) * 100));
   const auraPulse = 0.15 + Math.sin(t * 1.5) * 0.045;
@@ -154,8 +165,12 @@ export const StorySoloReel: React.FC<StorySoloReelProps> = ({
   // 1-Question Therapeutic Rescuer (dedicated hero card above caption — ZERO hair overlap & ZERO duplicate!)
   const showRescuer =
     Boolean(rescuerQuestion) && t >= rescuerStartSec && t <= rescuerEndSec;
-  const rescuerEase = showRescuer
-    ? Math.min(1, (t - rescuerStartSec) / 0.22)
+  const rescuerSpring = showRescuer
+    ? spring({
+        frame: Math.max(0, frame - Math.floor(rescuerStartSec * fps)),
+        fps,
+        config: { damping: 18, stiffness: 120, mass: 0.95 },
+      })
     : 0;
 
   return (
@@ -272,9 +287,10 @@ export const StorySoloReel: React.FC<StorySoloReelProps> = ({
           gap: 10,
           padding: "11px 22px",
           borderRadius: 999,
-          backgroundColor: "rgba(32, 28, 24, 0.92)",
+          backgroundColor: "rgba(7, 11, 20, 0.88)",
+          backdropFilter: "blur(14px)",
           color: "#F8F3E8",
-          fontFamily: "Vazirmatn, sans-serif",
+          fontFamily: VAZIR_FONT,
           fontSize: 22,
           fontWeight: 800,
           letterSpacing: "0.08em",
@@ -300,16 +316,17 @@ export const StorySoloReel: React.FC<StorySoloReelProps> = ({
             textAlign: "center",
             padding: "22px 28px",
             borderRadius: 24,
-            backgroundColor: "rgba(24, 21, 18, 0.95)",
-            border: `2.5px solid ${EMOTION_PALETTE_V23.clarity}`,
-            boxShadow: `0 18px 46px ${hexToRgba(EMOTION_PALETTE_V23.clarity, 0.28)}`,
+            backgroundColor: "rgba(7, 11, 20, 0.90)",
+            backdropFilter: "blur(16px)",
+            border: `2px solid ${EMOTION_PALETTE_V23.clarity}`,
+            boxShadow: `0 22px 48px rgba(7, 11, 20, 0.65), 0 0 36px ${hexToRgba(EMOTION_PALETTE_V23.clarity, 0.28)}`,
             color: EMOTION_PALETTE_V23.clarity,
-            fontFamily: "Vazirmatn, sans-serif",
+            fontFamily: VAZIR_FONT,
             fontSize: 40,
             fontWeight: 900,
             lineHeight: 1.35,
-            opacity: rescuerEase,
-            transform: `translateY(${((1 - rescuerEase) * 16).toFixed(1)}px)`,
+            opacity: rescuerSpring,
+            transform: `translateY(${((1 - rescuerSpring) * 18).toFixed(1)}px) scale(${(0.95 + rescuerSpring * 0.05).toFixed(3)})`,
           }}
         >
           {rescuerQuestion}
@@ -334,9 +351,10 @@ export const StorySoloReel: React.FC<StorySoloReelProps> = ({
           style={{
             padding: "7px 20px",
             borderRadius: 999,
-            backgroundColor: "rgba(32, 28, 24, 0.92)",
+            backgroundColor: "rgba(7, 11, 20, 0.88)",
+            backdropFilter: "blur(14px)",
             color: emotionHex,
-            fontFamily: "Vazirmatn, sans-serif",
+            fontFamily: VAZIR_FONT,
             fontSize: 22,
             fontWeight: 700,
             border: `1px solid ${hexToRgba(emotionHex, 0.45)}`,
@@ -351,17 +369,18 @@ export const StorySoloReel: React.FC<StorySoloReelProps> = ({
             width: "100%",
             padding: "24px 30px 30px",
             borderRadius: 26,
-            backgroundColor: "rgba(26, 23, 20, 0.93)",
-            color: "#FFFDF8",
-            fontFamily: "Vazirmatn, sans-serif",
+            backgroundColor: "rgba(7, 11, 20, 0.89)",
+            backdropFilter: "blur(14px)",
+            color: "#F8FAFC",
+            fontFamily: VAZIR_FONT,
             fontSize: 42,
             fontWeight: 800,
             lineHeight: 1.42,
             textAlign: "center",
-            border: `1.5px solid ${hexToRgba(emotionHex, 0.55)}`,
-            boxShadow: "0 18px 42px rgba(0,0,0,0.22)",
+            border: `1.5px solid ${hexToRgba(emotionHex, 0.62)}`,
+            boxShadow: `0 22px 48px rgba(7, 11, 20, 0.62), 0 0 30px ${hexToRgba(emotionHex, 0.22)}`,
             opacity: cueOpacity,
-            transform: `translateY(${cueTranslateY.toFixed(1)}px)`,
+            transform: `translateY(${cueTranslateY.toFixed(1)}px) scale(${cueScale.toFixed(3)})`,
           }}
         >
           {activeCue.text}
