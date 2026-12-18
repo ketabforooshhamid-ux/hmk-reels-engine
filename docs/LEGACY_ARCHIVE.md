@@ -1,16 +1,23 @@
-# Legacy Branch Archive Index (`hmk-reels-engine`)
+# Legacy & Frozen Branches Archive (`hmk-reels-engine`)
 
-All **10 previous branches** are preserved untouched as read-only historical archives. Do NOT delete them. Active development lives strictly on **`lego-solo-story`**.
+> **قانون:** هیچ شاخه‌ای حذف نمی‌شود تا تاریخچهٔ کدها و آزمایش‌ها حفظ بماند، اما همهٔ شاخه‌های زیر از تاریخ **`2026-12-18`** به حالت **آرشیو فقط‌خواندنی (Read-Only / Frozen)** رفته‌اند.  
+> **تنها شاخهٔ فعالِ تولید:** `lego-solo-story` (طبق `docs/MASTER_SPEC_FINAL_LOCKED.md`).
 
-| Branch | HEAD SHA | Role / Historical Snapshot |
+| شاخه | وضعیت جدید | توضیح / میراث حفظ‌شده |
 | :--- | :--- | :--- |
-| `feat/hmk-v3-plus-v4` | `0ac953e6d15c2b31e571410c42aa3eabab0a2c9c` | Base branch for `lego-solo-story`; unified `Iapetus + HMK_v3 (-13.0 LUFS)`, SSOT tokens, narrator label `حمید کتابفروش` |
-| `fix/hmk-v3-plus-v4-verified-pipeline` | `69334176a9f1b2437251ed9a905918f1a9e0c145` | Hard QA gates (`>= 85`, `OWNER_VOICE`), Gemini TTS timeout/retry/key rotation, Adamak cue ordering |
-| `feat/hmk-v4-studio-pipeline` | `966358437531d8993adee774018bc90f809d4c31` | Two-character clay Story pipeline (`raw_tts` + `HMK_v3`, Ep05/Ep06 Trial Reels) |
-| `feat/hmk-v4-quality-gated` | `5d0836fdc209f484b97c19d166154dee148523bb` | Isolated fail-closed cloud studio gate |
-| `feat/hmk-engine-style-organization` | `e730b4388c37c75c976ff20a1a08068b7d795c62` | Style family organization audit (`Adamak V3+V4` vs `Bartarmotion` vs `legacy`) |
-| `feat/hmk-style-registry-beta` | `392a37bb1ef5c02990e267ac3ded4b3a660f22bd` | Beta style registry & CI routing invariant tests |
-| `studio/bartarmotion-preview` | `34fee6ef3ca60334ea67edb8874578a145c8be1d` | Isolated Bartarmotion visual-only preview workflow with fail-closed technical QA |
-| `v4-obsidian-cinematic` | `f88d504da73f9aad57d2e681a7c400cf58ae7e21` | Obsidian Cinematic Illustration directive & Ep29 Internalized Shame |
-| `feat/hmk-3.0` | `9379031dbef7bfd9bf0a1dc36ef2f6fd7175b426` | 7-phase HMK 3.0 upgrade (`Candle-Compass Pulse`, `Dynamic Enumeration`, `VisualSync`, `HMK_v3` release wiring) |
-| `main` | `d806e876485d0b81a8071a8d002d5ad8022540fa` | Original V1 → V3.2 lineage (`cd5e0b67` initial commit, `[L-001..L-015]`, `pronunciation_map.json`, RVC CI chunking) |
+| `lego-solo-story` | **ACTIVE (Locked Flagship)** | موتور اصلی `lego-3d` (اتاق آفتاب‌گیر، `STORY -> SOLO`، گربه دوحالته، `HMK_v3`) |
+| `main` | **CONTROL / REGISTRY HUB** | میزبان `memory/TRIAL_COMPETITION_REGISTRY.json` و تاریخچهٔ رکورددار ویو (`ep21`: 4,281) |
+| `league-ledger` | **SYSTEM LEDGER** | دفتر کل مسابقات Trial League (`state.json`) |
+| `feat/hmk-v3-plus-v4` | FROZEN (Archive) | منبع تاریخی Adamak V3+V4 (پشتیبان مرجع) |
+| `fix/hmk-v3-plus-v4-verified-pipeline` | FROZEN (Archive) | پایپلاین تاییدشدهٔ V3+V4 |
+| `feat/hmk-v4-studio-pipeline` | FROZEN (Archive) | آزمایش Bartarmotion V4 Studio |
+| `feat/hmk-v4-quality-gated` | FROZEN (Archive) | گیت کیفیت V4 |
+| `v4-obsidian-cinematic` | FROZEN (Archive) | `ep29` (1,254 ویو) — آرشیو تم تیره Obsidian |
+| `feat/hmk-engine-style-organization` | FROZEN (Archive) | مستندات سازماندهی دوتایی قبلی |
+| `feat/hmk-style-registry-beta` | FROZEN (Archive) | پیش‌نویس اولیهٔ رجیستری استایل |
+| `feat/hmk-3.0` | FROZEN (Archive) | آرشیو فاز ۳.۰ |
+| `studio/bartarmotion-preview` | FROZEN (Archive) | پیش‌نمایش ایزولهٔ Bartarmotion |
+| `agent/gpt6-cinematic-contrast-trial` | FROZEN (Archive) | آزمایش رقابت کنتراست سینمایی |
+| `agent/gpt6-human-tension-trial` | FROZEN (Archive) | آزمایش رقابت تنش انسانی |
+| `agent/obsidian-trial-competition` | FROZEN (Archive) | آزمایش رقابت Obsidian |
+| `raqib-logo` | FROZEN (Archive) | آزمایش لوگو رقیب |
