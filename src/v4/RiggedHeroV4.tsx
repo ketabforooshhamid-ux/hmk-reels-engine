@@ -385,14 +385,33 @@ export const RiggedHeroV4: React.FC<RiggedHeroV4Props> = ({
       >
         <defs>
           <radialGradient id={`heartGlow-${variant}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor={accentColor} stopOpacity={0.9 * base.heartGlow} />
-            <stop offset="55%" stopColor={accentColor} stopOpacity={0.35 * base.heartGlow} />
+            <stop offset="0%" stopColor="#FFE5A3" stopOpacity={0.85 * Math.min(1.15, base.heartGlow)} />
+            <stop offset="38%" stopColor={accentColor} stopOpacity={0.48 * Math.min(1.15, base.heartGlow)} />
+            <stop offset="72%" stopColor={accentColor} stopOpacity={0.14 * Math.min(1.15, base.heartGlow)} />
             <stop offset="100%" stopColor={accentColor} stopOpacity={0} />
+          </radialGradient>
+          <radialGradient id={`innerHeartCore-${variant}`} cx="42%" cy="38%" r="62%">
+            <stop offset="0%" stopColor="#FFF0B8" />
+            <stop offset="45%" stopColor={accentColor} />
+            <stop offset="100%" stopColor="#B45309" />
+          </radialGradient>
+          <radialGradient id={`chestCavityGrad-${variant}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#141923" stopOpacity={0.62} />
+            <stop offset="68%" stopColor="#1E2430" stopOpacity={0.34} />
+            <stop offset="100%" stopColor={coatColor} stopOpacity={0} />
           </radialGradient>
           <linearGradient id={`coatGrad-${variant}`} x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor={coatLight} />
             <stop offset="100%" stopColor={coatColor} />
           </linearGradient>
+          <linearGradient id={`faceShade-${variant}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={skinColor} />
+            <stop offset="72%" stopColor={skinColor} />
+            <stop offset="100%" stopColor={skinShadow} />
+          </linearGradient>
+          <clipPath id={`torsoClip-${variant}`}>
+            <path d="M-50 -122 C-54 -138, 54 -138, 50 -122 L42 6 C38 22, -38 22, -42 6 Z" />
+          </clipPath>
         </defs>
 
         {/* Ground contact shadow */}
@@ -408,30 +427,37 @@ export const RiggedHeroV4: React.FC<RiggedHeroV4Props> = ({
         <g transform={`translate(${hipX}, ${hipY - 110})`}>
           {/* Back Leg (Left) */}
           <g transform={`translate(-18, 0) rotate(${base.leftHip})`}>
-            <rect x={-14} y={0} width={28} height={66} rx={14} fill={pantColor} opacity={0.92} />
+            <circle cx={0} cy={2} r={14.5} fill={pantColor} opacity={0.92} />
+            <path d="M-14 0 L14 0 L12 60 Q0 68 -12 60 Z" fill={pantColor} opacity={0.92} />
             <g transform={`translate(0, 56) rotate(${base.leftKnee})`}>
-              <rect x={-12} y={0} width={24} height={64} rx={12} fill={pantColor} />
-              <path d="M-12 56 Q2 52 24 62 Q28 70 18 72 L-16 72 Q-20 66 -12 56 Z" fill="#161C26" />
+              <circle cx={0} cy={0} r={12.5} fill={pantCor} opacity={0.96} />
+              <path d="M-12 0 L12 0 L10 58 Q0 64 -10 58 Z" fill={pantColor} />
+              <path d="M-1 55 Q2 51 24 61 Q28 69 18 71 L-15 71 Q-19 65 -11 55 Z" fill="#161C26" />
             </g>
           </g>
 
           {/* Front Leg (Right) */}
           <g transform={`translate(18, 0) rotate(${base.rightHip})`}>
-            <rect x={-14} y={0} width={28} height={66} rx={14} fill={pantColor} />
+            <circle cx={0} cy={2} r={14.5} fill={pantColor} />
+            <path d="M-14 0 L14 0 L12 60 Q0 68 -12 60 Z" fill={pantColor} />
             <g transform={`translate(0, 56) rotate(${base.rightKnee})`}>
-              <rect x={-12} y={0} width={24} height={64} rx={12} fill={pantColor} />
-              <path d="M-12 56 Q2 52 26 62 Q30 70 20 72 L-16 72 Q-20 66 -12 56 Z" fill="#141922" />
+              <circle cx={0} cy={0} r={12.5} fill={pantColor} />
+              <path d="M-12 0 L12 0 L10 58 Q0 64 -10 58 Z" fill={pantColor} />
+              <path d="M-11 55 Q2 51 26 61 Q30 69 20 71 L-15 71 Q-19 65 -11 55 Z" fill="#141922" />
             </g>
           </g>
 
           {/* === SPINE / TORSO (FK Child of Pelvis) === */}
           <g transform={`translate(${base.chestShiftX * 0.4}, ${-8 - breath * 0.7}) rotate(${base.torsoLean + chestDelay})`}>
-            {/* Back Arm (Left) */}
-            <g transform={`translate(-46, -108) rotate(${base.leftShoulder + armSway})`}>
-              <rect x={-14} y={-4} width={28} height={64} rx={14} fill={coatColor} />
+            {/* Back Arm (Left) — smooth overlapping shoulder/elbow/wrist joints */}
+            <g transform={`translate(-45, ${-108 + base.shoulderLift * 0.35}) rotate(${base.leftShoulder + armSway})`}>
+              <circle cx={0} cy={0} r={15.5} fill={coatColor} />
+              <path d="M-14 -2 L14 -2 L12.5 54 Q0 62 -12.5 54 Z" fill={coatColor} />
               <g transform={`translate(0, 52) rotate(${base.leftElbow + armSway * 0.6})`}>
-                <rect x={-12} y={-4} width={24} height={58} rx={12} fill={coatLight} />
-                <circle cx={0} cy={56} r={13} fill={skinShadow} />
+                <circle cx={0} cy={0} r={13} fill={coatLight} />
+                <path d="M-12 -2 L12 -2 L10.5 50 Q0 56 -10.5 50 Z" fill={coatLight} />
+                <rect x={-10} y={44} width={20} height={6} rx={3} fill="#E7DED2" opacity={0.85} />
+                <circle cx={0} cy={57} r={11.5} fill={skinShadow} />
               </g>
             </g>
 
@@ -452,16 +478,46 @@ export const RiggedHeroV4: React.FC<RiggedHeroV4Props> = ({
             <path d="M-24 -132 L0 -80 L-8 -134 Z" fill="rgba(255,255,255,0.12)" />
             <path d="M24 -132 L0 -80 L8 -134 Z" fill="rgba(255,255,255,0.12)" />
 
-            {/* Golden Heart Spotlight (Brand Signature on Hero) */}
+            {/* Internal Translucent Chest Cavity Heart (living INSIDE torso, never a shirt sticker) */}
             {isHero && (
-              <g transform={`translate(-8, -74) scale(${1 + breath * 0.015})`}>
-                {/* Crisp flat editorial emblem (zero neon/glow blur orb per motion-graphics rule) */}
+              <g clipPath={`url(#torsoClip-${variant})`}>
+                {/* Recessed translucent x-ray chest cavity inside coat */}
+                <ellipse cx={-4} cy={-74} rx={30} ry={34} fill={`url(#chestCavityGrad-${variant})`} />
+                {/* Soft inner warm glow diffused beneath clothing */}
+                <circle
+                  cx={-5}
+                  cy={-74}
+                  r={38 + breath * 1.4}
+                  fill={`url(#heartGlow-${variant})`}
+                  opacity={0.78}
+                />
+                {/* Faint anatomical ribcage translucency cues */}
                 <path
-                  d="M0 13 C-16 3 -18 -11 -8 -15 C-2 -17 0 -11 0 -9 C0 -11 2 -17 8 -15 C18 -11 16 3 0 13 Z"
-                  fill="#D9910E"
-                  stroke="#1E2430"
+                  d="M-21 -83 Q-5 -79 11 -83 M-22 -72 Q-5 -67 12 -72 M-18 -61 Q-5 -57 8 -61"
+                  fill="none"
+                  stroke="rgba(255, 244, 214, 0.22)"
                   strokeWidth={2.2}
-                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                />
+                {/* Living pulsing golden heart seated deep inside chest */}
+                <g transform={`translate(-5, -74) scale(${0.92 + breath * 0.022})`}>
+                  <path
+                    d="M0 14 C-16 3 -19 -11 -8 -16 C-2 -18 0 -11 0 -9 C0 -11 2 -18 8 -16 C19 -11 16 3 0 14 Z"
+                    fill={`url(#innerHeartCore-${variant})`}
+                  />
+                  {/* Soft internal highlight */}
+                  <ellipse cx={-5.5} cy={-7.5} rx={3.4} ry={2.1} fill="#FFFBEB" opacity={0.68} transform="rotate(-24, -5.5, -7.5)" />
+                </g>
+                {/* Translucent fabric veil over edges so heart reads INSIDE the garment */}
+                <ellipse
+                  cx={-4}
+                  cy={-74}
+                  rx={32}
+                  ry={36}
+                  fill="none"
+                  stroke={coatColor}
+                  strokeWidth={10}
+                  opacity={0.34}
                 />
               </g>
             )}
@@ -484,11 +540,23 @@ export const RiggedHeroV4: React.FC<RiggedHeroV4Props> = ({
                 {/* Back Ear */}
                 <circle cx={-48} cy={6} r={11} fill={skinShadow} />
                 <circle cx={48} cy={6} r={11} fill={skinColor} />
-                {/* Face Oval */}
-                <rect x={-46} y={-56} width={92} height={108} rx={44} fill={skinColor} />
+                {/* Sculpted Face Contour with Warm Dimensional Shading */}
+                <path
+                  d="M-45 -18 C-45 -52, 45 -52, 45 -18 L43 16 C40 44, 22 55, 0 56 C-22 55, -40 44, -43 16 Z"
+                  fill={`url(#faceShade-${variant})`}
+                />
+                {/* Warm left rim light highlight */}
+                <path
+                  d="M-42 -12 C-42 -34, -30 -44, -14 -47"
+                  fill="none"
+                  stroke="#FFF6E8"
+                  strokeWidth={3.5}
+                  strokeLinecap="round"
+                  opacity={0.45}
+                />
                 {/* Soft Warm Cheek Blush */}
-                <ellipse cx={-26} cy={14} rx={10} ry={6} fill="#E88D72" opacity={0.28} />
-                <ellipse cx={26} cy={14} rx={10} ry={6} fill="#E88D72" opacity={0.28} />
+                <ellipse cx={-25} cy={15} rx={11} ry={6.5} fill="#E88D72" opacity={0.30} />
+                <ellipse cx={25} cy={15} rx={11} ry={6.5} fill="#E88D72" opacity={0.26} />
 
                 {/* Sculpted Hair Silhouette (distinct male vs female styling) */}
                 {isHero ? (
@@ -520,56 +588,70 @@ export const RiggedHeroV4: React.FC<RiggedHeroV4Props> = ({
                   </>
                 )}
 
-                {/* Eyebrows */}
-                <rect
-                  x={-30}
-                  y={-18 + base.browLeftY}
-                  width={20}
-                  height={5}
-                  rx={2.5}
-                  fill={hairColor}
-                  transform={`rotate(${base.browTilt}, -20, ${-15 + base.browLeftY})`}
+                {/* Natural Tapered Eyebrows tied to emotion */}
+                <path
+                  d={`M-31 ${-14 + base.browLeftY} Q-20 ${-20 + base.browLeftY} -9 ${-15 + base.browLeftY}`}
+                  fill="none"
+                  stroke={hairColor}
+                  strokeWidth={4.4}
+                  strokeLinecap="round"
+                  transform={`rotate(${base.browTilt * 0.85}, -20, ${-16 + base.browLeftY})`}
                 />
-                <rect
-                  x={10}
-                  y={-18 + base.browRightY}
-                  width={20}
-                  height={5}
-                  rx={2.5}
-                  fill={hairColor}
-                  transform={`rotate(${-base.browTilt}, 20, ${-15 + base.browRightY})`}
+                <path
+                  d={`M9 ${-15 + base.browRightY} Q20 ${-20 + base.browRightY} 31 ${-14 + base.browRightY}`}
+                  fill="none"
+                  stroke={hairColor}
+                  strokeWidth={4.4}
+                  strokeLinecap="round"
+                  transform={`rotate(${-base.browTilt * 0.85}, 20, ${-16 + base.browRightY})`}
                 />
 
-                {/* Eyes + Blink + Directional Pupils */}
+                {/* Expressive Eyes: soft eyelid arch + iris + dual catchlights + smooth blink */}
                 <g transform={`translate(-19, -2) scale(1, ${blinkScaleY})`}>
-                  <ellipse cx={0} cy={0} rx={8} ry={9} fill="#FFFFFF" />
-                  <circle cx={base.eyeGazeX * 0.4} cy={base.eyeGazeY * 0.4} r={4.5} fill="#1E2430" />
-                  <circle cx={base.eyeGazeX * 0.4 - 1.5} cy={base.eyeGazeY * 0.4 - 1.5} r={1.6} fill="#FFFFFF" />
+                  <ellipse cx={0} cy={0} rx={8.5} ry={9.2} fill="#FFFDF9" />
+                  <circle cx={base.eyeGazeX * 0.42} cy={base.eyeGazeY * 0.42} r={5.1} fill="#3A2D28" />
+                  <circle cx={base.eyeGazeX * 0.42} cy={base.eyeGazeY * 0.42} r={2.8} fill="#161C26" />
+                  <circle cx={base.eyeGazeX * 0.42 - 1.8} cy={base.eyeGazeY * 0.42 - 1.9} r={1.6} fill="#FFFFFF" />
+                  <circle cx={base.eyeGazeX * 0.42 + 1.5} cy={base.eyeGazeY * 0.42 + 1.4} r={0.8} fill="#FFFFFF" opacity={0.75} />
+                  <path d="M-9 -1 Q0 -11 9 -1" fill="none" stroke="#1E2430" strokeWidth={2.3} strokeLinecap="round" />
                 </g>
                 <g transform={`translate(19, -2) scale(1, ${blinkScaleY})`}>
-                  <ellipse cx={0} cy={0} rx={8} ry={9} fill="#FFFFFF" />
-                  <circle cx={base.eyeGazeX * 0.4} cy={base.eyeGazeY * 0.4} r={4.5} fill="#1E2430" />
-                  <circle cx={base.eyeGazeX * 0.4 - 1.5} cy={base.eyeGazeY * 0.4 - 1.5} r={1.6} fill="#FFFFFF" />
+                  <ellipse cx={0} cy={0} rx={8.5} ry={9.2} fill="#FFFDF9" />
+                  <circle cx={base.eyeGazeX * 0.42} cy={base.eyeGazeY * 0.42} r={5.1} fill="#3A2D28" />
+                  <circle cx={base.eyeGazeX * 0.42} cy={base.eyeGazeY * 0.42} r={2.8} fill="#161C26" />
+                  <circle cx={base.eyeGazeX * 0.42 - 1.8} cy={base.eyeGazeY * 0.42 - 1.9} r={1.6} fill="#FFFFFF" />
+                  <circle cx={base.eyeGazeX * 0.42 + 1.5} cy={base.eyeGazeY * 0.42 + 1.4} r={0.8} fill="#FFFFFF" opacity={0.75} />
+                  <path d="M-9 -1 Q0 -11 9 -1" fill="none" stroke="#1E2430" strokeWidth={2.3} strokeLinecap="round" />
                 </g>
 
-                {/* Minimal Editorial Nose */}
+                {/* Refined Editorial Nose */}
                 <path
-                  d="M0 4 Q5 14 -2 17"
+                  d="M0 3 Q5 13 -1.5 17 Q-4 18 -6 16.5"
                   fill="none"
                   stroke={skinShadow}
-                  strokeWidth={3.2}
+                  strokeWidth={2.8}
                   strokeLinecap="round"
+                  strokeLinejoin="round"
                 />
 
-                {/* Articulated Mouth */}
+                {/* Soft Lip-Sync Mouth Contour */}
                 <g transform="translate(0, 30)">
                   <path
-                    d={`M-14 0 Q0 ${base.mouthCurve + mouthOpenPx * 0.45} 14 0 Q0 ${base.mouthCurve - mouthOpenPx * 0.25} -14 0 Z`}
-                    fill={mouthOpenPx > 4 ? "#8B3A3A" : "none"}
+                    d={`M-14 0 Q0 ${base.mouthCurve + mouthOpenPx * 0.5} 14 0 Q0 ${base.mouthCurve - mouthOpenPx * 0.25} -14 0 Z`}
+                    fill={mouthOpenPx > 4 ? "#8F3D3D" : "none"}
                     stroke="#6B342E"
-                    strokeWidth={3.2}
+                    strokeWidth={3.0}
                     strokeLinecap="round"
                     strokeLinejoin="round"
+                  />
+                  {/* Subtle lower lip shadow */}
+                  <path
+                    d={`M-7 ${base.mouthCurve + mouthOpenPx * 0.42 + 5} Q0 ${base.mouthCurve + mouthOpenPx * 0.42 + 7.5} 7 ${base.mouthCurve + mouthOpenPx * 0.42 + 5}`}
+                    fill="none"
+                    stroke={skinShadow}
+                    strokeWidth={2.0}
+                    strokeLinecap="round"
+                    opacity={0.7}
                   />
                 </g>
 
@@ -584,14 +666,16 @@ export const RiggedHeroV4: React.FC<RiggedHeroV4Props> = ({
               </g>
             </g>
 
-            {/* Front Arm (Right) */}
-            <g transform={`translate(46, -108) rotate(${base.rightShoulder - armSway * 0.8})`}>
-              <rect x={-14} y={-4} width={28} height={64} rx={14} fill={coatLight} />
+            {/* Front Arm (Right) — smooth articulated shoulder/elbow/wrist caps */}
+            <g transform={`translate(45, ${-108 + base.shoulderLift * 0.35}) rotate(${base.rightShoulder - armSway * 0.8})`}>
+              <circle cx={0} cy={0} r={15.5} fill={coatLight} />
+              <path d="M-14 -2 L14 -2 L12.5 54 Q0 62 -12.5 54 Z" fill={coatLight} />
               <g transform={`translate(0, 52) rotate(${base.rightElbow - armSway * 0.5})`}>
-                <rect x={-12} y={-4} width={24} height={58} rx={12} fill={coatLight} />
-                <circle cx={0} cy={56} r={13} fill={skinColor} />
-                {/* Palm thumb cue for expressive gesture */}
-                <circle cx={9} cy={52} r={5} fill={skinColor} />
+                <circle cx={0} cy={0} r={13} fill={coatLight} />
+                <path d="M-12 -2 L12 -2 L10.5 50 Q0 56 -10.5 50 Z" fill={coatLight} />
+                <rect x={-10} y={44} width={20} height={6} rx={3} fill="#FFF5E6" opacity={0.92} />
+                <circle cx={0} cy={57} r={12} fill={skinColor} />
+                <circle cx={9.5} cy={53} r={4.8} fill={skinColor} />
               </g>
             </g>
           </g>

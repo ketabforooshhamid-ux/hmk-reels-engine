@@ -11,6 +11,7 @@ import {
 import { EpisodeV4, ShotV4 } from "./schema";
 import { RiggedHeroV4 } from "./RiggedHeroV4";
 import { HMK_V4_PALETTE } from "./palette";
+import { KineticStatPopup, type KineticStatPopupProps } from "./components";
 
 const ACCENT_MAP = {
   gold: HMK_V4_PALETTE.gold,
@@ -327,7 +328,12 @@ const ScenePropOverlay: React.FC<{
   return null;
 };
 
-export const StoryTemplateV4: React.FC<EpisodeV4> = (episode) => {
+export type StoryTemplateV4Props = EpisodeV4 & {
+  /** Optional Track B kinetic stat/chart popup overlay hook */
+  statPopup?: Omit<KineticStatPopupProps, "placement">;
+};
+
+export const StoryTemplateV4: React.FC<StoryTemplateV4Props> = (episode) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const currentSec = frame / fps;
@@ -393,7 +399,114 @@ export const StoryTemplateV4: React.FC<EpisodeV4> = (episode) => {
         }}
       />
 
-      {/* Flat editorial warm surface (no ambient glow wash) */}
+      {/* Layered Atmospheric Editorial Depth (background parallax arches, daylight shafts, subtle dust motes) */}
+      <AbsoluteFill style={{ pointerEvents: "none", overflow: "hidden" }}>
+        {/* Back architectural arch silhouettes (subtle parallax) */}
+        <div
+          style={{
+            position: "absolute",
+            top: 150,
+            left: -60 + driftX * -0.45,
+            width: 460,
+            height: 1180,
+            borderRadius: "240px 240px 0 0",
+            background: "rgba(217, 164, 65, 0.065)",
+            border: "1.5px solid rgba(30, 36, 48, 0.05)",
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            top: 230,
+            right: -80 + driftX * -0.3,
+            width: 520,
+            height: 1120,
+            borderRadius: "260px 260px 0 0",
+            background: "rgba(30, 36, 48, 0.035)",
+            border: "1.5px solid rgba(30, 36, 48, 0.04)",
+          }}
+        />
+
+        {/* Soft diagonal daylight shafts */}
+        <div
+          style={{
+            position: "absolute",
+            top: -120,
+            right: 80 + driftX * 0.35,
+            width: 240,
+            height: 1650,
+            background:
+              "linear-gradient(180deg, rgba(255, 248, 224, 0.24) 0%, rgba(255, 248, 224, 0.04) 68%, transparent 100%)",
+            transform: "rotate(-16deg)",
+            transformOrigin: "top center",
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            top: -80,
+            left: 140 + driftX * 0.2,
+            width: 140,
+            height: 1500,
+            background:
+              "linear-gradient(180deg, rgba(255, 248, 224, 0.16) 0%, rgba(255, 248, 224, 0.02) 65%, transparent 100%)",
+            transform: "rotate(-14deg)",
+            transformOrigin: "top center",
+          }}
+        />
+
+        {/* Subtle drifting ambient particles */}
+        {[
+          { x: 140, baseY: 420, r: 5, s: 14, o: 0.22 },
+          { x: 310, baseY: 680, r: 3.5, s: 10, o: 0.18 },
+          { x: 520, baseY: 360, r: 4.5, s: 12, o: 0.16 },
+          { x: 760, baseY: 590, r: 6, s: 16, o: 0.2 },
+          { x: 910, baseY: 470, r: 4, s: 11, o: 0.18 },
+          { x: 240, baseY: 1060, r: 4, s: 9, o: 0.15 },
+          { x: 840, baseY: 980, r: 5, s: 13, o: 0.17 },
+        ].map((p, idx) => {
+          const py = p.baseY - ((currentSec * p.s + idx * 45) % 240);
+          const px = p.x + Math.sin(currentSec * 0.7 + idx) * 14 + driftX * -0.2;
+          return (
+            <div
+              key={`mote-${idx}`}
+              style={{
+                position: "absolute",
+                left: px,
+                top: py,
+                width: p.r * 2,
+                height: p.r * 2,
+                borderRadius: "50%",
+                background: idx % 2 === 0 ? HMK_V4_PALETTE.gold : HMK_V4_PALETTE.brass,
+                opacity: p.o,
+              }}
+            />
+          );
+        })}
+
+        {/* Grounded warm floor horizon band */}
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 410,
+            background:
+              "linear-gradient(180deg, rgba(217, 196, 169, 0.0) 0%, rgba(217, 196, 169, 0.34) 22%, rgba(206, 184, 156, 0.44) 100%)",
+          }}
+        />
+        <div
+          style={{
+            position: "absolute",
+            left: 72,
+            right: 72,
+            bottom: 392,
+            height: 2,
+            background: "rgba(30, 36, 48, 0.07)",
+          }}
+        />
+      </AbsoluteFill>
 
       {/* Top Story Progress Bar */}
       <div
@@ -573,6 +686,11 @@ export const StoryTemplateV4: React.FC<EpisodeV4> = (episode) => {
             </div>
           </div>
         </AbsoluteFill>
+      )}
+
+      {/* Optional Track B Kinetic Stat / Chart Popup Integration Hook */}
+      {!isCtaPhase && episode.statPopup && (
+        <KineticStatPopup {...episode.statPopup} placement="top" />
       )}
 
       {/* === CLEAN 2-4 WORD BOTTOM SUBTITLE (Modeled on Samurai Reference) === */}
