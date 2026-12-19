@@ -1,10 +1,10 @@
 {
   "name": "hmk-reels-engine",
-  "version": "2.4.0",
-  "description": "hamidhmk.ir Unified 3D Remotion Reels Engine (main / lego-3d V1.0)",
-  "main": "src/index.ts",
+  "version": "4.1.0",
+  "description": "hamidhmk.ir V4 App-Like JSON-Driven Remotion Reels Engine (Trial-Only)",
+  "main": "src/v4/index.ts",
   "scripts": {
-    "build": "tsc --noEmit",
+    "build": "tsc -p tsconfig.v4.json --noEmit",
     "graphify": "node scripts/sync_graphify.mjs",
     "sync:all": "node scripts/sync_graphify.mjs && npm run build"
   },
