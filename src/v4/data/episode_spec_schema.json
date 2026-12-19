@@ -1,0 +1,19 @@
+{
+  "title": "HmkV4EpisodeSpec",
+  "type": "object",
+  "required": ["episode_id", "keyword", "hook", "excuse_bubbles", "calm_block", "caption_beats", "rescuer_question", "cta_question", "cta_opt1", "cta_opt2", "voiceover_script", "ig_caption"],
+  "properties": {
+    "episode_id": { "type": "string" },
+    "keyword": { "type": "string" },
+    "hook": { "type": "string" },
+    "excuse_bubbles": { "type": "array", "minItems": 5, "maxItems": 5, "items": { "type": "string" } },
+    "calm_block": { "type": "string" },
+    "caption_beats": { "type": "array", "minItems": 6, "maxItems": 7 },
+    "rescuer_question": { "type": "string" },
+    "cta_question": { "type": "string" },
+    "cta_opt1": { "type": "string" },
+    "cta_opt2": { "type": "string" },
+    "voiceover_script": { "type": "string" },
+    "ig_caption": { "type": "string" }
+  }
+}
