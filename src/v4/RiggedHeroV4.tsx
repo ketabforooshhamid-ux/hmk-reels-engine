@@ -352,12 +352,13 @@ export const RiggedHeroV4: React.FC<RiggedHeroV4Props> = ({
   const squashX = 1 / squashY;
 
   const isHero = variant === "hero";
-  const coatColor = isHero ? "#243044" : "#5D6978";
-  const coatLight = isHero ? "#31415A" : "#748192";
-  const skinColor = isHero ? "#F1C7A3" : "#E5B996";
-  const skinShadow = isHero ? "#DDA67D" : "#CF9B74";
-  const hairColor = isHero ? "#231F20" : "#3E3835";
-  const pantColor = isHero ? "#1B2330" : "#444E5C";
+  // Locked Cast Identity: Hero = Man (hamidhmk.ir), Partner = Woman (warm editorial counterpart)
+  const coatColor = isHero ? "#243044" : "#7E4F59";
+  const coatLight = isHero ? "#31415A" : "#9B6570";
+  const skinColor = isHero ? "#F1C7A3" : "#F5D2B5";
+  const skinShadow = isHero ? "#DDA67D" : "#E0B38E";
+  const hairColor = isHero ? "#231F20" : "#3D2622";
+  const pantColor = isHero ? "#1B2330" : "#3B2F37";
 
   // Base vector rig height is 420 units
   const scale = heightPx / 420;
@@ -469,6 +470,15 @@ export const RiggedHeroV4: React.FC<RiggedHeroV4Props> = ({
               <rect x={-14} y={-24} width={28} height={34} rx={10} fill={skinShadow} />
               {/* Head Base */}
               <g transform={`translate(0, ${-68 + base.headNod * 0.6})`}>
+                {/* Partner (Woman) back flowing hair with subtle follow-through sway */}
+                {!isHero && (
+                  <g transform={`rotate(${scarfFollow * 0.25}, 0, -28)`}>
+                    <path
+                      d="M-56 -22 C-66 12, -62 66, -42 92 C-28 106, -12 96, -12 72 L12 72 C12 96, 28 106, 42 92 C62 66, 66 12, 56 -22 Z"
+                      fill={hairColor}
+                    />
+                  </g>
+                )}
                 {/* Back Ear */}
                 <circle cx={-48} cy={6} r={11} fill={skinShadow} />
                 <circle cx={48} cy={6} r={11} fill={skinColor} />
@@ -478,16 +488,35 @@ export const RiggedHeroV4: React.FC<RiggedHeroV4Props> = ({
                 <ellipse cx={-26} cy={14} rx={10} ry={6} fill="#E88D72" opacity={0.28} />
                 <ellipse cx={26} cy={14} rx={10} ry={6} fill="#E88D72" opacity={0.28} />
 
-                {/* Sculpted Hair Silhouette */}
-                <path
-                  d="M-50 -10 C-54 -62, 54 -68, 50 -10 C42 -26, 20 -36, -6 -34 C-26 -32, -40 -24, -50 -10 Z"
-                  fill={hairColor}
-                />
-                <path
-                  d="M-38 -36 Q-10 -66 28 -52 Q42 -42 36 -28 Q8 -44 -28 -30 Z"
-                  fill="#3A3433"
-                  opacity={0.55}
-                />
+                {/* Sculpted Hair Silhouette (distinct male vs female styling) */}
+                {isHero ? (
+                  <>
+                    <path
+                      d="M-50 -10 C-54 -62, 54 -68, 50 -10 C42 -26, 20 -36, -6 -34 C-26 -32, -40 -24, -50 -10 Z"
+                      fill={hairColor}
+                    />
+                    <path
+                      d="M-38 -36 Q-10 -66 28 -52 Q42 -42 36 -28 Q8 -44 -28 -30 Z"
+                      fill="#3A3433"
+                      opacity={0.55}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <path
+                      d="M-50 -6 C-58 -68, 58 -68, 50 -6 C42 -30, 14 -38, -8 -36 C-30 -32, -42 -22, -50 -6 Z"
+                      fill={hairColor}
+                    />
+                    <path
+                      d="M-46 -22 Q-12 -52 24 -38 Q36 -28 28 -18 Q0 -34 -34 -16 Z"
+                      fill="#5A3933"
+                      opacity={0.5}
+                    />
+                    {/* Subtle pearl earrings */}
+                    <circle cx={-48} cy={19} r={5} fill="#FFF5E6" stroke="#D9A441" strokeWidth={1.5} />
+                    <circle cx={48} cy={19} r={5} fill="#FFF5E6" stroke="#D9A441" strokeWidth={1.5} />
+                  </>
+                )}
 
                 {/* Eyebrows */}
                 <rect

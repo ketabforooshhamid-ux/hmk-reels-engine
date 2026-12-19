@@ -1,20 +1,24 @@
-# HMK Reels Engine — Unified Master (`main`)
+# HMK Reels Engine (V4)
 
-> **تنها شاخه فعال:** `main`  
-> **تنها ورک‌فلوی فعال:** `.github/workflows/hmk-master-pipeline.yml` (فقط دستی `workflow_dispatch` و قفل‌شده روی **Trial Reel**)  
-> **تاریخ یکپارچه‌سازی:** `2026-12-18` (با تأیید مستقیم حمید کتابفروش)
+Clean, **JSON-driven 2D editorial Reels engine** for `hamidhmk.ir` with an articulated male + female skeletal cast, native Persian `Iapetus → RVC HMK_v3` voiceover, `ffprobe`-backed QA, and **strictly Trial-Only** Instagram publishing.
 
-این مخزن به یک شاخه اصلی (`main`)، یک استایل قفل‌شده (`lego-3d` V1.0) و یک پایپ‌لاین واحد تبدیل شده است. تمام ۱۵ شاخه دیگر با تگ‌های تغییرناپذیر `refs/tags/archive/*` بایگانی و فقط‌خواندنی شده‌اند و هر ۱۵ ورک‌فلوی قدیمی غیرفعال (`disabled`) شده‌اند تا هیچ رقابت بی‌چهارچوب یا انتشار تصادفی روی فید عمومی اتفاق نیفتد.
+## Quick Start
+- Add a new episode JSON in `episodes/` following `src/v4/schema.ts`.
+- Validate rules + rendered MP4:
+  ```bash
+  python3 scripts/qa_gate_v4.py episodes/kw-003-stonewalling.json [rendered.mp4]
+  ```
+- Typecheck V4 app:
+  ```bash
+  npx tsc -p tsconfig.v4.json --noEmit
+  ```
+- Render via GitHub Actions: `.github/workflows/hmk-v4-editorial.yml` (`composition_id: HmkV4-StoryTemplate`).
+- Convert voiceover via GitHub Actions: `.github/workflows/hmk-rvc-single.yml` (`Iapetus fa-IR` → `RVC HMK_v3`).
+- Publish **strictly as a true Trial Reel** (`trial_params: {"graduation_strategy": "MANUAL"}`): `scripts/publish_trial_reel.py`.
 
-## نقطه شروع (اسناد مرجع)
-1. [سند قفل‌شده معماری نهایی (`docs/MASTER_SPEC_FINAL_LOCKED.md`)](docs/MASTER_SPEC_FINAL_LOCKED.md) — کل تصمیمات فنی، بصری، صوتی، ریتم و گیت کیفیت.
-2. [پروفایل استایل رسمی (`STYLE_PROFILE.md`)](STYLE_PROFILE.md) — استیج روشن کرم-چوبی، پالت احساسات V2.3 و برندینگ مینیمال.
-3. [دفتر بایگانی ۱۵ شاخه قدیمی (`docs/LEGACY_ARCHIVE.md`)](docs/LEGACY_ARCHIVE.md) — نگاشت کامل شاخه‌های فریز‌شده، تگ‌های `archive/*` و میراث منتقل‌شده.
-4. [رجیستری یکپارچه آمار و ریل‌ها (`memory/TRIAL_COMPETITION_REGISTRY.json`)](memory/TRIAL_COMPETITION_REGISTRY.json) — داده‌های واقعی Trial Reel (از جمله رکوردهای تاریخی `ep21` تا `Lego-Solo-01 V2` و موارد `pending`).
+## Active Branches
+- `main` & `ig-hamidhmk.ir` (kept in lockstep).
+- Legacy V2/V3/3D experiments are archived in `hmk-reels-archive-old-versions-and-tests`.
 
-## قوانین غیرقابل‌تخطی
-- **انتشار:** فقط دستی از طریق `workflow_dispatch` و فقط به حالت **Trial Reel** (`is_shared_to_feed: false`). انتشار عمومی خودکار ممنوع است.
-- **امضای برند:** فقط نام **`حمید کتابفروش`**. استفاده از واژه‌های `راوی`، `لگو`، `لوگو`، `قسمت ۱`، `قسمت ۲` در خروجی ممنوع است.
-- **CTA:** دعوت نرم و مینیمال به `hamidhmk.ir` در کپشن.
-- **صدا:** `Gemini TTS Iapetus` (فارسی محاوره‌ای تهرانی بدون اعراب‌گذاری) → `RVC HMK_v3`.
-- **صداقت فنی:** مرج کامل کدهای `lego-solo-story` به `main` به دلیل تعارض فایل‌ها (`409 Merge conflict`) انجام نشد؛ بنابراین تغییر مستقیم روی کامپوننت‌های TypeScript تا وقتی بیلد/رندر Remotion پاس نشده در وضعیت `Pending Runtime Test` نگه داشته شده است.
+## Architecture
+See [`docs/V4_APP_ARCHITECTURE.md`](docs/V4_APP_ARCHITECTURE.md).
