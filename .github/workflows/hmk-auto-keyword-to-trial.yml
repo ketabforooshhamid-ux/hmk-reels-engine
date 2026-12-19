@@ -2,8 +2,8 @@ name: HMK Zero-Touch Keyword -> V4 Studio -> Trial Reel
 
 on:
   schedule:
-    # Runs daily at 10:30 UTC (14:00 Tehran) automatically — no reminders needed
-    - cron: "30 10 * * *"
+    # Runs every 4 hours automatically (00:00, 04:00, 08:00, 12:00, 16:00, 20:00 UTC)
+    - cron: "0 */4 * * *"
   workflow_dispatch:
     inputs:
       keyword:
