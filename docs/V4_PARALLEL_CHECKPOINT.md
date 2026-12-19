@@ -37,7 +37,7 @@
 | Track | Owner | Owned Paths / Scope | Boundaries (DO NOT Touch) | Status | Last Commit SHA |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Track A** | Command / Integration (This Chat) | `docs/V4_PARALLEL_CHECKPOINT.md`, episode JSON configs, Yoast/brand QA copy, final PR/merge review | Do not edit `src/v4/components/` or local render scripts | READY | `24197d1ff1b48cf622c3e3b101a62d4b60e3e2fc` |
-| **Track B** | Parallel Gemini Agent (Motion Graphics UI) | Exclusively `src/v4/components/` (kinetic stat/chart popups, spring easing tokens, glass/linen depth cards, subtitle pacing rhythm) | Zero hardcoded strings, strict RTL Persian typography, NO touching render scripts, workflows, or audio pipelines | PENDING | — |
+| **Track B** | Parallel Gemini Agent (Motion Graphics UI) | Exclusively `src/v4/components/` (kinetic stat/chart popups, spring easing tokens, glass/linen depth cards, subtitle pacing rhythm) | Zero hardcoded strings, strict RTL Persian typography, NO touching render scripts, workflows, or audio pipelines | DONE | `2c74bdfc818f6cf60f771216876c84932b4b7596` |
 | **Track C** | Copilot Desktop (Local Windows Render & QA) | Exclusively local execution (`scripts/`, `qa_gate_v4.py`, `publish_trial_reel.py`), Remotion `1080x1920` MP4 rendering (`LOW` priority, `concurrency=1`, zero GitHub Actions), audio mux verification (`Iapetus` -> `RVC HMK_v3`, unvocalized Tehrani Persian) | Do not edit `src/v4/components/` or episode JSON configs | PENDING | — |
 
 ## 3. World-Class Motion Standards Bar
