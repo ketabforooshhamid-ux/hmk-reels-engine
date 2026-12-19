@@ -13,12 +13,23 @@ import {
 import { StoryTemplateV4 } from "./StoryTemplateV4";
 import { EpisodeV4 } from "./schema";
 import kw003Data from "../../episodes/kw-003-stonewalling.json";
+import kw004Data from "../../episodes/kw-004-workplace-anxiety.json";
 
 const kw003Episode = kw003Data as EpisodeV4;
+const kw004Episode = kw004Data as EpisodeV4;
 
 export const V4Root: React.FC = () => {
   return (
     <>
+      <Composition
+        id="HmkV4-WorkplaceAnxiety"
+        component={StoryTemplateV4}
+        defaultProps={kw004Episode}
+        durationInFrames={Math.round(kw004Episode.totalSec * kw004Episode.fps)}
+        fps={kw004Episode.fps}
+        width={1080}
+        height={1920}
+      />
       <Composition
         id="HmkV4-StoryTemplate"
         component={StoryTemplateV4}

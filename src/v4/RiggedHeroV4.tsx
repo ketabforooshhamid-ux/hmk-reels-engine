@@ -455,11 +455,13 @@ export const RiggedHeroV4: React.FC<RiggedHeroV4Props> = ({
             {/* Golden Heart Spotlight (Brand Signature on Hero) */}
             {isHero && (
               <g transform={`translate(-8, -74) scale(${1 + breath * 0.015})`}>
-                <circle r={42} fill={`url(#heartGlow-${variant})`} />
+                {/* Crisp flat editorial emblem (zero neon/glow blur orb per motion-graphics rule) */}
                 <path
-                  d="M0 11 C-14 2 -16 -10 -7 -14 C-2 -16 0 -11 0 -9 C0 -11 2 -16 7 -14 C16 -10 14 2 0 11 Z"
-                  fill={accentColor}
-                  opacity={0.92}
+                  d="M0 13 C-16 3 -18 -11 -8 -15 C-2 -17 0 -11 0 -9 C0 -11 2 -17 8 -15 C18 -11 16 3 0 13 Z"
+                  fill="#D9910E"
+                  stroke="#1E2430"
+                  strokeWidth={2.2}
+                  strokeLinejoin="round"
                 />
               </g>
             )}

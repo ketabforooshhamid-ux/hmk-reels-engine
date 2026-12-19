@@ -393,19 +393,7 @@ export const StoryTemplateV4: React.FC<EpisodeV4> = (episode) => {
         }}
       />
 
-      {/* Ambient Accent Halo */}
-      <div
-        style={{
-          position: "absolute",
-          width: 900,
-          height: 900,
-          borderRadius: "50%",
-          top: 260,
-          left: "50%",
-          transform: "translateX(-50%)",
-          background: `radial-gradient(circle, ${accentColor}22 0%, transparent 68%)`,
-        }}
-      />
+      {/* Flat editorial warm surface (no ambient glow wash) */}
 
       {/* Top Story Progress Bar */}
       <div

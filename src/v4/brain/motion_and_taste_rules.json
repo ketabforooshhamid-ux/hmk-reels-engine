@@ -1,0 +1,51 @@
+{
+  "version": "4.1",
+  "source_skills": [
+    "design-taste-frontend",
+    "remotion-best-practices",
+    "motion-graphics"
+  ],
+  "visual_restraint": {
+    "ban_neon_glow_bloom": true,
+    "ban_gradient_orbs_and_glassmorphism": true,
+    "ban_violet_lavender": true,
+    "surface_mode": "warm-light-flat-editorial",
+    "palette": {
+      "bgTop": "#FFF9F0",
+      "bgBottom": "#F2E6D5",
+      "ink": "#1E2430",
+      "gold": "#D9910E",
+      "coral": "#E05240",
+      "teal": "#0D8A7E"
+    },
+    "hero_heart_treatment": "flat matte gold emblem with crisp subtle ink contour (no glowing radial blur orb)"
+  },
+  "layout_and_typography": {
+    "equal_horizontal_margins_px": 60,
+    "max_words_per_subtitle_chunk": 4,
+    "no_redundant_header_pills_over_subject": true,
+    "fewer_larger_focal_objects": true,
+    "hero_min_height_pct": 45,
+    "opening_closeup_height_pct": 68
+  },
+  "motion_grammar": {
+    "engine_strictly": "useCurrentFrame() + spring() + interpolate() (zero CSS transitions/animations)",
+    "causal_motion_required": true,
+    "camera_rhythm": "hold -> travel -> hold (action completes during holds)",
+    "avg_shot_duration_sec_max": 3.2,
+    "stable_end_hold_sec": 3.0,
+    "ban_static_center_slow_zoom_only": true
+  },
+  "cast_identity_locked": {
+    "hero": "man (navy editorial coat, short beard shadow, flat matte gold heart)",
+    "partner": "woman (rose-burgundy editorial coat, flowing chestnut hair with follow-through sway, subtle pearl earrings)"
+  },
+  "qa_and_delivery": {
+    "require_3_frame_contact_sheet": true,
+    "require_ffprobe_json_check": true,
+    "require_independent_visual_check": true,
+    "true_trial_only_param": {
+      "graduation_strategy": "MANUAL"
+    }
+  }
+}
