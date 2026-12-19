@@ -1,0 +1,100 @@
+name: HMK RVC Single Clip (Iapetus -> HMK_v3)
+
+on:
+  workflow_dispatch:
+    inputs:
+      audio_url:
+        description: "Direct HTTPS URL to clean unvocalized Iapetus TTS audio (mp3/wav)"
+        required: true
+      output_name:
+        description: "Base output filename"
+        required: false
+        default: "hmk_kw002_rvc"
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Ensure memory & ffmpeg
+        run: |
+          (sudo fallocate -l 8G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile) || true
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v unzip >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg unzip
+          fi
+
+      - name: Cache RVC runtime & weights
+        uses: actions/cache@v4
+        with:
+          path: |
+            rvc_repo
+            rvc_infer_env
+            downloads/rvc_model
+          key: rvc-${{ runner.os }}-HMK_v3-v2-contentvec
+
+      - name: Bootstrap RVC & HMK_v3 (if cache miss)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          RVC_REPO="./rvc_repo"
+          RVC_VENV="./rvc_infer_env"
+          MODEL_DIR="./downloads/rvc_model"
+          if [ ! -d "${RVC_REPO}/infer" ]; then
+            git clone --depth 1 https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI.git "${RVC_REPO}"
+          fi
+          if [ ! -x "${RVC_VENV}/bin/python" ]; then
+            python3 -m venv "${RVC_VENV}"
+            "${RVC_VENV}/bin/pip" install --upgrade pip wheel
+            "${RVC_VENV}/bin/pip" install --no-cache-dir torch==2.4.1+cpu torchaudio==2.4.1+cpu --index-url https://download.pytorch.org/whl/cpu
+            "${RVC_VENV}/bin/pip" install --no-cache-dir "numpy<2" "faiss-cpu>=1.8.0" "librosa>=0.10.2,<0.11" "einops>=0.8.0" "ffmpeg-python>=0.2.0" "av>=13.0.0" "scipy" "soundfile" "transformers>=4.40.0,<4.50.0" "safetensors" "praat-parselmouth" "pyworld" "torchcrepe"
+          fi
+          mkdir -p "${RVC_REPO}/assets/rmvpe" "${RVC_REPO}/assets/hubert_base" "${MODEL_DIR}"
+          if [ ! -f "${RVC_REPO}/assets/rmvpe/rmvpe.pt" ]; then
+            curl -fsSL -L "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/rmvpe.pt" -o "${RVC_REPO}/assets/rmvpe/rmvpe.pt"
+          fi
+          if [ ! -f "${RVC_REPO}/assets/hubert_base/.source_lj1995_contentvec" ] || [ ! -f "${RVC_REPO}/assets/hubert_base/pytorch_model.bin" ]; then
+            curl -fsSL -L "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/hubert_base/config.json" -o "${RVC_REPO}/assets/hubert_base/config.json"
+            curl -fsSL -L "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/hubert_base/pytorch_model.bin" -o "${RVC_REPO}/assets/hubert_base/pytorch_model.bin"
+            curl -fsSL -L "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/hubert_base/preprocessor_config.json" -o "${RVC_REPO}/assets/hubert_base/preprocessor_config.json"
+            touch "${RVC_REPO}/assets/hubert_base/.source_lj1995_contentvec"
+          fi
+          if [ ! -f "${MODEL_DIR}/HMK_v3.pth" ]; then
+            gh release download voice-models --repo ketabforooshhamid-ux/hmk-reels-engine --pattern "HMK_v3*" --dir "${MODEL_DIR}" --clobber
+            if [ -f "${MODEL_DIR}/HMK_v3_model.zip" ] && [ ! -f "${MODEL_DIR}/HMK_v3.pth" ]; then
+              unzip -o "${MODEL_DIR}/HMK_v3_model.zip" -d "${MODEL_DIR}"
+            fi
+          fi
+
+      - name: Run RVC HMK_v3 + Studio Mastering
+        env:
+          HMK_MODEL_PATH: ./downloads/rvc_model/HMK_v3.pth
+          HMK_INDEX_FILE: ./downloads/rvc_model/HMK_v3.index
+          OMP_NUM_THREADS: "2"
+          MKL_NUM_THREADS: "2"
+        run: |
+          set -euo pipefail
+          mkdir -p out_rvc
+          curl -fsSL -L "${{ inputs.audio_url }}" -o out_rvc/input_raw.mp3
+          ffmpeg -y -v error -i out_rvc/input_raw.mp3 -ar 44100 -ac 1 out_rvc/input_tts.wav
+          python3 scripts/voiceover_pipeline.py --input-tts out_rvc/input_tts.wav --output-wav out_rvc/converted_rvc.wav
+          ffmpeg -y -v error -i out_rvc/converted_rvc.wav \
+            -af "highpass=f=75,equalizer=f=180:width_type=o:width=1.2:g=2.5,equalizer=f=420:width_type=o:width=1.2:g=-1.5,equalizer=f=3200:width_type=o:width=1.2:g=2.0,lowpass=f=14500,acompressor=threshold=-18dB:ratio=3:attack=8:release=80:makeup=3,loudnorm=I=-13:TP=-1.2:LRA=9" \
+            -ar 48000 -ac 2 -b:a 192k "out_rvc/${{ inputs.output_name }}.mp3"
+          ls -lh "out_rvc/${{ inputs.output_name }}.mp3"
+
+      - name: Upload RVC Output
+        uses: actions/upload-artifact@v4
+        with:
+          name: rvc-single-${{ inputs.output_name }}
+          path: out_rvc/${{ inputs.output_name }}.mp3
+          retention-days: 7
