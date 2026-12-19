@@ -456,8 +456,9 @@ export const StoryTemplateV4: React.FC<EpisodeV4> = (episode) => {
       {!isCtaPhase ? (
         <AbsoluteFill
           style={{
-            top: 130,
-            bottom: 340,
+            top: 120,
+            bottom: 310,
+            overflow: "hidden",
             transform: `scale(${driftZoom}) translateX(${driftX}px)`,
             transformOrigin: "50% 62%",
             opacity: interpolate(cutPop, [0, 1], [0.82, 1]),
@@ -485,9 +486,10 @@ export const StoryTemplateV4: React.FC<EpisodeV4> = (episode) => {
                 width: "100%",
                 height: "100%",
                 display: "flex",
-                justifyContent: "space-around",
+                justifyContent: "center",
+                gap: 64,
                 alignItems: "flex-end",
-                padding: "0 48px 36px 48px",
+                padding: "0 36px 110px 36px",
               }}
             >
               <RiggedHeroV4
@@ -497,7 +499,7 @@ export const StoryTemplateV4: React.FC<EpisodeV4> = (episode) => {
                 globalFrame={frame}
                 fps={fps}
                 variant="hero"
-                heightPx={Math.round(heroHeightPx * 0.92)}
+                heightPx={Math.round(heroHeightPx * 0.72)}
                 accentColor={accentColor}
               />
               <RiggedHeroV4
@@ -507,7 +509,7 @@ export const StoryTemplateV4: React.FC<EpisodeV4> = (episode) => {
                 globalFrame={frame}
                 fps={fps}
                 variant="partner"
-                heightPx={Math.round(heroHeightPx * 0.88)}
+                heightPx={Math.round(heroHeightPx * 0.68)}
                 accentColor="#94A3B8"
               />
             </div>
@@ -519,7 +521,7 @@ export const StoryTemplateV4: React.FC<EpisodeV4> = (episode) => {
                 display: "flex",
                 justifyContent: activeShot.camera === "over_shoulder" ? "flex-start" : "center",
                 alignItems: "flex-end",
-                paddingBottom: activeShot.camera === "closeup" ? 0 : 30,
+                paddingBottom: activeShot.camera === "closeup" ? 60 : 100,
                 paddingLeft: activeShot.camera === "over_shoulder" ? 60 : 0,
               }}
             >
