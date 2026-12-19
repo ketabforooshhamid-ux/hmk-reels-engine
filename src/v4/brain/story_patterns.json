@@ -17,5 +17,37 @@
       "max_words_per_caption": 6,
       "target_vo_words_30s": [70, 85]
     }
+  },
+  {
+    "pattern_id": "pat-002-story-first-closeup-samurai",
+    "source_ref": "https://www.instagram.com/reel/DhGXevQzyRw/",
+    "creator": "fun_fact_fa",
+    "verified_metrics": {
+      "plays": 1237057,
+      "likes": 55503,
+      "reshares": 154322,
+      "comments": 1952,
+      "share_to_play_ratio": 0.125,
+      "duration_sec": 43.9,
+      "scene_cuts_count": 18,
+      "avg_shot_length_sec": 2.3
+    },
+    "why_it_works": "Opens with a bold close-up filling 70%+ of the panel; tells a vivid concrete mini-story with feelings, spatial measurements (2-meter circle), and a clever twist — zero raw textbook explanation; keeps CTA strictly at the final 3 seconds.",
+    "beats": {
+      "hook_0_to_2_5s": "Giant hero close-up (65-75% frame height) + story opener ('می‌گن توی...').",
+      "scene_setup_2_5_to_7s": "Wide establishing shot showing character in environment with active emotion/motion.",
+      "conflict_rule_7_to_17s": "Two-shot conflict + concrete visual measurement/diagram (e.g. distance arrow '۲ متر').",
+      "perspective_shift_17_to_28s": "Camera angle change (top-down overhead circle / tight reaction close-up) to dramatize the turning point.",
+      "twist_payoff_28_to_39s": "Memorable experiential punchline shown visually before concluding in words.",
+      "cta_39_to_44s": "Clean end card strictly after the story concludes."
+    },
+    "hard_gates": {
+      "hero_character_min_height_pct": 45,
+      "hook_closeup_min_height_pct": 65,
+      "avg_shot_change_sec": [2.0, 3.0],
+      "max_words_per_bottom_subtitle": 4,
+      "story_first_no_raw_science": true,
+      "cta_only_at_end": true
+    }
   }
 ]
