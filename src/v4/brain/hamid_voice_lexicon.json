@@ -3,29 +3,54 @@
   "signature": "حمید کتابفروش",
   "dialect": "محاوره‌ای طبیعی تهرانی (بدون اعراب)",
   "forbidden_words": ["راوی", "لگو", "لوگو", "قسمت ۱", "قسمت ۲", "قسمت 1", "قسمت 2"],
+  "storytelling_rules": {
+    "no_raw_science_lecture": true,
+    "mandatory_arc": [
+      "۱. روایت یک موقعیت/داستان کوتاه واقعی با توصیف دقیق اتفاق و احساس",
+      "۲. آوردن مثال ملموس و آشنا از زندگی روزمره",
+      "۳. گره/چالش عاطفی و چرخش دیدگاه (بدون لحن معلمی یا کتابی)",
+      "۴. نتیجه‌گیری تجربی و کوتاه (نه تعریف علمی خشک)"
+    ],
+    "visual_hook_rule": {
+      "hero_min_height_pct": 45,
+      "opening_closeup_height_pct": 65,
+      "camera_cut_every_sec": [2.0, 3.0],
+      "subtitle_max_words": 4
+    }
+  },
   "translationese_vs_native": [
     {
-      "avoid": "در نهایت، باید مرزهای سالمی تعیین کنی",
-      "use": "آخِرش فقط یک جمله‌ی کوتاه کافیه: الان نمی‌رسم"
+      "avoid": "در نهایت، باید مرزهای سالمی تعیین کنید",
+      "use": "آخرش فقط یک جمله‌ی کوتاه کافیه: الان نمی‌رسم"
     },
     {
       "avoid": "این رفتار ناشی از ترس از طرد شدن است",
-      "use": "می‌ترسی اگه کوتاه جواب بدی، طرفِ مقابلت دلخور شه"
+      "use": "می‌ترسی اگه کوتاه جواب بدی، طرف مقابلت دلخور شه"
     },
     {
       "avoid": "توضیح بیش از حد باعث فرسودگی عاطفی می‌شود",
       "use": "هر جمله که اضافه می‌کنی، فقط خودت رو بیشتر خسته می‌کنی"
     },
     {
-      "avoid": "چه نوع واکنشی معمولاً نشان می‌دهی؟",
+      "avoid": "به نوع واکنش معمولا نشان می‌دهد",
       "use": "تو توی این موقعیت کدومشی؟ ۱ یا ۲؟"
     }
   ],
   "audio_policy": {
-    "primary": "RVC HMK_v3",
-    "fallback": "Google/Gemini TTS Iapetus (unvocalized Tehrani Persian)",
+    "primary": "RVC HMK_v3 (via hmk-rvc-single.yml)",
+    "base_tts": "Google/Gemini TTS Iapetus (fa-IR, unvocalized Tehrani Persian)",
+    "banned_models_for_persian": ["fish_audio_HMK_9146bd02fe9d4b1290617781dd7eacb9 (English-only accent)"],
     "loudness_target_lufs": -13.0,
     "synthetic_noise_banned": true
+  },
+  "instagram_publishing_policy": {
+    "trial_only": true,
+    "required_api_param": {
+      "trial_params": {
+        "graduation_strategy": "MANUAL"
+      }
+    },
+    "note": "share_to_feed=false alone only hides from main grid and posts to regular Reels tab — NOT Trial Reels! Always pass trial_params."
   },
   "critic_gate_min_score": 8
 }
