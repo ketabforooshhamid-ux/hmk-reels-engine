@@ -1,0 +1,21 @@
+[
+  {
+    "pattern_id": "pat-001-wordless-balance-metaphor",
+    "source_ref": "https://www.instagram.com/reel/DhDszChyZTc/",
+    "creator": "konceptor_",
+    "why_it_works": "Zero lecture overhead: one physical visual metaphor communicates the psychological trap in under 2 seconds even with audio muted.",
+    "beats": {
+      "hook_0_to_2s": "Motion already in progress at frame 0 + 3-5 word visceral feeling line.",
+      "escalation_2_to_18s": "4-5 small repeating units pile onto the wrong side of the metaphor, visibly straining posture/color.",
+      "turn_18_to_25s": "One crisp action releases all excess weight; stage snaps to calm equilibrium.",
+      "question_25_to_28s": "One single honest mirror question (never lecture, never cover the visual).",
+      "cta_loop_28_to_32s": "Minimal A/B choice comment trigger + soft visual reset into frame 0."
+    },
+    "hard_gates": {
+      "sound_off_readable": true,
+      "pattern_interrupt_every_sec": 3.5,
+      "max_words_per_caption": 6,
+      "target_vo_words_30s": [70, 85]
+    }
+  }
+]

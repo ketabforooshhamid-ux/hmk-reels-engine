@@ -1,0 +1,31 @@
+{
+  "brand": "hamidhmk.ir",
+  "signature": "حمید کتابفروش",
+  "dialect": "محاوره‌ای طبیعی تهرانی (بدون اعراب)",
+  "forbidden_words": ["راوی", "لگو", "لوگو", "قسمت ۱", "قسمت ۲", "قسمت 1", "قسمت 2"],
+  "translationese_vs_native": [
+    {
+      "avoid": "در نهایت، باید مرزهای سالمی تعیین کنی",
+      "use": "آخِرش فقط یک جمله‌ی کوتاه کافیه: الان نمی‌رسم"
+    },
+    {
+      "avoid": "این رفتار ناشی از ترس از طرد شدن است",
+      "use": "می‌ترسی اگه کوتاه جواب بدی، طرفِ مقابلت دلخور شه"
+    },
+    {
+      "avoid": "توضیح بیش از حد باعث فرسودگی عاطفی می‌شود",
+      "use": "هر جمله که اضافه می‌کنی، فقط خودت رو بیشتر خسته می‌کنی"
+    },
+    {
+      "avoid": "چه نوع واکنشی معمولاً نشان می‌دهی؟",
+      "use": "تو توی این موقعیت کدومشی؟ ۱ یا ۲؟"
+    }
+  ],
+  "audio_policy": {
+    "primary": "RVC HMK_v3",
+    "fallback": "Google/Gemini TTS Iapetus (unvocalized Tehrani Persian)",
+    "loudness_target_lufs": -13.0,
+    "synthetic_noise_banned": true
+  },
+  "critic_gate_min_score": 8
+}
