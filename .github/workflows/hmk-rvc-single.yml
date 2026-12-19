@@ -41,40 +41,6 @@ jobs:
             downloads/rvc_model
           key: rvc-${{ runner.os }}-HMK_v3-v2-contentvec
 
-      - name: Bootstrap RVC & HMK_v3 (if cache miss)
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          RVC_REPO="./rvc_repo"
-          RVC_VENV="./rvc_infer_env"
-          MODEL_DIR="./downloads/rvc_model"
-          if [ ! -d "${RVC_REPO}/infer" ]; then
-            git clone --depth 1 https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI.git "${RVC_REPO}"
-          fi
-          if [ ! -x "${RVC_VENV}/bin/python" ]; then
-            python3 -m venv "${RVC_VENV}"
-            "${RVC_VENV}/bin/pip" install --upgrade pip wheel
-            "${RVC_VENV}/bin/pip" install --no-cache-dir torch==2.4.1+cpu torchaudio==2.4.1+cpu --index-url https://download.pytorch.org/whl/cpu
-            "${RVC_VENV}/bin/pip" install --no-cache-dir "numpy<2" "faiss-cpu>=1.8.0" "librosa>=0.10.2,<0.11" "einops>=0.8.0" "ffmpeg-python>=0.2.0" "av>=13.0.0" "scipy" "soundfile" "transformers>=4.40.0,<4.50.0" "safetensors" "praat-parselmouth" "pyworld" "torchcrepe"
-          fi
-          mkdir -p "${RVC_REPO}/assets/rmvpe" "${RVC_REPO}/assets/hubert_base" "${MODEL_DIR}"
-          if [ ! -f "${RVC_REPO}/assets/rmvpe/rmvpe.pt" ]; then
-            curl -fsSL -L "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/rmvpe.pt" -o "${RVC_REPO}/assets/rmvpe/rmvpe.pt"
-          fi
-          if [ ! -f "${RVC_REPO}/assets/hubert_base/.source_lj1995_contentvec" ] || [ ! -f "${RVC_REPO}/assets/hubert_base/pytorch_model.bin" ]; then
-            curl -fsSL -L "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/hubert_base/config.json" -o "${RVC_REPO}/assets/hubert_base/config.json"
-            curl -fsSL -L "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/hubert_base/pytorch_model.bin" -o "${RVC_REPO}/assets/hubert_base/pytorch_model.bin"
-            curl -fsSL -L "https://huggingface.co/lj1995/VoiceConversionWebUI/resolve/main/hubert_base/preprocessor_config.json" -o "${RVC_REPO}/assets/hubert_base/preprocessor_config.json"
-            touch "${RVC_REPO}/assets/hubert_base/.source_lj1995_contentvec"
-          fi
-          if [ ! -f "${MODEL_DIR}/HMK_v3.pth" ]; then
-            gh release download voice-models --repo ketabforooshhamid-ux/hmk-reels-engine --pattern "HMK_v3*" --dir "${MODEL_DIR}" --clobber
-            if [ -f "${MODEL_DIR}/HMK_v3_model.zip" ] && [ ! -f "${MODEL_DIR}/HMK_v3.pth" ]; then
-              unzip -o "${MODEL_DIR}/HMK_v3_model.zip" -d "${MODEL_DIR}"
-            fi
-          fi
-
       - name: Run RVC HMK_v3 + Studio Mastering
         env:
           HMK_MODEL_PATH: ./downloads/rvc_model/HMK_v3.pth
@@ -83,7 +49,10 @@ jobs:
           MKL_NUM_THREADS: "2"
         run: |
           set -euo pipefail
-          mkdir -p out_rvc
+          mkdir -p out_rvc downloads/rvc_model_v3
+          ln -sf "$(pwd)/downloads/rvc_model/HMK_v3.pth" downloads/rvc_model_v3/HMK_v3.pth
+          ln -sf "$(pwd)/downloads/rvc_model/HMK_v3.index" downloads/rvc_model_v3/HMK_v3.index
+          ls -lh downloads/rvc_model_v3/
           curl -fsSL -L "${{ inputs.audio_url }}" -o out_rvc/input_raw.mp3
           ffmpeg -y -v error -i out_rvc/input_raw.mp3 -ar 44100 -ac 1 out_rvc/input_tts.wav
           python3 scripts/voiceover_pipeline.py --input-tts out_rvc/input_tts.wav --output-wav out_rvc/converted_rvc.wav
