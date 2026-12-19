@@ -4,15 +4,29 @@ on:
   workflow_dispatch:
     inputs:
       episode_id:
-        description: "Episode ID (e.g. v4-editorial-pilot-01)"
+        description: "Episode ID (e.g. v4-editorial-pilot-02)"
         required: true
-        default: "v4-editorial-pilot-01"
+        default: "v4-editorial-pilot-02"
         type: string
       composition_id:
         description: "V4 Remotion composition ID"
         required: false
         default: "HmkV4-Editorial-Pilot"
         type: string
+      audio_url:
+        description: "REQUIRED for publishing: direct HTTPS URL to clean RVC HMK_v3 voiceover OR Google/Gemini TTS Iapetus fallback (NO synthetic noise allowed)"
+        required: false
+        default: ""
+        type: string
+      audio_source:
+        description: "Voice source label"
+        required: false
+        default: "google_tts_fallback"
+        type: choice
+        options:
+          - rvc_hmk_v3
+          - google_tts_fallback
+          - muted_qa_only
 
 permissions:
   contents: read
@@ -23,143 +37,67 @@ concurrency:
 
 jobs:
   render_v4_2d:
-    name: "Fast 2D V4 Editorial Render"
+    name: "Fast 2D V4 Editorial Render (No Synthetic Noise)"
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout main
+      - name: Checkout branch
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref_name }}
 
       - name: Setup Node.js 20
         uses: actions/setup-node@v4
         with:
           node-version: "20"
 
+      - name: Audio Policy Guard (Block Synthetic Noise Uploads)
+        env:
+          AUDIO_URL: ${{ inputs.audio_url }}
+          AUDIO_SOURCE: ${{ inputs.audio_source }}
+        run: |
+          if [ "$AUDIO_SOURCE" != "muted_qa_only" ] && [ -z "$AUDIO_URL" ]; then
+            echo "::error::Missing audio_url! Provide RVC HMK_v3 audio OR clean Google/Gemini TTS (Iapetus) fallback. Synthetic noise is strictly banned."
+            exit 1
+          fi
+          echo "Audio policy check passed: source=$AUDIO_SOURCE"
+
       - name: Install dependencies & TypeScript check (V4 isolated)
         run: |
           npm install --no-audit --no-fund --legacy-peer-deps
           npx tsc -p tsconfig.v4.json --noEmit
 
-      - name: Install Chromium deps & render fast 2D MP4 + synced audio + QA stills
+      - name: Install Chromium deps & render fast 2D MP4 + QA stills
         env:
           COMP_ID: ${{ inputs.composition_id || 'HmkV4-Editorial-Pilot' }}
           EPISODE_ID: ${{ inputs.episode_id }}
+          AUDIO_URL: ${{ inputs.audio_url }}
+          AUDIO_SOURCE: ${{ inputs.audio_source }}
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
           sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
           mkdir -p out
 
-          python3 - <<'PY'
-          import math, struct, wave, random
-
-          SR = 44100
-          DUR = 32.0
-          N = int(SR * DUR)
-          left = [0.0] * N
-          right = [0.0] * N
-
-          def add_tone(t0, dur, freq, amp=0.12, decay=5.0, pan=0.0, f_end=None):
-              i0 = max(0, int(t0 * SR))
-              i1 = min(N, int((t0 + dur) * SR))
-              phase = 0.0
-              lg = math.cos((pan + 1) * math.pi / 4)
-              rg = math.sin((pan + 1) * math.pi / 4)
-              for i in range(i0, i1):
-                  dt = (i - i0) / SR
-                  u = dt / max(dur, 1e-6)
-                  f = freq if f_end is None else (freq + (f_end - freq) * u)
-                  phase += 2.0 * math.pi * f / SR
-                  env = math.exp(-decay * u) * min(1.0, dt / 0.006)
-                  s = math.sin(phase) * env * amp
-                  left[i] += s * lg
-                  right[i] += s * rg
-
-          def add_chime(t0, freqs, amp=0.065, dur=2.6):
-              for idx, f in enumerate(freqs):
-                  pan = -0.35 + 0.7 * (idx / max(1, len(freqs) - 1))
-                  add_tone(t0 + idx * 0.055, dur, f, amp=amp, decay=2.8, pan=pan)
-                  add_tone(t0 + idx * 0.055, dur * 0.65, f * 2.0, amp=amp * 0.28, decay=4.5, pan=-pan)
-
-          for i in range(N):
-              t = i / SR
-              fade = min(1.0, t / 0.6) * min(1.0, (DUR - t) / 0.8)
-              lfo = 0.88 + 0.12 * math.sin(2 * math.pi * 0.22 * t)
-              if t < 18.2:
-                  tension = min(1.0, t / 18.2)
-                  s_l = (
-                      0.032 * math.sin(2 * math.pi * 174.61 * t)
-                      + 0.024 * math.sin(2 * math.pi * 220.00 * t)
-                      + 0.018 * tension * math.sin(2 * math.pi * 261.63 * t)
-                  )
-                  s_r = (
-                      0.032 * math.sin(2 * math.pi * 174.61 * t + 0.2)
-                      + 0.024 * math.sin(2 * math.pi * 233.08 * t)
-                      + 0.018 * tension * math.sin(2 * math.pi * 293.66 * t)
-                  )
-              else:
-                  rel = min(1.0, (t - 18.2) / 1.5)
-                  s_l = 0.030 * (math.sin(2 * math.pi * 174.61 * t) + 0.7 * math.sin(2 * math.pi * 261.63 * t) + 0.45 * rel * math.sin(2 * math.pi * 329.63 * t))
-                  s_r = 0.030 * (math.sin(2 * math.pi * 174.61 * t + 0.15) + 0.7 * math.sin(2 * math.pi * 220.00 * t) + 0.45 * rel * math.sin(2 * math.pi * 392.00 * t))
-              left[i] += s_l * fade * lfo
-              right[i] += s_r * fade * lfo
-
-          hb = 0.4
-          while hb < 18.0:
-              bpm_dt = max(0.74, 0.96 - (hb / 18.0) * 0.20)
-              add_tone(hb, 0.13, 72, amp=0.14, decay=6.5, pan=0.0, f_end=48)
-              add_tone(hb + 0.19, 0.10, 62, amp=0.09, decay=7.5, pan=0.0, f_end=44)
-              hb += bpm_dt
-
-          drops = [0.15, 2.5, 4.8, 7.2, 9.5]
-          for idx, dt in enumerate(drops):
-              base_f = 340 - idx * 28
-              add_tone(dt, 0.18, base_f, amp=0.22, decay=8.5, pan=-0.25, f_end=base_f * 0.58)
-              add_tone(dt + 0.015, 0.09, base_f * 1.9, amp=0.08, decay=11.0, pan=-0.25)
-
-          add_tone(14.0, 4.0, 293.66, amp=0.045, decay=0.8, pan=0.0, f_end=349.23)
-          add_chime(18.2, [349.23, 440.00, 523.25, 659.25], amp=0.09, dur=3.2)
-
-          random.seed(42)
-          i0 = int(18.1 * SR)
-          i1 = int(19.6 * SR)
-          for i in range(i0, min(N, i1)):
-              u = (i - i0) / max(1, (i1 - i0))
-              env = math.sin(math.pi * u) ** 1.4
-              nz = (random.random() * 2 - 1) * 0.032 * env
-              left[i] += nz
-              right[i] += nz * 0.9
-
-          add_chime(25.2, [392.00, 493.88, 587.33], amp=0.065, dur=2.2)
-          add_tone(28.7, 0.35, 523.25, amp=0.11, decay=6.0, pan=-0.2)
-          add_tone(28.88, 0.35, 659.25, amp=0.11, decay=6.0, pan=0.2)
-
-          with wave.open("out/v4_bed.wav", "w") as wf:
-              wf.setnchannels(2)
-              wf.setsampwidth(2)
-              wf.setframerate(SR)
-              buf = bytearray()
-              for l, r in zip(left, right):
-                  li = max(-32767, min(32767, int(l * 32767)))
-                  ri = max(-32767, min(32767, int(r * 32767)))
-                  buf += struct.pack("<hh", li, ri)
-              wf.writeframes(bytes(buf))
-          print("Synthesized out/v4_bed.wav cleanly.")
-          PY
-
           npx remotion render src/v4/index.ts "$COMP_ID" "out/${EPISODE_ID}_raw.mp4" \
             --muted \
             --concurrency=4 \
             --codec=h264
 
-          ffmpeg -y -i "out/${EPISODE_ID}_raw.mp4" -i "out/v4_bed.wav" \
-            -c:v libx264 -preset fast -crf 22 -pix_fmt yuv420p \
-            -c:a aac -b:a 160k -ar 48000 \
-            -af "loudnorm=I=-13.5:TP=-1.0:LRA=8" \
-            -shortest -movflags +faststart \
-            "out/${EPISODE_ID}_ig.mp4"
+          if [ -n "$AUDIO_URL" ] && [ "$AUDIO_SOURCE" != "muted_qa_only" ]; then
+            curl -sSL -o "out/voice_in" "$AUDIO_URL"
+            ffmpeg -y -i "out/${EPISODE_ID}_raw.mp4" -i "out/voice_in" \
+              -c:v libx264 -preset fast -crf 22 -pix_fmt yuv420p \
+              -c:a aac -b:a 160k -ar 48000 \
+              -af "highpass=f=75,lowpass=f=14500,loudnorm=I=-13.0:TP=-1.0:LRA=9" \
+              -shortest -movflags +faststart \
+              "out/${EPISODE_ID}_ig.mp4"
+          else
+            ffmpeg -y -i "out/${EPISODE_ID}_raw.mp4" \
+              -c:v libx264 -preset fast -crf 22 -pix_fmt yuv420p \
+              -movflags +faststart \
+              "out/${EPISODE_ID}_ig.mp4"
+          fi
           ls -lh "out/${EPISODE_ID}_ig.mp4"
 
           npx remotion still src/v4/index.ts "$COMP_ID" "out/${EPISODE_ID}_f015_hook.png" --frame=15
