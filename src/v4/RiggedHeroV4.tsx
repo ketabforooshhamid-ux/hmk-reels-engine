@@ -1,0 +1,571 @@
+import React from "react";
+import { interpolate, spring } from "remotion";
+import { ActingPose } from "./schema";
+import { HMK_V4_PALETTE } from "./palette";
+
+type JointAngles = {
+  hipY: number;
+  torsoLean: number;
+  chestShiftX: number;
+  headTilt: number;
+  headNod: number;
+  leftShoulder: number;
+  leftElbow: number;
+  rightShoulder: number;
+  rightElbow: number;
+  leftHip: number;
+  leftKnee: number;
+  rightHip: number;
+  rightKnee: number;
+  browLeftY: number;
+  browRightY: number;
+  browTilt: number;
+  mouthCurve: number;
+  mouthOpen: number;
+  eyeGazeX: number;
+  eyeGazeY: number;
+  shoulderLift: number;
+  heartGlow: number;
+  facing: 1 | -1;
+};
+
+const POSE_LIBRARY: Record<ActingPose, JointAngles> = {
+  hook_lean: {
+    hipY: 0,
+    torsoLean: 8,
+    chestShiftX: 6,
+    headTilt: -4,
+    headNod: 4,
+    leftShoulder: 28,
+    leftElbow: -52,
+    rightShoulder: -42,
+    rightElbow: -68,
+    leftHip: -6,
+    leftKnee: 10,
+    rightHip: 8,
+    rightKnee: 6,
+    browLeftY: -3,
+    browRightY: 2,
+    browTilt: -6,
+    mouthCurve: -2,
+    mouthOpen: 0.35,
+    eyeGazeX: 2,
+    eyeGazeY: 0,
+    shoulderLift: 2,
+    heartGlow: 0.85,
+    facing: 1,
+  },
+  surprised_wait: {
+    hipY: -4,
+    torsoLean: -4,
+    chestShiftX: -2,
+    headTilt: 5,
+    headNod: -3,
+    leftShoulder: 18,
+    leftElbow: -38,
+    rightShoulder: -24,
+    rightElbow: -48,
+    leftHip: -2,
+    leftKnee: 4,
+    rightHip: 4,
+    rightKnee: 4,
+    browLeftY: -6,
+    browRightY: -6,
+    browTilt: 2,
+    mouthCurve: -1,
+    mouthOpen: 0.45,
+    eyeGazeX: 5,
+    eyeGazeY: -1,
+    shoulderLift: -4,
+    heartGlow: 0.65,
+    facing: 1,
+  },
+  silent_turn: {
+    hipY: 2,
+    torsoLean: -6,
+    chestShiftX: -4,
+    headTilt: -8,
+    headNod: 5,
+    leftShoulder: 12,
+    leftElbow: -20,
+    rightShoulder: 16,
+    rightElbow: -85,
+    leftHip: 2,
+    leftKnee: 3,
+    rightHip: -4,
+    rightKnee: 6,
+    browLeftY: 2,
+    browRightY: 2,
+    browTilt: -10,
+    mouthCurve: -5,
+    mouthOpen: 0.05,
+    eyeGazeX: -6,
+    eyeGazeY: 2,
+    shoulderLift: 6,
+    heartGlow: 0.25,
+    facing: -1,
+  },
+  heavy_chest: {
+    hipY: 10,
+    torsoLean: 12,
+    chestShiftX: 0,
+    headTilt: 3,
+    headNod: 10,
+    leftShoulder: 36,
+    leftElbow: -105,
+    rightShoulder: -38,
+    rightElbow: -102,
+    leftHip: -8,
+    leftKnee: 16,
+    rightHip: 6,
+    rightKnee: 14,
+    browLeftY: 3,
+    browRightY: -1,
+    browTilt: 10,
+    mouthCurve: -6,
+    mouthOpen: 0.15,
+    eyeGazeX: 0,
+    eyeGazeY: 4,
+    shoulderLift: 10,
+    heartGlow: 0.45,
+    facing: 1,
+  },
+  glass_wall_reach: {
+    hipY: 4,
+    torsoLean: 14,
+    chestShiftX: 12,
+    headTilt: -2,
+    headNod: -2,
+    leftShoulder: -24,
+    leftElbow: -35,
+    rightShoulder: -76,
+    rightElbow: -18,
+    leftHip: -10,
+    leftKnee: 14,
+    rightHip: 14,
+    rightKnee: 8,
+    browLeftY: -4,
+    browRightY: -2,
+    browTilt: 8,
+    mouthCurve: -4,
+    mouthOpen: 0.5,
+    eyeGazeX: 6,
+    eyeGazeY: -1,
+    shoulderLift: 4,
+    heartGlow: 0.72,
+    facing: 1,
+  },
+  self_doubt_slump: {
+    hipY: 12,
+    torsoLean: 16,
+    chestShiftX: -4,
+    headTilt: 6,
+    headNod: 14,
+    leftShoulder: 22,
+    leftElbow: -72,
+    rightShoulder: -18,
+    rightElbow: -66,
+    leftHip: -6,
+    leftKnee: 18,
+    rightHip: 8,
+    rightKnee: 16,
+    browLeftY: 4,
+    browRightY: 2,
+    browTilt: 12,
+    mouthCurve: -7,
+    mouthOpen: 0.08,
+    eyeGazeX: -2,
+    eyeGazeY: 5,
+    shoulderLift: 12,
+    heartGlow: 0.35,
+    facing: 1,
+  },
+  questioning_pause: {
+    hipY: 0,
+    torsoLean: 3,
+    chestShiftX: 2,
+    headTilt: 9,
+    headNod: -2,
+    leftShoulder: 16,
+    leftElbow: -30,
+    rightShoulder: -56,
+    rightElbow: -96,
+    leftHip: -3,
+    leftKnee: 5,
+    rightHip: 4,
+    rightKnee: 4,
+    browLeftY: -5,
+    browRightY: 1,
+    browTilt: 5,
+    mouthCurve: 0,
+    mouthOpen: 0.25,
+    eyeGazeX: 1,
+    eyeGazeY: -3,
+    shoulderLift: 0,
+    heartGlow: 0.8,
+    facing: 1,
+  },
+  calm_boundary: {
+    hipY: -4,
+    torsoLean: -2,
+    chestShiftX: 0,
+    headTilt: 0,
+    headNod: -2,
+    leftShoulder: 14,
+    leftElbow: -28,
+    rightShoulder: -48,
+    rightElbow: -42,
+    leftHip: -4,
+    leftKnee: 4,
+    rightHip: 5,
+    rightKnee: 3,
+    browLeftY: -2,
+    browRightY: -2,
+    browTilt: 0,
+    mouthCurve: 4,
+    mouthOpen: 0.28,
+    eyeGazeX: 2,
+    eyeGazeY: 0,
+    shoulderLift: -4,
+    heartGlow: 1.0,
+    facing: 1,
+  },
+  warm_payoff: {
+    hipY: -6,
+    torsoLean: 0,
+    chestShiftX: 0,
+    headTilt: -4,
+    headNod: -2,
+    leftShoulder: -24,
+    leftElbow: -58,
+    rightShoulder: 22,
+    rightElbow: -52,
+    leftHip: -5,
+    leftKnee: 4,
+    rightHip: 5,
+    rightKnee: 4,
+    browLeftY: -3,
+    browRightY: -3,
+    browTilt: 0,
+    mouthCurve: 8,
+    mouthOpen: 0.22,
+    eyeGazeX: 0,
+    eyeGazeY: 0,
+    shoulderLift: -5,
+    heartGlow: 1.15,
+    facing: 1,
+  },
+};
+
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t;
+}
+
+function blendPose(from: JointAngles, to: JointAngles, t: number): JointAngles {
+  return {
+    hipY: lerp(from.hipY, to.hipY, t),
+    torsoLean: lerp(from.torsoLean, to.torsoLean, t),
+    chestShiftX: lerp(from.chestShiftX, to.chestShiftX, t),
+    headTilt: lerp(from.headTilt, to.headTilt, t),
+    headNod: lerp(from.headNod, to.headNod, t),
+    leftShoulder: lerp(from.leftShoulder, to.leftShoulder, t),
+    leftElbow: lerp(from.leftElbow, to.leftElbow, t),
+    rightShoulder: lerp(from.rightShoulder, to.rightShoulder, t),
+    rightElbow: lerp(from.rightElbow, to.rightElbow, t),
+    leftHip: lerp(from.leftHip, to.leftHip, t),
+    leftKnee: lerp(from.leftKnee, to.leftKnee, t),
+    rightHip: lerp(from.rightHip, to.rightHip, t),
+    rightKnee: lerp(from.rightKnee, to.rightKnee, t),
+    browLeftY: lerp(from.browLeftY, to.browLeftY, t),
+    browRightY: lerp(from.browRightY, to.browRightY, t),
+    browTilt: lerp(from.browTilt, to.browTilt, t),
+    mouthCurve: lerp(from.mouthCurve, to.mouthCurve, t),
+    mouthOpen: lerp(from.mouthOpen, to.mouthOpen, t),
+    eyeGazeX: lerp(from.eyeGazeX, to.eyeGazeX, t),
+    eyeGazeY: lerp(from.eyeGazeY, to.eyeGazeY, t),
+    shoulderLift: lerp(from.shoulderLift, to.shoulderLift, t),
+    heartGlow: lerp(from.heartGlow, to.heartGlow, t),
+    facing: t >= 0.5 ? to.facing : from.facing,
+  };
+}
+
+export interface RiggedHeroV4Props {
+  pose: ActingPose;
+  previousPose?: ActingPose;
+  shotLocalFrame: number;
+  globalFrame: number;
+  fps: number;
+  variant?: "hero" | "partner";
+  /** Target pixel height of full character silhouette */
+  heightPx: number;
+  accentColor?: string;
+}
+
+/**
+ * HMK V4 Articulated Skeletal 2D Character Rig
+ * Hierarchical Forward-Kinematics:
+ * Pelvis -> Spine/Torso -> Chest -> Neck/Head -> Hair/Scarf Follow-through
+ *                      -> Left/Right Shoulder -> Upper Arm -> Forearm/Hand
+ *        -> Left/Right Hip -> Thigh -> Shin/Foot
+ */
+export const RiggedHeroV4: React.FC<RiggedHeroV4Props> = ({
+  pose,
+  previousPose,
+  shotLocalFrame,
+  globalFrame,
+  fps,
+  variant = "hero",
+  heightPx,
+  accentColor = HMK_V4_PALETTE.gold,
+}) => {
+  const transition = spring({
+    frame: shotLocalFrame,
+    fps,
+    config: { damping: 14, stiffness: 120, mass: 0.9 },
+  });
+
+  const fromPose = previousPose ? POSE_LIBRARY[previousPose] : POSE_LIBRARY[pose];
+  const toPose = POSE_LIBRARY[pose];
+  const base = blendPose(fromPose, toPose, Math.min(1, transition));
+
+  // Layered phase-offset organic idle & follow-through motion (eliminates stiffness)
+  const t = globalFrame / fps;
+  const breath = Math.sin(t * 2.1) * 3.2;
+  const chestDelay = Math.sin(t * 2.1 - 0.55) * 1.8;
+  const armSway = Math.sin(t * 1.7 - 0.8) * 3.4;
+  const headMicro = Math.sin(t * 1.3 - 0.3) * 2.1;
+  const scarfFollow = Math.sin(t * 2.6 - 1.15) * 7.5 + (1 - Math.min(1, transition)) * 10;
+
+  // Periodic natural blink
+  const blinkCycle = globalFrame % Math.round(fps * 3.4);
+  const blinkScaleY =
+    blinkCycle > fps * 3.25 && blinkCycle < fps * 3.36
+      ? interpolate(blinkCycle, [fps * 3.25, fps * 3.3, fps * 3.36], [1, 0.1, 1])
+      : 1;
+
+  // Subtle living mouth articulation
+  const talkPulse = Math.abs(Math.sin(t * 8.2)) * 0.45 + 0.55;
+  const mouthOpenPx = Math.max(2, base.mouthOpen * 16 * talkPulse);
+
+  // Squash & stretch anticipation on cut entry
+  const squashY = interpolate(Math.min(1, transition), [0, 0.25, 1], [0.94, 1.03, 1]);
+  const squashX = 1 / squashY;
+
+  const isHero = variant === "hero";
+  const coatColor = isHero ? "#243044" : "#5D6978";
+  const coatLight = isHero ? "#31415A" : "#748192";
+  const skinColor = isHero ? "#F1C7A3" : "#E5B996";
+  const skinShadow = isHero ? "#DDA67D" : "#CF9B74";
+  const hairColor = isHero ? "#231F20" : "#3E3835";
+  const pantColor = isHero ? "#1B2330" : "#444E5C";
+
+  // Base vector rig height is 420 units
+  const scale = heightPx / 420;
+  const hipX = 0;
+  const hipY = 185 + base.hipY + breath * 0.6;
+
+  return (
+    <div
+      style={{
+        width: 340 * scale,
+        height: 440 * scale,
+        display: "flex",
+        alignItems: "flex-end",
+        justifyContent: "center",
+        transform: `scaleX(${base.facing * squashX}) scaleY(${squashY})`,
+        transformOrigin: "50% 92%",
+      }}
+    >
+      <svg
+        width={340 * scale}
+        height={440 * scale}
+        viewBox="-170 -220 340 440"
+        style={{ overflow: "visible" }}
+      >
+        <defs>
+          <radialGradient id={`heartGlow-${variant}`} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor={accentColor} stopOpacity={0.9 * base.heartGlow} />
+            <stop offset="55%" stopColor={accentColor} stopOpacity={0.35 * base.heartGlow} />
+            <stop offset="100%" stopColor={accentColor} stopOpacity={0} />
+          </radialGradient>
+          <linearGradient id={`coatGrad-${variant}`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor={coatLight} />
+            <stop offset="100%" stopColor={coatColor} />
+          </linearGradient>
+        </defs>
+
+        {/* Ground contact shadow */}
+        <ellipse
+          cx={0}
+          cy={206}
+          rx={68 - base.hipY * 0.4}
+          ry={12}
+          fill="rgba(30, 36, 48, 0.14)"
+        />
+
+        {/* === LOWER BODY (Pelvis Root -> Legs) === */}
+        <g transform={`translate(${hipX}, ${hipY - 110})`}>
+          {/* Back Leg (Left) */}
+          <g transform={`translate(-18, 0) rotate(${base.leftHip})`}>
+            <rect x={-14} y={0} width={28} height={66} rx={14} fill={pantColor} opacity={0.92} />
+            <g transform={`translate(0, 56) rotate(${base.leftKnee})`}>
+              <rect x={-12} y={0} width={24} height={64} rx={12} fill={pantColor} />
+              <path d="M-12 56 Q2 52 24 62 Q28 70 18 72 L-16 72 Q-20 66 -12 56 Z" fill="#161C26" />
+            </g>
+          </g>
+
+          {/* Front Leg (Right) */}
+          <g transform={`translate(18, 0) rotate(${base.rightHip})`}>
+            <rect x={-14} y={0} width={28} height={66} rx={14} fill={pantColor} />
+            <g transform={`translate(0, 56) rotate(${base.rightKnee})`}>
+              <rect x={-12} y={0} width={24} height={64} rx={12} fill={pantColor} />
+              <path d="M-12 56 Q2 52 26 62 Q30 70 20 72 L-16 72 Q-20 66 -12 56 Z" fill="#141922" />
+            </g>
+          </g>
+
+          {/* === SPINE / TORSO (FK Child of Pelvis) === */}
+          <g transform={`translate(${base.chestShiftX * 0.4}, ${-8 - breath * 0.7}) rotate(${base.torsoLean + chestDelay})`}>
+            {/* Back Arm (Left) */}
+            <g transform={`translate(-46, -108) rotate(${base.leftShoulder + armSway})`}>
+              <rect x={-14} y={-4} width={28} height={64} rx={14} fill={coatColor} />
+              <g transform={`translate(0, 52) rotate(${base.leftElbow + armSway * 0.6})`}>
+                <rect x={-12} y={-4} width={24} height={58} rx={12} fill={coatLight} />
+                <circle cx={0} cy={56} r={13} fill={skinShadow} />
+              </g>
+            </g>
+
+            {/* Scarf / Collar Follow-through */}
+            <path
+              d={`M-28 -124 Q-45 ${-108 + scarfFollow * 0.4} ${-58 - scarfFollow * 0.8} ${-76 + scarfFollow * 0.7} Q-44 -72 -24 -102 Z`}
+              fill={isHero ? accentColor : "#94A3B8"}
+              opacity={0.95}
+            />
+
+            {/* Main Torso Jacket */}
+            <path
+              d="M-50 -122 C-54 -138, 54 -138, 50 -122 L42 6 C38 22, -38 22, -42 6 Z"
+              fill={`url(#coatGrad-${variant})`}
+            />
+            {/* Editorial Shirt Lapel V */}
+            <path d="M-18 -130 L0 -84 L18 -130 Z" fill="#FFF9F0" />
+            <path d="M-24 -132 L0 -80 L-8 -134 Z" fill="rgba(255,255,255,0.12)" />
+            <path d="M24 -132 L0 -80 L8 -134 Z" fill="rgba(255,255,255,0.12)" />
+
+            {/* Golden Heart Spotlight (Brand Signature on Hero) */}
+            {isHero && (
+              <g transform={`translate(-8, -74) scale(${1 + breath * 0.015})`}>
+                <circle r={42} fill={`url(#heartGlow-${variant})`} />
+                <path
+                  d="M0 11 C-14 2 -16 -10 -7 -14 C-2 -16 0 -11 0 -9 C0 -11 2 -16 7 -14 C16 -10 14 2 0 11 Z"
+                  fill={accentColor}
+                  opacity={0.92}
+                />
+              </g>
+            )}
+
+            {/* === NECK & HEAD (FK Child of Torso) === */}
+            <g transform={`translate(0, ${-134 + base.shoulderLift * 0.5}) rotate(${base.headTilt + headMicro})`}>
+              {/* Neck */}
+              <rect x={-14} y={-24} width={28} height={34} rx={10} fill={skinShadow} />
+              {/* Head Base */}
+              <g transform={`translate(0, ${-68 + base.headNod * 0.6})`}>
+                {/* Back Ear */}
+                <circle cx={-48} cy={6} r={11} fill={skinShadow} />
+                <circle cx={48} cy={6} r={11} fill={skinColor} />
+                {/* Face Oval */}
+                <rect x={-46} y={-56} width={92} height={108} rx={44} fill={skinColor} />
+                {/* Soft Warm Cheek Blush */}
+                <ellipse cx={-26} cy={14} rx={10} ry={6} fill="#E88D72" opacity={0.28} />
+                <ellipse cx={26} cy={14} rx={10} ry={6} fill="#E88D72" opacity={0.28} />
+
+                {/* Sculpted Hair Silhouette */}
+                <path
+                  d="M-50 -10 C-54 -62, 54 -68, 50 -10 C42 -26, 20 -36, -6 -34 C-26 -32, -40 -24, -50 -10 Z"
+                  fill={hairColor}
+                />
+                <path
+                  d="M-38 -36 Q-10 -66 28 -52 Q42 -42 36 -28 Q8 -44 -28 -30 Z"
+                  fill="#3A3433"
+                  opacity={0.55}
+                />
+
+                {/* Eyebrows */}
+                <rect
+                  x={-30}
+                  y={-18 + base.browLeftY}
+                  width={20}
+                  height={5}
+                  rx={2.5}
+                  fill={hairColor}
+                  transform={`rotate(${base.browTilt}, -20, ${-15 + base.browLeftY})`}
+                />
+                <rect
+                  x={10}
+                  y={-18 + base.browRightY}
+                  width={20}
+                  height={5}
+                  rx={2.5}
+                  fill={hairColor}
+                  transform={`rotate(${-base.browTilt}, 20, ${-15 + base.browRightY})`}
+                />
+
+                {/* Eyes + Blink + Directional Pupils */}
+                <g transform={`translate(-19, -2) scale(1, ${blinkScaleY})`}>
+                  <ellipse cx={0} cy={0} rx={8} ry={9} fill="#FFFFFF" />
+                  <circle cx={base.eyeGazeX * 0.4} cy={base.eyeGazeY * 0.4} r={4.5} fill="#1E2430" />
+                  <circle cx={base.eyeGazeX * 0.4 - 1.5} cy={base.eyeGazeY * 0.4 - 1.5} r={1.6} fill="#FFFFFF" />
+                </g>
+                <g transform={`translate(19, -2) scale(1, ${blinkScaleY})`}>
+                  <ellipse cx={0} cy={0} rx={8} ry={9} fill="#FFFFFF" />
+                  <circle cx={base.eyeGazeX * 0.4} cy={base.eyeGazeY * 0.4} r={4.5} fill="#1E2430" />
+                  <circle cx={base.eyeGazeX * 0.4 - 1.5} cy={base.eyeGazeY * 0.4 - 1.5} r={1.6} fill="#FFFFFF" />
+                </g>
+
+                {/* Minimal Editorial Nose */}
+                <path
+                  d="M0 4 Q5 14 -2 17"
+                  fill="none"
+                  stroke={skinShadow}
+                  strokeWidth={3.2}
+                  strokeLinecap="round"
+                />
+
+                {/* Articulated Mouth */}
+                <g transform="translate(0, 30)">
+                  <path
+                    d={`M-14 0 Q0 ${base.mouthCurve + mouthOpenPx * 0.45} 14 0 Q0 ${base.mouthCurve - mouthOpenPx * 0.25} -14 0 Z`}
+                    fill={mouthOpenPx > 4 ? "#8B3A3A" : "none"}
+                    stroke="#6B342E"
+                    strokeWidth={3.2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </g>
+
+                {/* Short Beard Shadow for Hero */}
+                {isHero && (
+                  <path
+                    d="M-38 14 C-38 56, 38 56, 38 14 C32 32, 18 42, 0 42 C-18 42, -32 32, -38 14 Z"
+                    fill={hairColor}
+                    opacity={0.14}
+                  />
+                )}
+              </g>
+            </g>
+
+            {/* Front Arm (Right) */}
+            <g transform={`translate(46, -108) rotate(${base.rightShoulder - armSway * 0.8})`}>
+              <rect x={-14} y={-4} width={28} height={64} rx={14} fill={coatLight} />
+              <g transform={`translate(0, 52) rotate(${base.rightElbow - armSway * 0.5})`}>
+                <rect x={-12} y={-4} width={24} height={58} rx={12} fill={coatLight} />
+                <circle cx={0} cy={56} r={13} fill={skinColor} />
+                {/* Palm thumb cue for expressive gesture */}
+                <circle cx={9} cy={52} r={5} fill={skinColor} />
+              </g>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+  );
+};

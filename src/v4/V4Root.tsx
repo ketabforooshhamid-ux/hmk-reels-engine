@@ -10,10 +10,24 @@ import {
   HMK_V4_KW002_FPS,
   HMK_V4_KW002_TOTAL_FRAMES,
 } from "./HyperIndependenceReel";
+import { StoryTemplateV4 } from "./StoryTemplateV4";
+import { EpisodeV4 } from "./schema";
+import kw003Data from "../../episodes/kw-003-stonewalling.json";
+
+const kw003Episode = kw003Data as EpisodeV4;
 
 export const V4Root: React.FC = () => {
   return (
     <>
+      <Composition
+        id="HmkV4-StoryTemplate"
+        component={StoryTemplateV4}
+        defaultProps={kw003Episode}
+        durationInFrames={Math.round(kw003Episode.totalSec * kw003Episode.fps)}
+        fps={kw003Episode.fps}
+        width={1080}
+        height={1920}
+      />
       <Composition
         id="HmkV4-Editorial-Pilot"
         component={VisualMetaphorReel}
