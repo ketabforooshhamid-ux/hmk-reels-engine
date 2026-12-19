@@ -1,0 +1,113 @@
+name: HMK Zero-Touch Keyword -> V4 Studio -> Trial Reel
+
+on:
+  schedule:
+    # Runs daily at 10:30 UTC (14:00 Tehran) automatically — no reminders needed
+    - cron: "30 10 * * *"
+  workflow_dispatch:
+    inputs:
+      keyword:
+        description: "Optional single keyword (blank = next pending in queue/keywords.json)"
+        required: false
+        default: ""
+        type: string
+      dry_run:
+        description: "Render & verify only without posting to Instagram"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hmk-auto-keyword-to-trial
+  cancel-in-progress: false
+
+jobs:
+  keyword_to_trial:
+    name: "Keyword -> Scenario -> Clean TTS -> V4 Render -> IG Trial"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout ig-hamidhmk.ir
+        uses: actions/checkout@v4
+        with:
+          ref: ig-hamidhmk.ir
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate required secrets
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          test -n "$GEMINI_API_KEY" || { echo "::error::Missing GEMINI_API_KEY secret"; exit 1; }
+          if [ "$DRY_RUN" != "true" ]; then
+            test -n "$IG_ACCESS_TOKEN" || { echo "::error::Missing IG_ACCESS_TOKEN secret"; exit 1; }
+            test -n "$IG_USER_ID" || { echo "::error::Missing IG_USER_ID secret"; exit 1; }
+          fi
+
+      - name: Generate scenario & clean Google TTS (Iapetus fallback — no noise)
+        id: prep
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OVERRIDE_KW: ${{ inputs.keyword }}
+        run: python3 scripts/auto_keyword_pipeline.py prepare
+
+      - name: Render V4 2D studio motion graphic & master audio (-13 LUFS)
+        if: steps.prep.outputs.skip != 'true'
+        env:
+          EPISODE_ID: ${{ steps.prep.outputs.episode_id }}
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          npx tsc -p tsconfig.v4.json --noEmit
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0t64 libatk-bridge2.0-0t64 libcups2t64 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || \
+          sudo apt-get install -y -qq ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2
+          ffmpeg -y -f s16le -ar 24000 -ac 1 -i out/voice_raw.pcm \
+            -af "highpass=f=75,equalizer=f=180:width_type=o:width=1.2:g=2.2,equalizer=f=420:width_type=o:width=1.0:g=-1.5,equalizer=f=3200:width_type=o:width=1.2:g=1.8,lowpass=f=14500,acompressor=threshold=-18dB:ratio=3:attack=8:release=80:makeup=3,atempo=1.04,loudnorm=I=-13.0:TP=-1.0:LRA=9" \
+            -ar 48000 -ac 2 out/voice_clean.wav
+          npx remotion render src/v4/index.ts HmkV4-Editorial-Pilot "out/${EPISODE_ID}_raw.mp4" \
+            --muted --concurrency=4 --codec=h264
+          ffmpeg -y -i "out/${EPISODE_ID}_raw.mp4" -i out/voice_clean.wav \
+            -c:v libx264 -preset fast -crf 22 -pix_fmt yuv420p \
+            -c:a aac -b:a 160k -ar 48000 \
+            -shortest -movflags +faststart \
+            "out/${EPISODE_ID}_ig.mp4"
+
+      - name: Upload rendered artifact
+        if: steps.prep.outputs.skip != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hmk-auto-${{ steps.prep.outputs.episode_id }}
+          path: |
+            out/${{ steps.prep.outputs.episode_id }}_ig.mp4
+            out/episode_spec.json
+          retention-days: 14
+
+      - name: Publish strictly as Instagram Trial Reel & update queue
+        if: steps.prep.outputs.skip != 'true' && inputs.dry_run != true
+        env:
+          EPISODE_ID: ${{ steps.prep.outputs.episode_id }}
+          KEYWORD_ID: ${{ steps.prep.outputs.keyword_id }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          TAG="trial-${EPISODE_ID}"
+          gh release create "$TAG" "out/${EPISODE_ID}_ig.mp4" \
+            --repo "$REPO" --title "Auto Trial $EPISODE_ID" \
+            --notes "Automated Trial Reel asset" || true
+          VIDEO_URL=$(gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[0].url')
+          python3 scripts/auto_keyword_pipeline.py publish "$VIDEO_URL"
+          git config user.name "hmk-auto-bot"
+          git config user.email "bot@hamidhmk.ir"
+          git add queue/keywords.json
+          git diff --cached --quiet || (git commit -m "chore(queue): mark ${KEYWORD_ID} published" && git push origin ig-hamidhmk.ir)
